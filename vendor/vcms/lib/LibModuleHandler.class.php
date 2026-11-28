@@ -99,7 +99,7 @@ class LibModuleHandler
         }
     }
 
-    public static function validateModule($module)
+    public static function validateModule($module): bool
     {
         $result = true;
 
@@ -115,7 +115,7 @@ class LibModuleHandler
                         LibSecurityManager::getPossibleOffices()
                     );
 
-                    if (is_array($impossibleOffices) && count($impossibleOffices) > 0) {
+                    if (count($impossibleOffices) > 0) {
                         LibMessages::addError('Seite ' .$page->getPid(). ' in Modul ' .$module->name. ' hat eine Restriktion mit den folgenden nicht vorgesehenen Ämtern: ' .implode(', ', $impossibleOffices));
                         $result = false;
                     }
@@ -135,8 +135,8 @@ class LibModuleHandler
                         LibSecurityManager::getPossibleOffices()
                     );
 
-                    if (is_array($impossibleOffices) && count($impossibleOffices) > 0) {
-                        LibMessages::addError('Include ' .$include->getPid(). ' in Modul ' . $module->name. ' hat eine Restriktion mit den folgenden nicht vorgesehenen Ämtern: ' .implode(', ', $impossibleOffices));
+                    if (count($impossibleOffices) > 0) {
+                        LibMessages::addError('Include ' .$include->getIid(). ' in Modul ' . $module->name. ' hat eine Restriktion mit den folgenden nicht vorgesehenen Ämtern: ' .implode(', ', $impossibleOffices));
                         $result = false;
                     }
                 }

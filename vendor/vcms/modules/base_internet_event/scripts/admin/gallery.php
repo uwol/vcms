@@ -34,17 +34,14 @@ if (!isset($_REQUEST['id']) || !is_numeric($_REQUEST['id']) || !preg_match("/^[0
 }
 
 
-$id = '';
-
-if (isset($_REQUEST['id']) && is_numeric($_REQUEST['id'])) {
-    $id = $_REQUEST['id'];
-}
+// Validated above
+$id = $_REQUEST['id'];
 
 
 if (LibGallery::hasFotowartPrivilege(LibAuth::getOffices())) {
     //delete image
     if (isset($_POST['action']) && $_POST['action'] == 'deletePhoto') {
-        if (is_numeric($id) && isset($_POST['bildnr']) && is_numeric($_POST['bildnr'])) {
+        if (isset($_POST['bildnr']) && is_numeric($_POST['bildnr'])) {
             $pictures = LibGallery::getPictures($id, 2);
 
             if (isset($pictures[$_POST['bildnr']])) {
@@ -54,7 +51,7 @@ if (LibGallery::hasFotowartPrivilege(LibAuth::getOffices())) {
     }
     //rotate image
     elseif (isset($_POST['action']) && ($_POST['action'] == 'rotatePhotoRight' || $_POST['action'] == 'rotatePhotoLeft')) {
-        if (is_numeric($id) && isset($_POST['bildnr']) && is_numeric($_POST['bildnr'])) {
+        if (isset($_POST['bildnr']) && is_numeric($_POST['bildnr'])) {
             //rotation direction
             if ($_POST['action'] == 'rotatePhotoLeft') {
                 $degree = 270;
@@ -72,45 +69,39 @@ if (LibGallery::hasFotowartPrivilege(LibAuth::getOffices())) {
     }
     //set as main image
     elseif (isset($_POST['action']) && $_POST['action'] == 'main') {
-        if (is_numeric($id) && isset($_POST['bildnr']) && is_numeric($_POST['bildnr'])) {
+        if (isset($_POST['bildnr']) && is_numeric($_POST['bildnr'])) {
             LibGallery::setPublicityLevel($id, $_POST['bildnr'], 'M');
         }
     }
     //publish image in internet
     elseif (isset($_POST['action']) && $_POST['action'] == 'public') {
-        if (is_numeric($id) && isset($_POST['bildnr']) && is_numeric($_POST['bildnr'])) {
+        if (isset($_POST['bildnr']) && is_numeric($_POST['bildnr'])) {
             LibGallery::setPublicityLevel($id, $_POST['bildnr'], 'E');
         }
     }
     //publish image in intranet
     elseif (isset($_POST['action']) && $_POST['action'] == 'intranet') {
-        if (is_numeric($id) && isset($_POST['bildnr']) && is_numeric($_POST['bildnr'])) {
+        if (isset($_POST['bildnr']) && is_numeric($_POST['bildnr'])) {
             LibGallery::setPublicityLevel($id, $_POST['bildnr'], 'I');
         }
     }
     //put image back in pool
     elseif (isset($_POST['action']) && $_POST['action'] == 'pool') {
-        if (is_numeric($id) && isset($_POST['bildnr']) && is_numeric($_POST['bildnr'])) {
+        if (isset($_POST['bildnr']) && is_numeric($_POST['bildnr'])) {
             LibGallery::setPublicityLevel($id, $_POST['bildnr'], 'P');
         }
     }
     //publish all images in internet
     elseif (isset($_POST['action']) && $_POST['action'] == 'publicAll') {
-        if (is_numeric($id)) {
-            LibGallery::setPublicityLevels($id, 'E');
-        }
+        LibGallery::setPublicityLevels($id, 'E');
     }
     // publish all images in intranet
     elseif (isset($_POST['action']) && $_POST['action'] == 'intranetAll') {
-        if (is_numeric($id)) {
-            LibGallery::setPublicityLevels($id, 'I');
-        }
+        LibGallery::setPublicityLevels($id, 'I');
     }
     //put all images back into pool
     elseif (isset($_POST['action']) && $_POST['action'] == 'poolAll') {
-        if (is_numeric($id)) {
-            LibGallery::setPublicityLevels($id, 'P');
-        }
+        LibGallery::setPublicityLevels($id, 'P');
     }
 }
 

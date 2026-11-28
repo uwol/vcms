@@ -58,12 +58,12 @@ class LibDay
         return $this->type;
     }
 
-    public function getDate()
+    public function getDate(): string
     {
         $year = $this->month->getYear();
         $yearNumber = $year->getNumber();
-        $monthNumber = str_pad($this->month->getNumber(), 2, 0, STR_PAD_LEFT);
-        $dayNumber = str_pad($this->number, 2, 0, STR_PAD_LEFT);
+        $monthNumber = str_pad((string) $this->month->getNumber(), 2, '0', STR_PAD_LEFT);
+        $dayNumber = str_pad((string) $this->number, 2, '0', STR_PAD_LEFT);
         return $yearNumber.'-'.$monthNumber.'-'.$dayNumber;
     }
 

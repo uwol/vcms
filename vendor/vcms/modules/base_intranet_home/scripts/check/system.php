@@ -124,7 +124,7 @@ if (in_array('internetwart', LibAuth::getOffices())) {
             LibMessages::addError($error);
         }
 
-        if (is_array($unsecuredFolders) && count($unsecuredFolders) > 0) {
+        if (count($unsecuredFolders) > 0) {
             $unsecuredFoldersText = 'Folgende Ordner sind nicht durch eine htaccess-Datei geschützt: ';
             $unsecuredFoldersText .= implode(', ', $unsecuredFolders);
             LibMessages::addError($unsecuredFoldersText);
@@ -153,7 +153,7 @@ function searchNotReadAbleFiles($dir)
                 $notReadableFiles[] = $dir. '/' .$file;
             }
 
-            if (@is_dir($dir. '/' .$file) && $dir. '/' .$file != 'custom/veranstaltungsfotos') {
+            if ($dir. '/' .$file != 'custom/veranstaltungsfotos') {
                 $notReadableFiles = array_merge($notReadableFiles, searchNotReadAbleFiles($dir . '/' . $file));
             }
         }

@@ -44,7 +44,7 @@ class LibGallery
         return self::getFirstVisiblePictureId($eventId, 0);
     }
 
-    public static function getFirstVisiblePictureId($eventId, $level)
+    public static function getFirstVisiblePictureId($eventId, $level): int|string
     {
         $pictures = self::getPictures($eventId, $level);
 
@@ -58,7 +58,7 @@ class LibGallery
 
             $accessString = self::parseAccessString($picture);
 
-            if ($firstMainPictureId == -1 && $accessString == 'M') {
+            if ($accessString == 'M') {
                 $firstMainPictureId = $key;
                 break;
             }

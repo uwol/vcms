@@ -24,7 +24,7 @@ use DateTimeZone;
 
 class LibTime
 {
-    public static function getSemestersConfig()
+    public static function getSemestersConfig(): array
     {
         //does the config contain a semester config?
         if (isset(LibSystemConfig::get()->semestersConfig) && is_array(LibSystemConfig::get()->semestersConfig)) {
@@ -52,7 +52,7 @@ class LibTime
 
     //--------------- prefix operations on years -----------------------------------
 
-    public static function getSemesterPrefixesOfYear($year)
+    public static function getSemesterPrefixesOfYear($year): array
     {
         $semesterPrefixesOfYear = [];
 
@@ -65,7 +65,7 @@ class LibTime
         return $semesterPrefixesOfYear;
     }
 
-    public static function findPrefixBlocks($semesterPrefixes)
+    public static function findPrefixBlocks($semesterPrefixes): array
     {
         $prefixBlocks = [];
         $lastPrefix = '';
@@ -88,16 +88,16 @@ class LibTime
 
     //------------- semester operations on years -----------------------------------------
 
-    public static function getSemestersInYear($year)
+    public static function getSemestersInYear($year): array
     {
-        //remove zerofilling: 0001 -> 1
-        $year = (int) $year;
         $semesters = [];
 
         if (!is_numeric($year)) {
             return $semesters;
         }
 
+        // Remove zero filling: 0001 -> 1
+        $year = (int) $year;
         $yearName = self::zeroFill($year, 4);
 
         $prefixes = self::getSemesterPrefixesOfYear($year);
@@ -292,7 +292,7 @@ class LibTime
         return $semesters;
     }
 
-    public static function getSemestersStartingInYear($year)
+    public static function getSemestersStartingInYear($year): array
     {
         $semestersStartingInYear = [];
 
@@ -305,7 +305,7 @@ class LibTime
         return $semestersStartingInYear;
     }
 
-    public static function getSemestersEndingInYear($year)
+    public static function getSemestersEndingInYear($year): array
     {
         $semestersEndingInYear = [];
 
@@ -320,7 +320,7 @@ class LibTime
 
     //--------------------------- operations on semester string giving semester array --------------------------------------------
 
-    public static function isValidSemesterString($semesterString)
+    public static function isValidSemesterString($semesterString): bool
     {
         $semesterString = (string) $semesterString;
         $regexp = "/([a-zA-Z]+)([0-9]{4})([0-9]{4})?/";
@@ -339,7 +339,7 @@ class LibTime
         return false;
     }
 
-    public static function getSemesterFromSemesterString($semesterString)
+    public static function getSemesterFromSemesterString($semesterString): array|false
     {
         $semesterString = (string) $semesterString;
         $regexp = "/[a-zA-Z]+([0-9]{4})[0-9]*/";
@@ -353,12 +353,12 @@ class LibTime
             if (isset($semesters[$semesterString])) {
                 return $semesters[$semesterString];
             }
-        } else {
-            return false;
         }
+
+        return false;
     }
 
-    public static function getSemesterMonths($semesterString)
+    public static function getSemesterMonths($semesterString): array
     {
         if (!self::isValidSemesterString($semesterString)) {
             return [];
@@ -373,7 +373,7 @@ class LibTime
         return $semester['months'];
     }
 
-    public static function getPeriod($semesterString)
+    public static function getPeriod($semesterString): array
     {
         if (!self::isValidSemesterString($semesterString)) {
             return ['', ''];
@@ -383,7 +383,7 @@ class LibTime
         return [$semester['startdate'], $semester['enddate']];
     }
 
-    public static function getFollowingSemester($semester, $previous = 0)
+    public static function getFollowingSemester($semester, $previous = 0): ?array
     {
         if (!is_array($semester)) {
             return [];
@@ -406,14 +406,16 @@ class LibTime
                 return $foundSemester;
             }
         }
+
+        return null;
     }
 
-    public static function getPreviousSemester($semester)
+    public static function getPreviousSemester($semester): ?array
     {
         return self::getFollowingSemester($semester, 1);
     }
 
-    public static function getSemesterAtDate($date)
+    public static function getSemesterAtDate($date): ?array
     {
         $date = (string) $date;
 
@@ -429,11 +431,13 @@ class LibTime
                 return $semester;
             }
         }
+
+        return null;
     }
 
     //-------------------------------- operations on semester string giving semester string -------------------------------------------------
 
-    public static function getSemesterNameAtDate($date)
+    public static function getSemesterNameAtDate($date): string
     {
         $semester = self::getSemesterAtDate($date);
 
@@ -444,7 +448,7 @@ class LibTime
         return $semester['name'];
     }
 
-    public static function getSemesterName()
+    public static function getSemesterName(): string
     {
         $semester = self::getSemesterAtDate(@date('Y-m-d'));
 
@@ -455,7 +459,7 @@ class LibTime
         return $semester['name'];
     }
 
-    public static function getPreviousSemesterName()
+    public static function getPreviousSemesterName(): string
     {
         $semester = self::getSemesterAtDate(@date('Y-m-d'));
         $previousSemester = self::getPreviousSemester($semester);
@@ -467,7 +471,7 @@ class LibTime
         return $previousSemester['name'];
     }
 
-    public static function getPreviousSemesterNameOfSemester($semesterString)
+    public static function getPreviousSemesterNameOfSemester($semesterString): string
     {
         if (!self::isValidSemesterString($semesterString)) {
             return '';
@@ -482,7 +486,7 @@ class LibTime
         return $semester['name'];
     }
 
-    public static function getFollowingSemesterName()
+    public static function getFollowingSemesterName(): string
     {
         $semester = self::getSemesterAtDate(@date('Y-m-d'));
         $followingSemester = self::getFollowingSemester($semester);
@@ -494,7 +498,7 @@ class LibTime
         return $followingSemester['name'];
     }
 
-    public static function getFollowingSemesterNameOfSemester($semesterString)
+    public static function getFollowingSemesterNameOfSemester($semesterString): string
     {
         if (!self::isValidSemesterString($semesterString)) {
             return '';
@@ -509,7 +513,7 @@ class LibTime
         return $semester['name'];
     }
 
-    public static function getShortSemester($semesterString)
+    public static function getShortSemester($semesterString): string
     {
         $semester = self::getSemesterFromSemesterString($semesterString);
 
@@ -520,7 +524,7 @@ class LibTime
         return $semester['prefix'].$semester['startyear'];
     }
 
-    public static function getWeekday($date)
+    public static function getWeekday($date): string
     {
         $timestamp = strtotime((string) $date);
 
@@ -533,7 +537,7 @@ class LibTime
         return $weekday;
     }
 
-    public static function getMonth($i)
+    public static function getMonth($i): string
     {
         $months = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli',
                 'August', 'September', 'Oktober', 'November', 'Dezember'];
@@ -542,7 +546,7 @@ class LibTime
         return $result;
     }
 
-    public static function getSemestersFromDates($data)
+    public static function getSemestersFromDates($data): array
     {
         $semesters = [];
 
@@ -568,7 +572,7 @@ class LibTime
     * Checks a birthday for significance such as the 50th etc., and returns the age at this birthday.
     * The birth year and the current year must be passed in the form ('1930','2000').
     */
-    public static function checkSignificantBirthdayYear($birthYear, $yearNow)
+    public static function checkSignificantBirthdayYear($birthYear, $yearNow): int|false
     {
         $relevantAges = [30, 40, 50, 60, 70, 75, 80, 85, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120];
         $age = $yearNow - $birthYear;
@@ -582,10 +586,10 @@ class LibTime
         return $result;
     }
 
-    public static function determineSemesterCover($semesterString)
+    public static function determineSemesterCover($semesterString): ?string
     {
         if (!self::isValidSemesterString($semesterString)) {
-            return;
+            return null;
         }
 
         $file = '';
@@ -607,10 +611,10 @@ class LibTime
         return $file;
     }
 
-    public static function hasSemesterCover($semesterString)
+    public static function hasSemesterCover($semesterString): ?bool
     {
         if (!self::isValidSemesterString($semesterString)) {
-            return;
+            return null;
         }
 
         $file = self::determineSemesterCover($semesterString);
@@ -618,10 +622,10 @@ class LibTime
         return $result;
     }
 
-    public static function getSemesterCoverString($semesterString)
+    public static function getSemesterCoverString($semesterString): ?string
     {
         if (!self::isValidSemesterString($semesterString)) {
-            return;
+            return null;
         }
 
         $file = self::determineSemesterCover($semesterString);
@@ -629,9 +633,11 @@ class LibTime
         if ($file != '') {
             return '<img src="custom/semestercover/' .$file. '" class="max-w-full h-auto block mx-auto" alt="Semestercover" />';
         }
+
+        return null;
     }
 
-    public static function getSemesterString($semesterString)
+    public static function getSemesterString($semesterString): string|false
     {
         $semester = self::getSemesterFromSemesterString($semesterString);
 
@@ -666,7 +672,7 @@ class LibTime
         }
     }
 
-    public static function getSemesterMenu($semesters, $globalSemester)
+    public static function getSemesterMenu($semesters, $globalSemester): string
     {
         $retstr = '';
 
@@ -706,14 +712,14 @@ class LibTime
 
     //-------------------- conversions ------------------------------------------
 
-    public static function formatDateString($dateTime)
+    public static function formatDateString($dateTime): string
     {
         $dateTime = (string) $dateTime;
 
         return substr($dateTime, 8, 2) .'.'. substr($dateTime, 5, 2) .'.'. substr($dateTime, 0, 4);
     }
 
-    public static function formatTimeString($dateTime)
+    public static function formatTimeString($dateTime): string
     {
         $dateTime = (string) $dateTime;
         $time = substr($dateTime, 11, 5);
@@ -733,7 +739,7 @@ class LibTime
         return $result;
     }
 
-    public static function formatDateTimeString($dateTime)
+    public static function formatDateTimeString($dateTime): string
     {
         $dateString = self::formatDateString($dateTime);
         $timeString = self::formatTimeString($dateTime);
@@ -741,28 +747,28 @@ class LibTime
         return $dateString. ' ' .$timeString;
     }
 
-    public static function formatYearString($dateTime)
+    public static function formatYearString($dateTime): int
     {
         $dateTime = (string) $dateTime;
 
         return (int) substr($dateTime, 0, 4);
     }
 
-    public static function formatMonthString($dateTime)
+    public static function formatMonthString($dateTime): int
     {
         $dateTime = (string) $dateTime;
 
         return (int) substr($dateTime, 5, 2);
     }
 
-    public static function formatDayString($dateTime)
+    public static function formatDayString($dateTime): int
     {
         $dateTime = (string) $dateTime;
 
         return (int) substr($dateTime, 8, 2);
     }
 
-    public static function formatUtcString($dateTime)
+    public static function formatUtcString($dateTime): string
     {
         $dateTime = (string) $dateTime;
         $year = (int) substr($dateTime, 0, 4);
@@ -778,7 +784,7 @@ class LibTime
         }
 
         if ($hour == 0 && $minute == 0 && $second == 0) {
-            return str_pad($year, 4, '0', STR_PAD_LEFT). '-' .str_pad($month, 2, '0', STR_PAD_LEFT). '-' .str_pad($day, 2, '0', STR_PAD_LEFT);
+            return str_pad((string) $year, 4, '0', STR_PAD_LEFT). '-' .str_pad((string) $month, 2, '0', STR_PAD_LEFT). '-' .str_pad((string) $day, 2, '0', STR_PAD_LEFT);
         } else {
             $dateTimeObject = new DateTime($dateTime);
             $dateTimeObject->setTimezone(new DateTimeZone('UTC'));
@@ -790,7 +796,7 @@ class LibTime
     * Value for an HTML5 field <input type="date">, i.e. YYYY-MM-DD.
     * Empty string if no complete date is available.
     */
-    public static function formatHtmlDateString($date)
+    public static function formatHtmlDateString($date): string
     {
         $date = (string) $date;
 
@@ -809,7 +815,7 @@ class LibTime
     * Value for an HTML5 field <input type="datetime-local">, i.e. YYYY-MM-DDTHH:MM.
     * Empty string if no complete date is available.
     */
-    public static function formatHtmlDateTimeString($dateTime)
+    public static function formatHtmlDateTimeString($dateTime): string
     {
         $date = self::formatHtmlDateString($dateTime);
 
@@ -825,7 +831,7 @@ class LibTime
         return $date. 'T' .self::zeroFill($hour). ':' .self::zeroFill($minute);
     }
 
-    public static function assureMysqlDateTime($dateTime)
+    public static function assureMysqlDateTime($dateTime): string
     {
         $dateTime = trim((string) $dateTime);
 
@@ -862,7 +868,7 @@ class LibTime
         }
     }
 
-    public static function assureMysqlDate($date)
+    public static function assureMysqlDate($date): string
     {
         $date = trim((string) $date);
         $datePattern = "/([0-9]{1,2}).([0-9]{1,2}).([0-9]{4})/";
@@ -882,12 +888,12 @@ class LibTime
         }
     }
 
-    public static function zeroFill($number, $digits = 2)
+    public static function zeroFill($number, $digits = 2): string
     {
-        return str_pad((int) $number, $digits, '0', STR_PAD_LEFT);
+        return str_pad((string) (int) $number, $digits, '0', STR_PAD_LEFT);
     }
 
-    public static function getNumberOfDaysInMonth($year, $month)
+    public static function getNumberOfDaysInMonth($year, $month): int
     {
         $month = (int) $month;
         return 31 - ((($month - (($month < 8) ? 1 : 0)) % 2) + (($month == 2) ? ((!($year % ((!($year % 100)) ? 400 : 4))) ? 1 : 2) : 0));

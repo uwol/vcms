@@ -17,9 +17,38 @@ if ! command -v phpstan > /dev/null 2>&1; then
     exit 1
 fi
 
+args=("$@")
+
+# Paths given on the command line are analysed alone, e.g. bin/analyse vendor/vcms/lib/LibDb.class.php
+hasPathArgument=false
+
+for arg in "$@"; do
+    if [ -e "$arg" ]; then
+        hasPathArgument=true
+    fi
+done
+
+# Otherwise the files come from bin/php-files, so that files ignored by git are left out as in CI.
+# installer.txt is PHP code, but PHPStan only analyses files with the extension php.
+if [ "$hasPathArgument" = false ]; then
+    files="$(bin/php-files)"
+    args+=(--)
+
+    while IFS= read -r file; do
+        case "$file" in
+            *.php) args+=("$file") ;;
+        esac
+    done <<< "$files"
+
+    if [ "${#args[@]}" -le "$(($# + 1))" ]; then
+        echo 'Error: bin/php-files returned no PHP files.' >&2
+        exit 1
+    fi
+fi
+
 # The default 128M is enough for the current level, this leaves some headroom.
 phpstan analyse \
     --configuration=phpstan.dist.neon \
     --memory-limit=512M \
     --no-progress \
-    "$@"
+    "${args[@]}"

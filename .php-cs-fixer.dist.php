@@ -25,17 +25,17 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 * (httpful, pear, phpass, phpmailer etc.) keep their upstream formatting.
 */
 
+// The files come from bin/php-files, the single list of VCMS' own PHP files, which also leaves
+// out files ignored by git, such as the installation modules modules/mk_*
+exec(escapeshellarg(__DIR__ . '/bin/php-files'), $files, $status);
+
+// Without this check a failing bin/php-files would let php-cs-fixer check no file and succeed
+if ($status !== 0 || count($files) === 0) {
+    throw new RuntimeException('bin/php-files failed or returned no files.');
+}
+
 $finder = PhpCsFixer\Finder::create()
-    ->in([
-        __DIR__ . '/custom',
-        __DIR__ . '/modules',
-        __DIR__ . '/vendor/vcms',
-    ])
-    ->append([
-        __DIR__ . '/api.php',
-        __DIR__ . '/index.php',
-        __DIR__ . '/installer.txt', // PHP code, renamed to installer.php on installation
-    ]);
+    ->append(array_map(fn ($file) => __DIR__ . '/' . $file, $files));
 
 return (new PhpCsFixer\Config())
     ->setRules([

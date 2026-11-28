@@ -23,7 +23,7 @@ use PDO;
 
 class LibAssociation
 {
-    public static function getColor($color)
+    public static function getColor($color): string
     {
         $colors['blau']          = '0E65A8';
         $colors['dunkelblau']    = '000033';
@@ -58,7 +58,7 @@ class LibAssociation
 
         $color = strtolower((string) $color);
 
-        if (isset($colors[$color]) && $colors[$color] != '') {
+        if (isset($colors[$color])) {
             return '#'.$colors[$color];
         } else {
             return '#000000';

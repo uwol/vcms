@@ -455,7 +455,8 @@ if (!function_exists('vcmsMigrateLegacyLibraryGlobals')) {
     function vcmsIsParsablePhp($code)
     {
         try {
-            token_get_all($code, TOKEN_PARSE);
+            // Throws a ParseError for code that does not parse
+            \PhpToken::tokenize($code, TOKEN_PARSE);
             return true;
         } catch (ParseError $e) {
             return false;

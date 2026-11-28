@@ -49,7 +49,7 @@ $stmt = LibDb::prepare("SELECT id, vorname, praefix, name, status, gruppe, semes
 $stmt->execute();
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-    if (isset($row['semester_reception']) && isset($tArray[$row['semester_reception']]) && is_array($tArray[$row['semester_reception']])) {
+    if (isset($row['semester_reception']) && isset($tArray[$row['semester_reception']])) {
         $firstNameArray = explode(" ", (string) $row['vorname']);
         $firstName = $firstNameArray[0];
 

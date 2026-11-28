@@ -47,13 +47,9 @@ class File extends FolderElement
         }
     }
 
-    public function getFilename()
+    public function getFilename(): string
     {
-        $path_parts = pathinfo($this->name);
-
-        if (isset($path_parts['filename'])) {
-            return $path_parts['filename'];
-        }
+        return pathinfo($this->name, PATHINFO_FILENAME);
     }
 
     public function delete()

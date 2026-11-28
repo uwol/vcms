@@ -1,0 +1,43 @@
+#
+# Runs the checks of AGENTS.md on every push and pull request: syntax, code style and the
+# up-to-date stylesheet (bin/lint) and static analysis (bin/analyse).
+#
+# Tool versions are pinned to the ones used locally, so that both report the same. PHP is the
+# minimum version from composer.json, so that syntax of newer PHP versions is caught.
+#
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      # Actions are pinned to commits, the comment names the release they belong to
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: php-cs-fixer:3.95.21, phpstan:2.2.9
+
+      - name: Install Tailwind CSS
+        run: |
+          curl -sSLf -o /usr/local/bin/tailwindcss \
+            https://github.com/tailwindlabs/tailwindcss/releases/download/v4.3.5/tailwindcss-linux-x64
+          # SHA-256 of the release asset as published by GitHub; the binary only runs if it matches
+          echo 'e47695cee3f0d90623a91f3939b08bdee610eb5ad99340adff9d4145b284d6cc  /usr/local/bin/tailwindcss' | sha256sum -c -
+          chmod +x /usr/local/bin/tailwindcss
+
+      - name: Lint
+        run: bin/lint
+
+      - name: Analyse
+        run: bin/analyse
