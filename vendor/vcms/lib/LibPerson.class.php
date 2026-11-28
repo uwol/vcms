@@ -23,8 +23,7 @@ use PDO;
 
 class LibPerson
 {
-    /** @return string|array<mixed> */
-    public static function getNameString(int|string|null $id, int|string|null $mode): string|array
+    public static function getNameString(int|string|null $id, int|string|null $mode): string
     {
         $stmt = LibDb::prepare("SELECT anrede, titel, rang, vorname, praefix, name, suffix FROM base_person WHERE id=:id");
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
@@ -40,8 +39,7 @@ class LibPerson
         return $memberString;
     }
 
-    /** @return string|array<mixed> */
-    public static function formatNameString(?string $salutation, ?string $title, ?string $rank, ?string $firstName, ?string $prefix, ?string $name, ?string $suffix, int|string|null $mode = 0): string|array
+    public static function formatNameString(?string $salutation, ?string $title, ?string $rank, ?string $firstName, ?string $prefix, ?string $name, ?string $suffix, int|string|null $mode = 0): string
     {
         $salutation = (string) $salutation;
         $title = (string) $title;

@@ -223,10 +223,12 @@ class LibAssociation
         }
     }
 
-    /** @param array<string, mixed> $association */
-    public static function isValidKvAssociation(array $association): bool
+    /*
+    * The associations come as JSON from another website, so an entry may be anything
+    */
+    public static function isValidKvAssociation(mixed $association): bool
     {
-        $result = isset($association['id']) && is_numeric($association['id']) &&
+        $result = is_array($association) && isset($association['id']) && is_numeric($association['id']) &&
                 isset($association['name']) && !empty($association['name']) &&
                 isset($association['dachverbandnr']) && is_numeric($association['dachverbandnr']);
         return $result;

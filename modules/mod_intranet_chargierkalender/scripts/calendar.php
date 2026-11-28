@@ -193,8 +193,8 @@ class LibChargierCalendarEvent
         $this->registrationButtonEnabled = true;
     }
 
-    /** @param array<mixed>|null $members */
-    public function setRegisteredMembers(?array $members): void
+    /** @param array<mixed> $members */
+    public function setRegisteredMembers(array $members): void
     {
         $this->registeredMembers = $members;
     }

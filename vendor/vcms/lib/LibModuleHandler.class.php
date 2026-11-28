@@ -101,6 +101,12 @@ class LibModuleHandler
         if (file_exists($moduleAbsolutePath. '/meta.json')) {
             $module = LibModuleParser::parseMetaJson($moduleDirectory, $moduleRelativePath);
 
+            // An unreadable meta.json, e.g. from a broken upload, disables only this module; the parser
+            // has reported the problem already
+            if ($module === null) {
+                return;
+            }
+
             self::$modules[$moduleDirectory] = $module;
             $valid = self::validateModule($module);
 
