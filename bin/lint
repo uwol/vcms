@@ -23,6 +23,14 @@ fi
 
 echo '==> php -l'
 
+# Captured first, so that a failing bin/php-files stops the script instead of checking no file
+files="$(bin/php-files)"
+
+if [ -z "$files" ]; then
+    echo 'Error: bin/php-files returned no files.' >&2
+    exit 1
+fi
+
 status=0
 
 while IFS= read -r file; do
@@ -30,7 +38,7 @@ while IFS= read -r file; do
         echo "$output" >&2
         status=1
     fi
-done < <(bin/php-files)
+done <<< "$files"
 
 if [ "$status" -ne 0 ]; then
     exit "$status"

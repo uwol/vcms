@@ -27,7 +27,12 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 
 // The files come from bin/php-files, the single list of VCMS' own PHP files, which also leaves
 // out files ignored by git, such as the installation modules modules/mk_*
-$files = array_filter(explode("\n", (string) shell_exec(escapeshellarg(__DIR__ . '/bin/php-files'))));
+exec(escapeshellarg(__DIR__ . '/bin/php-files'), $files, $status);
+
+// Without this check a failing bin/php-files would let php-cs-fixer check no file and succeed
+if ($status !== 0 || count($files) === 0) {
+    throw new RuntimeException('bin/php-files failed or returned no files.');
+}
 
 $finder = PhpCsFixer\Finder::create()
     ->append(array_map(fn ($file) => __DIR__ . '/' . $file, $files));

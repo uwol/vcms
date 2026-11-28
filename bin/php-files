@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# Prints the paths of all PHP files that belong to VCMS itself, one per line.
-# Kept in sync with the finder in .php-cs-fixer.dist.php.
+# Prints the paths of all PHP files that belong to VCMS itself, one per line. It is the single
+# list of files that bin/lint, bin/format (through .php-cs-fixer.dist.php) and bin/analyse check.
 #
 # Files ignored by git, such as the installation modules modules/mk_*, are left out, so that a
 # local run checks the same files as CI. New files count as soon as they exist, before git add.
@@ -10,7 +10,20 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-git ls-files --cached --others --exclude-standard -- 'custom/*.php' 'modules/*.php' 'vendor/vcms/*.php' | sort -u
-echo 'api.php'
-echo 'index.php'
-echo 'installer.txt'
+# Fail instead of printing an empty list, which the callers would check as zero files
+if ! git rev-parse --is-inside-work-tree > /dev/null 2>&1; then
+    echo 'Error: bin/php-files needs a git checkout, as it lists the files git does not ignore.' >&2
+    exit 1
+fi
+
+{
+    git ls-files --cached --others --exclude-standard -- 'custom/*.php' 'modules/*.php' 'vendor/vcms/*.php'
+    echo 'api.php'
+    echo 'index.php'
+    echo 'installer.txt'
+} | sort -u | while IFS= read -r file; do
+    # Files deleted in the working tree but not yet with git rm are still in the index
+    if [ -f "$file" ]; then
+        echo "$file"
+    fi
+done
