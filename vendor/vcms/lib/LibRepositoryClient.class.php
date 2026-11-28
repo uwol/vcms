@@ -19,11 +19,17 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 
 namespace vcms;
 
+use PDO;
+
 class LibRepositoryClient
 {
     private const MODULES_RELATIVE_DIRECTORY_PATH = 'modules';
     private const ENGINE_UPDATE_SCRIPT = 'vendor/vcms/install/update.php';
     private const TEMP_RELATIVE_DIRECTORY_PATH = 'temp';
+
+    // Seconds after which an unfinished update run counts as aborted
+    private const UPDATE_RUN_TIMEOUT = 600;
+    private const UPDATE_RUN_MAX_ATTEMPTS = 3;
 
     public static function getRepoHostname()
     {
@@ -252,12 +258,15 @@ class LibRepositoryClient
     */
     public static function runUpdatesAfterEngineChange()
     {
-        if (LibGenericStorage::loadValue('base_core', 'engine_version') === LibGlobal::VERSION) {
+        $state = LibGenericStorage::loadValue('base_core', 'engine_version');
+
+        if ($state === LibGlobal::VERSION || !self::claimUpdateRun($state)) {
             return;
         }
 
-        // Stored before running, so that a failing script cannot block every following request
-        LibGenericStorage::saveValue('base_core', 'engine_version', LibGlobal::VERSION);
+        // The run happens in the request of an arbitrary visitor, who must not be able to abort it
+        ignore_user_abort(true);
+        @set_time_limit(0);
 
         // The messages of the scripts must not appear on the page of an arbitrary visitor
         $messages = LibMessages::capture(function () {
@@ -273,6 +282,60 @@ class LibRepositoryClient
         foreach ($messages['errors'] as $error) {
             error_log('VCMS update to engine ' .LibGlobal::VERSION. ': ' .$error);
         }
+
+        // Stored only after the run, so that an aborted run is repeated
+        LibGenericStorage::saveValue('base_core', 'engine_version', LibGlobal::VERSION);
+    }
+
+    /*
+    * The state in base_core/engine_version is the version whose updates are done, or
+    * running:<start timestamp>:<attempt> while a run is in progress. A run that has not finished
+    * after UPDATE_RUN_TIMEOUT seconds was aborted and is repeated, at most UPDATE_RUN_MAX_ATTEMPTS
+    * times. Of several simultaneous requests only the one that swaps the state runs the updates.
+    */
+    private static function claimUpdateRun($state)
+    {
+        $attempt = 0;
+
+        if (is_string($state) && preg_match('/^running:([0-9]+):([0-9]+)$/', $state, $matches)) {
+            if ((int) $matches[1] > time() - self::UPDATE_RUN_TIMEOUT) {
+                return false;
+            }
+
+            $attempt = (int) $matches[2];
+
+            if ($attempt >= self::UPDATE_RUN_MAX_ATTEMPTS) {
+                if (self::swapUpdateState($state, LibGlobal::VERSION)) {
+                    error_log('VCMS update to engine ' .LibGlobal::VERSION. ': aborted ' .$attempt. ' times, given up');
+                }
+
+                return false;
+            }
+        }
+
+        return self::swapUpdateState($state, 'running:' .time(). ':' .($attempt + 1));
+    }
+
+    /*
+    * Compare and swap on the state; true only for the request whose statement changed it
+    */
+    private static function swapUpdateState($expectedState, $newState)
+    {
+        if ($expectedState === null) {
+            // The primary key lets only one of several simultaneous inserts succeed
+            $stmt = LibDb::prepare("INSERT IGNORE INTO sys_genericstorage (moduleid, array_name, position, value) VALUES ('base_core', 'engine_version', 0, :value)");
+            $stmt->bindValue(':value', $newState);
+
+            if ($stmt->execute() && $stmt->rowCount() == 1) {
+                return true;
+            }
+        }
+
+        $stmt = LibDb::prepare("UPDATE sys_genericstorage SET value = :value WHERE moduleid = 'base_core' AND array_name = 'engine_version' AND position = 0 AND value <=> :expected");
+        $stmt->bindValue(':value', $newState);
+        $stmt->bindValue(':expected', $expectedState, $expectedState === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
+
+        return $stmt->execute() && $stmt->rowCount() == 1;
     }
 
     private static function runUpdateScript($scriptRelativePath)

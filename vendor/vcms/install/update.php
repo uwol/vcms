@@ -358,7 +358,10 @@ if (!function_exists('vcmsMigrateLegacyLibraryGlobals')) {
                 @mkdir(dirname($backupAbsolutePath), 0777, true);
                 file_put_contents(LibFilesystem::getAbsolutePath($backupRelativePath. '/.htaccess'), 'deny from all');
 
-                if (!copy($file->getPathname(), $backupAbsolutePath) || file_put_contents($file->getPathname(), $migratedCode) === false) {
+                // An existing backup comes from an earlier, aborted run and holds the original
+                $isBackedUp = is_file($backupAbsolutePath) || copy($file->getPathname(), $backupAbsolutePath);
+
+                if (!$isBackedUp || file_put_contents($file->getPathname(), $migratedCode) === false) {
                     LibMessages::addError('Die Datei ' .$fileRelativePath. ' konnte nicht geschrieben werden.');
                     continue;
                 }
