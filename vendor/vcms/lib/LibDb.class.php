@@ -65,22 +65,22 @@ class LibDb
         }
     }
 
-    public static function lastInsertId()
+    public static function lastInsertId(): string|false
     {
         return self::connection()->lastInsertId();
     }
 
-    public static function prepare($stmt): PDOStatement|false
+    public static function prepare(string $stmt): PDOStatement|false
     {
         return self::connection()->prepare($stmt);
     }
 
-    public static function query($stmt): PDOStatement|false
+    public static function query(string $stmt): PDOStatement|false
     {
         return self::connection()->query($stmt);
     }
 
-    public static function updateRow($fieldsArray, $valueArray, $table, $idArray)
+    public static function updateRow($fieldsArray, $valueArray, $table, $idArray): array|false
     {
         $setString = '';
 
@@ -138,7 +138,7 @@ class LibDb
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    public static function insertRow($fieldsArray, $valueArray, $table, $idArray)
+    public static function insertRow($fieldsArray, $valueArray, $table, $idArray): array|false
     {
         $fieldsString = implode(',', $fieldsArray);
 
@@ -211,7 +211,7 @@ class LibDb
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    public static function determinePdoType($value)
+    public static function determinePdoType($value): int
     {
         if (is_null($value)) {
             return PDO::PARAM_NULL;
@@ -222,7 +222,7 @@ class LibDb
         }
     }
 
-    public static function setErrModeWarning()
+    public static function setErrModeWarning(): void
     {
         self::connection()->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_WARNING);
     }

@@ -50,7 +50,10 @@ and a download area.
 Installations have no build step. The only build artifact is the stylesheet
 `vendor/vcms/styles/vcms.css`, which `bin/build-css` compiles with the Tailwind CLI and which is
 committed. There is no dependency installation and no automated test suite. Verification is
-`bin/lint`, `bin/analyse` and manual testing in the browser against a local installation.
+`bin/lint`, `bin/analyse` and manual testing in the browser against a local installation. The
+GitHub Actions workflow `.github/workflows/ci.yml` runs `bin/lint` and `bin/analyse` on every push
+to `main` and on every pull request, with the tool versions pinned to the local ones; raise them
+there together with the local tools.
 
 
 ## Development Workflow
@@ -110,8 +113,13 @@ in `.php-cs-fixer.dist.php`. When adding a new top-level PHP file, add it to bot
 ### PHP Language
 
 - `bin/lint` MUST pass.
-- `bin/analyse` MUST pass (PHPStan level 2). There is no baseline and no `ignoreErrors`; fix every
+- `bin/analyse` MUST pass (PHPStan level 5). There is no baseline and no `ignoreErrors`; fix every
   finding in the code instead of suppressing it.
+- New and changed functions of the engine classes declare their return type. A function that
+  returns a value on some paths returns explicitly on all of them (`return null;`, `return '';`),
+  because falling off the end of a typed function is a `TypeError`. Parameter types are only
+  added where `null` cannot be passed, as values from the database and from requests often are
+  `null`. `LibDb`, `LibString` and `LibTime` are fully typed in this way.
 - Code style beyond PSR-12: short array syntax, explicit visibility on properties, methods and
   constants, no unused imports, four spaces indentation.
 - The engine is object-oriented, the module scripts are procedural. Engine classes declare

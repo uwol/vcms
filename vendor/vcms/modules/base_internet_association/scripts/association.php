@@ -84,10 +84,7 @@ if (isset($_GET['id'])) {
     if ($associationRow['farbe1']) {
         echo '<div>';
         echo '<div style="width:50px">';
-
-        if ($associationRow['farbe1']) {
-            echo '<div style="height:10px;background-color:' .LibAssociation::getColor($associationRow['farbe1']). '"></div>';
-        }
+        echo '<div style="height:10px;background-color:' .LibAssociation::getColor($associationRow['farbe1']). '"></div>';
 
         if ($associationRow['farbe2']) {
             echo '<div style="height:10px;background-color:' .LibAssociation::getColor($associationRow['farbe2']). '"></div>';

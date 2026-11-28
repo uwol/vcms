@@ -29,8 +29,7 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
 
 header('Content-Type: application/json; charset=utf-8');
 
-if (LibAuth::isLoggedin() &&
-        isset($_REQUEST['veranstaltungId']) && is_numeric($_REQUEST['veranstaltungId']) &&
+if (isset($_REQUEST['veranstaltungId']) && is_numeric($_REQUEST['veranstaltungId']) &&
         preg_match("/^[0-9]+$/", $_REQUEST['veranstaltungId']) && isset($_FILES['files']['name'])) {
 
     $allowedExtensions = ['jpg', 'jpeg'];
@@ -65,7 +64,7 @@ function handleFileUpload($i, $allowedExtensions)
     $size = $_FILES['files']['size'][$i];
 
     $pathinfo = pathinfo((string) $name);
-    $filename = isset($pathinfo['filename']) ? $pathinfo['filename'] : '';
+    $filename = $pathinfo['filename'];
     $ext = isset($pathinfo['extension']) ? $pathinfo['extension'] : '';
 
     $result = [];

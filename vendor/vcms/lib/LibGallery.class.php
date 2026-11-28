@@ -58,7 +58,7 @@ class LibGallery
 
             $accessString = self::parseAccessString($picture);
 
-            if ($firstMainPictureId == -1 && $accessString == 'M') {
+            if ($accessString == 'M') {
                 $firstMainPictureId = $key;
                 break;
             }

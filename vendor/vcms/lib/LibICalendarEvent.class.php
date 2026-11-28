@@ -65,7 +65,7 @@ class LibICalendarEvent
                 $this->allDay = true;
 
                 //shortened start date
-                $this->dtstart = str_pad($startYear, 4, '0', STR_PAD_LEFT).str_pad($startMonth, 2, '0', STR_PAD_LEFT).str_pad($startDay, 2, '0', STR_PAD_LEFT);
+                $this->dtstart = str_pad((string) $startYear, 4, '0', STR_PAD_LEFT).str_pad((string) $startMonth, 2, '0', STR_PAD_LEFT).str_pad((string) $startDay, 2, '0', STR_PAD_LEFT);
 
                 //end date given?
                 if ($endDateTime != '' && $endDateTime != '0000-00-00 00:00:00') {
@@ -93,7 +93,7 @@ class LibICalendarEvent
                     //end date without time
                     if ($endHour == 0 && $endMinute == 0 && $endSecond == 0) {
                         //shortened end date
-                        $this->dtend = str_pad($endYear, 4, '0', STR_PAD_LEFT).str_pad($endMonth, 2, '0', STR_PAD_LEFT).str_pad($endDay, 2, '0', STR_PAD_LEFT);
+                        $this->dtend = str_pad((string) $endYear, 4, '0', STR_PAD_LEFT).str_pad((string) $endMonth, 2, '0', STR_PAD_LEFT).str_pad((string) $endDay, 2, '0', STR_PAD_LEFT);
                     } else {
                         //complete end date
                         $endDateTime = new DateTime($endDateTime);

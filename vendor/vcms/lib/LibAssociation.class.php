@@ -58,7 +58,7 @@ class LibAssociation
 
         $color = strtolower((string) $color);
 
-        if (isset($colors[$color]) && $colors[$color] != '') {
+        if (isset($colors[$color])) {
             return '#'.$colors[$color];
         } else {
             return '#000000';

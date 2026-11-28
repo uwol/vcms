@@ -57,7 +57,7 @@ if (isset($_POST['registrationName']) || isset($_POST['registrationPhone']) ||
     if (!isset($_POST['registrationEmail']) || $_POST['registrationEmail'] == '') {
         LibMessages::addError('Bitte geben Sie eine E-Mail-Adresse an.');
         $formError = true;
-    } elseif (isset($_POST['registrationEmail']) && !LibString::isValidEmail($_POST['registrationEmail'])) {
+    } elseif (!LibString::isValidEmail($_POST['registrationEmail'])) {
         LibMessages::addError('Die E-Mail-Adresse ist nicht gültig.');
         $formError = true;
     }
