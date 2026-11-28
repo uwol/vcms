@@ -190,7 +190,7 @@ if ($row['intern'] && !LibAuth::isLoggedIn()) {
 
 // -----------------------------------------------------------
 
-function printEventDetailDateTime($row)
+function printEventDetailDateTime($row): void
 {
     /*
     * date and time
@@ -217,7 +217,7 @@ function printEventDetailDateTime($row)
     echo '</div>';
 }
 
-function printSocialButtons($row)
+function printSocialButtons($row): void
 {
     echo '<hr />';
     echo '<p class="social-buttons">';
@@ -232,7 +232,7 @@ function printSocialButtons($row)
     echo '</p>';
 }
 
-function printRegistrationStatus($row)
+function printRegistrationStatus($row): void
 {
     if (LibAuth::isLoggedin()) {
         $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_veranstaltung_teilnahme WHERE person=:person AND veranstaltung=:veranstaltung");
@@ -264,7 +264,7 @@ function printRegistrationStatus($row)
     }
 }
 
-function printFacebookEvent($row)
+function printFacebookEvent($row): void
 {
     echo '<div class="facebookEventPlugin" data-eventid="' .$row['id']. '"></div>';
 }
@@ -287,7 +287,7 @@ function printMotto($row)
     }
 }
 
-function printRegistrations($row)
+function printRegistrations($row): string
 {
     $retstr = '';
 
@@ -311,7 +311,7 @@ function printRegistrations($row)
     return $retstr;
 }
 
-function printGallery($id, $pictures)
+function printGallery($id, $pictures): void
 {
     echo '<div class="grid grid-cols-12 gap-x-6 gap-y-2 gallery">';
 

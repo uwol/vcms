@@ -26,12 +26,12 @@ class LibTable
     public $header = [];
     public $tableRows = [];
 
-    public function addHeader($header)
+    public function addHeader($header): void
     {
         $this->header = $header;
     }
 
-    public function addTableByStatement($stmt)
+    public function addTableByStatement($stmt): void
     {
         $rowindex = 0;
         $stmt->execute();
@@ -42,17 +42,17 @@ class LibTable
         }
     }
 
-    public function addRowByArray($array)
+    public function addRowByArray($array): void
     {
         $this->tableRows[count($this->tableRows)] = $array;
     }
 
-    public function addRow($row)
+    public function addRow($row): void
     {
         $this->tableRows[count($this->tableRows)] = $row;
     }
 
-    public function writeContentAsHtmlTable($filename)
+    public function writeContentAsHtmlTable($filename): void
     {
         $br = chr(13).chr(10);
 
@@ -95,7 +95,7 @@ class LibTable
         echo '</table></body></html>';
     }
 
-    public function writeContentAsCSV($filename)
+    public function writeContentAsCSV($filename): void
     {
         header('Content-Type: application/csv');
         header('Content-Type: application/force-download');

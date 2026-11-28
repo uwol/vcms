@@ -23,7 +23,7 @@ use PDO;
 
 class LibEvent
 {
-    public static function getEventUrl($id)
+    public static function getEventUrl($id): string
     {
         return LibGlobal::getSiteUrl(). '/index.php?pid=event&id=' .$id;
     }
@@ -102,7 +102,7 @@ class LibEvent
         return $result;
     }
 
-    public static function printFacebookShareButton($id)
+    public static function printFacebookShareButton($id): void
     {
         $url = self::getEventUrl($id);
         $title = self::getShareTitle($id);
@@ -112,7 +112,7 @@ class LibEvent
         echo '</a> ';
     }
 
-    public static function printTwitterShareButton($id)
+    public static function printTwitterShareButton($id): void
     {
         $url = self::getEventUrl($id);
         $title = self::getShareTitle($id);
@@ -122,7 +122,7 @@ class LibEvent
         echo '</a> ';
     }
 
-    public static function printWhatsAppShareButton($id)
+    public static function printWhatsAppShareButton($id): void
     {
         $url = self::getEventUrl($id);
         $title = self::getShareTitle($id);
@@ -132,7 +132,7 @@ class LibEvent
         echo '</a> ';
     }
 
-    public static function getEventSchema($row)
+    public static function getEventSchema($row): array
     {
         $result = [];
 

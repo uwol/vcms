@@ -21,6 +21,9 @@ namespace vcms\genealogy;
 
 class LibGenealogy
 {
+    /**
+     * @var string
+     */
     public $retstr;
 
     public function __construct($root, $depth, $memberId, $ancestorIds = [])

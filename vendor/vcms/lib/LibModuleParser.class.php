@@ -119,7 +119,7 @@ class LibModuleParser
         }
     }
 
-    public static function parsePageJson($pageJson)
+    public static function parsePageJson($pageJson): \vcms\module\LibPage
     {
         $pid = isset($pageJson['pid']) ? $pageJson['pid'] : '';
         $file = isset($pageJson['file']) ? $pageJson['file'] : '';
@@ -132,7 +132,7 @@ class LibModuleParser
         return $page;
     }
 
-    public static function parseIncludeJson($includeJson)
+    public static function parseIncludeJson($includeJson): \vcms\module\LibInclude
     {
         $iid = isset($includeJson['iid']) ? $includeJson['iid'] : '';
         $file = isset($includeJson['file']) ? $includeJson['file'] : '';
@@ -143,7 +143,7 @@ class LibModuleParser
         return $include;
     }
 
-    public static function parseAccessRestrictionJson($accessRestrictionJson)
+    public static function parseAccessRestrictionJson($accessRestrictionJson): \vcms\module\LibAccessRestriction
     {
         $offices = isset($accessRestrictionJson['aemter']) ? $accessRestrictionJson['aemter'] : '';
         $groups = isset($accessRestrictionJson['gruppen']) ? $accessRestrictionJson['gruppen'] : '';
@@ -175,7 +175,7 @@ class LibModuleParser
         return $menuElement;
     }
 
-    public static function parseMenuEntry($menuElementJson)
+    public static function parseMenuEntry($menuElementJson): \vcms\menu\LibMenuEntry
     {
         $pid = isset($menuElementJson['pid']) ? $menuElementJson['pid'] : '';
         $name = isset($menuElementJson['name']) ? $menuElementJson['name'] : '';
@@ -185,7 +185,7 @@ class LibModuleParser
         return $menuEntry;
     }
 
-    public static function parseMenuEntryLogin($menuElementJson)
+    public static function parseMenuEntryLogin($menuElementJson): \vcms\menu\LibMenuEntryLogin
     {
         $pid = isset($menuElementJson['pid']) ? $menuElementJson['pid'] : '';
         $name = isset($menuElementJson['name']) ? $menuElementJson['name'] : '';
@@ -196,7 +196,7 @@ class LibModuleParser
         return $menuEntry;
     }
 
-    public static function parseMenuEntryExternalLink($menuElementJson)
+    public static function parseMenuEntryExternalLink($menuElementJson): \vcms\menu\LibMenuEntryExternalLink
     {
         $pid = isset($menuElementJson['pid']) ? $menuElementJson['pid'] : '';
         $name = isset($menuElementJson['name']) ? $menuElementJson['name'] : '';
@@ -206,7 +206,7 @@ class LibModuleParser
         return $menuEntry;
     }
 
-    public static function parseMenuFolder($menuFolderJson)
+    public static function parseMenuFolder($menuFolderJson): \vcms\menu\LibMenuFolder
     {
         $pid = isset($menuFolderJson['pid']) ? $menuFolderJson['pid'] : '';
         $name = isset($menuFolderJson['name']) ? $menuFolderJson['name'] : '';

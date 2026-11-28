@@ -43,7 +43,7 @@ class LibForm
         9 => 'sm:col-start-9', 10 => 'sm:col-start-10', 11 => 'sm:col-start-11', 12 => 'sm:col-start-12',
     ];
 
-    public static function getLabelColumnClasses()
+    public static function getLabelColumnClasses(): string
     {
         return 'col-span-12 ' .self::COLUMN_SPAN_CLASSES[self::COL_LABEL];
     }
@@ -52,7 +52,7 @@ class LibForm
     * With $offset the input column starts behind the label column, as for a submit button
     * without label.
     */
-    public static function getInputColumnClasses($offset = false)
+    public static function getInputColumnClasses($offset = false): string
     {
         $classes = 'col-span-12 ' .self::COLUMN_SPAN_CLASSES[self::COL_INPUT];
 
@@ -63,35 +63,35 @@ class LibForm
         return $classes;
     }
 
-    public static function printDisabledString($disabled)
+    public static function printDisabledString($disabled): void
     {
         if ($disabled) {
             echo ' disabled';
         }
     }
 
-    public static function printRequiredString($required)
+    public static function printRequiredString($required): void
     {
         if ($required) {
             echo ' required';
         }
     }
 
-    public static function printClassesString($classes)
+    public static function printClassesString($classes): void
     {
         if (!empty($classes)) {
             echo ' ' .implode(' ', $classes);
         }
     }
 
-    public static function printAcceptString($accepts)
+    public static function printAcceptString($accepts): void
     {
         if (!empty($accepts)) {
             echo ' accept="' .implode(', ', $accepts). '"';
         }
     }
 
-    public static function printTextInput($name, $label, $value, $type = 'text', $disabled = false, $required = false, $classes = [])
+    public static function printTextInput($name, $label, $value, $type = 'text', $disabled = false, $required = false, $classes = []): void
     {
         $value = LibString::protectXSS((string) $value);
 
@@ -112,7 +112,7 @@ class LibForm
         echo '</div>';
     }
 
-    public static function printMinMaxString($min, $max)
+    public static function printMinMaxString($min, $max): void
     {
         if ($min != '') {
             echo ' min="' .$min. '"';
@@ -128,7 +128,7 @@ class LibForm
     * complete date (e.g. legacy data like 1985-00-00) are shown in a text field, so
     * that they remain visible and are not silently lost.
     */
-    public static function printDateInput($name, $label, $value, $disabled = false, $required = false, $classes = [], $min = '', $max = '')
+    public static function printDateInput($name, $label, $value, $disabled = false, $required = false, $classes = [], $min = '', $max = ''): void
     {
         $type = 'date';
         $htmlValue = LibTime::formatHtmlDateString($value);
@@ -147,7 +147,7 @@ class LibForm
     * HTML5 field for date and time. The value is normalized to YYYY-MM-DDTHH:MM,
     * fallback as in printDateInput.
     */
-    public static function printDateTimeInput($name, $label, $value, $disabled = false, $required = false, $classes = [], $min = '', $max = '')
+    public static function printDateTimeInput($name, $label, $value, $disabled = false, $required = false, $classes = [], $min = '', $max = ''): void
     {
         $type = 'datetime-local';
         $htmlValue = LibTime::formatHtmlDateTimeString($value);
@@ -162,7 +162,7 @@ class LibForm
         self::printDateTimeInputInternal($name, $label, $htmlValue, $type, $disabled, $required, $classes, $min, $max);
     }
 
-    public static function printDateTimeInputInternal($name, $label, $value, $type, $disabled, $required, $classes, $min, $max)
+    public static function printDateTimeInputInternal($name, $label, $value, $type, $disabled, $required, $classes, $min, $max): void
     {
         $value = LibString::protectXSS((string) $value);
 
@@ -184,7 +184,7 @@ class LibForm
         echo '</div>';
     }
 
-    public static function printTextarea($name, $label, $value, $disabled = false, $required = false, $classes = [])
+    public static function printTextarea($name, $label, $value, $disabled = false, $required = false, $classes = []): void
     {
         $value = LibString::protectXSS((string) $value);
 
@@ -205,7 +205,7 @@ class LibForm
         echo '</div>';
     }
 
-    public static function printFileInput($name, $label, $disabled = false, $required = false, $classes = [], $accepts = [])
+    public static function printFileInput($name, $label, $disabled = false, $required = false, $classes = [], $accepts = []): void
     {
         echo '<div class="grid grid-cols-12 gap-x-6">';
         echo '<label for="' .$name. '" class="' .self::getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
@@ -227,7 +227,7 @@ class LibForm
         echo '</div>';
     }
 
-    public static function printFileUpload($name, $label, $disabled = false, $required = false, $classes = [], $accepts = [])
+    public static function printFileUpload($name, $label, $disabled = false, $required = false, $classes = [], $accepts = []): void
     {
         /*
         * No grid row here: the button is the only element, and the eleven gaps of a twelve-column
@@ -250,7 +250,7 @@ class LibForm
         echo '</div>';
     }
 
-    public static function printStaticText($label, $value, $disabled = false, $required = false, $classes = [])
+    public static function printStaticText($label, $value, $disabled = false, $required = false, $classes = []): void
     {
         echo '<div class="grid grid-cols-12 gap-x-6">';
         echo '<label class="' .self::getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
@@ -266,7 +266,7 @@ class LibForm
         echo '</div>';
     }
 
-    public static function printSubmitButton($label, $classes = [])
+    public static function printSubmitButton($label, $classes = []): void
     {
         echo '<div class="grid grid-cols-12 gap-x-6">';
         echo '<div class="' .self::getInputColumnClasses(true). '">';
@@ -279,7 +279,7 @@ class LibForm
         echo '</div>';
     }
 
-    public static function printSubmitButtonInline($label, $classes = [])
+    public static function printSubmitButtonInline($label, $classes = []): void
     {
         echo '<button type="submit" class="ui-btn ui-btn-outline-secondary';
 
@@ -288,7 +288,7 @@ class LibForm
         echo '">' .$label. '</button>';
     }
 
-    public static function printMembersDropDownBox($name, $label, $activeElementId = '', $allowNull = true, $disabled = false)
+    public static function printMembersDropDownBox($name, $label, $activeElementId = '', $allowNull = true, $disabled = false): void
     {
         echo '<div class="grid grid-cols-12 gap-x-6">';
         echo '<label for="' .$name. '" class="' .self::getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
@@ -319,7 +319,7 @@ class LibForm
         echo '</div>';
     }
 
-    public static function printAssociationsDropDownBox($name, $label, $activeElementId = '', $allowNull = true, $disabled = false)
+    public static function printAssociationsDropDownBox($name, $label, $activeElementId = '', $allowNull = true, $disabled = false): void
     {
         echo '<div class="grid grid-cols-12 gap-x-6">';
         echo '<label for="' .$name. '" class="' .self::getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
@@ -350,7 +350,7 @@ class LibForm
         echo '</div>';
     }
 
-    public static function printSemesterDropDownBox($name, $label, $selectedSemester = '', $allowNull = true, $disabled = false)
+    public static function printSemesterDropDownBox($name, $label, $selectedSemester = '', $allowNull = true, $disabled = false): void
     {
         echo '<div class="grid grid-cols-12 gap-x-6">';
         echo '<label for="' .$name. '" class="' .self::getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
@@ -381,7 +381,7 @@ class LibForm
         echo '</div>';
     }
 
-    public static function printStatusDropDownBox($name, $label, $selectedStatus = '', $allowNull = true, $disabled = false)
+    public static function printStatusDropDownBox($name, $label, $selectedStatus = '', $allowNull = true, $disabled = false): void
     {
         echo '<div class="grid grid-cols-12 gap-x-6">';
         echo '<label for="' .$name. '" class="' .self::getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
@@ -412,7 +412,7 @@ class LibForm
         echo '</div>';
     }
 
-    public static function printGroupDropDownBox($name, $label, $selectedGroup = '', $allowNull = true, $disabled = false)
+    public static function printGroupDropDownBox($name, $label, $selectedGroup = '', $allowNull = true, $disabled = false): void
     {
         echo '<div class="grid grid-cols-12 gap-x-6">';
         echo '<label for="' .$name. '" class="' .self::getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
@@ -443,7 +443,7 @@ class LibForm
         echo '</div>';
     }
 
-    public static function printRegionDropDownBox($name, $label, $selectedRegion = '', $allowNull = true, $disabled = false)
+    public static function printRegionDropDownBox($name, $label, $selectedRegion = '', $allowNull = true, $disabled = false): void
     {
         echo '<div class="grid grid-cols-12 gap-x-6">';
         echo '<label for="' .$name. '" class="' .self::getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
@@ -481,7 +481,7 @@ class LibForm
         echo '</div>';
     }
 
-    public static function printEventDropDownBox($name, $label, $selectedEvent = '', $allowNull = true, $disabled = false)
+    public static function printEventDropDownBox($name, $label, $selectedEvent = '', $allowNull = true, $disabled = false): void
     {
         echo '<div class="grid grid-cols-12 gap-x-6">';
         echo '<label for="' .$name. '" class="' .self::getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
@@ -512,7 +512,7 @@ class LibForm
         echo '</div>';
     }
 
-    public static function printBoolSelectBox($name, $label, $selectedValue = 0)
+    public static function printBoolSelectBox($name, $label, $selectedValue = 0): void
     {
         echo '<div class="grid grid-cols-12 gap-x-6">';
         echo '<label for="' .$name. '" class="' .self::getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';

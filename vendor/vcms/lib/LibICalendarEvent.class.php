@@ -36,7 +36,7 @@ class LibICalendarEvent
 
     public $allDay = false;
 
-    public function setStartAndEndDateTime($startDateTime, $endDateTime)
+    public function setStartAndEndDateTime($startDateTime, $endDateTime): void
     {
         $startDateTime = (string) $startDateTime;
         $endDateTime = (string) $endDateTime;
@@ -110,7 +110,7 @@ class LibICalendarEvent
         }
     }
 
-    public function getEvent()
+    public function getEvent(): string
     {
         $br = chr(13).chr(10); //define line break, RFC 5545 chapter 3.1
 
@@ -172,7 +172,7 @@ class LibICalendarEvent
         return $retstr;
     }
 
-    public function format($string)
+    public function format($string): string
     {
         // No html_entity_decode: since the switch to escaping on output, the values are
         // stored unencoded in the database. Entities would be literal user text.

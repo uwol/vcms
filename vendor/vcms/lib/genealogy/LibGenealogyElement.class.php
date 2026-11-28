@@ -72,7 +72,10 @@ class LibGenealogyElement
         return $element->id;
     }
 
-    public function searchLeibSoehne()
+    /**
+     * @return mixed[]
+     */
+    public function searchLeibSoehne(): array
     {
         $stmt = LibDb::prepare('SELECT id FROM base_person WHERE leibmitglied=:leibmitglied');
         $stmt->bindValue(':leibmitglied', $this->id, PDO::PARAM_INT);
@@ -87,7 +90,7 @@ class LibGenealogyElement
         return $leibsoehne;
     }
 
-    public function getString($depth)
+    public function getString($depth): string
     {
         $retstr = '';
 

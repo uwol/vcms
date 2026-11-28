@@ -52,7 +52,7 @@ class File extends FolderElement
         return pathinfo($this->name, PATHINFO_FILENAME);
     }
 
-    public function delete()
+    public function delete(): void
     {
         unlink($this->getFileSystemPath());
 

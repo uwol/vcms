@@ -29,12 +29,12 @@ class LibFilesystem
         return self::$baseDir ??= realpath(__DIR__ . '/../../..');
     }
 
-    public static function getAbsolutePath($relativePath)
+    public static function getAbsolutePath($relativePath): string
     {
         return self::getBaseDir(). '/' .$relativePath;
     }
 
-    public static function deleteDirectory($relativePath)
+    public static function deleteDirectory($relativePath): void
     {
         $absolutePath = self::getAbsolutePath($relativePath);
 
@@ -58,7 +58,7 @@ class LibFilesystem
         }
     }
 
-    public static function copyDirectory($relativeSourcePath, $relativeDestPath)
+    public static function copyDirectory($relativeSourcePath, $relativeDestPath): void
     {
         $absoluteSourcePath = self::getAbsolutePath($relativeSourcePath);
         $absoluteDestPath = self::getAbsolutePath($relativeDestPath);
@@ -84,7 +84,7 @@ class LibFilesystem
         }
     }
 
-    public static function mergeDirectory($relativeSourcePath, $relativeDestPath)
+    public static function mergeDirectory($relativeSourcePath, $relativeDestPath): void
     {
         $absoluteSourcePath = self::getAbsolutePath($relativeSourcePath);
         $absoluteDestPath = self::getAbsolutePath($relativeDestPath);

@@ -47,12 +47,12 @@ if (!LibGenericStorage::attributeExistsInCurrentModule('show_facebook_plugin')) 
 }
 
 
-function printEventTitle($row)
+function printEventTitle($row): void
 {
     echo LibString::protectXSS($row['titel']);
 }
 
-function printEventDateTime($row)
+function printEventDateTime($row): void
 {
     echo '<time datetime="' .LibTime::formatUtcString($row['datum']). '">';
     echo LibTime::formatDateTimeString($row['datum']);

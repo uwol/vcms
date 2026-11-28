@@ -161,7 +161,7 @@ echo '</form>';
 echo '</div>';
 echo '</div>';
 
-function updateAddressAsOf($table, $field, $id)
+function updateAddressAsOf($table, $field, $id): void
 {
     $stmt = LibDb::prepare('UPDATE ' .$table. ' SET ' .$field. '=NOW() WHERE id=:id');
     $stmt->bindValue(':id', $id, PDO::PARAM_INT);

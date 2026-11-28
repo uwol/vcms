@@ -30,7 +30,10 @@ if (!defined('VCMS')) {
 
 
 if (!function_exists('getColumns')) {
-    function getColumns($table)
+    /**
+     * @return mixed[]
+     */
+    function getColumns($table): array
     {
         $stmt = LibDb::prepare('SHOW COLUMNS FROM ' .$table);
         $stmt->execute();
@@ -44,7 +47,10 @@ if (!function_exists('getColumns')) {
         return $result;
     }
 
-    function getIndexes($table)
+    /**
+     * @return mixed[]
+     */
+    function getIndexes($table): array
     {
         $stmt = LibDb::prepare('SHOW INDEX FROM ' .$table);
         $stmt->execute();
@@ -58,7 +64,7 @@ if (!function_exists('getColumns')) {
         return $result;
     }
 
-    function renameStorageKey($moduleId, $oldArrayName, $newArrayName)
+    function renameStorageKey($moduleId, $oldArrayName, $newArrayName): void
     {
         $stmt = LibDb::prepare('UPDATE sys_genericstorage SET array_name=:new_array_name WHERE moduleid=:moduleid AND array_name=:old_array_name');
         $stmt->bindValue(':new_array_name', $newArrayName);
@@ -74,7 +80,7 @@ if (!function_exists('vcmsMakeDateColumnNullable')) {
     * Makes a date or datetime column nullable without a default and converts
     * existing zero dates to NULL. Can be run any number of times.
     */
-    function vcmsMakeDateColumnNullable($table, $column, $type)
+    function vcmsMakeDateColumnNullable($table, $column, $type): void
     {
         $definition = vcmsGetColumnDefinition($table, $column);
 
@@ -310,13 +316,14 @@ renameStorageKey('mod_intranet_rundbrief', 'preselectInteressierteAHAH', 'presel
 
 if (!function_exists('vcmsMigrateLegacyLibraryGlobals')) {
     /**
-    * Engine 15.12 replaced the $lib* globals by static classes. Rewrites code in the modules and
-    * in custom/ that still uses the globals, above all the pages in the custom/ directory of a
-    * module, which survive module updates, and modules that are not part of the repository.
-    * Every changed file is backed up first and only written if the result parses. Can be run
-    * any number of times.
-    */
-    function vcmsMigrateLegacyLibraryGlobals()
+     * Engine 15.12 replaced the $lib* globals by static classes. Rewrites code in the modules and
+     * in custom/ that still uses the globals, above all the pages in the custom/ directory of a
+     * module, which survive module updates, and modules that are not part of the repository.
+     * Every changed file is backed up first and only written if the result parses. Can be run
+     * any number of times.
+     * @return non-falsy-string[]
+     */
+    function vcmsMigrateLegacyLibraryGlobals(): array
     {
         $backupRelativePath = 'custom/backup-engine-15.12';
         $migratedFiles = [];
@@ -391,7 +398,7 @@ if (!function_exists('vcmsMigrateLegacyLibraryGlobals')) {
     * Mechanical rewrite of the $lib* globals; code that the rules do not cover keeps referring to
     * the globals and fails at runtime with an undefined variable
     */
-    function vcmsRewriteLegacyLibraryGlobals($code)
+    function vcmsRewriteLegacyLibraryGlobals($code): string|array|null
     {
         $classes = ['Association' => 'LibAssociation', 'Auth' => 'LibAuth', 'Cronjobs' => 'LibCronjobs',
             'Db' => 'LibDb', 'Event' => 'LibEvent', 'Filesystem' => 'LibFilesystem', 'Form' => 'LibForm',
@@ -411,8 +418,8 @@ if (!function_exists('vcmsMigrateLegacyLibraryGlobals')) {
         $code = preg_replace('/!is_object\(\$libGlobal\)/', "!defined('VCMS')", $code);
 
         // Global statements and explicit connects
-        $code = preg_replace_callback('/^([ \t]*)global\s+([^;]*);[ \t]*\r?\n/m', function ($match) use ($libraryVariable) {
-            $variables = array_filter(array_map('trim', explode(',', $match[2])), function ($variable) use ($libraryVariable) {
+        $code = preg_replace_callback('/^([ \t]*)global\s+([^;]*);[ \t]*\r?\n/m', function ($match) use ($libraryVariable): string {
+            $variables = array_filter(array_map('trim', explode(',', $match[2])), function ($variable) use ($libraryVariable): bool {
                 return !preg_match('/^' .$libraryVariable. '$/', $variable);
             });
 
@@ -425,10 +432,10 @@ if (!function_exists('vcmsMigrateLegacyLibraryGlobals')) {
         $code = preg_replace('/\$libGlobal->notificationTexts\[\]\s*=\s*(.*);/', '\\vcms\\LibMessages::addNotification($1);', $code);
         $code = preg_replace('/count\(\$libGlobal->errorTexts\)\s*>\s*0/', '\\vcms\\LibMessages::hasErrors()', $code);
         $code = str_replace('$libGlobal->errorTexts', '\\vcms\\LibMessages::getErrors()', $code);
-        $code = preg_replace_callback('/\$libGlobal->(semester|pid|page|module|iid|libInclude)\s*=\s*(.*);/', function ($match) use ($requestProperties) {
+        $code = preg_replace_callback('/\$libGlobal->(semester|pid|page|module|iid|libInclude)\s*=\s*(.*);/', function ($match) use ($requestProperties): string {
             return '\\vcms\\LibRequest::set' .$requestProperties[$match[1]]. '(' .$match[2]. ');';
         }, $code);
-        $code = preg_replace_callback('/\$libGlobal->(semester|pid|page|module|iid|libInclude)' .$boundary. '(?!\s*\()/', function ($match) use ($requestProperties) {
+        $code = preg_replace_callback('/\$libGlobal->(semester|pid|page|module|iid|libInclude)' .$boundary. '(?!\s*\()/', function ($match) use ($requestProperties): string {
             return '\\vcms\\LibRequest::get' .$requestProperties[$match[1]]. '()';
         }, $code);
         $code = str_replace(
@@ -445,14 +452,14 @@ if (!function_exists('vcmsMigrateLegacyLibraryGlobals')) {
 
         // Configuration and the remaining method calls
         $code = preg_replace('/\$libConfig' .$boundary. '/', '\\vcms\\LibSystemConfig::get()', $code);
-        $code = preg_replace_callback('/\$lib(' .implode('|', array_keys($classes)). ')' .$boundary. '\s*->\s*([A-Za-z_][A-Za-z0-9_]*)\s*\(/', function ($match) use ($classes) {
+        $code = preg_replace_callback('/\$lib(' .implode('|', array_keys($classes)). ')' .$boundary. '\s*->\s*([A-Za-z_][A-Za-z0-9_]*)\s*\(/', function ($match) use ($classes): string {
             return '\\vcms\\' .$classes[$match[1]]. '::' .$match[2]. '(';
         }, $code);
 
         return $code;
     }
 
-    function vcmsIsParsablePhp($code)
+    function vcmsIsParsablePhp($code): bool
     {
         try {
             // Throws a ParseError for code that does not parse

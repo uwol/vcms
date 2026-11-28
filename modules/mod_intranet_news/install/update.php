@@ -37,7 +37,7 @@ if (!function_exists('vcmsMakeDateColumnNullable')) {
     * Makes a date or datetime column nullable without a default and converts
     * existing zero dates to NULL. Can be run any number of times.
     */
-    function vcmsMakeDateColumnNullable($table, $column, $type)
+    function vcmsMakeDateColumnNullable($table, $column, $type): void
     {
         $definition = vcmsGetColumnDefinition($table, $column);
 

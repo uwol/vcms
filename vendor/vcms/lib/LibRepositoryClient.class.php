@@ -31,7 +31,7 @@ class LibRepositoryClient
     private const UPDATE_RUN_TIMEOUT = 600;
     private const UPDATE_RUN_MAX_ATTEMPTS = 3;
 
-    public static function getRepoHostname()
+    public static function getRepoHostname(): string
     {
         return 'api.' . LibGlobal::VCMS_HOSTNAME;
     }
@@ -69,7 +69,10 @@ class LibRepositoryClient
         return $modules;
     }
 
-    public static function getModuleStates()
+    /**
+     * @return bool[]
+     */
+    public static function getModuleStates(): array
     {
         $moduleVersions = self::getModuleVersions();
         $result = [];
@@ -86,7 +89,7 @@ class LibRepositoryClient
         return $result;
     }
 
-    public static function installModule($module)
+    public static function installModule($module): void
     {
         if (!self::isValidModuleName($module)) {
             LibMessages::addError('Ungültiger Modulname.');
@@ -181,7 +184,7 @@ class LibRepositoryClient
         }
     }
 
-    public static function uninstallModule($module)
+    public static function uninstallModule($module): void
     {
         if (!self::isValidModuleName($module)) {
             LibMessages::addError('Ungültiger Modulname.');
@@ -205,12 +208,12 @@ class LibRepositoryClient
     }
 
     // Module names become directory and file names, so they must not contain path separators or dots
-    private static function isValidModuleName($module)
+    private static function isValidModuleName($module): bool
     {
         return is_string($module) && preg_match('/^[a-z0-9_]+$/', $module) === 1;
     }
 
-    public static function updateEngine()
+    public static function updateEngine(): void
     {
         $tarRelativeFilePath = self::TEMP_RELATIVE_DIRECTORY_PATH. '/engine.tar';
         $tarAbsoluteFilePath = LibFilesystem::getAbsolutePath($tarRelativeFilePath);
@@ -252,7 +255,7 @@ class LibRepositoryClient
     * hand. The scripts run on the first request of the new engine, because the request that
     * copied the new engine still has the classes of the old engine loaded. They are idempotent.
     */
-    public static function runUpdatesAfterEngineChange()
+    public static function runUpdatesAfterEngineChange(): void
     {
         $state = LibGenericStorage::loadValue('base_core', 'engine_version');
 
@@ -265,7 +268,7 @@ class LibRepositoryClient
         @set_time_limit(0);
 
         // The messages of the scripts must not appear on the page of an arbitrary visitor
-        $messages = LibMessages::capture(function () {
+        $messages = LibMessages::capture(function (): void {
             self::runUpdateScript(self::ENGINE_UPDATE_SCRIPT);
 
             foreach (LibModuleHandler::getModules() as $moduleObject) {
@@ -315,7 +318,7 @@ class LibRepositoryClient
     /*
     * Compare and swap on the state; true only for the request whose statement changed it
     */
-    private static function swapUpdateState($expectedState, $newState)
+    private static function swapUpdateState($expectedState, $newState): bool
     {
         if ($expectedState === null) {
             // The primary key lets only one of several simultaneous inserts succeed
@@ -334,7 +337,7 @@ class LibRepositoryClient
         return $stmt->execute() && $stmt->rowCount() == 1;
     }
 
-    private static function runUpdateScript($scriptRelativePath)
+    private static function runUpdateScript($scriptRelativePath): void
     {
         $scriptAbsolutePath = LibFilesystem::getAbsolutePath($scriptRelativePath);
 
@@ -343,12 +346,12 @@ class LibRepositoryClient
         }
     }
 
-    public static function refreshModuleHandler()
+    public static function refreshModuleHandler(): void
     {
         LibModuleHandler::initModules();
     }
 
-    public static function resetTempDirectory()
+    public static function resetTempDirectory(): void
     {
         LibFilesystem::deleteDirectory(self::TEMP_RELATIVE_DIRECTORY_PATH);
         @mkdir(self::getTempAbsoluteDirectoryPath());

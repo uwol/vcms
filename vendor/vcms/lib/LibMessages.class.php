@@ -88,7 +88,7 @@ final class LibMessages
     * Error box around markup that the caller has already escaped; for plain texts use
     * addError() and getErrorBoxText(), which escape every entry.
     */
-    public static function getErrorBoxHtml($html)
+    public static function getErrorBoxHtml($html): string
     {
         return '<div class="ui-alert ui-alert-danger" role="alert">' . $html . '</div>';
     }

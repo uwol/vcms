@@ -32,7 +32,7 @@ class LibDay
         $this->type = $this->getDayOfWeek();
     }
 
-    public function getDayOfWeek()
+    public function getDayOfWeek(): int
     {
         $year = $this->month->getYear();
         $a = intval((14 - $this->month->getNumber()) / 12);
@@ -42,7 +42,7 @@ class LibDay
         return ($this->number + $y + intval($y / 4) - intval($y / 100) + intval($y / 400) + intval((31 * $m) / 12)) % 7;
     }
 
-    public function getDayOfWeekByTimestamp()
+    public function getDayOfWeekByTimestamp(): string
     {
         $year = $this->month->getYear();
         return @date('w', @mktime(0, 0, 0, $this->month->getNumber(), $this->number, $year->getNumber()));
@@ -72,13 +72,13 @@ class LibDay
         return $eventSet->getEventsOfDate($this->getDate());
     }
 
-    public function hasEvents($eventSet)
+    public function hasEvents($eventSet): bool
     {
         $events = $this->getEvents($eventSet);
         return is_array($events) && sizeof($events) > 0;
     }
 
-    public function isToday()
+    public function isToday(): bool
     {
         $year = $this->month->getYear();
 
@@ -93,7 +93,7 @@ class LibDay
         return false;
     }
 
-    public function toString($eventSet)
+    public function toString($eventSet): string
     {
         //print events of day
         $hasEvents = $this->hasEvents($eventSet);

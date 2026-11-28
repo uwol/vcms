@@ -60,7 +60,7 @@ class LibYear
         return $this->number;
     }
 
-    public function toString($eventSet)
+    public function toString($eventSet): string
     {
         $monthNames = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 

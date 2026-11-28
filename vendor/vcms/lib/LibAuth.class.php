@@ -35,12 +35,12 @@ class LibAuth
     private static $offices = [];
     private static $possibleGroups = [];
 
-    private static $isLoggedIn = false;
+    private static bool $isLoggedIn = false;
 
     /*
     * Tries to login with email and password
     */
-    public static function login($email, $password)
+    public static function login($email, $password): bool
     {
         $email = trim(strtolower((string) $email));
         $password = trim((string) $password);
@@ -168,7 +168,7 @@ class LibAuth
         return self::loadPerson($personId);
     }
 
-    private static function reset()
+    private static function reset(): void
     {
         self::$id = '';
         self::$salutation = '';
@@ -186,9 +186,12 @@ class LibAuth
     }
 
     /*
-    * Groups whose members may log in; deceased and former members are excluded
-    */
-    private static function loadPossibleGroups()
+     * Groups whose members may log in; deceased and former members are excluded
+     */
+    /**
+     * @return mixed[]
+     */
+    private static function loadPossibleGroups(): array
     {
         $possibleGroups = [];
 
@@ -207,7 +210,7 @@ class LibAuth
     /*
     * Loads name, group and offices of a person; requires the possible groups to be loaded
     */
-    private static function loadPerson($personId)
+    private static function loadPerson($personId): bool
     {
         $stmt = LibDb::prepare('SELECT id, anrede, titel, praefix, vorname, suffix, gruppe, name FROM base_person WHERE id=:id');
         $stmt->bindValue(':id', $personId, PDO::PARAM_INT);
@@ -232,7 +235,7 @@ class LibAuth
         return true;
     }
 
-    private static function loadOffices($personId)
+    private static function loadOffices($personId): array
     {
         $offices = [];
 
@@ -291,7 +294,7 @@ class LibAuth
         return $phpassHasher->HashPassword($password);
     }
 
-    public static function savePassword($personId, $newPassword, $quiet = false, $checkIsValidPassword = true)
+    public static function savePassword($personId, $newPassword, $quiet = false, $checkIsValidPassword = true): bool
     {
         //1. validation of person id
         if (!is_numeric($personId)) {
@@ -369,13 +372,13 @@ class LibAuth
         return self::checkPassword($password, $row['password_hash']);
     }
 
-    public static function isValidPassword($password)
+    public static function isValidPassword($password): int|false
     {
         // Min 1 digit, min 1 lowercase letter, min 1 uppercase letter, no space, min 10 characters
         return preg_match("/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?!.*\s).{10,}$/", trim((string) $password));
     }
 
-    public static function getPasswordRequirements()
+    public static function getPasswordRequirements(): string
     {
         return 'Das Passwort muss aus mindestens 10 Zeichen bestehen, mit mindestens einer Ziffer, mindestens einem Kleinbuchstaben und mindestens einem Großbuchstaben. Leerzeichen sind nicht erlaubt.';
     }
@@ -427,7 +430,7 @@ class LibAuth
         return self::$offices;
     }
 
-    public static function isLoggedin()
+    public static function isLoggedin(): bool
     {
         if (self::$isLoggedIn && is_numeric(self::$id) &&
                 self::$id > 0 && self::$group != '' &&

@@ -50,62 +50,62 @@ class LibCalendarEvent
         $this->startDateTime = $startDateTime;
     }
 
-    public function setEndDateTime($endDateTime)
+    public function setEndDateTime($endDateTime): void
     {
         $this->endDateTime = $endDateTime;
     }
 
-    public function isAllDay($allDay)
+    public function isAllDay($allDay): void
     {
         $this->allDay = $allDay;
     }
 
-    public function setId($id)
+    public function setId($id): void
     {
         $this->id = $id;
     }
 
-    public function setSummary($summary)
+    public function setSummary($summary): void
     {
         $this->summary = $summary;
     }
 
-    public function setDescription($description)
+    public function setDescription($description): void
     {
         $this->description = $description;
     }
 
-    public function setCategory($category)
+    public function setCategory($category): void
     {
         $this->category = $category;
     }
 
-    public function setStatus($status)
+    public function setStatus($status): void
     {
         $this->status = $status;
     }
 
-    public function setLocation($location)
+    public function setLocation($location): void
     {
         $this->location = $location;
     }
 
-    public function setLinkUrl($linkUrl)
+    public function setLinkUrl($linkUrl): void
     {
         $this->linkUrl = $linkUrl;
     }
 
-    public function setImageUrl($imageUrl)
+    public function setImageUrl($imageUrl): void
     {
         $this->imageUrl = $imageUrl;
     }
 
-    public function isAttended($attended)
+    public function isAttended($attended): void
     {
         $this->attended = $attended;
     }
 
-    public function setAttendedIcon($attendedIcon)
+    public function setAttendedIcon($attendedIcon): void
     {
         $this->attendedIcon = $attendedIcon;
     }
@@ -130,12 +130,12 @@ class LibCalendarEvent
         return $this->getDateOfDateTime($this->endDateTime);
     }
 
-    public function getDateOfDateTime($dateTime)
+    public function getDateOfDateTime($dateTime): string
     {
         return substr((string) $dateTime, 0, 10);
     }
 
-    public function toString($forDate = '')
+    public function toString($forDate = ''): string
     {
         //optionally, $forDate contains the date this event should be printed for
         //this is relevant for multi-day events, that should not contain time information for

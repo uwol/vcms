@@ -23,7 +23,7 @@ class LibCalendarEventSet
 {
     public $events = [];
 
-    public function addEvent($event)
+    public function addEvent($event): void
     {
         if ($event->getStartDate() != '' && $event->getStartDate() != '0000-00-00') {
             if ($event->getEndDate() == '0000-00-00' || $event->getEndDate() == '' || $event->getEndDate() < $event->getStartDate()) {
@@ -45,7 +45,10 @@ class LibCalendarEventSet
         }
     }
 
-    public function getDatesIncludingBetweenDates($startDate, $endDate)
+    /**
+     * @return mixed[]
+     */
+    public function getDatesIncludingBetweenDates($startDate, $endDate): array
     {
         $startDate = (string) $startDate;
         $endDate = (string) $endDate;

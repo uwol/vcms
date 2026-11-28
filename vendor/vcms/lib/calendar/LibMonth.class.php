@@ -65,12 +65,12 @@ class LibMonth
         return $this->number;
     }
 
-    public function getNumberOfDays()
+    public function getNumberOfDays(): int
     {
         return 31 - ((($this->number - (($this->number < 8) ? 1 : 0)) % 2) + (($this->number == 2) ? ((!($this->year->getNumber() % ((!($this->year->getNumber() % 100)) ? 400 : 4))) ? 1 : 2) : 0));
     }
 
-    public function hasEvents($eventSet)
+    public function hasEvents($eventSet): bool
     {
         foreach ($this->days as $day) {
             if ($day->hasEvents($eventSet)) {
@@ -81,7 +81,7 @@ class LibMonth
         return false;
     }
 
-    public function toString($eventSet, $weekShift = 1)
+    public function toString($eventSet, $weekShift = 1): string
     {
         $dayNames = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
 

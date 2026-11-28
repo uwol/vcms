@@ -40,12 +40,12 @@ class LibSecurityManager
             'wirtschaftskassenwart', 'wichswart',
             'vop', 'vvop', 'vopxx', 'vopxxx', 'vopxxxx'];
 
-    public static function getPossibleOffices()
+    public static function getPossibleOffices(): array
     {
         return self::POSSIBLE_OFFICES;
     }
 
-    public static function hasAccess($libElement)
+    public static function hasAccess($libElement): bool
     {
         //public page?
         if (!$libElement->hasAccessRestriction()) {
@@ -67,7 +67,7 @@ class LibSecurityManager
         }
     }
 
-    public static function generateAggregatedAccessRestriction($accessRestrictions)
+    public static function generateAggregatedAccessRestriction($accessRestrictions): \vcms\module\LibAccessRestriction
     {
         $includedGroups = [];
         $modifyGroups = true;

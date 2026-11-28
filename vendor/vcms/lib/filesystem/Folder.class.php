@@ -21,8 +21,8 @@ namespace vcms\filesystem;
 
 class Folder extends FolderElement
 {
-    public $isOfficeRootFolder = false;
-    public $isOpen = false;
+    public bool $isOfficeRootFolder = false;
+    public bool $isOpen = false;
     public $nestedFolderElements = [];
 
     public function __construct($nestingFolder, $name, $fileSystemFileName)
@@ -50,12 +50,12 @@ class Folder extends FolderElement
         $this->scanFileSystem();
     }
 
-    public function friend_addFolderElement($folderElement)
+    public function friend_addFolderElement($folderElement): void
     {
         $this->nestedFolderElements[$folderElement->getHash()] = $folderElement;
     }
 
-    public function friend_removeFolderElement($folderElement)
+    public function friend_removeFolderElement($folderElement): void
     {
         foreach ($this->nestedFolderElements as $key => $value) {
             if ($value == $folderElement) {
@@ -82,7 +82,10 @@ class Folder extends FolderElement
         return $array;
     }
 
-    public function getNestedFolders()
+    /**
+     * @return mixed[]
+     */
+    public function getNestedFolders(): array
     {
         $array = [];
 
@@ -108,7 +111,7 @@ class Folder extends FolderElement
         return $array;
     }
 
-    public function getSize()
+    public function getSize(): int|float
     {
         $size = 0;
 
@@ -119,7 +122,10 @@ class Folder extends FolderElement
         return $size;
     }
 
-    public function getHashMap()
+    /**
+     * @return mixed[]
+     */
+    public function getHashMap(): array
     {
         $array = [];
 
@@ -130,7 +136,7 @@ class Folder extends FolderElement
         return $array;
     }
 
-    public function addFolder($folderName)
+    public function addFolder($folderName): void
     {
         $folderName = trim(preg_replace("/[^a-zA-Z0-9äöüÄÖÜß]/", ' ', (string) $folderName));
 
@@ -140,7 +146,7 @@ class Folder extends FolderElement
         }
     }
 
-    public function addFile($tmpFileSystemName, $name, $groupArray)
+    public function addFile($tmpFileSystemName, $name, $groupArray): bool
     {
         $name = trim(preg_replace("/[^a-zA-Z0-9\s\.äöüÄÖÜß]/", ' ', (string) $name));
         $name = preg_replace("/[\s]+/", ' ', $name);
@@ -182,7 +188,7 @@ class Folder extends FolderElement
         return false;
     }
 
-    public function delete()
+    public function delete(): void
     {
         if ($this->isDeleteable() && @rmdir($this->getFileSystemPath())) {
             $this->nestingFolder->friend_removeFolderElement($this);
@@ -190,7 +196,7 @@ class Folder extends FolderElement
         }
     }
 
-    public function hasNestedFolderElements()
+    public function hasNestedFolderElements(): bool
     {
         return count($this->nestedFolderElements) > 0;
     }
@@ -200,7 +206,7 @@ class Folder extends FolderElement
         return $this->isOfficeRootFolder;
     }
 
-    public function isDeleteable()
+    public function isDeleteable(): bool
     {
         if ($this->isOfficeRootFolder) {
             return false;
@@ -217,7 +223,7 @@ class Folder extends FolderElement
     * initial helper
     */
 
-    public function scanFileSystem()
+    public function scanFileSystem(): void
     {
         $files = @scandir($this->getFileSystemPath());
 

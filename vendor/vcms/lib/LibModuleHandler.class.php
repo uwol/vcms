@@ -30,11 +30,14 @@ class LibModuleHandler
     private static $pidToModulePointer = [];
     private static $iidToModulePointer = [];
 
-    private static $menuInternet;
-    private static $menuIntranet;
-    private static $menuAdministration;
+    private static ?\vcms\menu\LibMenu $menuInternet = null;
+    private static ?\vcms\menu\LibMenu $menuIntranet = null;
+    private static ?\vcms\menu\LibMenu $menuAdministration = null;
 
-    public static function getModModuleFiles()
+    /**
+     * @return mixed[]
+     */
+    public static function getModModuleFiles(): array
     {
         $modModulesAbsolutePath = LibFilesystem::getAbsolutePath(self::MOD_MODULES_RELATIVE_PATH);
         $result = array_diff(scandir($modModulesAbsolutePath), ['.', '..']);
@@ -42,7 +45,10 @@ class LibModuleHandler
         return $result;
     }
 
-    public static function getBaseModuleFiles()
+    /**
+     * @return mixed[]
+     */
+    public static function getBaseModuleFiles(): array
     {
         $baseModulesAbsolutePath = LibFilesystem::getAbsolutePath(self::BASE_MODULES_RELATIVE_PATH);
         $result = array_diff(scandir($baseModulesAbsolutePath), ['.', '..']);
@@ -50,7 +56,7 @@ class LibModuleHandler
         return $result;
     }
 
-    public static function initModules()
+    public static function initModules(): void
     {
         // Start from scratch, so that the modules can be reloaded after an installation
         self::$modules = [];
@@ -83,7 +89,7 @@ class LibModuleHandler
         }
     }
 
-    public static function initModule($moduleDirectory, $moduleRelativePath)
+    public static function initModule($moduleDirectory, $moduleRelativePath): void
     {
         $moduleAbsolutePath = LibFilesystem::getAbsolutePath($moduleRelativePath);
 
@@ -181,7 +187,7 @@ class LibModuleHandler
         return $result;
     }
 
-    public static function registerModule($module, $moduleRelativePath)
+    public static function registerModule($module, $moduleRelativePath): void
     {
         foreach ($module->pages as $page) {
             $page->setDirectory($moduleRelativePath. '/' .$page->getDirectory());
@@ -240,7 +246,7 @@ class LibModuleHandler
         return $pidPresent;
     }
 
-    public static function menuElementAddAccessRestriction($menuElement, $pages)
+    public static function menuElementAddAccessRestriction($menuElement, $pages): void
     {
         //for all menu entries except external links
         if ($menuElement->getType() != 3) {
@@ -282,7 +288,7 @@ class LibModuleHandler
         }
     }
 
-    public static function pageExists($pid)
+    public static function pageExists($pid): bool
     {
         return array_key_exists($pid, self::$pidToModulePointer);
     }
@@ -297,7 +303,7 @@ class LibModuleHandler
         }
     }
 
-    public static function includeExists($iid)
+    public static function includeExists($iid): bool
     {
         return array_key_exists($iid, self::$iidToModulePointer);
     }
@@ -369,7 +375,7 @@ class LibModuleHandler
         }
     }
 
-    public static function moduleIsAvailable($moduleId)
+    public static function moduleIsAvailable($moduleId): bool
     {
         return array_key_exists($moduleId, self::$modules);
     }

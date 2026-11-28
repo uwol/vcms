@@ -34,7 +34,7 @@ class LibInclude extends LibRestrictableElement
         $this->file = $file;
     }
 
-    public function setDirectory($directory)
+    public function setDirectory($directory): void
     {
         $this->directory = $directory;
     }
@@ -49,7 +49,7 @@ class LibInclude extends LibRestrictableElement
         return $this->file;
     }
 
-    public function getPath()
+    public function getPath(): string
     {
         return $this->directory. '/' .$this->file;
     }

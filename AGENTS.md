@@ -123,6 +123,11 @@ same files as CI. When adding a new top-level PHP file, add it to `bin/php-files
   added where `null` cannot be passed, as values from the database and from requests often are
   `null`. All functions of `LibDb`, `LibString` and `LibTime` declare their return type; their
   parameters are mostly untyped.
+- Methods of base classes that modules extend, also outside the repository, keep their signature:
+  `LibTimelineEvent`, `LibMenuElement`, `LibRestrictableElement` and `FolderElement`. A return type
+  added there makes every overriding method without one a fatal error when its class is loaded.
+- Return types are added where Rector's `typeDeclarations` set can prove them, without the rules
+  of that set that add parameter types. Rector is not part of the repository.
 - Code style beyond PSR-12: short array syntax, explicit visibility on properties, methods and
   constants, no unused imports, four spaces indentation.
 - The engine is object-oriented, the module scripts are procedural. Engine classes declare

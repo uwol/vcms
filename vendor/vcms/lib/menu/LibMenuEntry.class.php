@@ -26,7 +26,7 @@ class LibMenuEntry extends LibMenuElement
         parent::__construct($pid, $name, $position, 1);
     }
 
-    public function copy()
+    public function copy(): \vcms\menu\LibMenuEntry
     {
         $menuEntry = new LibMenuEntry($this->pid, $this->name, $this->position);
         $menuEntry->accessRestriction = $this->accessRestriction;

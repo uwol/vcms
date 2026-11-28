@@ -40,17 +40,17 @@ class LibAccessRestriction
         return $this->offices;
     }
 
-    public function hasGroupsRestriction()
+    public function hasGroupsRestriction(): bool
     {
         return is_array($this->groups) && count($this->groups) > 0;
     }
 
-    public function hasOfficesRestriction()
+    public function hasOfficesRestriction(): bool
     {
         return is_array($this->offices) && count($this->offices) > 0;
     }
 
-    public function isFulfilledBy($group, $offices)
+    public function isFulfilledBy($group, $offices): bool
     {
         $groupsOk = false;
 

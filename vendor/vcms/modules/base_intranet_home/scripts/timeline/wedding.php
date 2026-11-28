@@ -29,19 +29,19 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
 
 class LibWeddingTimelineEvent extends \vcms\timeline\LibTimelineEvent
 {
-    public function getBadgeClass()
+    public function getBadgeClass(): string
     {
         return 'wedding';
     }
 
-    public function getBadgeIcon()
+    public function getBadgeIcon(): string
     {
         return '<i class="fa fa-circle-o" aria-hidden="true" style="margin-right:-0.2em"></i><i class="fa fa-circle-o" aria-hidden="true" style="margin-left:-0.2em"></i>';
     }
 }
 
 
-function addWeddingTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEventSet, $period)
+function addWeddingTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEventSet, $period): void
 {
     // Compare with 1000-01-01, which excludes NULL and legacy zero dates; an empty string or a zero date literal fails in strict sql_mode
     $stmt = LibDb::prepare("SELECT id, heirat_datum, heirat_partner FROM base_person WHERE (gruppe='P' OR gruppe='B' OR gruppe='F') AND heirat_datum >= '1000-01-01' AND DATEDIFF(heirat_datum, :semesterstart) >= 0 AND DATEDIFF(heirat_datum, :semesterende) <= 0 ORDER BY heirat_datum");

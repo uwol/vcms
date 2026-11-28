@@ -57,7 +57,7 @@ if (isset($_REQUEST['veranstaltungId']) && is_numeric($_REQUEST['veranstaltungId
 
 
 
-function handleFileUpload($i, $allowedExtensions)
+function handleFileUpload($i, $allowedExtensions): array
 {
     $name = $_FILES['files']['name'][$i];
     $tmp_name = $_FILES['files']['tmp_name'][$i];

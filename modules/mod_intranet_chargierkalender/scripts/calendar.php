@@ -152,47 +152,47 @@ class LibChargierCalendarEvent
         $this->startDateTime = $startDateTime;
     }
 
-    public function isAllDay($allDay)
+    public function isAllDay($allDay): void
     {
         $this->allDay = $allDay;
     }
 
-    public function setId($id)
+    public function setId($id): void
     {
         $this->id = $id;
     }
 
-    public function setSummary($summary)
+    public function setSummary($summary): void
     {
         $this->summary = $summary;
     }
 
-    public function setDescription($description)
+    public function setDescription($description): void
     {
         $this->description = $description;
     }
 
-    public function setLocation($location)
+    public function setLocation($location): void
     {
         $this->location = $location;
     }
 
-    public function setLinkUrl($linkUrl)
+    public function setLinkUrl($linkUrl): void
     {
         $this->linkUrl = $linkUrl;
     }
 
-    public function setRegistered($boolean)
+    public function setRegistered($boolean): void
     {
         $this->isRegistered = $boolean;
     }
 
-    public function enableRegistrationButton()
+    public function enableRegistrationButton(): void
     {
         $this->registrationButtonEnabled = true;
     }
 
-    public function setRegisteredMembers($members)
+    public function setRegisteredMembers($members): void
     {
         $this->registeredMembers = $members;
     }
@@ -207,22 +207,22 @@ class LibChargierCalendarEvent
         return $this->getDateOfDateTime($this->startDateTime);
     }
 
-    public function getEndDateTime()
+    public function getEndDateTime(): string
     {
         return '';
     }
 
-    public function getEndDate()
+    public function getEndDate(): string
     {
         return '';
     }
 
-    public function getDateOfDateTime($dateTime)
+    public function getDateOfDateTime($dateTime): string
     {
         return substr((string) $dateTime, 0, 10);
     }
 
-    public function toString($forDate = '')
+    public function toString($forDate = ''): string
     {
         $retstr = '';
         $timeString = '';

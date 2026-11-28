@@ -39,7 +39,7 @@ class LibPerson
         return $memberString;
     }
 
-    public static function formatNameString($salutation, $title, $rank, $firstName, $prefix, $name, $suffix, $mode = 0)
+    public static function formatNameString($salutation, $title, $rank, $firstName, $prefix, $name, $suffix, $mode = 0): string|array
     {
         $salutation = (string) $salutation;
         $title = (string) $title;
@@ -114,7 +114,7 @@ class LibPerson
         return $activity;
     }
 
-    public static function getIntranetActivityBox($id)
+    public static function getIntranetActivityBox($id): string
     {
         // determine group
         $stmt = LibDb::prepare("SELECT gruppe FROM base_person WHERE id=:id");
@@ -147,7 +147,7 @@ class LibPerson
         return $retstr;
     }
 
-    public static function getSignature($id)
+    public static function getSignature($id): string
     {
         $retstr = '<div class="person-signature-box block mx-auto">';
 
@@ -161,7 +161,7 @@ class LibPerson
         return $retstr;
     }
 
-    public static function getImage($id, $size = 'md')
+    public static function getImage($id, $size = 'md'): string
     {
         $id = (int) $id;
 
@@ -195,7 +195,7 @@ class LibPerson
         return $retstr;
     }
 
-    public static function hasImageFile($id)
+    public static function hasImageFile($id): bool
     {
         return is_numeric($id) && is_file(self::getImageFilePath($id));
     }
@@ -205,7 +205,7 @@ class LibPerson
         return LibFilesystem::getAbsolutePath('custom/intranet/mitgliederfotos/' .$id. '.jpg');
     }
 
-    public static function setIntranetActivity($id, $points, $enablelimit)
+    public static function setIntranetActivity($id, $points, $enablelimit): void
     {
         if ($enablelimit) {
             $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM sys_log_intranet WHERE mitglied=:mitglied AND DATE_SUB(CURDATE(),INTERVAL 0 DAY) <= datum");
@@ -228,7 +228,7 @@ class LibPerson
         }
     }
 
-    public static function getChargenString($id)
+    public static function getChargenString($id): string
     {
         /*
         * current offices; is the member currently on a board?
@@ -567,7 +567,7 @@ class LibPerson
         return $retstr;
     }
 
-    public static function getAssociationsString($id)
+    public static function getAssociationsString($id): string
     {
         $stmt = LibDb::prepare("SELECT base_verein.id, base_verein.kuerzel, base_verein_mitgliedschaft.ehrenmitglied
 			FROM base_verein, base_verein_mitgliedschaft
@@ -601,7 +601,7 @@ class LibPerson
     }
 
     // Returns true if setting $leibId as leibmitglied of $personId would close a cycle
-    public static function createsLeibCycle($personId, $leibId)
+    public static function createsLeibCycle($personId, $leibId): bool
     {
         if ($leibId == '' || $personId == '') {
             return false;
@@ -626,7 +626,7 @@ class LibPerson
         return false;
     }
 
-    public static function getPersonSchema($row)
+    public static function getPersonSchema($row): array
     {
         $result = [];
 

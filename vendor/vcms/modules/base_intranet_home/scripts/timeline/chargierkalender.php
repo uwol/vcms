@@ -63,19 +63,19 @@ if (isset($_POST["chargierCalendarChangeRegistrationState"]) && $_POST["chargier
 
 class LibChargiereventTimelineEvent extends \vcms\timeline\LibTimelineEvent
 {
-    public function getBadgeClass()
+    public function getBadgeClass(): string
     {
         return 'chargierevent';
     }
 
-    public function getBadgeIcon()
+    public function getBadgeIcon(): string
     {
         return '<i class="fa fa-flag" aria-hidden="true"></i>';
     }
 }
 
 
-function addChargiereventTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEventSet, $period, $periodLimit)
+function addChargiereventTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEventSet, $period, $periodLimit): void
 {
     $stmt = LibDb::prepare('SELECT id, datum, verein, beschreibung FROM mod_chargierkalender_veranstaltung WHERE DATEDIFF(datum, :semesterstart) >= 0 AND DATEDIFF(datum, :semesterende) <= 0 AND DATEDIFF(datum, NOW()) >= 0 AND DATEDIFF(datum, NOW()) <= :zeitraumlimit ORDER BY datum');
     $stmt->bindValue(':semesterstart', $period[0]);

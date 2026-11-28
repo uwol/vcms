@@ -23,14 +23,14 @@ class LibTimelineEventSet
 {
     public $events = [];
 
-    public function addEvent($event)
+    public function addEvent($event): void
     {
         $this->events[] = $event;
     }
 
-    public function sortEvents()
+    public function sortEvents(): void
     {
-        usort($this->events, function ($a, $b) {
+        usort($this->events, function ($a, $b): int {
             return strcmp($b->datetime, $a->datetime);
         });
     }

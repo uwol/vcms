@@ -53,7 +53,7 @@ class LibPage extends LibRestrictableElement
         return $this->file;
     }
 
-    public function getPath()
+    public function getPath(): string
     {
         return $this->directory. '/' .$this->file;
     }
@@ -68,7 +68,7 @@ class LibPage extends LibRestrictableElement
         return $this->title;
     }
 
-    public function setDirectory($directory)
+    public function setDirectory($directory): void
     {
         $this->directory = $directory;
     }

@@ -60,19 +60,19 @@ if (isset($_POST['eventsChangeRegistrationState']) && $_POST['eventsChangeRegist
 
 class LibEventTimelineEvent extends \vcms\timeline\LibTimelineEvent
 {
-    public function getBadgeClass()
+    public function getBadgeClass(): string
     {
         return 'event';
     }
 
-    public function getBadgeIcon()
+    public function getBadgeIcon(): string
     {
         return '<i class="fa fa-calendar" aria-hidden="true"></i>';
     }
 }
 
 
-function addEventTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEventSet, $period, $periodLimit)
+function addEventTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEventSet, $period, $periodLimit): void
 {
     $stmt = LibDb::prepare('SELECT id, datum, titel FROM base_veranstaltung WHERE DATEDIFF(datum, NOW()) <= :zeitraumlimit AND DATEDIFF(datum, :semesterstart) >= 0 AND DATEDIFF(datum, :semesterende) <= 0 ORDER BY datum');
     $stmt->bindValue(':semesterstart', $period[0]);

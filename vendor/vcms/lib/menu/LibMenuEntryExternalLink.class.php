@@ -26,7 +26,7 @@ class LibMenuEntryExternalLink extends LibMenuElement
         parent::__construct($pid, $name, $position, 3);
     }
 
-    public function copy()
+    public function copy(): \vcms\menu\LibMenuEntryExternalLink
     {
         $menuEntryExternalLink = new LibMenuEntryExternalLink($this->pid, $this->name, $this->position);
         $menuEntryExternalLink->accessRestriction = $this->accessRestriction;

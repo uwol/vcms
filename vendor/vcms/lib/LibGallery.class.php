@@ -28,7 +28,7 @@ class LibGallery
     */
     private const VALID_ACCESS_STRINGS = ['E', 'I', 'P', 'M'];
 
-    public static function hasPictures($eventid, $level)
+    public static function hasPictures($eventid, $level): bool
     {
         $numberOfPictures = self::getNumberOfPictures($eventid, $level);
 
@@ -39,7 +39,7 @@ class LibGallery
         return false;
     }
 
-    public static function getMainPictureId($eventId)
+    public static function getMainPictureId($eventId): int|string
     {
         return self::getFirstVisiblePictureId($eventId, 0);
     }
@@ -71,7 +71,10 @@ class LibGallery
         return $firstPictureId;
     }
 
-    public static function getPictures($eventId, $level)
+    /**
+     * @return mixed[]
+     */
+    public static function getPictures($eventId, $level): array
     {
         if ($eventId != '' && !is_numeric($eventId)) {
             exit();
@@ -120,7 +123,7 @@ class LibGallery
         return $visiblePictures;
     }
 
-    public static function getNumberOfPictures($eventId, $level)
+    public static function getNumberOfPictures($eventId, $level): int
     {
         return count(self::getPictures($eventId, $level));
     }
@@ -139,7 +142,7 @@ class LibGallery
         }
     }
 
-    public static function getPublicityLevel($file)
+    public static function getPublicityLevel($file): int
     {
         $accessString = self::parseAccessString($file);
 
@@ -163,7 +166,7 @@ class LibGallery
         return $result;
     }
 
-    public static function getPublicityFilename($file, $accessString)
+    public static function getPublicityFilename($file, $accessString): string
     {
         $file = (string) $file;
         $filename = pathinfo($file, PATHINFO_FILENAME);
@@ -183,7 +186,7 @@ class LibGallery
         return $result;
     }
 
-    public static function hasFotowartPrivilege($officesArrayOfUser)
+    public static function hasFotowartPrivilege($officesArrayOfUser): bool
     {
         $privilegedOffices = ['fotowart', 'internetwart', 'datenpflegewart', 'senior', 'consenior',
             'fuchsmajor', 'fuchsmajor2', 'scriptor', 'quaestor', 'jubelsenior'];
@@ -193,7 +196,7 @@ class LibGallery
         return $numberOfPrivilegedOfficesOfUser > 0;
     }
 
-    public static function setPublicityLevel($eventId, $pictureId, $accessString)
+    public static function setPublicityLevel($eventId, $pictureId, $accessString): void
     {
         if ($accessString == 'M') {
             self::resetPublicityLevelMain($eventId);
@@ -233,7 +236,7 @@ class LibGallery
         }
     }
 
-    public static function setPublicityLevels($eventId, $accessString)
+    public static function setPublicityLevels($eventId, $accessString): void
     {
         $pictures = self::getPictures($eventId, 2);
 
@@ -242,7 +245,7 @@ class LibGallery
         }
     }
 
-    public static function setPublicityLevelsUntilSemester($semesterString, $accessString)
+    public static function setPublicityLevelsUntilSemester($semesterString, $accessString): void
     {
         $period = LibTime::getPeriod($semesterString);
 
@@ -257,7 +260,7 @@ class LibGallery
         }
     }
 
-    public static function resetPublicityLevelMain($eventId)
+    public static function resetPublicityLevelMain($eventId): void
     {
         $pictures = self::getPictures($eventId, 0);
 

@@ -26,10 +26,10 @@ final class LibRequest
 {
     private static $semester;
     private static $pid;
-    private static $page;
-    private static $module;
+    private static ?\vcms\module\LibPage $page = null;
+    private static ?\vcms\module\LibModule $module = null;
     private static $iid;
-    private static $include;
+    private static ?\vcms\module\LibInclude $include = null;
 
     public static function getSemester()
     {

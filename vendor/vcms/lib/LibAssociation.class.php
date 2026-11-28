@@ -65,7 +65,7 @@ class LibAssociation
         }
     }
 
-    public static function getFoundationString($date)
+    public static function getFoundationString($date): string
     {
         $date = (string) $date;
         $retstr = '';
@@ -87,7 +87,7 @@ class LibAssociation
         return $retstr;
     }
 
-    public static function getAssociationNameString($associationId)
+    public static function getAssociationNameString($associationId): string
     {
         $stmt = LibDb::prepare("SELECT titel, name FROM base_verein WHERE id = :id");
         $stmt->bindValue(':id', $associationId, PDO::PARAM_INT);
@@ -101,7 +101,7 @@ class LibAssociation
         return $row['titel']. ' ' .$row['name'];
     }
 
-    public static function getDaughtersString($associationId, $pid)
+    public static function getDaughtersString($associationId, $pid): string
     {
         $stmt = LibDb::prepare("SELECT tochter.id, tochter.titel, tochter.name FROM base_verein AS mutter, base_verein AS tochter WHERE mutter.id = tochter.mutterverein AND mutter.id = :id");
         $stmt->bindValue(':id', $associationId, PDO::PARAM_INT);
@@ -128,7 +128,7 @@ class LibAssociation
         return $retstr;
     }
 
-    public static function getMergedString($associationId, $pid)
+    public static function getMergedString($associationId, $pid): string
     {
         $stmt = LibDb::prepare("SELECT fusionierend.id, fusionierend.titel, fusionierend.name FROM base_verein AS fusionierend, base_verein AS fusioniert WHERE fusioniert.id = fusionierend.fusioniertin AND fusioniert.id = :id");
         $stmt->bindValue(':id', $associationId, PDO::PARAM_INT);
@@ -172,7 +172,10 @@ class LibAssociation
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    public static function getValidInternetwarte()
+    /**
+     * @return mixed[]
+     */
+    public static function getValidInternetwarte(): array
     {
         // A valid Internetwart
         // 1. must have been listed as such in at least one semester
@@ -191,7 +194,7 @@ class LibAssociation
         return $internetwarte;
     }
 
-    public static function importAssociations()
+    public static function importAssociations(): void
     {
         $mkHostname = LibGlobal::MK_HOSTNAME;
         $path = '/api.php?iid=vereine_json';
@@ -227,7 +230,7 @@ class LibAssociation
         return $result;
     }
 
-    public static function importAssociation($association)
+    public static function importAssociation($association): void
     {
         $stmt = LibDb::prepare("SELECT COUNT(*) as number FROM base_verein WHERE name = :name AND dachverbandnr = :dachverbandnr");
         $stmt->bindValue(':name', $association['name']);
@@ -297,7 +300,7 @@ class LibAssociation
         }
     }
 
-    public static function getAssociationSchema()
+    public static function getAssociationSchema(): array
     {
         $result = [];
 

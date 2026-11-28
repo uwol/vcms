@@ -21,6 +21,9 @@ namespace vcms\menu;
 
 class LibMenu
 {
+    /**
+     * @var \vcms\menu\LibMenuFolder
+     */
     public $rootMenuFolder;
 
     public function __construct()
@@ -28,36 +31,36 @@ class LibMenu
         $this->rootMenuFolder = new LibMenuFolder('', '', 0);
     }
 
-    public function addMenuElement($menuElement)
+    public function addMenuElement($menuElement): void
     {
         $this->rootMenuFolder->addElement($menuElement);
     }
 
-    public function applyMinAccessRestriction()
+    public function applyMinAccessRestriction(): void
     {
         $this->rootMenuFolder->applyMinAccessRestriction();
         //public main folder
         $this->rootMenuFolder->setAccessRestriction('');
     }
 
-    public function copy()
+    public function copy(): \vcms\menu\LibMenu
     {
         $menu = new LibMenu();
         $menu->setRootMenuFolder($this->rootMenuFolder->copy());
         return $menu;
     }
 
-    public function canonizeElements()
+    public function canonizeElements(): void
     {
         $this->rootMenuFolder->canonizeElements();
     }
 
-    public function reduceByAccessRestriction($group, $offices)
+    public function reduceByAccessRestriction($group, $offices): void
     {
         $this->rootMenuFolder->reduceByAccessRestriction($group, $offices);
     }
 
-    public function sortElementsByPosition()
+    public function sortElementsByPosition(): void
     {
         $this->rootMenuFolder->sortElementsByPosition();
     }
@@ -67,7 +70,7 @@ class LibMenu
         return $this->rootMenuFolder;
     }
 
-    public function setRootMenuFolder($rootMenuFolder)
+    public function setRootMenuFolder($rootMenuFolder): void
     {
         $this->rootMenuFolder = $rootMenuFolder;
     }

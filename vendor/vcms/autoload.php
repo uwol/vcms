@@ -20,7 +20,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 /*
 * set up PSR-4-compliant autoloading
 */
-spl_autoload_register(function ($class) {
+spl_autoload_register(function ($class): void {
     // project-specific namespace prefix
     $prefix = 'vcms\\';
 

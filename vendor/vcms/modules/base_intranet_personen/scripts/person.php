@@ -499,7 +499,7 @@ SELECT vopxxxx.id, vopxxxx.anrede, vopxxxx.titel, vopxxxx.rang, vopxxxx.vorname,
 }
 
 
-function printPersonSignature($row, $ownprofile)
+function printPersonSignature($row, $ownprofile): void
 {
     echo '<div class="block mx-auto person-signature-box">';
     echo '<div class="img-box">';
@@ -528,7 +528,7 @@ function printPersonSignature($row, $ownprofile)
     }
 }
 
-function printPersonData($row)
+function printPersonData($row): void
 {
     echo '<div>';
     echo '<div>';
@@ -612,7 +612,7 @@ function printPersonData($row)
     echo '</div>';
 }
 
-function printPrimaryAddress($row)
+function printPrimaryAddress($row): void
 {
     /*
     * primary address
@@ -651,7 +651,7 @@ function printPrimaryAddress($row)
     }
 }
 
-function printSecondaryAddress($row)
+function printSecondaryAddress($row): void
 {
     /*
     * secondary address
@@ -690,7 +690,7 @@ function printSecondaryAddress($row)
     }
 }
 
-function printCommunication($row)
+function printCommunication($row): void
 {
     /*
     * communication
@@ -745,7 +745,7 @@ function printCommunication($row)
     }
 }
 
-function printAssociationDetails($row)
+function printAssociationDetails($row): void
 {
     /*
     * others
@@ -854,7 +854,7 @@ function printAssociationDetails($row)
     }
 }
 
-function printVita($row)
+function printVita($row): void
 {
     echo '<article>';
 
