@@ -88,8 +88,6 @@ class LibRepositoryClient
 
     public static function installModule($module)
     {
-        // globals required for install/update scripts
-
         if (!self::isValidModuleName($module)) {
             LibMessages::addError('Ungültiger Modulname.');
             return;
@@ -185,8 +183,6 @@ class LibRepositoryClient
 
     public static function uninstallModule($module)
     {
-        // globals required for install/update scripts
-
         if (!self::isValidModuleName($module)) {
             LibMessages::addError('Ungültiger Modulname.');
             return;

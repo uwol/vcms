@@ -19,6 +19,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 
 use vcms\LibDb;
 use vcms\LibFilesystem;
+use vcms\LibGenericStorage;
 use vcms\LibMessages;
 
 // An engine before 15.12 includes this script while it still has its old classes loaded and
@@ -319,6 +320,7 @@ if (!function_exists('vcmsMigrateLegacyLibraryGlobals')) {
     {
         $backupRelativePath = 'custom/backup-engine-15.12';
         $migratedFiles = [];
+        $failedFiles = [];
 
         foreach (['modules', 'custom'] as $directoryRelativePath) {
             $directoryAbsolutePath = LibFilesystem::getAbsolutePath($directoryRelativePath);
@@ -351,6 +353,7 @@ if (!function_exists('vcmsMigrateLegacyLibraryGlobals')) {
 
                 if (!vcmsIsParsablePhp($migratedCode)) {
                     LibMessages::addError('Die Datei ' .$fileRelativePath. ' konnte nicht auf die statischen Klassen umgestellt werden und muss von Hand angepasst werden.');
+                    $failedFiles[] = $fileRelativePath;
                     continue;
                 }
 
@@ -363,6 +366,7 @@ if (!function_exists('vcmsMigrateLegacyLibraryGlobals')) {
 
                 if (!$isBackedUp || file_put_contents($file->getPathname(), $migratedCode) === false) {
                     LibMessages::addError('Die Datei ' .$fileRelativePath. ' konnte nicht geschrieben werden.');
+                    $failedFiles[] = $fileRelativePath;
                     continue;
                 }
 
@@ -373,6 +377,12 @@ if (!function_exists('vcmsMigrateLegacyLibraryGlobals')) {
         if (count($migratedFiles) > 0) {
             LibMessages::addNotification('Auf die statischen Klassen umgestellt, Sicherung in ' .$backupRelativePath. ': ' .implode(', ', $migratedFiles));
         }
+
+        // Kept for the system check on the intranet home, which shows them to the Internetwart; the
+        // list of migrated files grows over runs, the list of failed files reflects the last run
+        $previouslyMigratedFiles = array_filter(explode("\n", (string) LibGenericStorage::loadValue('base_core', 'legacy_globals_migrated_files')));
+        LibGenericStorage::saveValue('base_core', 'legacy_globals_migrated_files', implode("\n", array_unique(array_merge($previouslyMigratedFiles, $migratedFiles))));
+        LibGenericStorage::saveValue('base_core', 'legacy_globals_failed_files', implode("\n", $failedFiles));
 
         return $migratedFiles;
     }
@@ -392,6 +402,8 @@ if (!function_exists('vcmsMigrateLegacyLibraryGlobals')) {
         $requestProperties = ['semester' => 'Semester', 'pid' => 'Pid', 'page' => 'Page', 'module' => 'Module',
             'iid' => 'Iid', 'libInclude' => 'Include'];
         $boundary = '(?![A-Za-z0-9_])';
+        // Only the variables of the engine libraries, not other variables whose name starts with lib
+        $libraryVariable = '\\$lib(Config|' .implode('|', array_keys($classes)). ')' .$boundary;
 
         // Guard clauses
         $code = preg_replace('/!is_object\(\$libGlobal\)\s*\|\|\s*!\$libAuth->isLoggedin\(\)/i', "!defined('VCMS') || !\\vcms\\LibAuth::isLoggedin()", $code);
@@ -399,9 +411,9 @@ if (!function_exists('vcmsMigrateLegacyLibraryGlobals')) {
         $code = preg_replace('/!is_object\(\$libGlobal\)/', "!defined('VCMS')", $code);
 
         // Global statements and explicit connects
-        $code = preg_replace_callback('/^([ \t]*)global\s+([^;]*);[ \t]*\r?\n/m', function ($match) {
-            $variables = array_filter(array_map('trim', explode(',', $match[2])), function ($variable) {
-                return !preg_match('/^\$lib(Config|[A-Z][A-Za-z]+)$/', $variable);
+        $code = preg_replace_callback('/^([ \t]*)global\s+([^;]*);[ \t]*\r?\n/m', function ($match) use ($libraryVariable) {
+            $variables = array_filter(array_map('trim', explode(',', $match[2])), function ($variable) use ($libraryVariable) {
+                return !preg_match('/^' .$libraryVariable. '$/', $variable);
             });
 
             return count($variables) > 0 ? $match[1]. 'global ' .implode(', ', $variables). ";\n" : '';
@@ -429,7 +441,7 @@ if (!function_exists('vcmsMigrateLegacyLibraryGlobals')) {
         // Libraries passed as values
         $code = preg_replace('/,\s*\$libAuth\s*\)/', ')', $code);
         $code = preg_replace('/LibTable\(\s*\$libDb\s*\)/', 'LibTable()', $code);
-        $code = preg_replace('/\[\s*\$lib([A-Z][A-Za-z]+)\s*,/', '[\\vcms\\Lib$1::class,', $code);
+        $code = preg_replace('/\[\s*\$lib(' .implode('|', array_keys($classes)). ')' .$boundary. '\s*,/', '[\\vcms\\Lib$1::class,', $code);
 
         // Configuration and the remaining method calls
         $code = preg_replace('/\$libConfig' .$boundary. '/', '\\vcms\\LibSystemConfig::get()', $code);

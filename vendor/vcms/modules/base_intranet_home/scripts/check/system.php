@@ -87,6 +87,25 @@ if (in_array('internetwart', LibAuth::getOffices())) {
     }
 
     /*
+    * Files rewritten from the $lib* globals to the static classes by the engine update
+    */
+    $legacyBackupRelativePath = 'custom/backup-engine-15.12';
+    $legacyMigratedFiles = array_filter(explode("\n", (string) LibGenericStorage::loadValue('base_core', 'legacy_globals_migrated_files')));
+
+    if (count($legacyMigratedFiles) > 0 && is_dir(LibFilesystem::getAbsolutePath($legacyBackupRelativePath))) {
+        LibMessages::addNotification('Das Engine-Update hat diese Dateien auf die statischen Klassen umgestellt: ' .implode(', ', $legacyMigratedFiles). '. Die Originale liegen in ' .$legacyBackupRelativePath. '. Prüfe die betroffenen Seiten und lösche danach den Ordner, dann verschwindet dieser Hinweis.');
+    }
+
+    $legacyFailedFiles = array_filter(explode("\n", (string) LibGenericStorage::loadValue('base_core', 'legacy_globals_failed_files')), function ($fileRelativePath) {
+        $fileAbsolutePath = LibFilesystem::getAbsolutePath($fileRelativePath);
+        return is_file($fileAbsolutePath) && preg_match('/\$lib[A-Z]/', (string) file_get_contents($fileAbsolutePath));
+    });
+
+    if (count($legacyFailedFiles) > 0) {
+        $errors[] = 'Diese Dateien verwenden noch die alten $lib-Variablen und müssen von Hand auf die statischen Klassen umgestellt werden: ' .implode(', ', $legacyFailedFiles). '.';
+    }
+
+    /*
     * nonreadable files
     */
     if (function_exists('posix_access')) {
