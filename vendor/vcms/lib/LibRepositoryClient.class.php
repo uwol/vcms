@@ -158,7 +158,10 @@ class LibRepositoryClient
 
                 $moduleObject = LibModuleHandler::getModuleByModuleid($module);
 
-                if (!$isUpdate && $moduleObject->getInstallScript() != '') {
+                // A meta.json that does not parse leaves the module unloaded; the parser has reported why
+                if ($moduleObject === null) {
+                    LibMessages::addError('Das Modul ' .$module. ' wurde kopiert, konnte aber nicht geladen werden. Prüfe seine meta.json.');
+                } elseif (!$isUpdate && $moduleObject->getInstallScript() != '') {
                     LibMessages::addNotification('Führe Installationsskript des Moduls aus.');
                     $scriptAbsolutePath = LibFilesystem::getAbsolutePath($moduleObject->getPath(). '/' .$moduleObject->getInstallScript());
                     include($scriptAbsolutePath);
