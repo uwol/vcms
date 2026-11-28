@@ -43,7 +43,8 @@ class LibSemesterTimelineEvent extends \vcms\timeline\LibTimelineEvent
 }
 
 
-function addSemesterTimelineEvent(\vcms\timeline\LibTimelineEventSet $timelineEventSet, $period): void
+/** @param array<mixed>|null $period */
+function addSemesterTimelineEvent(\vcms\timeline\LibTimelineEventSet $timelineEventSet, ?array $period): void
 {
     $stmt = LibDb::prepare('SELECT * FROM base_semester WHERE semester=:semester');
     $stmt->bindValue(':semester', LibRequest::getSemester());
@@ -321,7 +322,7 @@ function addSemesterTimelineEvent(\vcms\timeline\LibTimelineEventSet $timelineEv
     $timelineEventSet->addEvent($timelineEvent);
 }
 
-function getAssociationGroup($stmt, $title): string
+function getAssociationGroup(\PDOStatement $stmt, ?string $title): string
 {
     $nameStrings = [];
 
@@ -343,7 +344,7 @@ function getAssociationGroup($stmt, $title): string
     return $retstr;
 }
 
-function getOffice($officeName, $id): string
+function getOffice(?string $officeName, int|string|null $id): string
 {
     $retstr = '';
 

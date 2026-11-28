@@ -111,11 +111,13 @@ class LibCronjobs
         }
     }
 
+    /** @return array<mixed> */
     public static function getDirectoriesToCreate(): array
     {
         return self::DIRECTORIES_TO_CREATE;
     }
 
+    /** @return array<mixed> */
     public static function getDirectoriesWithHtaccessFile(): array
     {
         return self::DIRECTORIES_WITH_HTACCESS_FILE;
@@ -182,7 +184,7 @@ class LibCronjobs
         }
     }
 
-    public static function createHtaccessFile($directoryRelativePath): void
+    public static function createHtaccessFile(?string $directoryRelativePath): void
     {
         $directoryAbsolutePath = LibFilesystem::getAbsolutePath($directoryRelativePath);
 
@@ -239,7 +241,7 @@ class LibCronjobs
     * The order matters. &lt; and &gt; are resolved first, &amp; last, so that a
     * literally entered "&lt;" (stored as "&amp;lt;") becomes "&lt;" again and not "<".
     */
-    public static function decodeLegacyHtmlEntitiesInColumn($table, $column): void
+    public static function decodeLegacyHtmlEntitiesInColumn(?string $table, ?string $column): void
     {
         $sql = 'UPDATE ' .$table. ' SET ' .$column. ' = '
             . "REPLACE(REPLACE(REPLACE(" .$column. ", '&lt;', '<'), '&gt;', '>'), '&amp;', '&') "
@@ -248,7 +250,7 @@ class LibCronjobs
         LibDb::query($sql);
     }
 
-    public static function tableExists($table): bool
+    public static function tableExists(?string $table): bool
     {
         $stmt = LibDb::prepare('SHOW TABLES LIKE :table');
         $stmt->bindValue(':table', $table);
@@ -344,19 +346,19 @@ class LibCronjobs
 
     //------------------------------------------------------
 
-    public static function generateHtaccessAllowFile($directoryAbsolutePath): void
+    public static function generateHtaccessAllowFile(?string $directoryAbsolutePath): void
     {
         $content = 'allow from all';
         self::generateHtaccessFile($directoryAbsolutePath, $content);
     }
 
-    public static function generateHtaccessDenyFile($directoryAbsolutePath): void
+    public static function generateHtaccessDenyFile(?string $directoryAbsolutePath): void
     {
         $content = 'deny from all';
         self::generateHtaccessFile($directoryAbsolutePath, $content);
     }
 
-    public static function generateHtaccessFile($directoryAbsolutePath, $content): void
+    public static function generateHtaccessFile(?string $directoryAbsolutePath, ?string $content): void
     {
         $fileAbsolutePath = $directoryAbsolutePath. '/.htaccess';
         $handle = @fopen($fileAbsolutePath, 'w');
@@ -369,7 +371,7 @@ class LibCronjobs
         @fclose($handle);
     }
 
-    public static function hasHtaccessDenyFile($directoryAbsolutePath): bool
+    public static function hasHtaccessDenyFile(?string $directoryAbsolutePath): bool
     {
         $fileAbsolutePath = $directoryAbsolutePath. '/.htaccess';
 

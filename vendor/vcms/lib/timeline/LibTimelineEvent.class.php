@@ -25,77 +25,99 @@ use vcms\LibTime;
 
 class LibTimelineEvent
 {
+    /** @var ?string */
     public $title;
+    /** @var ?string */
     public $datetime;
+    /** @var ?string */
     public $description;
+    /** @var int|string|null */
     public $referencedPersonId;
+    /** @var int|string|null */
     public $authorId;
+    /** @var ?string */
     public $url;
+    /** @var ?string */
     public $form;
 
+    /** @var ?bool */
     public $hideAuthorSignature;
+    /** @var ?bool */
     public $hideReferencedPersonSignature;
 
+    /** @return string */
     public function getBadgeClass()
     {
         return '';
     }
 
+    /** @return string */
     public function getBadgeIcon()
     {
         return '';
     }
 
+    /** @return void */
     public function hideAuthorSignature()
     {
         $this->hideAuthorSignature = true;
     }
 
+    /** @return void */
     public function hideReferencedPersonSignature()
     {
         $this->hideReferencedPersonSignature = true;
     }
 
+    /** @return bool */
     public function isFullWidth()
     {
         return false;
     }
 
-    public function setAuthorId($authorId)
+    /** @return void */
+    public function setAuthorId(int|string|null $authorId)
     {
         $this->authorId = $authorId;
     }
 
-    public function setDatetime($datetime)
+    /** @return void */
+    public function setDatetime(?string $datetime)
     {
         $this->datetime = $datetime;
     }
 
-    public function setDescription($description)
+    /** @return void */
+    public function setDescription(?string $description)
     {
         $this->description = $description;
     }
 
-    public function setForm($form)
+    /** @return void */
+    public function setForm(?string $form)
     {
         $this->form = $form;
     }
 
-    public function setReferencedPersonId($referencedPersonId)
+    /** @return void */
+    public function setReferencedPersonId(int|string|null $referencedPersonId)
     {
         $this->referencedPersonId = $referencedPersonId;
     }
 
-    public function setTitle($title)
+    /** @return void */
+    public function setTitle(?string $title)
     {
         $this->title = $title;
     }
 
-    public function setUrl($url)
+    /** @return void */
+    public function setUrl(?string $url)
     {
         $this->url = $url;
     }
 
+    /** @return string */
     public function toString()
     {
         $retstr = '<article class="timeline-event">';

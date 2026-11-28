@@ -21,9 +21,10 @@ namespace vcms\calendar;
 
 class LibCalendarEventSet
 {
-    public $events = [];
+    /** @var array<mixed> */
+    public array $events = [];
 
-    public function addEvent($event): void
+    public function addEvent(object $event): void
     {
         if ($event->getStartDate() != '' && $event->getStartDate() != '0000-00-00') {
             if ($event->getEndDate() == '0000-00-00' || $event->getEndDate() == '' || $event->getEndDate() < $event->getStartDate()) {
@@ -38,17 +39,20 @@ class LibCalendarEventSet
         }
     }
 
-    public function getEventsOfDate($date)
+    /** @return array<mixed>|null */
+    public function getEventsOfDate(?string $date): ?array
     {
         if (isset($this->events[$date])) {
             return $this->events[$date];
         }
+
+        return null;
     }
 
     /**
      * @return mixed[]
      */
-    public function getDatesIncludingBetweenDates($startDate, $endDate): array
+    public function getDatesIncludingBetweenDates(?string $startDate, ?string $endDate): array
     {
         $startDate = (string) $startDate;
         $endDate = (string) $endDate;

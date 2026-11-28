@@ -21,19 +21,19 @@ namespace vcms;
 
 class LibString
 {
-    public static function xmlentities($string): string
+    public static function xmlentities(mixed $string): string
     {
         $string = (string) $string;
 
         return str_replace(['&', '"', "'", '<', '>'], ['&amp;' , '&quot;', '&apos;' , '&lt;' , '&gt;'], $string);
     }
 
-    public static function protectXSS($value): string
+    public static function protectXSS(mixed $value): string
     {
         return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     }
 
-    public static function randomAlphaNumericString($len, $chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'): string
+    public static function randomAlphaNumericString(int|string|null $len, string $chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'): string
     {
         $string = '';
 
@@ -45,7 +45,7 @@ class LibString
         return $string;
     }
 
-    public static function isValidEmail($email): bool
+    public static function isValidEmail(mixed $email): bool
     {
         $email = (string) $email;
 
@@ -62,7 +62,7 @@ class LibString
     * Ensures that a stored URL has an http(s) scheme. This way a database value
     * cannot become a javascript: link that escaping would not catch.
     */
-    public static function assureHttpScheme($url): string
+    public static function assureHttpScheme(mixed $url): string
     {
         $url = trim((string) $url);
 
@@ -81,12 +81,12 @@ class LibString
     * Appends the engine version to a local asset URL, so that the browser
     * invalidates its cache whenever the engine is updated.
     */
-    public static function addCacheVersion($src): string
+    public static function addCacheVersion(string $src): string
     {
         return $src . '?v=' . LibGlobal::VERSION;
     }
 
-    public static function isValidURL($string): bool
+    public static function isValidURL(mixed $string): bool
     {
         $string = (string) $string;
 
@@ -105,7 +105,7 @@ class LibString
         }
     }
 
-    public static function getLastInsertId($lastInsertId, $id): string
+    public static function getLastInsertId(int|string|null $lastInsertId, int|string|null $id): string
     {
         if ($lastInsertId == $id) {
             return ' last-insert-id ';
@@ -114,7 +114,7 @@ class LibString
         return '';
     }
 
-    public static function normalizeStreet($street): string
+    public static function normalizeStreet(mixed $street): string
     {
         $street = (string) $street;
 

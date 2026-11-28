@@ -23,7 +23,7 @@ use PDO;
 
 class LibAssociation
 {
-    public static function getColor($color): string
+    public static function getColor(?string $color): string
     {
         $colors['blau']          = '0E65A8';
         $colors['dunkelblau']    = '000033';
@@ -65,7 +65,7 @@ class LibAssociation
         }
     }
 
-    public static function getFoundationString($date): string
+    public static function getFoundationString(?string $date): string
     {
         $date = (string) $date;
         $retstr = '';
@@ -87,7 +87,7 @@ class LibAssociation
         return $retstr;
     }
 
-    public static function getAssociationNameString($associationId): string
+    public static function getAssociationNameString(int|string|null $associationId): string
     {
         $stmt = LibDb::prepare("SELECT titel, name FROM base_verein WHERE id = :id");
         $stmt->bindValue(':id', $associationId, PDO::PARAM_INT);
@@ -101,7 +101,7 @@ class LibAssociation
         return $row['titel']. ' ' .$row['name'];
     }
 
-    public static function getDaughtersString($associationId, $pid): string
+    public static function getDaughtersString(int|string|null $associationId, ?string $pid): string
     {
         $stmt = LibDb::prepare("SELECT tochter.id, tochter.titel, tochter.name FROM base_verein AS mutter, base_verein AS tochter WHERE mutter.id = tochter.mutterverein AND mutter.id = :id");
         $stmt->bindValue(':id', $associationId, PDO::PARAM_INT);
@@ -128,7 +128,7 @@ class LibAssociation
         return $retstr;
     }
 
-    public static function getMergedString($associationId, $pid): string
+    public static function getMergedString(int|string|null $associationId, ?string $pid): string
     {
         $stmt = LibDb::prepare("SELECT fusionierend.id, fusionierend.titel, fusionierend.name FROM base_verein AS fusionierend, base_verein AS fusioniert WHERE fusioniert.id = fusionierend.fusioniertin AND fusioniert.id = :id");
         $stmt->bindValue(':id', $associationId, PDO::PARAM_INT);
@@ -155,7 +155,8 @@ class LibAssociation
         return $retstr;
     }
 
-    public static function getContactableActiveBoardIds()
+    /** @return array<mixed>|false */
+    public static function getContactableActiveBoardIds(): array|false
     {
         $currentMonth = @date('m');
 
@@ -222,7 +223,8 @@ class LibAssociation
         }
     }
 
-    public static function isValidKvAssociation($association)
+    /** @param array<string, mixed> $association */
+    public static function isValidKvAssociation(array $association): bool
     {
         $result = isset($association['id']) && is_numeric($association['id']) &&
                 isset($association['name']) && !empty($association['name']) &&
@@ -230,7 +232,8 @@ class LibAssociation
         return $result;
     }
 
-    public static function importAssociation($association): void
+    /** @param array<string, mixed> $association */
+    public static function importAssociation(array $association): void
     {
         $stmt = LibDb::prepare("SELECT COUNT(*) as number FROM base_verein WHERE name = :name AND dachverbandnr = :dachverbandnr");
         $stmt->bindValue(':name', $association['name']);
@@ -300,6 +303,7 @@ class LibAssociation
         }
     }
 
+    /** @return array<mixed> */
     public static function getAssociationSchema(): array
     {
         $result = [];

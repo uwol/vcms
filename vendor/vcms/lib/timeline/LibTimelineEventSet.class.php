@@ -21,9 +21,10 @@ namespace vcms\timeline;
 
 class LibTimelineEventSet
 {
-    public $events = [];
+    /** @var array<mixed> */
+    public array $events = [];
 
-    public function addEvent($event): void
+    public function addEvent(\vcms\timeline\LibTimelineEvent $event): void
     {
         $this->events[] = $event;
     }
@@ -35,7 +36,8 @@ class LibTimelineEventSet
         });
     }
 
-    public function getEvents()
+    /** @return array<mixed> */
+    public function getEvents(): array
     {
         return $this->events;
     }

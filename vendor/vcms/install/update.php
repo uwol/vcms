@@ -33,7 +33,7 @@ if (!function_exists('getColumns')) {
     /**
      * @return mixed[]
      */
-    function getColumns($table): array
+    function getColumns(?string $table): array
     {
         $stmt = LibDb::prepare('SHOW COLUMNS FROM ' .$table);
         $stmt->execute();
@@ -50,7 +50,7 @@ if (!function_exists('getColumns')) {
     /**
      * @return mixed[]
      */
-    function getIndexes($table): array
+    function getIndexes(?string $table): array
     {
         $stmt = LibDb::prepare('SHOW INDEX FROM ' .$table);
         $stmt->execute();
@@ -64,7 +64,7 @@ if (!function_exists('getColumns')) {
         return $result;
     }
 
-    function renameStorageKey($moduleId, $oldArrayName, $newArrayName): void
+    function renameStorageKey(?string $moduleId, ?string $oldArrayName, ?string $newArrayName): void
     {
         $stmt = LibDb::prepare('UPDATE sys_genericstorage SET array_name=:new_array_name WHERE moduleid=:moduleid AND array_name=:old_array_name');
         $stmt->bindValue(':new_array_name', $newArrayName);
@@ -80,7 +80,7 @@ if (!function_exists('vcmsMakeDateColumnNullable')) {
     * Makes a date or datetime column nullable without a default and converts
     * existing zero dates to NULL. Can be run any number of times.
     */
-    function vcmsMakeDateColumnNullable($table, $column, $type): void
+    function vcmsMakeDateColumnNullable(?string $table, ?string $column, ?string $type): void
     {
         $definition = vcmsGetColumnDefinition($table, $column);
 
@@ -126,8 +126,9 @@ if (!function_exists('vcmsMakeDateColumnNullable')) {
     /**
     * Returns the definition of a column (Field, Type, Null, Key, Default, Extra)
     * or null if the table or the column does not exist.
+    * @return array<mixed>|null
     */
-    function vcmsGetColumnDefinition($table, $column)
+    function vcmsGetColumnDefinition(?string $table, ?string $column): ?array
     {
         $stmt = LibDb::prepare('SHOW COLUMNS FROM ' .$table);
 
@@ -398,7 +399,7 @@ if (!function_exists('vcmsMigrateLegacyLibraryGlobals')) {
     * Mechanical rewrite of the $lib* globals; code that the rules do not cover keeps referring to
     * the globals and fails at runtime with an undefined variable
     */
-    function vcmsRewriteLegacyLibraryGlobals($code): string|array|null
+    function vcmsRewriteLegacyLibraryGlobals(string $code): ?string
     {
         $classes = ['Association' => 'LibAssociation', 'Auth' => 'LibAuth', 'Cronjobs' => 'LibCronjobs',
             'Db' => 'LibDb', 'Event' => 'LibEvent', 'Filesystem' => 'LibFilesystem', 'Form' => 'LibForm',
@@ -459,7 +460,7 @@ if (!function_exists('vcmsMigrateLegacyLibraryGlobals')) {
         return $code;
     }
 
-    function vcmsIsParsablePhp($code): bool
+    function vcmsIsParsablePhp(string $code): bool
     {
         try {
             // Throws a ParseError for code that does not parse

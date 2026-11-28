@@ -43,7 +43,8 @@ class LibDeceasedTimelineEvent extends \vcms\timeline\LibTimelineEvent
 }
 
 
-function addDeceasedTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEventSet, $period): void
+/** @param array<mixed>|null $period */
+function addDeceasedTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEventSet, ?array $period): void
 {
     // Compare with 1000-01-01, which excludes NULL and legacy zero dates; an empty string or a zero date literal fails in strict sql_mode
     $stmt = LibDb::prepare("SELECT id, tod_datum, datum_geburtstag FROM base_person WHERE tod_datum >= '1000-01-01' AND DATEDIFF(tod_datum, :semesterstart) >= 0 AND DATEDIFF(tod_datum, :semesterende) <= 0 ORDER BY tod_datum");

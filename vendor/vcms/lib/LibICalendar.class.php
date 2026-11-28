@@ -21,9 +21,10 @@ namespace vcms;
 
 class LibICalendar
 {
-    public $events = [];
+    /** @var array<mixed> */
+    public array $events = [];
 
-    public function addEvent($event): void
+    public function addEvent(\vcms\LibICalendarEvent $event): void
     {
         $this->events[] = $event;
     }

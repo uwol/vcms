@@ -72,7 +72,8 @@ class LibEventTimelineEvent extends \vcms\timeline\LibTimelineEvent
 }
 
 
-function addEventTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEventSet, $period, $periodLimit): void
+/** @param array<mixed>|null $period */
+function addEventTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEventSet, ?array $period, int|string|null $periodLimit): void
 {
     $stmt = LibDb::prepare('SELECT id, datum, titel FROM base_veranstaltung WHERE DATEDIFF(datum, NOW()) <= :zeitraumlimit AND DATEDIFF(datum, :semesterstart) >= 0 AND DATEDIFF(datum, :semesterende) <= 0 ORDER BY datum');
     $stmt->bindValue(':semesterstart', $period[0]);

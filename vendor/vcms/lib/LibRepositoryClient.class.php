@@ -36,12 +36,13 @@ class LibRepositoryClient
         return 'api.' . LibGlobal::VCMS_HOSTNAME;
     }
 
-    public static function getTempAbsoluteDirectoryPath()
+    public static function getTempAbsoluteDirectoryPath(): string
     {
         return LibFilesystem::getAbsolutePath(self::TEMP_RELATIVE_DIRECTORY_PATH);
     }
 
-    public static function getModuleVersions()
+    /** @return array<mixed> */
+    public static function getModuleVersions(): array
     {
         $manifestUrl = 'http://' .self::getRepoHostname(). '/manifest.json?id=' .LibGlobal::getSiteUrlAuthority(). '&version=' .LibGlobal::VERSION;
         $modules = LibHttp::get($manifestUrl);
@@ -89,7 +90,7 @@ class LibRepositoryClient
         return $result;
     }
 
-    public static function installModule($module): void
+    public static function installModule(?string $module): void
     {
         if (!self::isValidModuleName($module)) {
             LibMessages::addError('Ungültiger Modulname.');
@@ -184,7 +185,7 @@ class LibRepositoryClient
         }
     }
 
-    public static function uninstallModule($module): void
+    public static function uninstallModule(?string $module): void
     {
         if (!self::isValidModuleName($module)) {
             LibMessages::addError('Ungültiger Modulname.');
@@ -208,7 +209,7 @@ class LibRepositoryClient
     }
 
     // Module names become directory and file names, so they must not contain path separators or dots
-    private static function isValidModuleName($module): bool
+    private static function isValidModuleName(?string $module): bool
     {
         return is_string($module) && preg_match('/^[a-z0-9_]+$/', $module) === 1;
     }
@@ -292,7 +293,7 @@ class LibRepositoryClient
     * after UPDATE_RUN_TIMEOUT seconds was aborted and is repeated, at most UPDATE_RUN_MAX_ATTEMPTS
     * times. Of several simultaneous requests only the one that swaps the state runs the updates.
     */
-    private static function claimUpdateRun($state)
+    private static function claimUpdateRun(mixed $state): bool
     {
         $attempt = 0;
 
@@ -318,7 +319,7 @@ class LibRepositoryClient
     /*
     * Compare and swap on the state; true only for the request whose statement changed it
     */
-    private static function swapUpdateState($expectedState, $newState): bool
+    private static function swapUpdateState(?string $expectedState, string $newState): bool
     {
         if ($expectedState === null) {
             // The primary key lets only one of several simultaneous inserts succeed
@@ -337,7 +338,7 @@ class LibRepositoryClient
         return $stmt->execute() && $stmt->rowCount() == 1;
     }
 
-    private static function runUpdateScript($scriptRelativePath): void
+    private static function runUpdateScript(string $scriptRelativePath): void
     {
         $scriptAbsolutePath = LibFilesystem::getAbsolutePath($scriptRelativePath);
 

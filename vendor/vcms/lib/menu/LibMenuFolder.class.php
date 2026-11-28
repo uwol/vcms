@@ -23,30 +23,34 @@ use vcms\LibSecurityManager;
 
 class LibMenuFolder extends LibMenuElement
 {
-    public $elements = [];
+    /** @var array<mixed> */
+    public array $elements = [];
 
-    public function __construct($pid, $name, $position)
+    public function __construct(?string $pid, ?string $name, int|string|null $position)
     {
         parent::__construct($pid, $name, $position, 2);
     }
 
-    public function addElement($element): void
+    public function addElement(\vcms\menu\LibMenuElement $element): void
     {
         $this->elements[] = $element;
         $this->id = substr(sha1($element->getId().$this->id), 0, 8);
     }
 
-    public function addElements($elements): void
+    /** @param array<mixed>|null $elements */
+    public function addElements(?array $elements): void
     {
         $this->elements = array_merge($this->elements, $elements);
     }
 
-    public function setElements($menuElements): void
+    /** @param array<mixed>|null $menuElements */
+    public function setElements(?array $menuElements): void
     {
         $this->elements = $menuElements;
     }
 
-    public function getElements()
+    /** @return array<mixed> */
+    public function getElements(): array
     {
         return $this->elements;
     }
@@ -121,7 +125,8 @@ class LibMenuFolder extends LibMenuElement
         }
     }
 
-    public function reduceByAccessRestriction($group, $offices): void
+    /** @param array<mixed>|null $offices */
+    public function reduceByAccessRestriction(?string $group, ?array $offices): void
     {
         //no foreach, as otherwise php4 does copy-by-value
         for ($i = 0; $i < count($this->elements); $i++) {
@@ -193,7 +198,7 @@ class LibMenuFolder extends LibMenuElement
         }
     }
 
-    public function setAccessRestrictionOfMenuElement($mid, $accessRestriction): void
+    public function setAccessRestrictionOfMenuElement(?string $mid, ?\vcms\module\LibAccessRestriction $accessRestriction): void
     {
         //no foreach, as otherwise php4 does copy-by-value
         for ($i = 0; $i < count($this->elements); $i++) {

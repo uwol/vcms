@@ -21,20 +21,20 @@ namespace vcms;
 
 class LibFilesystem
 {
-    private static $baseDir;
+    private static string|false|null $baseDir = null;
 
     // The installation root, three levels above vendor/vcms/lib
-    private static function getBaseDir()
+    private static function getBaseDir(): string|false
     {
         return self::$baseDir ??= realpath(__DIR__ . '/../../..');
     }
 
-    public static function getAbsolutePath($relativePath): string
+    public static function getAbsolutePath(?string $relativePath): string
     {
         return self::getBaseDir(). '/' .$relativePath;
     }
 
-    public static function deleteDirectory($relativePath): void
+    public static function deleteDirectory(?string $relativePath): void
     {
         $absolutePath = self::getAbsolutePath($relativePath);
 
@@ -58,7 +58,7 @@ class LibFilesystem
         }
     }
 
-    public static function copyDirectory($relativeSourcePath, $relativeDestPath): void
+    public static function copyDirectory(?string $relativeSourcePath, ?string $relativeDestPath): void
     {
         $absoluteSourcePath = self::getAbsolutePath($relativeSourcePath);
         $absoluteDestPath = self::getAbsolutePath($relativeDestPath);
@@ -84,7 +84,7 @@ class LibFilesystem
         }
     }
 
-    public static function mergeDirectory($relativeSourcePath, $relativeDestPath): void
+    public static function mergeDirectory(?string $relativeSourcePath, ?string $relativeDestPath): void
     {
         $absoluteSourcePath = self::getAbsolutePath($relativeSourcePath);
         $absoluteDestPath = self::getAbsolutePath($relativeDestPath);

@@ -24,9 +24,10 @@ class LibGenealogy
     /**
      * @var string
      */
-    public $retstr;
+    public ?string $retstr = null;
 
-    public function __construct($root, $depth, $memberId, $ancestorIds = [])
+    /** @param array<mixed> $ancestorIds */
+    public function __construct(int|string|null $root, int|string|null $depth, int|string|null $memberId, array $ancestorIds = [])
     {
         $retstr = '';
         $genealogyRoot = new LibGenealogyElement($root, $memberId);
@@ -48,7 +49,7 @@ class LibGenealogy
         $this->retstr = $retstr;
     }
 
-    public function getString()
+    public function getString(): ?string
     {
         return $this->retstr;
     }

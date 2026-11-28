@@ -115,19 +115,30 @@ same files as CI. When adding a new top-level PHP file, add it to `bin/php-files
 ### PHP Language
 
 - `bin/lint` MUST pass.
-- `bin/analyse` MUST pass (PHPStan level 5). There is no baseline and no `ignoreErrors`; fix every
-  finding in the code instead of suppressing it.
-- New and changed functions of the engine classes declare their return type. A function that
-  returns a value on some paths returns explicitly on all of them (`return null;`, `return '';`),
-  because falling off the end of a typed function is a `TypeError`. Parameter types are only
-  added where `null` cannot be passed, as values from the database and from requests often are
-  `null`. All functions of `LibDb`, `LibString` and `LibTime` declare their return type; their
-  parameters are mostly untyped.
-- Methods of base classes that modules extend, also outside the repository, keep their signature:
-  `LibTimelineEvent`, `LibMenuElement`, `LibRestrictableElement` and `FolderElement`. A return type
-  added there makes every overriding method without one a fatal error when its class is loaded.
-- Return types are added where Rector's `typeDeclarations` set can prove them, without the rules
-  of that set that add parameter types. Rector is not part of the repository.
+- `bin/analyse` MUST pass (PHPStan level 6). There is no baseline and no `ignoreErrors`; fix every
+  finding in the code instead of suppressing it. Level 6 requires a type for every parameter,
+  return value and property, and an element type for every array (`array<mixed>`,
+  `array<string, mixed>` for database rows, as PHPDoc).
+- Types are native and nullable, because values from the database and from requests often are
+  `null` and there is no `strict_types`: `?string` for texts and paths (it also accepts numbers),
+  `int|string|null` for ids and numbers that arrive as strings, `?bool` for flags, `?array` for
+  arrays, `array|false|null` for rows from `fetch()`, which is `false` for an unknown id, and the
+  class for objects.
+- Validators and escapers (`LibString::protectXSS`, `isValidEmail`, `LibTime::isValidSemesterString`,
+  ...) and lookups of raw request values (`LibModuleHandler::getPage`, `LibRequest::setPid`, ...)
+  take `mixed`, so that a crafted array in a request is rejected instead of ending in a
+  `TypeError`.
+- A function that returns a value on some paths returns explicitly on all of them
+  (`return null;`, `return '';`), because falling off the end of a typed function is a
+  `TypeError`. Keep what callers saw before: a former implicit `null` stays `null`.
+- Base classes that modules extend, also outside the repository, have their types as PHPDoc only,
+  which PHPStan checks and PHP ignores: `LibTimelineEvent`, `LibMenuElement`,
+  `LibRestrictableElement` and `FolderElement`. A native return or property type there would make
+  every overriding method or redeclared property without one a fatal error when its class is
+  loaded. `LibConfig` in `custom/systemconfig.php` has PHPDoc types too, as installations edit
+  that file; optional fields that older files lack are `string|null`.
+- Rector's `typeDeclarations` set, without the rules that add parameter types, is a safe way to
+  add return types it can prove. Rector is not part of the repository.
 - Code style beyond PSR-12: short array syntax, explicit visibility on properties, methods and
   constants, no unused imports, four spaces indentation.
 - The engine is object-oriented, the module scripts are procedural. Engine classes declare

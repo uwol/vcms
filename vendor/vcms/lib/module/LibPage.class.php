@@ -21,13 +21,13 @@ namespace vcms\module;
 
 class LibPage extends LibRestrictableElement
 {
-    public $directory;
-    public $containerEnabled;
-    public $file;
-    public $pid;
-    public $title;
+    public ?string $directory = null;
+    public ?bool $containerEnabled = null;
+    public ?string $file = null;
+    public ?string $pid = null;
+    public ?string $title = null;
 
-    public function __construct($pid, $directory, $file, $accessRestriction, $title, $containerEnabled)
+    public function __construct(?string $pid, ?string $directory, ?string $file, ?\vcms\module\LibAccessRestriction $accessRestriction, ?string $title, ?bool $containerEnabled)
     {
         parent::__construct($accessRestriction);
 
@@ -38,17 +38,17 @@ class LibPage extends LibRestrictableElement
         $this->title = $title;
     }
 
-    public function isContainerEnabled()
+    public function isContainerEnabled(): ?bool
     {
         return $this->containerEnabled;
     }
 
-    public function getDirectory()
+    public function getDirectory(): ?string
     {
         return $this->directory;
     }
 
-    public function getFile()
+    public function getFile(): ?string
     {
         return $this->file;
     }
@@ -58,17 +58,17 @@ class LibPage extends LibRestrictableElement
         return $this->directory. '/' .$this->file;
     }
 
-    public function getPid()
+    public function getPid(): ?string
     {
         return $this->pid;
     }
 
-    public function getTitle()
+    public function getTitle(): ?string
     {
         return $this->title;
     }
 
-    public function setDirectory($directory): void
+    public function setDirectory(?string $directory): void
     {
         $this->directory = $directory;
     }

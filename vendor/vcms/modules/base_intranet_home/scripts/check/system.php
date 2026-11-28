@@ -141,7 +141,7 @@ if (in_array('internetwart', LibAuth::getOffices())) {
 /**
  * @return mixed[]
  */
-function searchNotReadAbleFiles($dir): array
+function searchNotReadAbleFiles(?string $dir): array
 {
     $notReadableFiles = [];
 

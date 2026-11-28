@@ -21,7 +21,7 @@ namespace vcms;
 
 class LibMail
 {
-    public static function createPHPMailer($fromName = ''): \PHPMailer\PHPMailer\PHPMailer
+    public static function createPHPMailer(?string $fromName = ''): \PHPMailer\PHPMailer\PHPMailer
     {
         $smtpPort = LibGenericStorage::loadValue('base_core', 'smtp_port');
 

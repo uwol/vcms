@@ -21,13 +21,14 @@ namespace vcms\calendar;
 
 class LibCalendar
 {
-    public $years = [];
+    /** @var array<mixed> */
+    public array $years = [];
     /**
      * @var \vcms\calendar\LibCalendarEventSet
      */
-    public $eventSet;
+    public ?\vcms\calendar\LibCalendarEventSet $eventSet = null;
 
-    public function __construct($startDate, $endDate)
+    public function __construct(?string $startDate, ?string $endDate)
     {
         $startDate = (string) $startDate;
         $endDate = (string) $endDate;
@@ -41,7 +42,7 @@ class LibCalendar
         }
     }
 
-    public function addEvent($event): void
+    public function addEvent(object $event): void
     {
         $this->eventSet->addEvent($event);
     }

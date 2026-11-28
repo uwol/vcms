@@ -2,58 +2,98 @@
 
 class LibConfig
 {
+    /** @var string */
     public $mysqlServer = 'localhost';
+    /** @var string */
     public $mysqlUser = 'username';
+    /** @var string */
     public $mysqlPass = 'password';
+    /** @var string */
     public $mysqlDb = 'datenbankname';
+    /** @var string */
     public $mysqlPort = '';
 
+    /** @var string */
     public $verbindungName = 'K.St.V. Example';
+    /** @var string */
     public $verbindungDachverband = 'KV';
 
+    /** @var string */
     public $verbindungZusatz = '';
+    /** @var string */
     public $verbindungStrasse = 'Musterstr. 20';
+    /** @var string */
     public $verbindungPlz = '12345';
+    /** @var string */
     public $verbindungOrt = 'Musterstadt';
+    /** @var string */
     public $verbindungLand = '';
+    /** @var string */
     public $verbindungTelefon = '+49 251 123456789';
 
+    /** @var string */
     public $seiteBeschreibung = 'Katholischer Studentenverein Example im Kartellverband katholischer deutscher Studentenvereine (KV) zu Münster (Westf.)';
+    /** @var string */
     public $seiteKeywords = 'Studentenverbindung, Universität, Verbindung, Studentenverein, Student';
+    /** @var string */
     public $emailInfo = 'kontakt@example.net';
+    /** @var string */
     public $emailWebmaster = 'webmaster@example.net';
 
+    /** @var string */
     public $chargenSenior = 'x';
+    /** @var string */
     public $chargenJubelSenior = 'x';
+    /** @var string */
     public $chargenConsenior = 'vx';
+    /** @var string */
     public $chargenScriptor = 'xx';
+    /** @var string */
     public $chargenQuaestor = 'xxx';
+    /** @var string */
     public $chargenFuchsmajor = 'FM';
+    /** @var string */
     public $chargenFuchsmajor2 = 'FM 2';
+    /** @var string */
     public $chargenAHVSenior = 'AH-x';
+    /** @var string */
     public $chargenAHVConsenior = 'AH-vx';
+    /** @var string */
     public $chargenAHVKeilbeauftragter = 'K';
+    /** @var string */
     public $chargenAHVScriptor = 'AH-xx';
+    /** @var string */
     public $chargenAHVQuaestor = 'AH-xxx';
+    /** @var string */
     public $chargenHVVorsitzender = '';
+    /** @var string */
     public $chargenHVKassierer = '';
+    /** @var string */
     public $chargenArchivar = '';
+    /** @var string */
     public $chargenRedaktionswart = 'Red.';
+    /** @var string|null */
     public $chargenVOP = 'VOP';
+    /** @var string|null */
     public $chargenVVOP = 'VVOP';
+    /** @var string|null */
     public $chargenVOPxx = 'VOPxx';
+    /** @var string|null */
     public $chargenVOPxxx = 'VOPxxx';
+    /** @var string|null */
     public $chargenVOPxxxx = 'VOPxxxx';
 
     /**
     * Timezone, normally unchanged
     * Valid values at http://www.php.net/manual/de/timezones.php
     */
+    /** @var string|null */
     public $timezone = 'Europe/Berlin';
 
     /**
     * Optional adjustments
     */
+    /** @var string */
     public $defaultHome = 'home';
 
     /*

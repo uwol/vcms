@@ -31,7 +31,7 @@ final class LibGlobal
     public const VCMS_HOSTNAME = 'ver' . 'bin' . 'dung' . 'scms' . '.' . 'de';
     public const MK_HOSTNAME = 'www' . '.' . 'mar' . 'kom' . 'ann' . 'ia' . '.' . 'org';
 
-    public static function getPageCanonicalUrl()
+    public static function getPageCanonicalUrl(): string
     {
         $result = '';
 
@@ -64,7 +64,7 @@ final class LibGlobal
         return self::getSiteUrl(). '/custom/styles/og_image.jpg';
     }
 
-    public static function getPageTitle()
+    public static function getPageTitle(): string
     {
         $result = '';
 

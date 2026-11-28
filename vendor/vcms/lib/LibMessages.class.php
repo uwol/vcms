@@ -24,7 +24,9 @@ namespace vcms;
 */
 final class LibMessages
 {
+    /** @var array<mixed> */
     private static array $errors = [];
+    /** @var array<mixed> */
     private static array $notifications = [];
 
     public static function addError(string $text): void
@@ -37,6 +39,7 @@ final class LibMessages
         self::$notifications[] = $text;
     }
 
+    /** @return array<mixed> */
     public static function getErrors(): array
     {
         return self::$errors;
@@ -47,8 +50,9 @@ final class LibMessages
         return count(self::$errors) > 0;
     }
 
-    /*
+    /**
     * Runs $callback and returns the errors and notifications it adds instead of showing them
+    * @return array{errors: array<string>, notifications: array<string>}
     */
     public static function capture(callable $callback): array
     {
@@ -66,29 +70,33 @@ final class LibMessages
         }
     }
 
-    public static function getErrorBoxText()
+    public static function getErrorBoxText(): ?string
     {
         if (count(self::$errors) > 0) {
             $errorTexts = array_map([LibString::class, 'protectXSS'], self::$errors);
 
             return '<div class="ui-alert ui-alert-danger" role="alert">' . implode('<br />', $errorTexts) . '</div>';
         }
+
+        return null;
     }
 
-    public static function getNotificationBoxText()
+    public static function getNotificationBoxText(): ?string
     {
         if (count(self::$notifications) > 0) {
             $notificationTexts = array_map([LibString::class, 'protectXSS'], self::$notifications);
 
             return '<div class="ui-alert ui-alert-success" role="alert">'. implode('<br />', $notificationTexts). '</div>';
         }
+
+        return null;
     }
 
     /*
     * Error box around markup that the caller has already escaped; for plain texts use
     * addError() and getErrorBoxText(), which escape every entry.
     */
-    public static function getErrorBoxHtml($html): string
+    public static function getErrorBoxHtml(?string $html): string
     {
         return '<div class="ui-alert ui-alert-danger" role="alert">' . $html . '</div>';
     }

@@ -499,7 +499,8 @@ SELECT vopxxxx.id, vopxxxx.anrede, vopxxxx.titel, vopxxxx.rang, vopxxxx.vorname,
 }
 
 
-function printPersonSignature($row, $ownprofile): void
+/** @param array<string, mixed>|false|null $row */
+function printPersonSignature(array|false|null $row, ?bool $ownprofile): void
 {
     echo '<div class="block mx-auto person-signature-box">';
     echo '<div class="img-box">';
@@ -528,7 +529,8 @@ function printPersonSignature($row, $ownprofile): void
     }
 }
 
-function printPersonData($row): void
+/** @param array<string, mixed>|false|null $row */
+function printPersonData(array|false|null $row): void
 {
     echo '<div>';
     echo '<div>';
@@ -612,7 +614,8 @@ function printPersonData($row): void
     echo '</div>';
 }
 
-function printPrimaryAddress($row): void
+/** @param array<string, mixed>|false|null $row */
+function printPrimaryAddress(array|false|null $row): void
 {
     /*
     * primary address
@@ -651,7 +654,8 @@ function printPrimaryAddress($row): void
     }
 }
 
-function printSecondaryAddress($row): void
+/** @param array<string, mixed>|false|null $row */
+function printSecondaryAddress(array|false|null $row): void
 {
     /*
     * secondary address
@@ -690,7 +694,8 @@ function printSecondaryAddress($row): void
     }
 }
 
-function printCommunication($row): void
+/** @param array<string, mixed>|false|null $row */
+function printCommunication(array|false|null $row): void
 {
     /*
     * communication
@@ -745,7 +750,8 @@ function printCommunication($row): void
     }
 }
 
-function printAssociationDetails($row): void
+/** @param array<string, mixed>|false|null $row */
+function printAssociationDetails(array|false|null $row): void
 {
     /*
     * others
@@ -854,7 +860,8 @@ function printAssociationDetails($row): void
     }
 }
 
-function printVita($row): void
+/** @param array<string, mixed>|false|null $row */
+function printVita(array|false|null $row): void
 {
     echo '<article>';
 

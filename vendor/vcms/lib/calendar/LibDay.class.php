@@ -21,11 +21,11 @@ namespace vcms\calendar;
 
 class LibDay
 {
-    public $month;
-    public $number;
-    public $type; //0 - sunday ... 6 - saturday
+    public ?\vcms\calendar\LibMonth $month = null;
+    public int|string|null $number = null;
+    public int|string|null $type = null; //0 - sunday ... 6 - saturday
 
-    public function __construct($month, $number)
+    public function __construct(\vcms\calendar\LibMonth $month, int|string|null $number)
     {
         $this->month = $month;
         $this->number = $number;
@@ -48,12 +48,12 @@ class LibDay
         return @date('w', @mktime(0, 0, 0, $this->month->getNumber(), $this->number, $year->getNumber()));
     }
 
-    public function getNumber()
+    public function getNumber(): int|string|null
     {
         return $this->number;
     }
 
-    public function getType()
+    public function getType(): int|string|null
     {
         return $this->type;
     }
@@ -67,12 +67,13 @@ class LibDay
         return $yearNumber.'-'.$monthNumber.'-'.$dayNumber;
     }
 
-    public function getEvents($eventSet)
+    /** @return array<mixed>|null */
+    public function getEvents(\vcms\calendar\LibCalendarEventSet $eventSet): ?array
     {
         return $eventSet->getEventsOfDate($this->getDate());
     }
 
-    public function hasEvents($eventSet): bool
+    public function hasEvents(\vcms\calendar\LibCalendarEventSet $eventSet): bool
     {
         $events = $this->getEvents($eventSet);
         return is_array($events) && sizeof($events) > 0;
@@ -93,7 +94,7 @@ class LibDay
         return false;
     }
 
-    public function toString($eventSet): string
+    public function toString(\vcms\calendar\LibCalendarEventSet $eventSet): string
     {
         //print events of day
         $hasEvents = $this->hasEvents($eventSet);

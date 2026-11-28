@@ -23,24 +23,26 @@ use PDO;
 
 class LibAuth
 {
-    private static $id;
-    private static $salutation;
-    private static $title;
-    private static $prefix;
-    private static $firstName;
-    private static $suffix;
-    private static $lastName;
+    private static int|string|null $id = null;
+    private static ?string $salutation = null;
+    private static ?string $title = null;
+    private static ?string $prefix = null;
+    private static ?string $firstName = null;
+    private static ?string $suffix = null;
+    private static ?string $lastName = null;
 
-    private static $group;
-    private static $offices = [];
-    private static $possibleGroups = [];
+    private static ?string $group = null;
+    /** @var array<mixed> */
+    private static array $offices = [];
+    /** @var array<mixed> */
+    private static array $possibleGroups = [];
 
     private static bool $isLoggedIn = false;
 
     /*
     * Tries to login with email and password
     */
-    public static function login($email, $password): bool
+    public static function login(mixed $email, mixed $password): bool
     {
         $email = trim(strtolower((string) $email));
         $password = trim((string) $password);
@@ -156,7 +158,7 @@ class LibAuth
     * Group and offices are loaded from the database on every request, so that a member who
     * leaves the association or loses an office loses the corresponding access immediately.
     */
-    public static function restore($personId)
+    public static function restore(mixed $personId): bool
     {
         self::reset();
 
@@ -210,7 +212,7 @@ class LibAuth
     /*
     * Loads name, group and offices of a person; requires the possible groups to be loaded
     */
-    private static function loadPerson($personId): bool
+    private static function loadPerson(int|string $personId): bool
     {
         $stmt = LibDb::prepare('SELECT id, anrede, titel, praefix, vorname, suffix, gruppe, name FROM base_person WHERE id=:id');
         $stmt->bindValue(':id', $personId, PDO::PARAM_INT);
@@ -235,7 +237,8 @@ class LibAuth
         return true;
     }
 
-    private static function loadOffices($personId): array
+    /** @return array<mixed> */
+    private static function loadOffices(int|string|null $personId): array
     {
         $offices = [];
 
@@ -288,13 +291,13 @@ class LibAuth
         return array_values(array_unique($offices));
     }
 
-    public static function encryptPassword($password)
+    public static function encryptPassword(string $password): string
     {
         $phpassHasher = new \phpass\PasswordHash(12, false);
         return $phpassHasher->HashPassword($password);
     }
 
-    public static function savePassword($personId, $newPassword, $quiet = false, $checkIsValidPassword = true): bool
+    public static function savePassword(int|string|null $personId, mixed $newPassword, ?bool $quiet = false, ?bool $checkIsValidPassword = true): bool
     {
         //1. validation of person id
         if (!is_numeric($personId)) {
@@ -340,7 +343,7 @@ class LibAuth
         return true;
     }
 
-    public static function checkPassword($password, $storedHash)
+    public static function checkPassword(mixed $password, mixed $storedHash): bool
     {
         $password = trim((string) $password);
         $storedHash = trim((string) $storedHash);
@@ -354,7 +357,7 @@ class LibAuth
         return false;
     }
 
-    public static function checkPasswordForPerson($personId, $password)
+    public static function checkPasswordForPerson(int|string|null $personId, mixed $password): bool
     {
         if (!is_numeric($personId)) {
             return false;
@@ -372,7 +375,7 @@ class LibAuth
         return self::checkPassword($password, $row['password_hash']);
     }
 
-    public static function isValidPassword($password): int|false
+    public static function isValidPassword(mixed $password): int|false
     {
         // Min 1 digit, min 1 lowercase letter, min 1 uppercase letter, no space, min 10 characters
         return preg_match("/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?!.*\s).{10,}$/", trim((string) $password));
@@ -385,47 +388,48 @@ class LibAuth
 
     //-------------------------------------------------------------------------
 
-    public static function getId()
+    public static function getId(): int|string|null
     {
         return self::$id;
     }
 
-    public static function getSalutation()
+    public static function getSalutation(): ?string
     {
         return self::$salutation;
     }
 
-    public static function getTitle()
+    public static function getTitle(): ?string
     {
         return self::$title;
     }
 
-    public static function getFirstName()
+    public static function getFirstName(): ?string
     {
         return self::$firstName;
     }
 
-    public static function getPrefix()
+    public static function getPrefix(): ?string
     {
         return self::$prefix;
     }
 
-    public static function getLastName()
+    public static function getLastName(): ?string
     {
         return self::$lastName;
     }
 
-    public static function getSuffix()
+    public static function getSuffix(): ?string
     {
         return self::$suffix;
     }
 
-    public static function getGroup()
+    public static function getGroup(): ?string
     {
         return self::$group;
     }
 
-    public static function getOffices()
+    /** @return array<mixed> */
+    public static function getOffices(): array
     {
         return self::$offices;
     }

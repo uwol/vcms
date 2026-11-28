@@ -21,9 +21,10 @@ namespace vcms;
 
 class LibMenuRenderer
 {
-    public $defaultIndent = '            ';
+    public string $defaultIndent = '            ';
 
-    public function printNavbar($menuInternet, $menuIntranet, $menuAdministration, $activePid, $group, $offices): void
+    /** @param array<mixed>|null $offices */
+    public function printNavbar(\vcms\menu\LibMenu $menuInternet, \vcms\menu\LibMenu $menuIntranet, \vcms\menu\LibMenu $menuAdministration, ?string $activePid, ?string $group, ?array $offices): void
     {
         $menuInternet = $menuInternet->copy();
         $menuInternet->reduceByAccessRestriction($group, $offices);
@@ -63,7 +64,7 @@ class LibMenuRenderer
         echo '          </button>' . PHP_EOL;
     }
 
-    public function printNavbarInternet($menuInternet, $activePid): void
+    public function printNavbarInternet(\vcms\menu\LibMenu $menuInternet, ?string $activePid): void
     {
         $rootMenuFolderInternet = $menuInternet->getRootMenuFolder();
 
@@ -90,7 +91,7 @@ class LibMenuRenderer
         }
     }
 
-    public function printNavbarIntranet($menuIntranet, $menuAdministration, $activePid): void
+    public function printNavbarIntranet(\vcms\menu\LibMenu $menuIntranet, \vcms\menu\LibMenu $menuAdministration, ?string $activePid): void
     {
         $rootMenuFolderIntranet = $menuIntranet->getRootMenuFolder();
         $rootMenuFolderAdministration = $menuAdministration->getRootMenuFolder();
@@ -105,7 +106,7 @@ class LibMenuRenderer
         }
     }
 
-    public function printNavbarLevel($menuFolder, $depth, $pid): void
+    public function printNavbarLevel(?\vcms\menu\LibMenuFolder $menuFolder, int|string|null $depth, ?string $pid): void
     {
         //for all menu elements
         foreach ($menuFolder->getElements() as $folderElement) {
@@ -178,12 +179,12 @@ class LibMenuRenderer
         }
     }
 
-    public function indent($depth = 0): string
+    public function indent(int|string|null $depth = 0): string
     {
         return str_repeat('    ', (int) $depth);
     }
 
-    public function printLinkTag($folderElement, $depth, $pid, $url): void
+    public function printLinkTag(\vcms\menu\LibMenuElement $folderElement, int|string|null $depth, ?string $pid, ?string $url): void
     {
         $linkClass = ($depth == 0) ? 'ui-nav-link' : 'ui-dropdown-item';
 

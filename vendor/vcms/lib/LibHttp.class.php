@@ -21,7 +21,7 @@ namespace vcms;
 
 class LibHttp
 {
-    public static function get($url, $destinationFile = false)
+    public static function get(?string $url, string|false|null $destinationFile = false): mixed
     {
         $response = \Httpful\Request::get($url)
             ->addHeader('Referer', LibGlobal::getSiteUrl())
@@ -32,5 +32,7 @@ class LibHttp
         } else {
             file_put_contents($destinationFile, $response);
         }
+
+        return null;
     }
 }

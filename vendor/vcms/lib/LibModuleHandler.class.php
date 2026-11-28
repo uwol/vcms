@@ -24,11 +24,16 @@ class LibModuleHandler
     private const MOD_MODULES_RELATIVE_PATH = 'modules';
     private const BASE_MODULES_RELATIVE_PATH = 'vendor/vcms/modules';
 
-    private static $modules = [];
-    private static $pages = [];
-    private static $includes = [];
-    private static $pidToModulePointer = [];
-    private static $iidToModulePointer = [];
+    /** @var array<mixed> */
+    private static array $modules = [];
+    /** @var array<mixed> */
+    private static array $pages = [];
+    /** @var array<mixed> */
+    private static array $includes = [];
+    /** @var array<mixed> */
+    private static array $pidToModulePointer = [];
+    /** @var array<mixed> */
+    private static array $iidToModulePointer = [];
 
     private static ?\vcms\menu\LibMenu $menuInternet = null;
     private static ?\vcms\menu\LibMenu $menuIntranet = null;
@@ -89,7 +94,7 @@ class LibModuleHandler
         }
     }
 
-    public static function initModule($moduleDirectory, $moduleRelativePath): void
+    public static function initModule(?string $moduleDirectory, ?string $moduleRelativePath): void
     {
         $moduleAbsolutePath = LibFilesystem::getAbsolutePath($moduleRelativePath);
 
@@ -105,7 +110,7 @@ class LibModuleHandler
         }
     }
 
-    public static function validateModule($module): bool
+    public static function validateModule(\vcms\module\LibModule $module): bool
     {
         $result = true;
 
@@ -187,7 +192,7 @@ class LibModuleHandler
         return $result;
     }
 
-    public static function registerModule($module, $moduleRelativePath): void
+    public static function registerModule(\vcms\module\LibModule $module, ?string $moduleRelativePath): void
     {
         foreach ($module->pages as $page) {
             $page->setDirectory($moduleRelativePath. '/' .$page->getDirectory());
@@ -229,7 +234,8 @@ class LibModuleHandler
         }
     }
 
-    public static function menuElementHasValidPid($menuElement, $pages)
+    /** @param array<mixed>|null $pages */
+    public static function menuElementHasValidPid(\vcms\menu\LibMenuElement $menuElement, ?array $pages): bool
     {
         if ($menuElement->getPid() != '' && ($menuElement->getType() == 1 || $menuElement->getType() == 2)) {
             $pidPresent = false;
@@ -246,7 +252,8 @@ class LibModuleHandler
         return $pidPresent;
     }
 
-    public static function menuElementAddAccessRestriction($menuElement, $pages): void
+    /** @param array<mixed>|null $pages */
+    public static function menuElementAddAccessRestriction(\vcms\menu\LibMenuElement $menuElement, ?array $pages): void
     {
         //for all menu entries except external links
         if ($menuElement->getType() != 3) {
@@ -268,7 +275,7 @@ class LibModuleHandler
         }
 
         //a menu folder?
-        if ($menuElement->getType() == 2) {
+        if ($menuElement->getType() == 2 && $menuElement instanceof \vcms\menu\LibMenuFolder) {
             $elements = $menuElement->getElements();
 
             for ($i = 0;$i < count($elements);$i++) {
@@ -278,7 +285,7 @@ class LibModuleHandler
         }
     }
 
-    public static function getPage($pid)
+    public static function getPage(mixed $pid): ?\vcms\module\LibPage
     {
         if (!array_key_exists($pid, self::$pidToModulePointer)) {
             LibMessages::addError('Angeforderte Page-Id ' .$pid. ' unbekannt.');
@@ -286,14 +293,16 @@ class LibModuleHandler
             $pages = self::$pidToModulePointer[$pid]->getPages();
             return $pages[$pid];
         }
+
+        return null;
     }
 
-    public static function pageExists($pid): bool
+    public static function pageExists(mixed $pid): bool
     {
         return array_key_exists($pid, self::$pidToModulePointer);
     }
 
-    public static function getInclude($iid)
+    public static function getInclude(mixed $iid): ?\vcms\module\LibInclude
     {
         if (!array_key_exists($iid, self::$iidToModulePointer)) {
             LibMessages::addError('Angeforderte Include-Id ' .$iid. ' unbekannt.');
@@ -301,41 +310,49 @@ class LibModuleHandler
             $includes = self::$iidToModulePointer[$iid]->getIncludes();
             return $includes[$iid];
         }
+
+        return null;
     }
 
-    public static function includeExists($iid): bool
+    public static function includeExists(mixed $iid): bool
     {
         return array_key_exists($iid, self::$iidToModulePointer);
     }
 
-    public static function getModuleByPageid($pid)
+    public static function getModuleByPageid(mixed $pid): ?\vcms\module\LibModule
     {
         if (!array_key_exists($pid, self::$pidToModulePointer)) {
             LibMessages::addError('Angeforderte Page-Id ' .$pid. ' unbekannt.');
         } else {
             return self::$pidToModulePointer[$pid];
         }
+
+        return null;
     }
 
-    public static function getModuleByIncludeid($iid)
+    public static function getModuleByIncludeid(mixed $iid): ?\vcms\module\LibModule
     {
         if (!array_key_exists($iid, self::$iidToModulePointer)) {
             LibMessages::addError('Angeforderte Include-Id ' .$iid. ' unbekannt.');
         } else {
             return self::$iidToModulePointer[$iid];
         }
+
+        return null;
     }
 
-    public static function getModuleByModuleid($moduleid)
+    public static function getModuleByModuleid(?string $moduleid): ?\vcms\module\LibModule
     {
         if (!array_key_exists($moduleid, self::$modules)) {
             LibMessages::addError('Angeforderte Modul-Id ' .$moduleid. ' unbekannt.');
         } else {
             return self::$modules[$moduleid];
         }
+
+        return null;
     }
 
-    public static function getModule()
+    public static function getModule(): ?\vcms\module\LibModule
     {
         if (LibRequest::getPid() != '') {
             return self::getModuleByPageid(LibRequest::getPid());
@@ -344,27 +361,29 @@ class LibModuleHandler
         } else {
             LibMessages::addError('Weder LibRequest::getPid() noch LibRequest::getIid() sind mit einem Wert belegt');
         }
+
+        return null;
     }
 
-    public static function getModuleDirectoryByPageid($pid)
+    public static function getModuleDirectoryByPageid(mixed $pid): ?string
     {
         $module = self::getModuleByPageid($pid);
         return $module->getPath();
     }
 
-    public static function getModuleDirectoryByIncludeid($iid)
+    public static function getModuleDirectoryByIncludeid(mixed $iid): ?string
     {
         $module = self::getModuleByIncludeid($iid);
         return $module->getPath();
     }
 
-    public static function getModuleDirectoryByModuleid($moduleid)
+    public static function getModuleDirectoryByModuleid(?string $moduleid): ?string
     {
         $module = self::getModuleByModuleid($moduleid);
         return $module->getPath();
     }
 
-    public static function getModuleDirectory()
+    public static function getModuleDirectory(): ?string
     {
         if (LibRequest::getPid() != '') {
             return self::getModuleDirectoryByPageid(LibRequest::getPid());
@@ -373,29 +392,34 @@ class LibModuleHandler
         } else {
             LibMessages::addError('Weder LibRequest::getPid() noch LibRequest::getIid() sind mit einem Wert belegt');
         }
+
+        return null;
     }
 
-    public static function moduleIsAvailable($moduleId): bool
+    public static function moduleIsAvailable(?string $moduleId): bool
     {
         return array_key_exists($moduleId, self::$modules);
     }
 
-    public static function getModules()
+    /** @return array<mixed> */
+    public static function getModules(): array
     {
         return self::$modules;
     }
 
-    public static function getPages()
+    /** @return array<mixed> */
+    public static function getPages(): array
     {
         return self::$pages;
     }
 
-    public static function getIncludes()
+    /** @return array<mixed> */
+    public static function getIncludes(): array
     {
         return self::$includes;
     }
 
-    public static function getMenuInternet()
+    public static function getMenuInternet(): ?\vcms\menu\LibMenu
     {
         $menu = self::$menuInternet;
 
@@ -406,7 +430,7 @@ class LibModuleHandler
         return $menu;
     }
 
-    public static function getMenuIntranet()
+    public static function getMenuIntranet(): ?\vcms\menu\LibMenu
     {
         $menu = self::$menuIntranet;
 
@@ -417,7 +441,7 @@ class LibModuleHandler
         return $menu;
     }
 
-    public static function getMenuAdministration()
+    public static function getMenuAdministration(): ?\vcms\menu\LibMenu
     {
         $menu = self::$menuAdministration;
 

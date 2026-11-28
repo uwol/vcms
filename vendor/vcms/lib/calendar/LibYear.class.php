@@ -21,10 +21,11 @@ namespace vcms\calendar;
 
 class LibYear
 {
-    public $number;
-    public $months = [];
+    public int|string|null $number = null;
+    /** @var array<mixed> */
+    public array $months = [];
 
-    public function __construct($number, $startDate, $endDate)
+    public function __construct(int|string|null $number, ?string $startDate, ?string $endDate)
     {
         $startDate = (string) $startDate;
         $endDate = (string) $endDate;
@@ -55,12 +56,12 @@ class LibYear
         }
     }
 
-    public function getNumber()
+    public function getNumber(): int|string|null
     {
         return $this->number;
     }
 
-    public function toString($eventSet): string
+    public function toString(\vcms\calendar\LibCalendarEventSet $eventSet): string
     {
         $monthNames = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 

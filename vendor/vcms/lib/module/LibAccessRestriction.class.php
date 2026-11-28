@@ -21,21 +21,29 @@ namespace vcms\module;
 
 class LibAccessRestriction
 {
-    public $groups;
-    public $offices;
+    /** @var array<mixed>|null */
+    public ?array $groups = null;
+    /** @var array<mixed>|null */
+    public ?array $offices = null;
 
-    public function __construct($groups, $offices)
+    /**
+     * @param array<mixed>|null $groups
+     * @param array<mixed>|null $offices
+     */
+    public function __construct(?array $groups, ?array $offices)
     {
         $this->groups = $groups;
         $this->offices = $offices;
     }
 
-    public function getGroups()
+    /** @return array<mixed>|null */
+    public function getGroups(): ?array
     {
         return $this->groups;
     }
 
-    public function getOffices()
+    /** @return array<mixed>|null */
+    public function getOffices(): ?array
     {
         return $this->offices;
     }
@@ -50,7 +58,7 @@ class LibAccessRestriction
         return is_array($this->offices) && count($this->offices) > 0;
     }
 
-    public function isFulfilledBy($group, $offices): bool
+    public function isFulfilledBy(?string $group, mixed $offices): bool
     {
         $groupsOk = false;
 

@@ -21,14 +21,20 @@ namespace vcms\menu;
 
 class LibMenuElement
 {
+    /** @var int|string|null */
     public $id;
+    /** @var ?string */
     public $name;
+    /** @var ?string */
     public $pid;
+    /** @var int|string|null */
     public $position;
+    /** @var int|string|null */
     public $type;
+    /** @var ?\vcms\module\LibAccessRestriction */
     public $accessRestriction;
 
-    public function __construct($pid, $name, $position, $type)
+    public function __construct(?string $pid, ?string $name, int|string|null $position, int|string|null $type)
     {
         $this->name = $name;
         $this->position = $position;
@@ -37,11 +43,13 @@ class LibMenuElement
         $this->id = substr(sha1($name.$position.$type.$pid), 0, 8);
     }
 
-    public function setAccessRestriction($accessRestriction)
+    /** @return void */
+    public function setAccessRestriction(?\vcms\module\LibAccessRestriction $accessRestriction)
     {
         $this->accessRestriction = $accessRestriction;
     }
 
+    /** @return bool */
     public function hasAccessRestriction()
     {
         if (is_object($this->accessRestriction)) {
@@ -51,37 +59,44 @@ class LibMenuElement
         }
     }
 
+    /** @return string|null */
     public function getId()
     {
         return $this->id;
     }
 
+    /** @return string|null */
     public function getPid()
     {
         return $this->pid;
     }
 
+    /** @return string|null */
     public function getName()
     {
         return $this->name;
     }
 
+    /** @return int|string|null */
     public function getPosition()
     {
         return $this->position;
     }
 
+    /** @return int|string|null */
     public function getType()
     {
         return $this->type;
     }
 
+    /** @return \vcms\module\LibAccessRestriction|null */
     public function getAccessRestriction()
     {
         return $this->accessRestriction;
     }
 
-    public function setPosition($position)
+    /** @return void */
+    public function setPosition(int|string|null $position)
     {
         $this->position = $position;
     }

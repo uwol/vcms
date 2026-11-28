@@ -23,9 +23,10 @@ class Folder extends FolderElement
 {
     public bool $isOfficeRootFolder = false;
     public bool $isOpen = false;
-    public $nestedFolderElements = [];
+    /** @var array<mixed> */
+    public array $nestedFolderElements = [];
 
-    public function __construct($nestingFolder, $name, $fileSystemFileName)
+    public function __construct(\vcms\filesystem\Folder|string|null $nestingFolder, ?string $name, ?string $fileSystemFileName)
     {
         parent::__construct($nestingFolder, $name, $fileSystemFileName);
 
@@ -50,12 +51,12 @@ class Folder extends FolderElement
         $this->scanFileSystem();
     }
 
-    public function friend_addFolderElement($folderElement): void
+    public function friend_addFolderElement(\vcms\filesystem\FolderElement $folderElement): void
     {
         $this->nestedFolderElements[$folderElement->getHash()] = $folderElement;
     }
 
-    public function friend_removeFolderElement($folderElement): void
+    public function friend_removeFolderElement(\vcms\filesystem\FolderElement $folderElement): void
     {
         foreach ($this->nestedFolderElements as $key => $value) {
             if ($value == $folderElement) {
@@ -64,12 +65,14 @@ class Folder extends FolderElement
         }
     }
 
-    public function getNestedFolderElements()
+    /** @return array<mixed> */
+    public function getNestedFolderElements(): array
     {
         return $this->nestedFolderElements;
     }
 
-    public function getNestedFolderElementsRec()
+    /** @return array<mixed> */
+    public function getNestedFolderElementsRec(): array
     {
         $array = $this->getNestedFolderElements();
 
@@ -98,7 +101,10 @@ class Folder extends FolderElement
         return $array;
     }
 
-    public function getNestedFoldersRec()
+    /**
+     * @return mixed[]
+     */
+    public function getNestedFoldersRec(): array
     {
         $array = $this->getNestedFolders();
 
@@ -136,7 +142,7 @@ class Folder extends FolderElement
         return $array;
     }
 
-    public function addFolder($folderName): void
+    public function addFolder(?string $folderName): void
     {
         $folderName = trim(preg_replace("/[^a-zA-Z0-9äöüÄÖÜß]/", ' ', (string) $folderName));
 
@@ -146,7 +152,8 @@ class Folder extends FolderElement
         }
     }
 
-    public function addFile($tmpFileSystemName, $name, $groupArray): bool
+    /** @param array<mixed>|null $groupArray */
+    public function addFile(?string $tmpFileSystemName, ?string $name, ?array $groupArray): bool
     {
         $name = trim(preg_replace("/[^a-zA-Z0-9\s\.äöüÄÖÜß]/", ' ', (string) $name));
         $name = preg_replace("/[\s]+/", ' ', $name);
@@ -201,7 +208,7 @@ class Folder extends FolderElement
         return count($this->nestedFolderElements) > 0;
     }
 
-    public function isOfficeRootFolder()
+    public function isOfficeRootFolder(): bool
     {
         return $this->isOfficeRootFolder;
     }

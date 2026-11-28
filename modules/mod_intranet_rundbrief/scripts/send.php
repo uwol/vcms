@@ -247,7 +247,8 @@ echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();
 
 
-function sendMail($fromName, $subject, $replyEmail, $message, $recipientsArray, $attachementFile, $attachementName): void
+/** @param array<mixed> $recipientsArray */
+function sendMail(?string $fromName, ?string $subject, ?string $replyEmail, ?string $message, array $recipientsArray, ?string $attachementFile, ?string $attachementName): void
 {
     $mail = LibMail::createPHPMailer($fromName);
 
@@ -274,7 +275,7 @@ function sendMail($fromName, $subject, $replyEmail, $message, $recipientsArray, 
     }
 }
 
-function isOnBoard($offices): bool
+function isOnBoard(mixed $offices): bool
 {
     if (!is_array($offices)) {
         return false;

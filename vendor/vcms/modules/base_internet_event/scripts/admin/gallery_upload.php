@@ -57,7 +57,11 @@ if (isset($_REQUEST['veranstaltungId']) && is_numeric($_REQUEST['veranstaltungId
 
 
 
-function handleFileUpload($i, $allowedExtensions): array
+/**
+ * @param array<mixed> $allowedExtensions
+ * @return array<mixed>
+ */
+function handleFileUpload(int|string|null $i, array $allowedExtensions): array
 {
     $name = $_FILES['files']['name'][$i];
     $tmp_name = $_FILES['files']['tmp_name'][$i];
@@ -69,7 +73,7 @@ function handleFileUpload($i, $allowedExtensions): array
 
     $result = [];
 
-    if (is_array($allowedExtensions) && !in_array(strtolower($ext), $allowedExtensions)) {
+    if (!in_array(strtolower($ext), $allowedExtensions)) {
         $allowedExtensionsString = implode(', ', $allowedExtensions);
         $result['error'] = 'Die Dateiendung ist nicht korrekt. Erlaubt sind ' .$allowedExtensionsString. '.';
     } else {

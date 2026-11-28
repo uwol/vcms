@@ -21,10 +21,11 @@ namespace vcms\filesystem;
 
 class File extends FolderElement
 {
-    public $size;
-    public $readGroups = [];
+    public int|false|null $size = null;
+    /** @var array<mixed> */
+    public array $readGroups = [];
 
-    public function __construct($nestingFolder, $fileSystemFileName)
+    public function __construct(\vcms\filesystem\Folder|string|null $nestingFolder, ?string $fileSystemFileName)
     {
         $metaInfos = $this->getFileMetaInfos($fileSystemFileName);
         $name = $metaInfos['name'];
@@ -38,13 +39,15 @@ class File extends FolderElement
         $this->owningOffice = $nestingFolder->owningOffice;
     }
 
-    public function getExtension()
+    public function getExtension(): ?string
     {
         $path_parts = pathinfo($this->name);
 
         if (isset($path_parts['extension'])) {
             return strtolower($path_parts['extension']);
         }
+
+        return null;
     }
 
     public function getFilename(): string
@@ -60,7 +63,7 @@ class File extends FolderElement
         $this->nestingFolder = '';
     }
 
-    public function getSize()
+    public function getSize(): int|bool|null
     {
         return $this->size;
     }

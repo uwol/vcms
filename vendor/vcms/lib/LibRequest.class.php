@@ -24,29 +24,29 @@ namespace vcms;
 */
 final class LibRequest
 {
-    private static $semester;
-    private static $pid;
+    private static mixed $semester = null;
+    private static mixed $pid = null;
     private static ?\vcms\module\LibPage $page = null;
     private static ?\vcms\module\LibModule $module = null;
-    private static $iid;
+    private static mixed $iid = null;
     private static ?\vcms\module\LibInclude $include = null;
 
-    public static function getSemester()
+    public static function getSemester(): mixed
     {
         return self::$semester;
     }
 
-    public static function setSemester($semester): void
+    public static function setSemester(mixed $semester): void
     {
         self::$semester = $semester;
     }
 
-    public static function getPid()
+    public static function getPid(): mixed
     {
         return self::$pid;
     }
 
-    public static function setPid($pid): void
+    public static function setPid(mixed $pid): void
     {
         self::$pid = $pid;
     }
@@ -71,12 +71,12 @@ final class LibRequest
         self::$module = $module;
     }
 
-    public static function getIid()
+    public static function getIid(): mixed
     {
         return self::$iid;
     }
 
-    public static function setIid($iid): void
+    public static function setIid(mixed $iid): void
     {
         self::$iid = $iid;
     }

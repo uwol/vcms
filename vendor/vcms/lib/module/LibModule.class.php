@@ -23,34 +23,48 @@ use vcms\LibMessages;
 
 class LibModule
 {
-    public $id;
-    public $version;
-    public $name;
-    public $path;
-    public $pages;
-    public $includes;
-    public $headerStrings;
-    public $installScript;
-    public $uninstallScript;
-    public $updateScript;
-    public $menuElementsInternet;
-    public $menuElementsIntranet;
-    public $menuElementsAdministration;
+    public int|string|null $id = null;
+    public int|float|string|null $version = null;
+    public ?string $name = null;
+    public ?string $path = null;
+    /** @var array<mixed>|null */
+    public ?array $pages = null;
+    /** @var array<mixed>|null */
+    public ?array $includes = null;
+    /** @var array<mixed>|null */
+    public ?array $headerStrings = null;
+    public ?string $installScript = null;
+    public ?string $uninstallScript = null;
+    public ?string $updateScript = null;
+    /** @var array<mixed>|null */
+    public ?array $menuElementsInternet = null;
+    /** @var array<mixed>|null */
+    public ?array $menuElementsIntranet = null;
+    /** @var array<mixed>|null */
+    public ?array $menuElementsAdministration = null;
 
+    /**
+     * @param array<mixed>|null $headerStrings
+     * @param array<mixed>|null $includes
+     * @param array<mixed>|null $menuElementsAdministration
+     * @param array<mixed>|null $menuElementsInternet
+     * @param array<mixed>|null $menuElementsIntranet
+     * @param array<mixed>|null $pages
+     */
     public function __construct(
-        $id,
-        $name,
-        $version,
-        $path,
-        $pages,
-        $includes,
-        $headerStrings,
-        $installScript,
-        $uninstallScript,
-        $updateScript,
-        $menuElementsInternet,
-        $menuElementsIntranet,
-        $menuElementsAdministration
+        int|string|null $id,
+        ?string $name,
+        int|float|string|null $version,
+        ?string $path,
+        ?array $pages,
+        ?array $includes,
+        ?array $headerStrings,
+        ?string $installScript,
+        ?string $uninstallScript,
+        ?string $updateScript,
+        ?array $menuElementsInternet,
+        ?array $menuElementsIntranet,
+        ?array $menuElementsAdministration
     ) {
         if ($id == '') {
             LibMessages::addError('Fehlende Module-Id');
@@ -94,67 +108,73 @@ class LibModule
         $this->headerStrings = $headerStrings;
     }
 
-    public function getId()
+    public function getId(): int|string|null
     {
         return $this->id;
     }
 
-    public function getName()
+    public function getName(): ?string
     {
         return $this->name;
     }
 
-    public function getVersion()
+    public function getVersion(): int|float|string|null
     {
         return $this->version;
     }
 
-    public function getPath()
+    public function getPath(): ?string
     {
         return $this->path;
     }
 
-    public function getPages()
+    /** @return array<mixed>|null */
+    public function getPages(): ?array
     {
         return $this->pages;
     }
 
-    public function getIncludes()
+    /** @return array<mixed>|null */
+    public function getIncludes(): ?array
     {
         return $this->includes;
     }
 
-    public function getInstallScript()
+    public function getInstallScript(): ?string
     {
         return $this->installScript;
     }
 
-    public function getUninstallScript()
+    public function getUninstallScript(): ?string
     {
         return $this->uninstallScript;
     }
 
-    public function getUpdateScript()
+    public function getUpdateScript(): ?string
     {
         return $this->updateScript;
     }
 
-    public function getMenuElementsInternet()
+    /** @return array<mixed>|null */
+    public function getMenuElementsInternet(): ?array
     {
         return $this->menuElementsInternet;
     }
 
-    public function getMenuElementsIntranet()
+    /** @return array<mixed>|null */
+    public function getMenuElementsIntranet(): ?array
     {
         return $this->menuElementsIntranet;
     }
 
-    public function getMenuElementsAdministration()
+    /** @return array<mixed>|null */
+    public function getMenuElementsAdministration(): ?array
     {
         return $this->menuElementsAdministration;
     }
 
-    public function getHeaderStrings()
+    /** @return array<mixed>|null */
+    public function getHeaderStrings(): ?array
     {
         return $this->headerStrings;
     }
