@@ -18,8 +18,16 @@ if ! command -v phpstan > /dev/null 2>&1; then
 fi
 
 # The default 128M is enough for the current level, this leaves some headroom.
+# The files come from bin/php-files, so that files ignored by git are left out as in CI;
+# installer.txt is PHP code, but PHPStan only analyses files with the extension php
+files=()
+while IFS= read -r file; do
+    files+=("$file")
+done < <(bin/php-files | grep '\.php$')
+
 phpstan analyse \
     --configuration=phpstan.dist.neon \
     --memory-limit=512M \
     --no-progress \
-    "$@"
+    "$@" \
+    -- "${files[@]}"

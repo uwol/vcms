@@ -2,12 +2,15 @@
 #
 # Prints the paths of all PHP files that belong to VCMS itself, one per line.
 # Kept in sync with the finder in .php-cs-fixer.dist.php.
+#
+# Files ignored by git, such as the installation modules modules/mk_*, are left out, so that a
+# local run checks the same files as CI. New files count as soon as they exist, before git add.
 
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-find custom modules vendor/vcms -name '*.php' -type f
+git ls-files --cached --others --exclude-standard -- 'custom/*.php' 'modules/*.php' 'vendor/vcms/*.php' | sort -u
 echo 'api.php'
 echo 'index.php'
 echo 'installer.txt'

@@ -99,7 +99,7 @@ class LibModuleHandler
         }
     }
 
-    public static function validateModule($module)
+    public static function validateModule($module): bool
     {
         $result = true;
 

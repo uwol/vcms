@@ -58,7 +58,7 @@ class LibDay
         return $this->type;
     }
 
-    public function getDate()
+    public function getDate(): string
     {
         $year = $this->month->getYear();
         $yearNumber = $year->getNumber();

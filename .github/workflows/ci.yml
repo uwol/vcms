@@ -19,9 +19,10 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # Actions are pinned to commits, the comment names the release they belong to
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.4'
           coverage: none
@@ -31,6 +32,8 @@ jobs:
         run: |
           curl -sSLf -o /usr/local/bin/tailwindcss \
             https://github.com/tailwindlabs/tailwindcss/releases/download/v4.3.5/tailwindcss-linux-x64
+          # SHA-256 of the release asset as published by GitHub; the binary only runs if it matches
+          echo 'e47695cee3f0d90623a91f3939b08bdee610eb5ad99340adff9d4145b284d6cc  /usr/local/bin/tailwindcss' | sha256sum -c -
           chmod +x /usr/local/bin/tailwindcss
 
       - name: Lint

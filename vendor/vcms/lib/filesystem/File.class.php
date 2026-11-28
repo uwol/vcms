@@ -47,7 +47,7 @@ class File extends FolderElement
         }
     }
 
-    public function getFilename()
+    public function getFilename(): string
     {
         return pathinfo($this->name, PATHINFO_FILENAME);
     }

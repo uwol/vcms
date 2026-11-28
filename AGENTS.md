@@ -73,8 +73,10 @@ bin/analyse
 4. `bin/analyse` checks semantics with PHPStan (`phpstan.dist.neon`).
 5. Bump the affected versions (see *Versioning*).
 
-`bin/php-files` prints all PHP files belonging to VCMS itself and is kept in sync with the finder
-in `.php-cs-fixer.dist.php`. When adding a new top-level PHP file, add it to both.
+`bin/php-files` prints all PHP files belonging to VCMS itself and is the single list that
+`bin/lint`, `bin/format` (through `.php-cs-fixer.dist.php`) and `bin/analyse` check. It leaves out
+files ignored by git, such as the installation modules `modules/mk_*`, so that local runs check the
+same files as CI. When adding a new top-level PHP file, add it to `bin/php-files`.
 
 
 ## Check List
@@ -119,7 +121,8 @@ in `.php-cs-fixer.dist.php`. When adding a new top-level PHP file, add it to bot
   returns a value on some paths returns explicitly on all of them (`return null;`, `return '';`),
   because falling off the end of a typed function is a `TypeError`. Parameter types are only
   added where `null` cannot be passed, as values from the database and from requests often are
-  `null`. `LibDb`, `LibString` and `LibTime` are fully typed in this way.
+  `null`. All functions of `LibDb`, `LibString` and `LibTime` declare their return type; their
+  parameters are mostly untyped.
 - Code style beyond PSR-12: short array syntax, explicit visibility on properties, methods and
   constants, no unused imports, four spaces indentation.
 - The engine is object-oriented, the module scripts are procedural. Engine classes declare

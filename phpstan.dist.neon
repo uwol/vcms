@@ -10,6 +10,8 @@
 parameters:
     level: 5
 
+    # bin/analyse passes the files of bin/php-files instead, which leaves out files ignored by git;
+    # these paths only apply when PHPStan is run directly.
     paths:
         - custom
         - modules
