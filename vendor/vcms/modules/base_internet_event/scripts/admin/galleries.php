@@ -37,7 +37,7 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
 */
 if (isset($_POST['action']) && $_POST['action'] == 'delete') {
     if (LibGallery::hasFotowartPrivilege(LibAuth::getOffices())) {
-        if (isset($_POST['id']) && is_numeric($_POST['id'])) {
+        if (isset($_POST['id']) && LibString::isDigits($_POST['id'])) {
             $pictures = LibGallery::getPictures($_POST['id'], 2);
 
             foreach ($pictures as $picture) {

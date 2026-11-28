@@ -20,6 +20,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 use vcms\LibAuth;
 use vcms\LibImage;
 use vcms\LibMessages;
+use vcms\LibString;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -29,8 +30,7 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
 
 header('Content-Type: application/json; charset=utf-8');
 
-if (isset($_REQUEST['veranstaltungId']) && is_numeric($_REQUEST['veranstaltungId']) &&
-        preg_match("/^[0-9]+$/", $_REQUEST['veranstaltungId']) && isset($_FILES['files']['name'])) {
+if (isset($_REQUEST['veranstaltungId']) && LibString::isDigits($_REQUEST['veranstaltungId']) && isset($_FILES['files']['name'])) {
 
     $allowedExtensions = ['jpg', 'jpeg'];
     $numerOfFiles = count($_FILES['files']['name']);

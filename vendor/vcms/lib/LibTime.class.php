@@ -392,6 +392,11 @@ class LibTime
         }
 
         $semester = self::getSemesterFromSemesterString($semesterString);
+
+        if (!is_array($semester)) {
+            return ['', ''];
+        }
+
         return [$semester['startdate'], $semester['enddate']];
     }
 
@@ -556,7 +561,7 @@ class LibTime
     {
         $months = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli',
                 'August', 'September', 'Oktober', 'November', 'Dezember'];
-        $monthIndex = $i - 1;
+        $monthIndex = (int) $i - 1;
         $result = isset($months[$monthIndex]) ? $months[$monthIndex] : '';
         return $result;
     }
@@ -594,7 +599,7 @@ class LibTime
     public static function checkSignificantBirthdayYear(int|string|null $birthYear, int|string|null $yearNow): int|false
     {
         $relevantAges = [30, 40, 50, 60, 70, 75, 80, 85, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120];
-        $age = $yearNow - $birthYear;
+        $age = (int) $yearNow - (int) $birthYear;
 
         $result = false;
 
@@ -656,12 +661,15 @@ class LibTime
         return null;
     }
 
-    public static function getSemesterString(?string $semesterString): string|false
+    /*
+    * Returns the display name of a semester, e.g. WS 2026/27, or '' for an invalid semester string
+    */
+    public static function getSemesterString(?string $semesterString): string
     {
         $semester = self::getSemesterFromSemesterString($semesterString);
 
         if (!is_array($semester)) {
-            return false;
+            return '';
         }
 
         $ssAbbr = 'SS';
@@ -915,6 +923,7 @@ class LibTime
 
     public static function getNumberOfDaysInMonth(int|string|null $year, int|string|null $month): int
     {
+        $year = (int) $year;
         $month = (int) $month;
         return 31 - ((($month - (($month < 8) ? 1 : 0)) % 2) + (($month == 2) ? ((!($year % ((!($year % 100)) ? 400 : 4))) ? 1 : 2) : 0));
     }

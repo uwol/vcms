@@ -28,7 +28,7 @@ if (!defined('VCMS')) {
 
 echo 'Erstelle Tabelle mod_reservierung_reservierung<br />';
 
-$sql = "CREATE TABLE mod_reservierung_reservierung (
+$sql = "CREATE TABLE IF NOT EXISTS mod_reservierung_reservierung (
 	id int(11) NOT NULL auto_increment,
 	datum date,
 	beschreibung text NOT NULL,

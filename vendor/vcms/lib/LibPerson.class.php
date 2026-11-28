@@ -627,10 +627,10 @@ class LibPerson
     }
 
     /**
-     * @param array<string, mixed>|false|null $row
+     * @param array<string, mixed> $row
      * @return array<mixed>
      */
-    public static function getPersonSchema(array|false|null $row): array
+    public static function getPersonSchema(array $row): array
     {
         $result = [];
 

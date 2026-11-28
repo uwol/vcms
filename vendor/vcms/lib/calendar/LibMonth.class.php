@@ -22,11 +22,11 @@ namespace vcms\calendar;
 class LibMonth
 {
     public ?\vcms\calendar\LibYear $year = null;
-    public int|string|null $number = null;
+    public int $number = 0;
     /** @var array<mixed> */
     public array $days = [];
 
-    public function __construct(\vcms\calendar\LibYear $year, int|string|null $number, ?string $startDate, ?string $endDate)
+    public function __construct(\vcms\calendar\LibYear $year, int $number, ?string $startDate, ?string $endDate)
     {
         $startDate = (string) $startDate;
         $endDate = (string) $endDate;
@@ -61,7 +61,7 @@ class LibMonth
         return $this->year;
     }
 
-    public function getNumber(): int|string|null
+    public function getNumber(): int
     {
         return $this->number;
     }
@@ -82,7 +82,7 @@ class LibMonth
         return false;
     }
 
-    public function toString(\vcms\calendar\LibCalendarEventSet $eventSet, int|float|string|null $weekShift = 1): string
+    public function toString(\vcms\calendar\LibCalendarEventSet $eventSet, int $weekShift = 1): string
     {
         $dayNames = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
 

@@ -60,14 +60,20 @@ if (isset($_GET['action']) && isset($_GET['hash']) && $_GET['action'] == 'open')
 $rootFolderObject = new \vcms\filesystem\Folder('', '/', $rootFolderAbsolutePathString);
 $hashes = $rootFolderObject->getHashMap();
 
+// The element that an action refers to, null for an unknown or malformed hash
+$element = null;
+
+if (isset($_POST['hash']) && is_string($_POST['hash'])) {
+    $element = $hashes[$_POST['hash']] ?? null;
+}
+
 /*
 * actions
 */
 
 //delete file
-if (isset($_POST['action']) && $_POST['action'] == 'delete' && isset($_POST['hash']) && isset($hashes[$_POST['hash']])) {
-    $element = $hashes[$_POST['hash']];
-
+if (isset($_POST['action']) && $_POST['action'] == 'delete'
+        && ($element instanceof \vcms\filesystem\File || $element instanceof \vcms\filesystem\Folder)) {
     if (in_array($element->owningOffice, LibAuth::getOffices())) {
         $element->delete();
         LibMessages::addNotification('Das Element wurde gelöscht.');
@@ -76,8 +82,8 @@ if (isset($_POST['action']) && $_POST['action'] == 'delete' && isset($_POST['has
     }
 }
 //upload file
-elseif (isset($_POST['action']) && $_POST['action'] == 'upload' && isset($_POST['hash']) && isset($hashes[$_POST['hash']])) {
-    $folder = $hashes[$_POST['hash']];
+elseif (isset($_POST['action']) && $_POST['action'] == 'upload' && $element instanceof \vcms\filesystem\Folder) {
+    $folder = $element;
 
     if (in_array($folder->owningOffice, LibAuth::getOffices())) {
         // Only accept groups that exist and may be selected in the upload form
@@ -117,8 +123,8 @@ elseif (isset($_POST['action']) && $_POST['action'] == 'upload' && isset($_POST[
     }
 }
 // new folder
-elseif (isset($_POST['action']) && $_POST['action'] == "newFolder" && isset($_POST['hash']) && isset($hashes[$_POST['hash']])) {
-    $folder = $hashes[$_POST['hash']];
+elseif (isset($_POST['action']) && $_POST['action'] == "newFolder" && $element instanceof \vcms\filesystem\Folder) {
+    $folder = $element;
 
     if (in_array($folder->owningOffice, LibAuth::getOffices())) {
         $folder->addFolder($_POST['foldername'] ?? '');
@@ -386,7 +392,7 @@ function listFolderContentRec(\vcms\filesystem\Folder &$rootFolderObject, ?bool 
     }
 }
 
-function getSizeString(int|float|string|null $size): string
+function getSizeString(int|float $size): string
 {
     if ($size > 1000000) {
         return round($size / 1000000, 1). ' MB';

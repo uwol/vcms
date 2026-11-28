@@ -32,9 +32,9 @@ if (!defined('VCMS')) {
 
     $rootFolderObject = new \vcms\filesystem\Folder('', '/', $rootFolderAbsolutePathString);
     $hashes = $rootFolderObject->getHashMap();
-    $file = $hashes[$_GET['hash']];
+    $file = is_string($_GET['hash']) ? ($hashes[$_GET['hash']] ?? null) : null;
 
-    if (!is_object($file)) {
+    if (!$file instanceof \vcms\filesystem\File) {
         http_response_code(404);
     } else {
         $outputFileName = $file->name;

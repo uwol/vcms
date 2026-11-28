@@ -27,7 +27,7 @@ if (!defined('VCMS')) {
 
 
 echo 'Erstelle Tabelle mod_news_kategorie<br />';
-$sql = "CREATE TABLE mod_news_kategorie (
+$sql = "CREATE TABLE IF NOT EXISTS mod_news_kategorie (
 	id int(11) NOT NULL auto_increment,
 	bezeichnung varchar(255) NOT NULL default '',
 	PRIMARY KEY  (id)
@@ -36,7 +36,7 @@ LibDb::query($sql);
 
 
 echo 'Erstelle Tabelle mod_news_news<br />';
-$sql = "CREATE TABLE mod_news_news (
+$sql = "CREATE TABLE IF NOT EXISTS mod_news_news (
 	id int(11) NOT NULL auto_increment,
 	kategorieid int(11),
 	eingabedatum datetime,

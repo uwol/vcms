@@ -134,10 +134,10 @@ class LibEvent
     }
 
     /**
-     * @param array<string, mixed>|false|null $row
+     * @param array<string, mixed> $row
      * @return array<mixed>
      */
-    public static function getEventSchema(array|false|null $row): array
+    public static function getEventSchema(array $row): array
     {
         $result = [];
 

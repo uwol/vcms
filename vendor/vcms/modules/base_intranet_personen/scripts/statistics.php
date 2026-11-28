@@ -278,7 +278,7 @@ function fetchAges(?string $group): array
  * @return float[]|int[]
 * @param array<mixed> $ageArray
  */
-function calculateAgeClasses(array $ageArray, int|float|string|null $classWidth): array
+function calculateAgeClasses(array $ageArray, int $classWidth): array
 {
     $ageClasses = [];
 

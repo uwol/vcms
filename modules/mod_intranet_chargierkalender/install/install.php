@@ -27,7 +27,7 @@ if (!defined('VCMS')) {
 
 
 echo 'Erstelle Tabelle mod_chargierkalender_veranstaltung<br />';
-$sql = "CREATE TABLE mod_chargierkalender_veranstaltung (
+$sql = "CREATE TABLE IF NOT EXISTS mod_chargierkalender_veranstaltung (
   id int(11) NOT NULL auto_increment,
   datum datetime,
   beschreibung text,
@@ -38,7 +38,7 @@ LibDb::query($sql);
 
 
 echo 'Erstelle Tabelle mod_chargierkalender_teilnahme<br />';
-$sql = "CREATE TABLE mod_chargierkalender_teilnahme (
+$sql = "CREATE TABLE IF NOT EXISTS mod_chargierkalender_teilnahme (
   chargierveranstaltung int(1) NOT NULL default '0',
   mitglied int(11) NOT NULL default '0',
   PRIMARY KEY  (chargierveranstaltung,mitglied),

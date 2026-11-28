@@ -82,7 +82,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     $event = new LibChargierCalendarEvent($row['datum']);
     $event->setId($row['id']);
 
-    if (is_numeric($row['verein'])) {
+    if (LibString::isDigits($row['verein'])) {
         $event->setLinkUrl('index.php?pid=verein&amp;id=' .$row['verein']);
         $event->setSummary(LibAssociation::getAssociationNameString($row['verein']));
     }

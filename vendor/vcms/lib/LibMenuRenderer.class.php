@@ -106,7 +106,7 @@ class LibMenuRenderer
         }
     }
 
-    public function printNavbarLevel(?\vcms\menu\LibMenuFolder $menuFolder, int|string|null $depth, ?string $pid): void
+    public function printNavbarLevel(?\vcms\menu\LibMenuFolder $menuFolder, int $depth, ?string $pid): void
     {
         //for all menu elements
         foreach ($menuFolder->getElements() as $folderElement) {
@@ -179,12 +179,12 @@ class LibMenuRenderer
         }
     }
 
-    public function indent(int|string|null $depth = 0): string
+    public function indent(int $depth = 0): string
     {
         return str_repeat('    ', (int) $depth);
     }
 
-    public function printLinkTag(\vcms\menu\LibMenuElement $folderElement, int|string|null $depth, ?string $pid, ?string $url): void
+    public function printLinkTag(\vcms\menu\LibMenuElement $folderElement, int $depth, ?string $pid, ?string $url): void
     {
         $linkClass = ($depth == 0) ? 'ui-nav-link' : 'ui-dropdown-item';
 

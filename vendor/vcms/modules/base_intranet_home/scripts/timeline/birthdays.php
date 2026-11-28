@@ -85,8 +85,8 @@ function addBirthdayTimelineEventsOfYear(\vcms\timeline\LibTimelineEventSet $tim
     }
 }
 
-/** @param array<string, mixed>|false|null $row */
-function addBirthdayTimelineEvent(\vcms\timeline\LibTimelineEventSet $timelineEventSet, array|false|null $row, ?string $date, int|string|null $age): void
+/** @param array<string, mixed> $row */
+function addBirthdayTimelineEvent(\vcms\timeline\LibTimelineEventSet $timelineEventSet, array $row, ?string $date, int|string|null $age): void
 {
     $title = $age. '. Geburtstag von ' .LibPerson::getNameString($row['id'], 0);
 

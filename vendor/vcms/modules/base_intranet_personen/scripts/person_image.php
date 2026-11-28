@@ -19,12 +19,13 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 
 use vcms\LibAuth;
 use vcms\LibPerson;
+use vcms\LibString;
 
 if (!defined('VCMS')) {
     http_response_code(500);
 } elseif (!LibAuth::isLoggedin()) {
     http_response_code(403);
-} elseif (!isset($_GET['id']) || !is_numeric($_GET['id']) || !preg_match('/^[0-9]+$/', $_GET['id'])) {
+} elseif (!isset($_GET['id']) || !LibString::isDigits($_GET['id'])) {
     http_response_code(404);
 } else {
     $path = LibPerson::getImageFilePath($_GET['id']);
@@ -32,14 +33,18 @@ if (!defined('VCMS')) {
     if (!is_file($path)) {
         http_response_code(404);
     } else {
+        $lastModified = filemtime($path);
+
         header('Content-type: image/jpeg');
         header('Content-transfer-encoding: binary');
         header('Content-length: ' .filesize($path));
 
         header('Pragma: private');
-        header('Last-Modified: ' .gmdate('D, d M Y H:i:s T', filemtime($path)));
+        if ($lastModified !== false) {
+            header('Last-Modified: ' .gmdate('D, d M Y H:i:s T', $lastModified));
+        }
 
-        if (isset($_SERVER['HTTP_IF_MODIFIED_SINCE']) && filemtime($path) < strtotime($_SERVER['HTTP_IF_MODIFIED_SINCE'])) {
+        if (isset($_SERVER['HTTP_IF_MODIFIED_SINCE']) && $lastModified !== false && $lastModified < strtotime($_SERVER['HTTP_IF_MODIFIED_SINCE'])) {
             http_response_code(304);
         } else {
             readfile($path);

@@ -254,10 +254,7 @@ class LibCronjobs
     {
         $stmt = LibDb::prepare('SHOW TABLES LIKE :table');
         $stmt->bindValue(':table', $table);
-
-        if ($stmt === false || !$stmt->execute()) {
-            return false;
-        }
+        $stmt->execute();
 
         return $stmt->fetch() !== false;
     }

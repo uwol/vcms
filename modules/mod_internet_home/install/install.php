@@ -27,7 +27,7 @@ if (!defined('VCMS')) {
 
 
 echo 'Erstelle Tabelle mod_internethome_nachricht<br />';
-$sql = "CREATE TABLE mod_internethome_nachricht (
+$sql = "CREATE TABLE IF NOT EXISTS mod_internethome_nachricht (
   id int(11) NOT NULL auto_increment,
   startdatum datetime,
   verfallsdatum datetime,

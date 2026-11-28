@@ -22,10 +22,10 @@ namespace vcms\calendar;
 class LibDay
 {
     public ?\vcms\calendar\LibMonth $month = null;
-    public int|string|null $number = null;
+    public int $number = 0;
     public int|string|null $type = null; //0 - sunday ... 6 - saturday
 
-    public function __construct(\vcms\calendar\LibMonth $month, int|string|null $number)
+    public function __construct(\vcms\calendar\LibMonth $month, int $number)
     {
         $this->month = $month;
         $this->number = $number;
@@ -45,10 +45,16 @@ class LibDay
     public function getDayOfWeekByTimestamp(): string
     {
         $year = $this->month->getYear();
-        return @date('w', @mktime(0, 0, 0, $this->month->getNumber(), $this->number, $year->getNumber()));
+        $timestamp = mktime(0, 0, 0, $this->month->getNumber(), $this->number, $year->getNumber());
+
+        if ($timestamp === false) {
+            return '';
+        }
+
+        return date('w', $timestamp);
     }
 
-    public function getNumber(): int|string|null
+    public function getNumber(): int
     {
         return $this->number;
     }

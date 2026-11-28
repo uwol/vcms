@@ -345,8 +345,15 @@ class LibRepositoryClient
     {
         $scriptAbsolutePath = LibFilesystem::getAbsolutePath($scriptRelativePath);
 
-        if (is_file($scriptAbsolutePath)) {
+        if (!is_file($scriptAbsolutePath)) {
+            return;
+        }
+
+        // A failed statement ends this script, but the update scripts of the other modules still run
+        try {
             include($scriptAbsolutePath);
+        } catch (\PDOException $e) {
+            LibMessages::addError('Fehler in ' .$scriptRelativePath. ': ' .$e->getMessage());
         }
     }
 

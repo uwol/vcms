@@ -20,6 +20,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 use vcms\LibAuth;
 use vcms\LibDb;
 use vcms\LibModuleHandler;
+use vcms\LibString;
 use vcms\LibSystemConfig;
 use vcms\LibTime;
 
@@ -75,20 +76,32 @@ if (LibSystemConfig::get()->mysqlPass == '') {
 /*
 * actions
 */
-if (isset($_REQUEST['aktion'])) {
-    LibDb::setErrModeWarning();
+/*
+* Runs an install script. A failed statement throws a PDOException, which ends the script but not
+* the installation, so that the remaining scripts still run. The scripts use CREATE TABLE IF NOT EXISTS
+* and INSERT IGNORE, so that a repeated installation completes missing tables without errors.
+*/
+function runInstallScript(string $scriptPath): void
+{
+    try {
+        include($scriptPath);
+    } catch (PDOException $e) {
+        echo '<p class="ui-alert ui-alert-danger">Fehler in ' .LibString::protectXSS($scriptPath). ': ' .LibString::protectXSS($e->getMessage()). '</p>';
+    }
+}
 
+if (isset($_REQUEST['aktion'])) {
     /*
     * install all modules
     */
     if ($_REQUEST['aktion'] == 'installAllModules') {
         echo '<p class="ui-alert ui-alert-info">Der Installer für die Engine wird gestartet.</p>';
-        include('vendor/vcms/install/install.php');
+        runInstallScript('vendor/vcms/install/install.php');
 
         foreach (LibModuleHandler::getModules() as $module) {
             if ($module->getInstallScript() != '') {
                 echo '<p class="ui-alert ui-alert-info">Der Installer ' .$module->getPath().'/'.$module->getInstallScript(). ' wird gestartet.</p>';
-                include($module->getPath().'/'.$module->getInstallScript());
+                runInstallScript($module->getPath().'/'.$module->getInstallScript());
             }
         }
 

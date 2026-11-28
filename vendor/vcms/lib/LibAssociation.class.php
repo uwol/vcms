@@ -155,8 +155,13 @@ class LibAssociation
         return $retstr;
     }
 
-    /** @return array<mixed>|false */
-    public static function getContactableActiveBoardIds(): array|false
+    /**
+     * Returns the ids of the board members by office, null for a vacant office or a board semester
+     * without a record
+     *
+     * @return array<string, mixed>
+     */
+    public static function getContactableActiveBoardIds(): array
     {
         $currentMonth = @date('m');
 
@@ -169,8 +174,13 @@ class LibAssociation
         $stmt = LibDb::prepare("SELECT senior, jubelsenior, consenior, fuchsmajor, fuchsmajor2, scriptor, quaestor FROM base_semester WHERE semester = :semester");
         $stmt->bindValue(':semester', $boardSemester);
         $stmt->execute();
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        return $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!is_array($row)) {
+            return array_fill_keys(['senior', 'jubelsenior', 'consenior', 'fuchsmajor', 'fuchsmajor2', 'scriptor', 'quaestor'], null);
+        }
+
+        return $row;
     }
 
     /**

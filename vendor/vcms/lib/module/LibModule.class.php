@@ -23,7 +23,7 @@ use vcms\LibMessages;
 
 class LibModule
 {
-    public int|string|null $id = null;
+    public ?string $id = null;
     public int|float|string|null $version = null;
     public ?string $name = null;
     public ?string $path = null;
@@ -52,7 +52,7 @@ class LibModule
      * @param array<mixed>|null $pages
      */
     public function __construct(
-        int|string|null $id,
+        ?string $id,
         ?string $name,
         int|float|string|null $version,
         ?string $path,
@@ -108,7 +108,7 @@ class LibModule
         $this->headerStrings = $headerStrings;
     }
 
-    public function getId(): int|string|null
+    public function getId(): ?string
     {
         return $this->id;
     }

@@ -42,7 +42,7 @@ class LibImage
         return function_exists('gd_info');
     }
 
-    public static function GDlib_imageIsTooBig(int|float|string|null $width, int|float|string|null $height): bool
+    public static function GDlib_imageIsTooBig(int $width, int $height): bool
     {
         $memLimitMByte = (int) substr(ini_get('memory_limit'), 0, -1);
         $memRequiredByte = $width * $height * self::GDLIB_COLOR_BITS;
@@ -60,7 +60,7 @@ class LibImage
         return $memLimitMByte / self::GDLIB_COLOR_BITS;
     }
 
-    public static function imageRatioIsOk(int|float|string|null $oldWidth, int|float|string|null $oldHeight, int|float|string|null $newWidth, int|float|string|null $newHeight): bool
+    public static function imageRatioIsOk(int $oldWidth, int $oldHeight, int $newWidth, int $newHeight): bool
     {
         $ratioOld = $oldWidth / $oldHeight;
         $ratioNew = $newWidth / $newHeight;
@@ -91,7 +91,7 @@ class LibImage
 
     //Resize--------------------------------------------------------------------
 
-    public static function resizeImage(?string $imagePath, int|float|string|null $newWidth, int|float|string|null $newHeight): ?int
+    public static function resizeImage(?string $imagePath, int $newWidth, int $newHeight): ?int
     {
         //parameter check
         if (self::checkDirectoryEscape($imagePath)) {
@@ -123,7 +123,7 @@ class LibImage
         return null;
     }
 
-    public static function resizeImage_GDlib(?string $imagePath, int|float|string|null $newWidth, int|float|string|null $newHeight): void
+    public static function resizeImage_GDlib(?string $imagePath, int $newWidth, int $newHeight): void
     {
         //parameter check
         if (self::checkDirectoryEscape($imagePath)) {
@@ -141,16 +141,25 @@ class LibImage
         $imageWidth = $imageInfoArray[0];
         $imageHeight = $imageInfoArray[1];
 
+        if ($newWidth < 1 || $newHeight < 1) {
+            return;
+        }
+
+        $image = imagecreatefromjpeg($imagePath);
+
+        if ($image === false) {
+            return;
+        }
+
         // resample
         $newImage = imagecreatetruecolor($newWidth, $newHeight);
-        $image = imagecreatefromjpeg($imagePath);
         imagecopyresampled($newImage, $image, 0, 0, 0, 0, $newWidth, $newHeight, $imageWidth, $imageHeight);
 
         // output
         imagejpeg($newImage, $imagePath, 80);
     }
 
-    public static function resizeImage_ImageMagick(?string $imagePath, int|float|string|null $newWidth, int|float|string|null $newHeight): void
+    public static function resizeImage_ImageMagick(?string $imagePath, int $newWidth, int $newHeight): void
     {
         //parameter check
         if (self::checkDirectoryEscape($imagePath)) {
@@ -164,7 +173,7 @@ class LibImage
 
     //Rotation------------------------------------------------------------------
 
-    public static function rotateImage(?string $imagePath, int|float|string|null $degree): void
+    public static function rotateImage(?string $imagePath, int $degree): void
     {
         //parameter check
         if (self::checkDirectoryEscape($imagePath)) {
@@ -177,7 +186,7 @@ class LibImage
         }
     }
 
-    public static function rotateImage_GDlib(?string $imagePath, int|float|string|null $degree): void
+    public static function rotateImage_GDlib(?string $imagePath, int $degree): void
     {
         //parameter check
         if (self::checkDirectoryEscape($imagePath)) {
@@ -196,6 +205,10 @@ class LibImage
         $imageWidth = $imageInfoArray[0];
         $imageHeight = $imageInfoArray[1];
 
+        if ($image === false || $imageWidth < 1 || $imageHeight < 1) {
+            return;
+        }
+
         if ($degree == 90 || $degree == 270) {
             $newWidth = $imageHeight;
             $newHeight = $imageWidth;
@@ -211,7 +224,10 @@ class LibImage
                 for ($x = 0; $x < ($imageWidth); $x++) {
                     for ($y = 0; $y < ($imageHeight); $y++) {
                         $color = imagecolorat($image, $x, $y);
-                        imagesetpixel($newImage, $newWidth - $y - 1, $x, $color);
+
+                        if ($color !== false) {
+                            imagesetpixel($newImage, $newWidth - $y - 1, $x, $color);
+                        }
                     }
                 }
                 break;
@@ -219,7 +235,10 @@ class LibImage
                 for ($x = 0; $x < ($imageWidth); $x++) {
                     for ($y = 0; $y < ($imageHeight); $y++) {
                         $color = imagecolorat($image, $x, $y);
-                        imagesetpixel($newImage, $y, $newHeight - $x - 1, $color);
+
+                        if ($color !== false) {
+                            imagesetpixel($newImage, $y, $newHeight - $x - 1, $color);
+                        }
                     }
                 }
                 break;
@@ -227,7 +246,10 @@ class LibImage
                 for ($x = 0; $x < ($imageWidth); $x++) {
                     for ($y = 0; $y < ($imageHeight); $y++) {
                         $color = imagecolorat($image, $x, $y);
-                        imagesetpixel($newImage, $newWidth - $x - 1, $newHeight - $y - 1, $color);
+
+                        if ($color !== false) {
+                            imagesetpixel($newImage, $newWidth - $x - 1, $newHeight - $y - 1, $color);
+                        }
                     }
                 }
                 break;
@@ -238,7 +260,7 @@ class LibImage
         imagejpeg($newImage, $imagePath, 80);
     }
 
-    public static function rotateImage_ImageMagick(?string $imagePath, int|float|string|null $degree): void
+    public static function rotateImage_ImageMagick(?string $imagePath, int $degree): void
     {
         //parameter check
         if (self::checkDirectoryEscape($imagePath)) {
@@ -246,12 +268,12 @@ class LibImage
         }
 
         //LibMessages::addNotification('Rotating photo with ImageMagick.');
-        system('convert -strip -rotate ' .escapeshellarg($degree). ' ' .escapeshellarg($imagePath). ' ' .escapeshellarg($imagePath));
+        system('convert -strip -rotate ' .escapeshellarg((string) $degree). ' ' .escapeshellarg($imagePath). ' ' .escapeshellarg($imagePath));
     }
 
     //Image Upload------------------------------------------------------------------
 
-    public static function saveImageByFilesArray(?string $tmpFileVarName, ?string $targetDirectory, ?string $targetFilename, int|float|string|null $maxWidth, int|float|string|null $maxHeight, ?bool $copy = false): void
+    public static function saveImageByFilesArray(?string $tmpFileVarName, ?string $targetDirectory, ?string $targetFilename, int $maxWidth, int $maxHeight, ?bool $copy = false): void
     {
         //parameter check
         if ($tmpFileVarName == '') {
@@ -268,7 +290,7 @@ class LibImage
         self::saveImage($tmpFilename, $targetDirectory, $targetFilename, $maxWidth, $maxHeight, $copy);
     }
 
-    public static function saveImage(?string $tmpFilename, ?string $targetDirectory, ?string $targetFilename, int|float|string|null $maxWidth, int|float|string|null $maxHeight, ?bool $copy = false): void
+    public static function saveImage(?string $tmpFilename, ?string $targetDirectory, ?string $targetFilename, int $maxWidth, int $maxHeight, ?bool $copy = false): void
     {
         //parameter check
         if ($tmpFilename == '' ||
@@ -293,6 +315,11 @@ class LibImage
         $imageType = $imageInfoArray[2];
         $width = $imageInfoArray[0];
         $height = $imageInfoArray[1];
+
+        if ($width < 1 || $height < 1 || $maxWidth < 1 || $maxHeight < 1) {
+            LibMessages::addError('Das Bild hat keine gültige Größe.');
+            return;
+        }
 
         //check image type
         if ($imageType != 2) { // No JPEG present?
@@ -327,12 +354,12 @@ class LibImage
         //landscape
         if ($widthRatio > $heightRatio) {
             $newWidth = $maxWidth;
-            $newHeight = round($newWidth / $ratio);
+            $newHeight = (int) round($newWidth / $ratio);
         }
         //portrait
         else {
             $newHeight = $maxHeight;
-            $newWidth = round($newHeight * $ratio);
+            $newWidth = (int) round($newHeight * $ratio);
         }
 
         self::resizeImage($targetDirectory. '/' .$targetFilename, $newWidth, $newHeight);
@@ -386,7 +413,7 @@ class LibImage
     public static function savePersonPhotoByFilesArray(int|string|null $personId, ?string $tmpFileVarName): void
     {
         //parameter check
-        if (!is_numeric($personId) || !preg_match('/^[0-9]+$/', $personId)) {
+        if (!LibString::isDigits($personId)) {
             return;
         }
 
@@ -401,7 +428,7 @@ class LibImage
     public static function deletePersonPhoto(int|string|null $personId): void
     {
         //parameter check
-        if (!is_numeric($personId) || !preg_match('/^[0-9]+$/', $personId)) {
+        if (!LibString::isDigits($personId)) {
             return;
         }
 
@@ -412,7 +439,7 @@ class LibImage
     public static function saveHomeImageByFilesArray(int|string|null $announcementId, ?string $tmpFileVarName): void
     {
         //parameter check
-        if (!is_numeric($announcementId) || !preg_match('/^[0-9]+$/', $announcementId)) {
+        if (!LibString::isDigits($announcementId)) {
             return;
         }
 
@@ -427,7 +454,7 @@ class LibImage
     public static function deleteHomeImage(int|string|null $announcementId): void
     {
         //parameter check
-        if (!is_numeric($announcementId) || !preg_match('/^[0-9]+$/', $announcementId)) {
+        if (!LibString::isDigits($announcementId)) {
             return;
         }
 
@@ -439,7 +466,7 @@ class LibImage
     public static function saveEventPhotoByFilesArray(int|string|null $eventId, ?string $tmpFileVarName): void
     {
         //parameter check
-        if (!is_numeric($eventId) || !preg_match('/^[0-9]+$/', $eventId) ||
+        if (!LibString::isDigits($eventId) ||
                 $tmpFileVarName == '' || !isset($_FILES[$tmpFileVarName]['name']) ||
                 substr((string) $_FILES[$tmpFileVarName]['name'], 0, 1) == '.') {
             return;
@@ -457,7 +484,7 @@ class LibImage
     public static function saveEventPhotoByAjax(int|string|null $eventId, ?string $targetFilename, ?string $tmpFilename): void
     {
         //parameter check
-        if (!is_numeric($eventId) || !preg_match('/^[0-9]+$/', $eventId) ||
+        if (!LibString::isDigits($eventId) ||
                 $tmpFilename == '' ||
                 substr((string) $targetFilename, 0, 1) == '.') {
             return;
@@ -483,7 +510,7 @@ class LibImage
     public static function deleteEventPhoto(int|string|null $eventId, ?string $photoFileName): void
     {
         //parameter check
-        if (!is_numeric($eventId) || !preg_match('/^[0-9]+$/', $eventId) ||
+        if (!LibString::isDigits($eventId) ||
                 preg_match('/[^A-Za-z0-9\._-]/', $photoFileName)) {
             return;
         }

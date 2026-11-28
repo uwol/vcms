@@ -28,7 +28,7 @@ if (!defined('VCMS')) {
 
 echo 'Erstelle Tabelle mod_zipfelranking_anzahl<br />';
 
-$sql = "CREATE TABLE mod_zipfelranking_anzahl (
+$sql = "CREATE TABLE IF NOT EXISTS mod_zipfelranking_anzahl (
 	id int(11) NOT NULL,
 	anzahlzipfel smallint(2),
 	PRIMARY KEY (id)

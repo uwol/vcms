@@ -38,8 +38,7 @@ require('lib/persons.php');
 /*
 * determine person id
 */
-if (isset($_GET['id']) && $_GET['id'] != '' &&	is_numeric($_GET['id'])
-        && preg_match("/^[0-9]+$/", $_GET['id'])) {
+if (isset($_GET['id']) && LibString::isDigits($_GET['id'])) {
     $id = $_GET['id'];
 } else {
     $id = LibAuth::getId();
@@ -204,7 +203,7 @@ if (!is_array($row)) {
 $personSchema = LibPerson::getPersonSchema($row);
 
 echo '<script type="application/ld+json">';
-echo str_replace(['<', '>', '&'], ['\u003c', '\u003e', '\u0026'], json_encode($personSchema));
+echo json_encode($personSchema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
 echo '</script>';
 
 
@@ -499,8 +498,8 @@ SELECT vopxxxx.id, vopxxxx.anrede, vopxxxx.titel, vopxxxx.rang, vopxxxx.vorname,
 }
 
 
-/** @param array<string, mixed>|false|null $row */
-function printPersonSignature(array|false|null $row, ?bool $ownprofile): void
+/** @param array<string, mixed> $row */
+function printPersonSignature(array $row, ?bool $ownprofile): void
 {
     echo '<div class="block mx-auto person-signature-box">';
     echo '<div class="img-box">';
@@ -529,8 +528,8 @@ function printPersonSignature(array|false|null $row, ?bool $ownprofile): void
     }
 }
 
-/** @param array<string, mixed>|false|null $row */
-function printPersonData(array|false|null $row): void
+/** @param array<string, mixed> $row */
+function printPersonData(array $row): void
 {
     echo '<div>';
     echo '<div>';
@@ -614,8 +613,8 @@ function printPersonData(array|false|null $row): void
     echo '</div>';
 }
 
-/** @param array<string, mixed>|false|null $row */
-function printPrimaryAddress(array|false|null $row): void
+/** @param array<string, mixed> $row */
+function printPrimaryAddress(array $row): void
 {
     /*
     * primary address
@@ -654,8 +653,8 @@ function printPrimaryAddress(array|false|null $row): void
     }
 }
 
-/** @param array<string, mixed>|false|null $row */
-function printSecondaryAddress(array|false|null $row): void
+/** @param array<string, mixed> $row */
+function printSecondaryAddress(array $row): void
 {
     /*
     * secondary address
@@ -694,8 +693,8 @@ function printSecondaryAddress(array|false|null $row): void
     }
 }
 
-/** @param array<string, mixed>|false|null $row */
-function printCommunication(array|false|null $row): void
+/** @param array<string, mixed> $row */
+function printCommunication(array $row): void
 {
     /*
     * communication
@@ -750,8 +749,8 @@ function printCommunication(array|false|null $row): void
     }
 }
 
-/** @param array<string, mixed>|false|null $row */
-function printAssociationDetails(array|false|null $row): void
+/** @param array<string, mixed> $row */
+function printAssociationDetails(array $row): void
 {
     /*
     * others
@@ -841,7 +840,7 @@ function printAssociationDetails(array|false|null $row): void
             while ($rowEvent = $stmt->fetch(PDO::FETCH_ASSOC)) {
                 $chargierEventStr = '';
 
-                if (isset($rowEvent['verein']) && is_numeric($rowEvent['verein'])) {
+                if (isset($rowEvent['verein']) && LibString::isDigits($rowEvent['verein'])) {
                     $chargierEventStr .= '<a href="index.php?pid=verein&amp;id=' .$rowEvent['verein']. '">';
                     $chargierEventStr .= LibString::protectXSS(LibAssociation::getAssociationNameString($rowEvent['verein']));
                     $chargierEventStr .= '</a>';
@@ -860,8 +859,8 @@ function printAssociationDetails(array|false|null $row): void
     }
 }
 
-/** @param array<string, mixed>|false|null $row */
-function printVita(array|false|null $row): void
+/** @param array<string, mixed> $row */
+function printVita(array $row): void
 {
     echo '<article>';
 

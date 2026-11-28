@@ -90,7 +90,7 @@ class LibGenealogyElement
         return $leibsoehne;
     }
 
-    public function getString(int|string|null $depth): string
+    public function getString(int $depth): string
     {
         $retstr = '';
 
