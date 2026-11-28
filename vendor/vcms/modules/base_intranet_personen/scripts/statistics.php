@@ -252,7 +252,10 @@ echo '</div>';
 echo '</section>';
 
 
-function fetchAges($group)
+/**
+ * @return int[]
+ */
+function fetchAges(?string $group): array
 {
     $stmt = LibDb::prepare("SELECT YEAR(FROM_DAYS(TO_DAYS(NOW()) - TO_DAYS(datum_geburtstag) + 1)) AS age FROM base_person WHERE gruppe=:gruppe HAVING age > 0 ORDER BY datum_geburtstag DESC");
     $stmt->bindValue(':gruppe', $group);
@@ -271,7 +274,11 @@ function fetchAges($group)
     return $ageArray;
 }
 
-function calculateAgeClasses($ageArray, $classWidth)
+/**
+ * @return float[]|int[]
+* @param array<mixed> $ageArray
+ */
+function calculateAgeClasses(array $ageArray, int|float|string|null $classWidth): array
 {
     $ageClasses = [];
 

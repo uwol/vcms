@@ -25,17 +25,17 @@ use vcms\LibString;
 
 class LibGenealogyElement
 {
-    public $leibvater;
-    public $id;
-    public $memberId;
-    public $title;
-    public $firstName;
-    public $prefix;
-    public $lastName;
-    public $suffix;
-    public $group;
+    public int|string|null $leibvater = null;
+    public int|string|null $id = null;
+    public int|string|null $memberId = null;
+    public ?string $title = null;
+    public ?string $firstName = null;
+    public ?string $prefix = null;
+    public ?string $lastName = null;
+    public ?string $suffix = null;
+    public ?string $group = null;
 
-    public function __construct($id, $memberId)
+    public function __construct(int|string|null $id, int|string|null $memberId)
     {
         $this->id = $id;
         $this->memberId = $memberId;
@@ -58,7 +58,7 @@ class LibGenealogyElement
         $this->group = $row['gruppe'];
     }
 
-    public function searchFirstLeibvater()
+    public function searchFirstLeibvater(): int|string|null
     {
         // Track visited ids, because the leibmitglied references may form a cycle
         $visitedIds = [$this->id];
@@ -72,7 +72,10 @@ class LibGenealogyElement
         return $element->id;
     }
 
-    public function searchLeibSoehne()
+    /**
+     * @return mixed[]
+     */
+    public function searchLeibSoehne(): array
     {
         $stmt = LibDb::prepare('SELECT id FROM base_person WHERE leibmitglied=:leibmitglied');
         $stmt->bindValue(':leibmitglied', $this->id, PDO::PARAM_INT);
@@ -87,7 +90,7 @@ class LibGenealogyElement
         return $leibsoehne;
     }
 
-    public function getString($depth)
+    public function getString(int|string|null $depth): string
     {
         $retstr = '';
 

@@ -31,19 +31,20 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
 
 class LibSemesterTimelineEvent extends \vcms\timeline\LibTimelineEvent
 {
-    public function getBadgeClass()
+    public function getBadgeClass(): string
     {
         return '';
     }
 
-    public function isFullWidth()
+    public function isFullWidth(): bool
     {
         return true;
     }
 }
 
 
-function addSemesterTimelineEvent(\vcms\timeline\LibTimelineEventSet $timelineEventSet, $period)
+/** @param array<mixed>|null $period */
+function addSemesterTimelineEvent(\vcms\timeline\LibTimelineEventSet $timelineEventSet, ?array $period): void
 {
     $stmt = LibDb::prepare('SELECT * FROM base_semester WHERE semester=:semester');
     $stmt->bindValue(':semester', LibRequest::getSemester());
@@ -321,7 +322,7 @@ function addSemesterTimelineEvent(\vcms\timeline\LibTimelineEventSet $timelineEv
     $timelineEventSet->addEvent($timelineEvent);
 }
 
-function getAssociationGroup($stmt, $title)
+function getAssociationGroup(\PDOStatement $stmt, ?string $title): string
 {
     $nameStrings = [];
 
@@ -343,7 +344,7 @@ function getAssociationGroup($stmt, $title)
     return $retstr;
 }
 
-function getOffice($officeName, $id)
+function getOffice(?string $officeName, int|string|null $id): string
 {
     $retstr = '';
 

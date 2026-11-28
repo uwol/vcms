@@ -21,7 +21,7 @@ namespace vcms;
 
 class LibMime
 {
-    public function detectMime($filename)
+    public function detectMime(?string $filename): string
     {
         $extension = pathinfo((string) $filename, PATHINFO_EXTENSION);
         $mime = '';

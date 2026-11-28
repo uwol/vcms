@@ -23,12 +23,12 @@ use PDO;
 
 class LibEvent
 {
-    public static function getEventUrl($id)
+    public static function getEventUrl(int|string|null $id): string
     {
         return LibGlobal::getSiteUrl(). '/index.php?pid=event&id=' .$id;
     }
 
-    public static function getShareTitle($id)
+    public static function getShareTitle(int|string|null $id): ?string
     {
         $stmt = LibDb::prepare('SELECT id, datum, titel FROM base_veranstaltung WHERE id=:id');
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
@@ -44,7 +44,7 @@ class LibEvent
         return $result;
     }
 
-    public static function getStatusString($status)
+    public static function getStatusString(?string $status): string
     {
         $result = '';
 
@@ -65,7 +65,7 @@ class LibEvent
         return $result;
     }
 
-    public static function getTitle($id)
+    public static function getTitle(int|string|null $id): ?string
     {
         $stmt = LibDb::prepare('SELECT id, datum, titel FROM base_veranstaltung WHERE id=:id');
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
@@ -76,7 +76,7 @@ class LibEvent
         return $title;
     }
 
-    public static function hasBannedTitle($id)
+    public static function hasBannedTitle(int|string|null $id): bool
     {
         $bannedTitlesString = (string) LibGenericStorage::loadValue('base_core', 'event_banned_titles');
         $bannedTitles = explode(',', $bannedTitlesString);
@@ -92,7 +92,8 @@ class LibEvent
         return $result;
     }
 
-    public static function isFacebookEvent($row)
+    /** @param array<string, mixed>|false|null $row */
+    public static function isFacebookEvent(array|false|null $row): bool
     {
         $facebookAppid = LibGenericStorage::loadValue('base_core', 'facebook_appid');
         $facebookSecretKey = LibGenericStorage::loadValue('base_core', 'facebook_secret_key');
@@ -102,7 +103,7 @@ class LibEvent
         return $result;
     }
 
-    public static function printFacebookShareButton($id)
+    public static function printFacebookShareButton(int|string|null $id): void
     {
         $url = self::getEventUrl($id);
         $title = self::getShareTitle($id);
@@ -112,7 +113,7 @@ class LibEvent
         echo '</a> ';
     }
 
-    public static function printTwitterShareButton($id)
+    public static function printTwitterShareButton(int|string|null $id): void
     {
         $url = self::getEventUrl($id);
         $title = self::getShareTitle($id);
@@ -122,7 +123,7 @@ class LibEvent
         echo '</a> ';
     }
 
-    public static function printWhatsAppShareButton($id)
+    public static function printWhatsAppShareButton(int|string|null $id): void
     {
         $url = self::getEventUrl($id);
         $title = self::getShareTitle($id);
@@ -132,7 +133,11 @@ class LibEvent
         echo '</a> ';
     }
 
-    public static function getEventSchema($row)
+    /**
+     * @param array<string, mixed>|false|null $row
+     * @return array<mixed>
+     */
+    public static function getEventSchema(array|false|null $row): array
     {
         $result = [];
 

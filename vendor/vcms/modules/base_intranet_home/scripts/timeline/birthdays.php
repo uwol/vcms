@@ -32,19 +32,20 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
 
 class LibBirthdayTimelineEvent extends \vcms\timeline\LibTimelineEvent
 {
-    public function getBadgeClass()
+    public function getBadgeClass(): string
     {
         return 'birthday';
     }
 
-    public function getBadgeIcon()
+    public function getBadgeIcon(): string
     {
         return '<i class="fa fa-birthday-cake" aria-hidden="true"></i>';
     }
 }
 
 
-function addBirthdayTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEventSet, $period)
+/** @param array<mixed>|null $period */
+function addBirthdayTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEventSet, ?array $period): void
 {
     $dateTimeStart = new DateTime($period[0]);
     $dateTimeEnd = new DateTime($period[1]);
@@ -61,7 +62,8 @@ function addBirthdayTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineE
     }
 }
 
-function addBirthdayTimelineEventsOfYear(\vcms\timeline\LibTimelineEventSet $timelineEventSet, $year, $period)
+/** @param array<mixed>|null $period */
+function addBirthdayTimelineEventsOfYear(\vcms\timeline\LibTimelineEventSet $timelineEventSet, int|string|null $year, ?array $period): void
 {
     // Compare with 1000-01-01, which excludes NULL and legacy zero dates; an empty string or a zero date literal fails in strict sql_mode
     $stmt = LibDb::prepare("SELECT id, datum_geburtstag FROM base_person WHERE (gruppe='P' OR gruppe='B' OR gruppe='F') AND datum_geburtstag >= '1000-01-01'");
@@ -83,7 +85,8 @@ function addBirthdayTimelineEventsOfYear(\vcms\timeline\LibTimelineEventSet $tim
     }
 }
 
-function addBirthdayTimelineEvent(\vcms\timeline\LibTimelineEventSet $timelineEventSet, $row, $date, $age)
+/** @param array<string, mixed>|false|null $row */
+function addBirthdayTimelineEvent(\vcms\timeline\LibTimelineEventSet $timelineEventSet, array|false|null $row, ?string $date, int|string|null $age): void
 {
     $title = $age. '. Geburtstag von ' .LibPerson::getNameString($row['id'], 0);
 

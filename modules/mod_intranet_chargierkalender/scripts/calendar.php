@@ -133,96 +133,98 @@ echo $calendar->toString();
 class LibChargierCalendarEvent
 {
     //time infos
-    public $startDateTime; //2008-12-24 20:15:00
-    public $allDay;
+    public ?string $startDateTime = null; //2008-12-24 20:15:00
+    public ?bool $allDay = null;
 
     //event infos
-    public $id;
-    public $summary;
-    public $description;
-    public $location;
-    public $linkUrl;
+    public int|string|null $id = null;
+    public ?string $summary = null;
+    public ?string $description = null;
+    public ?string $location = null;
+    public ?string $linkUrl = null;
 
-    public $isRegistered;
-    public $registrationButtonEnabled;
-    public $registeredMembers = [];
+    public ?bool $isRegistered = null;
+    public ?bool $registrationButtonEnabled = null;
+    /** @var array<mixed> */
+    public array $registeredMembers = [];
 
-    public function __construct($startDateTime)
+    public function __construct(?string $startDateTime)
     {
         $this->startDateTime = $startDateTime;
     }
 
-    public function isAllDay($allDay)
+    public function isAllDay(?bool $allDay): void
     {
         $this->allDay = $allDay;
     }
 
-    public function setId($id)
+    public function setId(int|string|null $id): void
     {
         $this->id = $id;
     }
 
-    public function setSummary($summary)
+    public function setSummary(?string $summary): void
     {
         $this->summary = $summary;
     }
 
-    public function setDescription($description)
+    public function setDescription(?string $description): void
     {
         $this->description = $description;
     }
 
-    public function setLocation($location)
+    public function setLocation(?string $location): void
     {
         $this->location = $location;
     }
 
-    public function setLinkUrl($linkUrl)
+    public function setLinkUrl(?string $linkUrl): void
     {
         $this->linkUrl = $linkUrl;
     }
 
-    public function setRegistered($boolean)
+    public function setRegistered(?bool $boolean): void
     {
         $this->isRegistered = $boolean;
     }
 
-    public function enableRegistrationButton()
+    public function enableRegistrationButton(): void
     {
         $this->registrationButtonEnabled = true;
     }
 
-    public function setRegisteredMembers($members)
+    /** @param array<mixed> $members */
+    public function setRegisteredMembers(array $members): void
     {
         $this->registeredMembers = $members;
     }
 
-    public function getStartDateTime()
+    public function getStartDateTime(): ?string
     {
         return $this->startDateTime;
     }
 
-    public function getStartDate()
+    public function getStartDate(): string
     {
         return $this->getDateOfDateTime($this->startDateTime);
     }
 
-    public function getEndDateTime()
+    public function getEndDateTime(): string
     {
         return '';
     }
 
-    public function getEndDate()
+    public function getEndDate(): string
     {
         return '';
     }
 
-    public function getDateOfDateTime($dateTime)
+    public function getDateOfDateTime(?string $dateTime): string
     {
         return substr((string) $dateTime, 0, 10);
     }
 
-    public function toString($forDate = '')
+    public function toString(?string $forDate = ''): string
     {
         $retstr = '';
         $timeString = '';

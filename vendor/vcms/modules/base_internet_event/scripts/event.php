@@ -81,7 +81,7 @@ if ($row['intern'] && !LibAuth::isLoggedIn()) {
     */
     $semester = LibTime::getSemesterNameAtDate($row['datum']);
     $pictures = getPictures($row['id']);
-    $hasPictures = is_array($pictures);
+    $hasPictures = count($pictures) > 0;
     $eventSchema = LibEvent::getEventSchema($row);
 
     echo '<script type="application/ld+json">';
@@ -190,7 +190,8 @@ if ($row['intern'] && !LibAuth::isLoggedIn()) {
 
 // -----------------------------------------------------------
 
-function printEventDetailDateTime($row)
+/** @param array<string, mixed>|false|null $row */
+function printEventDetailDateTime(array|false|null $row): void
 {
     /*
     * date and time
@@ -217,7 +218,8 @@ function printEventDetailDateTime($row)
     echo '</div>';
 }
 
-function printSocialButtons($row)
+/** @param array<string, mixed>|false|null $row */
+function printSocialButtons(array|false|null $row): void
 {
     echo '<hr />';
     echo '<p class="social-buttons">';
@@ -232,7 +234,8 @@ function printSocialButtons($row)
     echo '</p>';
 }
 
-function printRegistrationStatus($row)
+/** @param array<string, mixed>|false|null $row */
+function printRegistrationStatus(array|false|null $row): void
 {
     if (LibAuth::isLoggedin()) {
         $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_veranstaltung_teilnahme WHERE person=:person AND veranstaltung=:veranstaltung");
@@ -264,30 +267,38 @@ function printRegistrationStatus($row)
     }
 }
 
-function printFacebookEvent($row)
+/** @param array<string, mixed>|false|null $row */
+function printFacebookEvent(array|false|null $row): void
 {
     echo '<div class="facebookEventPlugin" data-eventid="' .$row['id']. '"></div>';
 }
 
-function printDescription($row)
+/** @param array<string, mixed>|false|null $row */
+function printDescription(array|false|null $row): ?string
 {
     $description = (string) $row['beschreibung'];
 
     if (trim($description)) {
         return '<p>' .nl2br(LibString::protectXSS($description)). '</p>';
     }
+
+    return null;
 }
 
-function printMotto($row)
+/** @param array<string, mixed>|false|null $row */
+function printMotto(array|false|null $row): ?string
 {
     $motto = (string) $row['spruch'];
 
     if (trim($motto)) {
         return '<p>' .nl2br(LibString::protectXSS($motto)). '</p>';
     }
+
+    return null;
 }
 
-function printRegistrations($row)
+/** @param array<string, mixed>|false|null $row */
+function printRegistrations(array|false|null $row): string
 {
     $retstr = '';
 
@@ -311,7 +322,8 @@ function printRegistrations($row)
     return $retstr;
 }
 
-function printGallery($id, $pictures)
+/** @param array<mixed> $pictures */
+function printGallery(int|string|null $id, array $pictures): void
 {
     echo '<div class="grid grid-cols-12 gap-x-6 gap-y-2 gallery">';
 
@@ -330,7 +342,8 @@ function printGallery($id, $pictures)
     echo '</div>';
 }
 
-function getPictures($id)
+/** @return array<mixed> */
+function getPictures(int|string|null $id): array
 {
     $level = 0;
 
@@ -341,4 +354,6 @@ function getPictures($id)
     if (LibGallery::hasPictures($id, $level)) {
         return LibGallery::getPictures($id, $level);
     }
+
+    return [];
 }

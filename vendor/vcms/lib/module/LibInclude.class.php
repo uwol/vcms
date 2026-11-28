@@ -21,11 +21,11 @@ namespace vcms\module;
 
 class LibInclude extends LibRestrictableElement
 {
-    public $iid;
-    public $file;
-    public $directory;
+    public ?string $iid = null;
+    public ?string $file = null;
+    public ?string $directory = null;
 
-    public function __construct($iid, $directory, $file, $accessRestriction)
+    public function __construct(?string $iid, ?string $directory, ?string $file, ?\vcms\module\LibAccessRestriction $accessRestriction)
     {
         parent::__construct($accessRestriction);
 
@@ -34,27 +34,27 @@ class LibInclude extends LibRestrictableElement
         $this->file = $file;
     }
 
-    public function setDirectory($directory)
+    public function setDirectory(?string $directory): void
     {
         $this->directory = $directory;
     }
 
-    public function getIid()
+    public function getIid(): ?string
     {
         return $this->iid;
     }
 
-    public function getFile()
+    public function getFile(): ?string
     {
         return $this->file;
     }
 
-    public function getPath()
+    public function getPath(): string
     {
         return $this->directory. '/' .$this->file;
     }
 
-    public function getDirectory()
+    public function getDirectory(): ?string
     {
         return $this->directory;
     }

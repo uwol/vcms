@@ -21,18 +21,18 @@ namespace vcms\calendar;
 
 class LibDay
 {
-    public $month;
-    public $number;
-    public $type; //0 - sunday ... 6 - saturday
+    public ?\vcms\calendar\LibMonth $month = null;
+    public int|string|null $number = null;
+    public int|string|null $type = null; //0 - sunday ... 6 - saturday
 
-    public function __construct($month, $number)
+    public function __construct(\vcms\calendar\LibMonth $month, int|string|null $number)
     {
         $this->month = $month;
         $this->number = $number;
         $this->type = $this->getDayOfWeek();
     }
 
-    public function getDayOfWeek()
+    public function getDayOfWeek(): int
     {
         $year = $this->month->getYear();
         $a = intval((14 - $this->month->getNumber()) / 12);
@@ -42,18 +42,18 @@ class LibDay
         return ($this->number + $y + intval($y / 4) - intval($y / 100) + intval($y / 400) + intval((31 * $m) / 12)) % 7;
     }
 
-    public function getDayOfWeekByTimestamp()
+    public function getDayOfWeekByTimestamp(): string
     {
         $year = $this->month->getYear();
         return @date('w', @mktime(0, 0, 0, $this->month->getNumber(), $this->number, $year->getNumber()));
     }
 
-    public function getNumber()
+    public function getNumber(): int|string|null
     {
         return $this->number;
     }
 
-    public function getType()
+    public function getType(): int|string|null
     {
         return $this->type;
     }
@@ -67,18 +67,19 @@ class LibDay
         return $yearNumber.'-'.$monthNumber.'-'.$dayNumber;
     }
 
-    public function getEvents($eventSet)
+    /** @return array<mixed>|null */
+    public function getEvents(\vcms\calendar\LibCalendarEventSet $eventSet): ?array
     {
         return $eventSet->getEventsOfDate($this->getDate());
     }
 
-    public function hasEvents($eventSet)
+    public function hasEvents(\vcms\calendar\LibCalendarEventSet $eventSet): bool
     {
         $events = $this->getEvents($eventSet);
         return is_array($events) && sizeof($events) > 0;
     }
 
-    public function isToday()
+    public function isToday(): bool
     {
         $year = $this->month->getYear();
 
@@ -93,7 +94,7 @@ class LibDay
         return false;
     }
 
-    public function toString($eventSet)
+    public function toString(\vcms\calendar\LibCalendarEventSet $eventSet): string
     {
         //print events of day
         $hasEvents = $this->hasEvents($eventSet);

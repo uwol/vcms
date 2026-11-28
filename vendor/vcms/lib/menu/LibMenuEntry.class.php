@@ -21,12 +21,12 @@ namespace vcms\menu;
 
 class LibMenuEntry extends LibMenuElement
 {
-    public function __construct($pid, $name, $position)
+    public function __construct(?string $pid, ?string $name, int|string|null $position)
     {
         parent::__construct($pid, $name, $position, 1);
     }
 
-    public function copy()
+    public function copy(): \vcms\menu\LibMenuEntry
     {
         $menuEntry = new LibMenuEntry($this->pid, $this->name, $this->position);
         $menuEntry->accessRestriction = $this->accessRestriction;

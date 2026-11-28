@@ -21,53 +21,57 @@ namespace vcms\menu;
 
 class LibMenu
 {
-    public $rootMenuFolder;
+    /**
+     * @var \vcms\menu\LibMenuFolder
+     */
+    public ?\vcms\menu\LibMenuFolder $rootMenuFolder = null;
 
     public function __construct()
     {
         $this->rootMenuFolder = new LibMenuFolder('', '', 0);
     }
 
-    public function addMenuElement($menuElement)
+    public function addMenuElement(\vcms\menu\LibMenuElement $menuElement): void
     {
         $this->rootMenuFolder->addElement($menuElement);
     }
 
-    public function applyMinAccessRestriction()
+    public function applyMinAccessRestriction(): void
     {
         $this->rootMenuFolder->applyMinAccessRestriction();
         //public main folder
-        $this->rootMenuFolder->setAccessRestriction('');
+        $this->rootMenuFolder->setAccessRestriction(null);
     }
 
-    public function copy()
+    public function copy(): \vcms\menu\LibMenu
     {
         $menu = new LibMenu();
         $menu->setRootMenuFolder($this->rootMenuFolder->copy());
         return $menu;
     }
 
-    public function canonizeElements()
+    public function canonizeElements(): void
     {
         $this->rootMenuFolder->canonizeElements();
     }
 
-    public function reduceByAccessRestriction($group, $offices)
+    /** @param array<mixed>|null $offices */
+    public function reduceByAccessRestriction(?string $group, ?array $offices): void
     {
         $this->rootMenuFolder->reduceByAccessRestriction($group, $offices);
     }
 
-    public function sortElementsByPosition()
+    public function sortElementsByPosition(): void
     {
         $this->rootMenuFolder->sortElementsByPosition();
     }
 
-    public function getRootMenuFolder()
+    public function getRootMenuFolder(): ?\vcms\menu\LibMenuFolder
     {
         return $this->rootMenuFolder;
     }
 
-    public function setRootMenuFolder($rootMenuFolder)
+    public function setRootMenuFolder(?\vcms\menu\LibMenuFolder $rootMenuFolder): void
     {
         $this->rootMenuFolder = $rootMenuFolder;
     }

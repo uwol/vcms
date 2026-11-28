@@ -25,117 +25,117 @@ use vcms\LibTime;
 class LibCalendarEvent
 {
     //time infos
-    public $startDateTime; //2008-12-24 20:15:00
-    public $endDateTime;
-    public $allDay;
+    public ?string $startDateTime = null; //2008-12-24 20:15:00
+    public ?string $endDateTime = null;
+    public ?bool $allDay = null;
 
     //event infos
-    public $id;
-    public $summary;
-    public $description;
-    public $category;
-    public $status;
-    public $location;
-    public $linkUrl;
-    public $imageUrl;
+    public int|string|null $id = null;
+    public ?string $summary = null;
+    public ?string $description = null;
+    public ?string $category = null;
+    public ?string $status = null;
+    public ?string $location = null;
+    public ?string $linkUrl = null;
+    public ?string $imageUrl = null;
 
     //meta infos
-    public $attended;
-    public $attendedIcon;
+    public ?bool $attended = null;
+    public ?string $attendedIcon = null;
 
     //-------------------------------------------------
 
-    public function __construct($startDateTime)
+    public function __construct(?string $startDateTime)
     {
         $this->startDateTime = $startDateTime;
     }
 
-    public function setEndDateTime($endDateTime)
+    public function setEndDateTime(?string $endDateTime): void
     {
         $this->endDateTime = $endDateTime;
     }
 
-    public function isAllDay($allDay)
+    public function isAllDay(?bool $allDay): void
     {
         $this->allDay = $allDay;
     }
 
-    public function setId($id)
+    public function setId(int|string|null $id): void
     {
         $this->id = $id;
     }
 
-    public function setSummary($summary)
+    public function setSummary(?string $summary): void
     {
         $this->summary = $summary;
     }
 
-    public function setDescription($description)
+    public function setDescription(?string $description): void
     {
         $this->description = $description;
     }
 
-    public function setCategory($category)
+    public function setCategory(?string $category): void
     {
         $this->category = $category;
     }
 
-    public function setStatus($status)
+    public function setStatus(?string $status): void
     {
         $this->status = $status;
     }
 
-    public function setLocation($location)
+    public function setLocation(?string $location): void
     {
         $this->location = $location;
     }
 
-    public function setLinkUrl($linkUrl)
+    public function setLinkUrl(?string $linkUrl): void
     {
         $this->linkUrl = $linkUrl;
     }
 
-    public function setImageUrl($imageUrl)
+    public function setImageUrl(?string $imageUrl): void
     {
         $this->imageUrl = $imageUrl;
     }
 
-    public function isAttended($attended)
+    public function isAttended(?bool $attended): void
     {
         $this->attended = $attended;
     }
 
-    public function setAttendedIcon($attendedIcon)
+    public function setAttendedIcon(?string $attendedIcon): void
     {
         $this->attendedIcon = $attendedIcon;
     }
 
-    public function getStartDateTime()
+    public function getStartDateTime(): ?string
     {
         return $this->startDateTime;
     }
 
-    public function getStartDate()
+    public function getStartDate(): string
     {
         return $this->getDateOfDateTime($this->startDateTime);
     }
 
-    public function getEndDateTime()
+    public function getEndDateTime(): ?string
     {
         return $this->endDateTime;
     }
 
-    public function getEndDate()
+    public function getEndDate(): string
     {
         return $this->getDateOfDateTime($this->endDateTime);
     }
 
-    public function getDateOfDateTime($dateTime)
+    public function getDateOfDateTime(?string $dateTime): string
     {
         return substr((string) $dateTime, 0, 10);
     }
 
-    public function toString($forDate = '')
+    public function toString(?string $forDate = ''): string
     {
         //optionally, $forDate contains the date this event should be printed for
         //this is relevant for multi-day events, that should not contain time information for

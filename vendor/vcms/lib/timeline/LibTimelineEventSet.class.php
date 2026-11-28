@@ -21,21 +21,23 @@ namespace vcms\timeline;
 
 class LibTimelineEventSet
 {
-    public $events = [];
+    /** @var array<mixed> */
+    public array $events = [];
 
-    public function addEvent($event)
+    public function addEvent(\vcms\timeline\LibTimelineEvent $event): void
     {
         $this->events[] = $event;
     }
 
-    public function sortEvents()
+    public function sortEvents(): void
     {
-        usort($this->events, function ($a, $b) {
+        usort($this->events, function ($a, $b): int {
             return strcmp($b->datetime, $a->datetime);
         });
     }
 
-    public function getEvents()
+    /** @return array<mixed> */
+    public function getEvents(): array
     {
         return $this->events;
     }

@@ -24,19 +24,19 @@ use DateTimeZone;
 
 class LibICalendarEvent
 {
-    public $uid;
-    public $summary;
-    public $dtstart;
-    public $dtend;
-    public $description;
-    public $location;
-    public $url;
-    public $duration;
-    public $rrule;
+    public ?string $uid = null;
+    public ?string $summary = null;
+    public ?string $dtstart = null;
+    public ?string $dtend = null;
+    public ?string $description = null;
+    public ?string $location = null;
+    public ?string $url = null;
+    public ?string $duration = null;
+    public ?string $rrule = null;
 
-    public $allDay = false;
+    public bool $allDay = false;
 
-    public function setStartAndEndDateTime($startDateTime, $endDateTime)
+    public function setStartAndEndDateTime(?string $startDateTime, ?string $endDateTime): void
     {
         $startDateTime = (string) $startDateTime;
         $endDateTime = (string) $endDateTime;
@@ -110,7 +110,7 @@ class LibICalendarEvent
         }
     }
 
-    public function getEvent()
+    public function getEvent(): string
     {
         $br = chr(13).chr(10); //define line break, RFC 5545 chapter 3.1
 
@@ -172,7 +172,7 @@ class LibICalendarEvent
         return $retstr;
     }
 
-    public function format($string)
+    public function format(?string $string): string
     {
         // No html_entity_decode: since the switch to escaping on output, the values are
         // stored unencoded in the database. Entities would be literal user text.

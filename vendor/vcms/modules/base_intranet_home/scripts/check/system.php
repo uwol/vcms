@@ -96,7 +96,7 @@ if (in_array('internetwart', LibAuth::getOffices())) {
         LibMessages::addNotification('Das Engine-Update hat diese Dateien auf die statischen Klassen umgestellt: ' .implode(', ', $legacyMigratedFiles). '. Die Originale liegen in ' .$legacyBackupRelativePath. '. Prüfe die betroffenen Seiten und lösche danach den Ordner, dann verschwindet dieser Hinweis.');
     }
 
-    $legacyFailedFiles = array_filter(explode("\n", (string) LibGenericStorage::loadValue('base_core', 'legacy_globals_failed_files')), function ($fileRelativePath) {
+    $legacyFailedFiles = array_filter(explode("\n", (string) LibGenericStorage::loadValue('base_core', 'legacy_globals_failed_files')), function ($fileRelativePath): bool {
         $fileAbsolutePath = LibFilesystem::getAbsolutePath($fileRelativePath);
         return is_file($fileAbsolutePath) && preg_match('/\$lib[A-Z]/', (string) file_get_contents($fileAbsolutePath));
     });
@@ -130,7 +130,7 @@ if (in_array('internetwart', LibAuth::getOffices())) {
             LibMessages::addError($unsecuredFoldersText);
         }
 
-        if (is_array($notReadableFiles) && count($notReadableFiles) > 0) {
+        if (count($notReadableFiles) > 0) {
             $notReadableFilesText = 'PHP besitzt für die folgenden Dateien bzw. Ordner keine Zugriffsrechte: ';
             $notReadableFilesText .= implode(', ', $notReadableFiles);
             LibMessages::addError($notReadableFilesText);
@@ -138,7 +138,10 @@ if (in_array('internetwart', LibAuth::getOffices())) {
     }
 }
 
-function searchNotReadAbleFiles($dir)
+/**
+ * @return mixed[]
+ */
+function searchNotReadAbleFiles(?string $dir): array
 {
     $notReadableFiles = [];
 

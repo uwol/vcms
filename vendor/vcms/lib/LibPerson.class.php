@@ -23,7 +23,7 @@ use PDO;
 
 class LibPerson
 {
-    public static function getNameString($id, $mode)
+    public static function getNameString(int|string|null $id, int|string|null $mode): string
     {
         $stmt = LibDb::prepare("SELECT anrede, titel, rang, vorname, praefix, name, suffix FROM base_person WHERE id=:id");
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
@@ -39,7 +39,7 @@ class LibPerson
         return $memberString;
     }
 
-    public static function formatNameString($salutation, $title, $rank, $firstName, $prefix, $name, $suffix, $mode = 0)
+    public static function formatNameString(?string $salutation, ?string $title, ?string $rank, ?string $firstName, ?string $prefix, ?string $name, ?string $suffix, int|string|null $mode = 0): string
     {
         $salutation = (string) $salutation;
         $title = (string) $title;
@@ -84,7 +84,7 @@ class LibPerson
         return $string;
     }
 
-    public static function getIntranetActivity($id)
+    public static function getIntranetActivity(int|string|null $id): mixed
     {
         /*
         * define constants
@@ -114,7 +114,7 @@ class LibPerson
         return $activity;
     }
 
-    public static function getIntranetActivityBox($id)
+    public static function getIntranetActivityBox(int|string|null $id): string
     {
         // determine group
         $stmt = LibDb::prepare("SELECT gruppe FROM base_person WHERE id=:id");
@@ -147,7 +147,7 @@ class LibPerson
         return $retstr;
     }
 
-    public static function getSignature($id)
+    public static function getSignature(int|string|null $id): string
     {
         $retstr = '<div class="person-signature-box block mx-auto">';
 
@@ -161,7 +161,7 @@ class LibPerson
         return $retstr;
     }
 
-    public static function getImage($id, $size = 'md')
+    public static function getImage(int|string|null $id, ?string $size = 'md'): string
     {
         $id = (int) $id;
 
@@ -195,17 +195,17 @@ class LibPerson
         return $retstr;
     }
 
-    public static function hasImageFile($id)
+    public static function hasImageFile(int|string|null $id): bool
     {
         return is_numeric($id) && is_file(self::getImageFilePath($id));
     }
 
-    public static function getImageFilePath($id)
+    public static function getImageFilePath(int|string|null $id): string
     {
         return LibFilesystem::getAbsolutePath('custom/intranet/mitgliederfotos/' .$id. '.jpg');
     }
 
-    public static function setIntranetActivity($id, $points, $enablelimit)
+    public static function setIntranetActivity(int|string|null $id, int|string|null $points, int|bool|null $enablelimit): void
     {
         if ($enablelimit) {
             $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM sys_log_intranet WHERE mitglied=:mitglied AND DATE_SUB(CURDATE(),INTERVAL 0 DAY) <= datum");
@@ -228,7 +228,7 @@ class LibPerson
         }
     }
 
-    public static function getChargenString($id)
+    public static function getChargenString(int|string|null $id): string
     {
         /*
         * current offices; is the member currently on a board?
@@ -567,7 +567,7 @@ class LibPerson
         return $retstr;
     }
 
-    public static function getAssociationsString($id)
+    public static function getAssociationsString(int|string|null $id): string
     {
         $stmt = LibDb::prepare("SELECT base_verein.id, base_verein.kuerzel, base_verein_mitgliedschaft.ehrenmitglied
 			FROM base_verein, base_verein_mitgliedschaft
@@ -601,7 +601,7 @@ class LibPerson
     }
 
     // Returns true if setting $leibId as leibmitglied of $personId would close a cycle
-    public static function createsLeibCycle($personId, $leibId)
+    public static function createsLeibCycle(int|string|null $personId, int|string|null $leibId): bool
     {
         if ($leibId == '' || $personId == '') {
             return false;
@@ -626,7 +626,11 @@ class LibPerson
         return false;
     }
 
-    public static function getPersonSchema($row)
+    /**
+     * @param array<string, mixed>|false|null $row
+     * @return array<mixed>
+     */
+    public static function getPersonSchema(array|false|null $row): array
     {
         $result = [];
 

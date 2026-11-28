@@ -21,13 +21,18 @@ namespace vcms\filesystem;
 
 class FolderElement
 {
+    /** @var ?string */
     public $name;
+    /** @var \vcms\filesystem\Folder|string|null */
     public $nestingFolder;
+    /** @var ?string */
     public $owningOffice;
+    /** @var int|string|null */
     public $type;
+    /** @var ?string */
     public $fileSystemFileName;
 
-    public function __construct($nestingFolder, $name, $fileSystemFileName)
+    public function __construct(\vcms\filesystem\Folder|string|null $nestingFolder, ?string $name, ?string $fileSystemFileName)
     {
         $this->name = $name;
         $this->fileSystemFileName = $fileSystemFileName;
@@ -38,6 +43,7 @@ class FolderElement
         }
     }
 
+    /** @return string */
     public function getFileSystemPath()
     {
         if (is_object($this->nestingFolder)) {
@@ -47,12 +53,14 @@ class FolderElement
         }
     }
 
+    /** @return string */
     public function getHash()
     {
         return sha1($this->getFileSystemPath());
     }
 
-    public function getFileMetaInfos($fileSystemFileName)
+    /** @return array<mixed> */
+    public function getFileMetaInfos(?string $fileSystemFileName)
     {
         $retArray = [];
 
@@ -86,7 +94,11 @@ class FolderElement
         return $retArray;
     }
 
-    public function getMetaFileSystemName($name, $groupArray)
+    /**
+    * @return string
+    * @param array<mixed>|null $groupArray
+    */
+    public function getMetaFileSystemName(?string $name, ?array $groupArray)
     {
         // Group codes are single letters; anything else could inject path segments
         $validGroups = array_filter(array_map('strval', $groupArray), function ($group) {

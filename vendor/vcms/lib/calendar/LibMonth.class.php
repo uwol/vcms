@@ -21,11 +21,12 @@ namespace vcms\calendar;
 
 class LibMonth
 {
-    public $year;
-    public $number;
-    public $days = [];
+    public ?\vcms\calendar\LibYear $year = null;
+    public int|string|null $number = null;
+    /** @var array<mixed> */
+    public array $days = [];
 
-    public function __construct($year, $number, $startDate, $endDate)
+    public function __construct(\vcms\calendar\LibYear $year, int|string|null $number, ?string $startDate, ?string $endDate)
     {
         $startDate = (string) $startDate;
         $endDate = (string) $endDate;
@@ -55,22 +56,22 @@ class LibMonth
         }
     }
 
-    public function getYear()
+    public function getYear(): ?\vcms\calendar\LibYear
     {
         return $this->year;
     }
 
-    public function getNumber()
+    public function getNumber(): int|string|null
     {
         return $this->number;
     }
 
-    public function getNumberOfDays()
+    public function getNumberOfDays(): int
     {
         return 31 - ((($this->number - (($this->number < 8) ? 1 : 0)) % 2) + (($this->number == 2) ? ((!($this->year->getNumber() % ((!($this->year->getNumber() % 100)) ? 400 : 4))) ? 1 : 2) : 0));
     }
 
-    public function hasEvents($eventSet)
+    public function hasEvents(\vcms\calendar\LibCalendarEventSet $eventSet): bool
     {
         foreach ($this->days as $day) {
             if ($day->hasEvents($eventSet)) {
@@ -81,7 +82,7 @@ class LibMonth
         return false;
     }
 
-    public function toString($eventSet, $weekShift = 1)
+    public function toString(\vcms\calendar\LibCalendarEventSet $eventSet, int|float|string|null $weekShift = 1): string
     {
         $dayNames = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
 

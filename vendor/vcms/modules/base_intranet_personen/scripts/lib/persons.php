@@ -26,7 +26,7 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
 }
 
 
-function printPersons($stmt)
+function printPersons(\PDOStatement $stmt): void
 {
     $stmt->execute();
 

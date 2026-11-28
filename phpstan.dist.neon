@@ -8,7 +8,7 @@
 # classes are known, but they are not reported on.
 #
 parameters:
-    level: 5
+    level: 6
 
     # bin/analyse passes the files of bin/php-files instead, which leaves out files ignored by git;
     # these paths only apply when PHPStan is run directly.

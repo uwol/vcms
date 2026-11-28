@@ -37,7 +37,7 @@ if (!function_exists('vcmsMakeDateColumnNullable')) {
     * Makes a date or datetime column nullable without a default and converts
     * existing zero dates to NULL. Can be run any number of times.
     */
-    function vcmsMakeDateColumnNullable($table, $column, $type)
+    function vcmsMakeDateColumnNullable(?string $table, ?string $column, ?string $type): void
     {
         $definition = vcmsGetColumnDefinition($table, $column);
 
@@ -83,8 +83,9 @@ if (!function_exists('vcmsMakeDateColumnNullable')) {
     /**
     * Returns the definition of a column (Field, Type, Null, Key, Default, Extra)
     * or null if the table or the column does not exist.
+    * @return array<mixed>|null
     */
-    function vcmsGetColumnDefinition($table, $column)
+    function vcmsGetColumnDefinition(?string $table, ?string $column): ?array
     {
         $stmt = LibDb::prepare('SHOW COLUMNS FROM ' .$table);
 

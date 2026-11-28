@@ -23,15 +23,18 @@ use PDO;
 
 class LibTable
 {
-    public $header = [];
-    public $tableRows = [];
+    /** @var array<mixed> */
+    public array $header = [];
+    /** @var array<mixed> */
+    public array $tableRows = [];
 
-    public function addHeader($header)
+    /** @param array<mixed> $header */
+    public function addHeader(array $header): void
     {
         $this->header = $header;
     }
 
-    public function addTableByStatement($stmt)
+    public function addTableByStatement(\PDOStatement $stmt): void
     {
         $rowindex = 0;
         $stmt->execute();
@@ -42,17 +45,19 @@ class LibTable
         }
     }
 
-    public function addRowByArray($array)
+    /** @param array<mixed> $array */
+    public function addRowByArray(array $array): void
     {
         $this->tableRows[count($this->tableRows)] = $array;
     }
 
-    public function addRow($row)
+    /** @param array<string, mixed> $row */
+    public function addRow(array $row): void
     {
         $this->tableRows[count($this->tableRows)] = $row;
     }
 
-    public function writeContentAsHtmlTable($filename)
+    public function writeContentAsHtmlTable(?string $filename): void
     {
         $br = chr(13).chr(10);
 
@@ -73,7 +78,7 @@ class LibTable
         echo '<body><table>';
 
         //header
-        if (is_array($this->header) && count($this->header) > 0) {
+        if (count($this->header) > 0) {
             $headerCells = array_map([LibString::class, 'xmlentities'], $this->header);
 
             echo '<tr>'.$br.'<td>' .implode('</td>'.$br.'<td>', $headerCells). '</td>'.$br.'</tr>'.$br;
@@ -95,7 +100,7 @@ class LibTable
         echo '</table></body></html>';
     }
 
-    public function writeContentAsCSV($filename)
+    public function writeContentAsCSV(?string $filename): void
     {
         header('Content-Type: application/csv');
         header('Content-Type: application/force-download');
@@ -109,7 +114,7 @@ class LibTable
 
         if ($fp) {
             //header
-            if (is_array($this->header) && count($this->header) > 0) {
+            if (count($this->header) > 0) {
                 fputcsv($fp, $this->header);
             }
 

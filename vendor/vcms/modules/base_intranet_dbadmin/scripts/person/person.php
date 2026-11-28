@@ -349,7 +349,7 @@ if ($personRow['id'] != '') {
 echo '</div>';
 echo '</div>';
 
-function isInternetwartPerson($id)
+function isInternetwartPerson(int|string|null $id): bool
 {
     // LibAuth also grants the office to the last Internetwart of previous semesters, so every semester counts
     $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM base_semester WHERE internetwart=:id');
@@ -359,21 +359,21 @@ function isInternetwartPerson($id)
     return $stmt->fetchColumn() > 0;
 }
 
-function updateGroupAsOf($id)
+function updateGroupAsOf(int|string|null $id): void
 {
     $stmt = LibDb::prepare('UPDATE base_person SET datum_gruppe_stand=NOW() WHERE id=:id');
     $stmt->bindValue(':id', $id, PDO::PARAM_INT);
     $stmt->execute();
 }
 
-function updateAddressAsOf($table, $field, $id)
+function updateAddressAsOf(?string $table, ?string $field, int|string|null $id): void
 {
     $stmt = LibDb::prepare('UPDATE '.$table.' SET ' .$field. '=NOW() WHERE id=:id');
     $stmt->bindValue(':id', $id, PDO::PARAM_INT);
     $stmt->execute();
 }
 
-function updateCorrespondingSpouse($spouseId, $memberId)
+function updateCorrespondingSpouse(int|string|null $spouseId, int|string|null $memberId): void
 {
     if (is_numeric($memberId) && is_numeric($spouseId)) {
         $stmt = LibDb::prepare('UPDATE base_person SET heirat_partner=:heirat_partner WHERE id=:id');

@@ -80,7 +80,13 @@ class LibDb
         return self::connection()->query($stmt);
     }
 
-    public static function updateRow($fieldsArray, $valueArray, $table, $idArray): array|false
+    /**
+     * @param array<mixed> $fieldsArray
+     * @param array<mixed> $idArray
+     * @param array<mixed> $valueArray
+     * @return array<mixed>|false
+     */
+    public static function updateRow(array $fieldsArray, array $valueArray, string $table, array $idArray): array|false
     {
         $setString = '';
 
@@ -138,7 +144,13 @@ class LibDb
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    public static function insertRow($fieldsArray, $valueArray, $table, $idArray): array|false
+    /**
+     * @param array<mixed> $fieldsArray
+     * @param array<mixed> $idArray
+     * @param array<mixed> $valueArray
+     * @return array<mixed>|false
+     */
+    public static function insertRow(array $fieldsArray, array $valueArray, string $table, array $idArray): array|false
     {
         $fieldsString = implode(',', $fieldsArray);
 
@@ -211,7 +223,7 @@ class LibDb
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    public static function determinePdoType($value): int
+    public static function determinePdoType(mixed $value): int
     {
         if (is_null($value)) {
             return PDO::PARAM_NULL;

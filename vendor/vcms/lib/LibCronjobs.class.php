@@ -78,7 +78,7 @@ class LibCronjobs
         'mod_reservierung_reservierung' => ['beschreibung'],
     ];
 
-    public static function executeDueJobs()
+    public static function executeDueJobs(): void
     {
         $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM sys_log_intranet WHERE aktion = 10 AND DATEDIFF(NOW(), datum) < 1');
         $stmt->execute();
@@ -96,7 +96,7 @@ class LibCronjobs
         }
     }
 
-    public static function executeJobs()
+    public static function executeJobs(): void
     {
         self::deleteFiles();
         self::deleteDirectories();
@@ -111,17 +111,19 @@ class LibCronjobs
         }
     }
 
-    public static function getDirectoriesToCreate()
+    /** @return array<mixed> */
+    public static function getDirectoriesToCreate(): array
     {
         return self::DIRECTORIES_TO_CREATE;
     }
 
-    public static function getDirectoriesWithHtaccessFile()
+    /** @return array<mixed> */
+    public static function getDirectoriesWithHtaccessFile(): array
     {
         return self::DIRECTORIES_WITH_HTACCESS_FILE;
     }
 
-    public static function deleteFiles()
+    public static function deleteFiles(): void
     {
         foreach (self::FILES_TO_DELETE as $fileToDelete) {
             $fileAbsolutePath = LibFilesystem::getAbsolutePath($fileToDelete);
@@ -132,7 +134,7 @@ class LibCronjobs
         }
     }
 
-    public static function deleteDirectories()
+    public static function deleteDirectories(): void
     {
         foreach (self::DIRECTORIES_TO_DELETE as $directoryRelativePath) {
             $directoryAbsolutePath = LibFilesystem::getAbsolutePath($directoryRelativePath);
@@ -143,7 +145,7 @@ class LibCronjobs
         }
     }
 
-    public static function createMissingDirectories()
+    public static function createMissingDirectories(): void
     {
         foreach (self::DIRECTORIES_TO_CREATE as $relativeDirectoryToCreate) {
             $directoryAbsolutePath = LibFilesystem::getAbsolutePath($relativeDirectoryToCreate);
@@ -154,7 +156,7 @@ class LibCronjobs
         }
     }
 
-    public static function createHtaccessFiles()
+    public static function createHtaccessFiles(): void
     {
         foreach (self::DIRECTORIES_WITH_HTACCESS_FILE as $directoryRelativePath) {
             self::createHtaccessFile($directoryRelativePath);
@@ -182,7 +184,7 @@ class LibCronjobs
         }
     }
 
-    public static function createHtaccessFile($directoryRelativePath)
+    public static function createHtaccessFile(?string $directoryRelativePath): void
     {
         $directoryAbsolutePath = LibFilesystem::getAbsolutePath($directoryRelativePath);
 
@@ -191,12 +193,12 @@ class LibCronjobs
         }
     }
 
-    public static function cleanSysLogIntranet()
+    public static function cleanSysLogIntranet(): void
     {
         LibDb::query('DELETE FROM sys_log_intranet WHERE datum IS NULL OR DATEDIFF(NOW(), datum) > 90');
     }
 
-    public static function cleanBasePerson()
+    public static function cleanBasePerson(): void
     {
         LibDb::query("UPDATE base_person SET zusatz1=NULL, strasse1=NULL, ort1=NULL, plz1=NULL, land1=NULL, datum_adresse1_stand=NULL, zusatz2=NULL, strasse2=NULL, ort2=NULL, plz2=NULL, land2=NULL, datum_adresse2_stand=NULL, region1=NULL, region2=NULL, telefon1=NULL, telefon2=NULL, mobiltelefon=NULL, email=NULL, skype=NULL, webseite=NULL, datum_geburtstag=NULL, beruf=NULL, heirat_partner=NULL, heirat_datum=NULL, tod_datum=NULL, tod_ort=NULL, status=NULL, spitzname=NULL, vita=NULL, bemerkung=NULL, password_hash=NULL, validationkey=NULL WHERE gruppe='X' AND (datum_gruppe_stand < '1000-01-01' OR datum_gruppe_stand IS NULL OR DATEDIFF(NOW(), datum_gruppe_stand) > 30)");
     }
@@ -211,7 +213,7 @@ class LibCronjobs
     * literally entered like "&amp;amp;" to "&amp;". Hence the switch in the Generic
     * Storage.
     */
-    public static function migrateLegacyHtmlEntities()
+    public static function migrateLegacyHtmlEntities(): void
     {
         if (LibGenericStorage::attributeExists('base_core', 'legacy_entities_decoded')) {
             return;
@@ -239,7 +241,7 @@ class LibCronjobs
     * The order matters. &lt; and &gt; are resolved first, &amp; last, so that a
     * literally entered "&lt;" (stored as "&amp;lt;") becomes "&lt;" again and not "<".
     */
-    public static function decodeLegacyHtmlEntitiesInColumn($table, $column)
+    public static function decodeLegacyHtmlEntitiesInColumn(?string $table, ?string $column): void
     {
         $sql = 'UPDATE ' .$table. ' SET ' .$column. ' = '
             . "REPLACE(REPLACE(REPLACE(" .$column. ", '&lt;', '<'), '&gt;', '>'), '&amp;', '&') "
@@ -248,7 +250,7 @@ class LibCronjobs
         LibDb::query($sql);
     }
 
-    public static function tableExists($table)
+    public static function tableExists(?string $table): bool
     {
         $stmt = LibDb::prepare('SHOW TABLES LIKE :table');
         $stmt->bindValue(':table', $table);
@@ -260,7 +262,7 @@ class LibCronjobs
         return $stmt->fetch() !== false;
     }
 
-    public static function setGalleryPublicityLevels()
+    public static function setGalleryPublicityLevels(): void
     {
         $eventGalleryMaxPublicSemesters = LibGenericStorage::loadValue('base_core', 'event_public_gallery_semesters');
 
@@ -275,7 +277,7 @@ class LibCronjobs
         }
     }
 
-    public static function initConfiguration()
+    public static function initConfiguration(): void
     {
         if (LibGenericStorage::loadValue('base_core', 'site_url') == '') {
             LibGenericStorage::saveValue('base_core', 'site_url', self::getCurrentSiteUrl());
@@ -344,19 +346,19 @@ class LibCronjobs
 
     //------------------------------------------------------
 
-    public static function generateHtaccessAllowFile($directoryAbsolutePath)
+    public static function generateHtaccessAllowFile(?string $directoryAbsolutePath): void
     {
         $content = 'allow from all';
         self::generateHtaccessFile($directoryAbsolutePath, $content);
     }
 
-    public static function generateHtaccessDenyFile($directoryAbsolutePath)
+    public static function generateHtaccessDenyFile(?string $directoryAbsolutePath): void
     {
         $content = 'deny from all';
         self::generateHtaccessFile($directoryAbsolutePath, $content);
     }
 
-    public static function generateHtaccessFile($directoryAbsolutePath, $content)
+    public static function generateHtaccessFile(?string $directoryAbsolutePath, ?string $content): void
     {
         $fileAbsolutePath = $directoryAbsolutePath. '/.htaccess';
         $handle = @fopen($fileAbsolutePath, 'w');
@@ -369,7 +371,7 @@ class LibCronjobs
         @fclose($handle);
     }
 
-    public static function hasHtaccessDenyFile($directoryAbsolutePath)
+    public static function hasHtaccessDenyFile(?string $directoryAbsolutePath): bool
     {
         $fileAbsolutePath = $directoryAbsolutePath. '/.htaccess';
 
@@ -396,7 +398,7 @@ class LibCronjobs
 
     //------------------------------------------------------
 
-    public static function getCurrentSiteUrl()
+    public static function getCurrentSiteUrl(): string
     {
         $result = (@$_SERVER['HTTPS'] == 'on') ? 'https://' : 'http://';
         $result .= $_SERVER['SERVER_NAME'];

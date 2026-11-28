@@ -37,12 +37,12 @@ class LibImage
 
     //Checks--------------------------------------------------------------------
 
-    public static function GDlib_isAvailable()
+    public static function GDlib_isAvailable(): bool
     {
         return function_exists('gd_info');
     }
 
-    public static function GDlib_imageIsTooBig($width, $height)
+    public static function GDlib_imageIsTooBig(int|float|string|null $width, int|float|string|null $height): bool
     {
         $memLimitMByte = (int) substr(ini_get('memory_limit'), 0, -1);
         $memRequiredByte = $width * $height * self::GDLIB_COLOR_BITS;
@@ -54,13 +54,13 @@ class LibImage
         return false;
     }
 
-    public static function GDLib_maxMegaPixels()
+    public static function GDLib_maxMegaPixels(): int|float
     {
         $memLimitMByte = (int) substr(ini_get('memory_limit'), 0, -1);
         return $memLimitMByte / self::GDLIB_COLOR_BITS;
     }
 
-    public static function imageRatioIsOk($oldWidth, $oldHeight, $newWidth, $newHeight)
+    public static function imageRatioIsOk(int|float|string|null $oldWidth, int|float|string|null $oldHeight, int|float|string|null $newWidth, int|float|string|null $newHeight): bool
     {
         $ratioOld = $oldWidth / $oldHeight;
         $ratioNew = $newWidth / $newHeight;
@@ -72,7 +72,7 @@ class LibImage
         return false;
     }
 
-    public static function determineImageLib()
+    public static function determineImageLib(): int|string
     {
         $method = LibGenericStorage::loadValue('base_core', 'image_lib');
 
@@ -83,7 +83,7 @@ class LibImage
         return 1;
     }
 
-    public static function checkDirectoryEscape($path)
+    public static function checkDirectoryEscape(?string $path): int|false
     {
         //parameter check
         return preg_match('/\.\./', $path);
@@ -91,17 +91,17 @@ class LibImage
 
     //Resize--------------------------------------------------------------------
 
-    public static function resizeImage($imagePath, $newWidth, $newHeight)
+    public static function resizeImage(?string $imagePath, int|float|string|null $newWidth, int|float|string|null $newHeight): ?int
     {
         //parameter check
         if (self::checkDirectoryEscape($imagePath)) {
-            return;
+            return null;
         }
 
         $imageInfoArray = getimagesize($imagePath);
 
         if (!is_array($imageInfoArray)) {
-            return;
+            return null;
         }
 
         $imageWidth = $imageInfoArray[0];
@@ -119,9 +119,11 @@ class LibImage
         } else {
             return -1;
         }
+
+        return null;
     }
 
-    public static function resizeImage_GDlib($imagePath, $newWidth, $newHeight)
+    public static function resizeImage_GDlib(?string $imagePath, int|float|string|null $newWidth, int|float|string|null $newHeight): void
     {
         //parameter check
         if (self::checkDirectoryEscape($imagePath)) {
@@ -148,7 +150,7 @@ class LibImage
         imagejpeg($newImage, $imagePath, 80);
     }
 
-    public static function resizeImage_ImageMagick($imagePath, $newWidth, $newHeight)
+    public static function resizeImage_ImageMagick(?string $imagePath, int|float|string|null $newWidth, int|float|string|null $newHeight): void
     {
         //parameter check
         if (self::checkDirectoryEscape($imagePath)) {
@@ -162,7 +164,7 @@ class LibImage
 
     //Rotation------------------------------------------------------------------
 
-    public static function rotateImage($imagePath, $degree)
+    public static function rotateImage(?string $imagePath, int|float|string|null $degree): void
     {
         //parameter check
         if (self::checkDirectoryEscape($imagePath)) {
@@ -175,7 +177,7 @@ class LibImage
         }
     }
 
-    public static function rotateImage_GDlib($imagePath, $degree)
+    public static function rotateImage_GDlib(?string $imagePath, int|float|string|null $degree): void
     {
         //parameter check
         if (self::checkDirectoryEscape($imagePath)) {
@@ -236,7 +238,7 @@ class LibImage
         imagejpeg($newImage, $imagePath, 80);
     }
 
-    public static function rotateImage_ImageMagick($imagePath, $degree)
+    public static function rotateImage_ImageMagick(?string $imagePath, int|float|string|null $degree): void
     {
         //parameter check
         if (self::checkDirectoryEscape($imagePath)) {
@@ -249,7 +251,7 @@ class LibImage
 
     //Image Upload------------------------------------------------------------------
 
-    public static function saveImageByFilesArray($tmpFileVarName, $targetDirectory, $targetFilename, $maxWidth, $maxHeight, $copy = false)
+    public static function saveImageByFilesArray(?string $tmpFileVarName, ?string $targetDirectory, ?string $targetFilename, int|float|string|null $maxWidth, int|float|string|null $maxHeight, ?bool $copy = false): void
     {
         //parameter check
         if ($tmpFileVarName == '') {
@@ -266,7 +268,7 @@ class LibImage
         self::saveImage($tmpFilename, $targetDirectory, $targetFilename, $maxWidth, $maxHeight, $copy);
     }
 
-    public static function saveImage($tmpFilename, $targetDirectory, $targetFilename, $maxWidth, $maxHeight, $copy = false)
+    public static function saveImage(?string $tmpFilename, ?string $targetDirectory, ?string $targetFilename, int|float|string|null $maxWidth, int|float|string|null $maxHeight, ?bool $copy = false): void
     {
         //parameter check
         if ($tmpFilename == '' ||
@@ -276,7 +278,7 @@ class LibImage
         }
 
         //no file uploaded?
-        if ($tmpFilename == '' || !is_file($tmpFilename)) {
+        if (!is_file($tmpFilename)) {
             return;
         }
 
@@ -338,7 +340,7 @@ class LibImage
         LibMessages::addNotification('Das Bild wurde gespeichert.');
     }
 
-    public static function deleteImage($directory, $filename)
+    public static function deleteImage(?string $directory, ?string $filename): void
     {
         //parameter check
         if ($directory == '' || self::checkDirectoryEscape($directory) ||
@@ -355,7 +357,7 @@ class LibImage
 
     //specific functions for image types-----------------------
 
-    public static function saveSemesterCoverByFilesArray($semesterString, $tmpFileVarName)
+    public static function saveSemesterCoverByFilesArray(?string $semesterString, ?string $tmpFileVarName): void
     {
         //parameter check
         if (!LibTime::isValidSemesterString($semesterString)) {
@@ -370,7 +372,7 @@ class LibImage
         self::saveImageByFilesArray($tmpFileVarName, 'custom/semestercover', $semesterCoverFilename, self::SEMESTER_COVER_WIDTH, self::SEMESTER_COVER_HEIGHT);
     }
 
-    public static function deleteSemesterCover($semesterString)
+    public static function deleteSemesterCover(?string $semesterString): void
     {
         //parameter check
         if (!LibTime::isValidSemesterString($semesterString)) {
@@ -381,7 +383,7 @@ class LibImage
         self::deleteImage('custom/semestercover', $semesterCoverFilename);
     }
 
-    public static function savePersonPhotoByFilesArray($personId, $tmpFileVarName)
+    public static function savePersonPhotoByFilesArray(int|string|null $personId, ?string $tmpFileVarName): void
     {
         //parameter check
         if (!is_numeric($personId) || !preg_match('/^[0-9]+$/', $personId)) {
@@ -396,7 +398,7 @@ class LibImage
         self::saveImageByFilesArray($tmpFileVarName, 'custom/intranet/mitgliederfotos', $personPhotoFilename, self::PERSON_PHOTO_WIDTH, self::PERSON_PHOTO_HEIGHT);
     }
 
-    public static function deletePersonPhoto($personId)
+    public static function deletePersonPhoto(int|string|null $personId): void
     {
         //parameter check
         if (!is_numeric($personId) || !preg_match('/^[0-9]+$/', $personId)) {
@@ -407,7 +409,7 @@ class LibImage
         self::deleteImage('custom/intranet/mitgliederfotos', $personPhotoFilename);
     }
 
-    public static function saveHomeImageByFilesArray($announcementId, $tmpFileVarName)
+    public static function saveHomeImageByFilesArray(int|string|null $announcementId, ?string $tmpFileVarName): void
     {
         //parameter check
         if (!is_numeric($announcementId) || !preg_match('/^[0-9]+$/', $announcementId)) {
@@ -422,7 +424,7 @@ class LibImage
         self::saveImageByFilesArray($tmpFileVarName, 'modules/mod_internet_home/custom/img', $announcementPhotoFilename, self::HOME_IMAGE_WIDTH, self::HOME_IMAGE_HEIGHT);
     }
 
-    public static function deleteHomeImage($announcementId)
+    public static function deleteHomeImage(int|string|null $announcementId): void
     {
         //parameter check
         if (!is_numeric($announcementId) || !preg_match('/^[0-9]+$/', $announcementId)) {
@@ -434,7 +436,7 @@ class LibImage
     }
 
 
-    public static function saveEventPhotoByFilesArray($eventId, $tmpFileVarName)
+    public static function saveEventPhotoByFilesArray(int|string|null $eventId, ?string $tmpFileVarName): void
     {
         //parameter check
         if (!is_numeric($eventId) || !preg_match('/^[0-9]+$/', $eventId) ||
@@ -452,7 +454,7 @@ class LibImage
         self::saveImageByFilesArray($tmpFileVarName, 'custom/veranstaltungsfotos/' .$eventId, $photoFileName, self::GALLERY_IMAGE_WIDTH, self::GALLERY_IMAGE_HEIGHT, true);
     }
 
-    public static function saveEventPhotoByAjax($eventId, $targetFilename, $tmpFilename)
+    public static function saveEventPhotoByAjax(int|string|null $eventId, ?string $targetFilename, ?string $tmpFilename): void
     {
         //parameter check
         if (!is_numeric($eventId) || !preg_match('/^[0-9]+$/', $eventId) ||
@@ -472,13 +474,13 @@ class LibImage
 
 
     // Event photos are served from a web directory, so only JPEG extensions are accepted
-    private static function hasEventPhotoExtension($photoFileName)
+    private static function hasEventPhotoExtension(?string $photoFileName): bool
     {
         $extension = strtolower(pathinfo($photoFileName, PATHINFO_EXTENSION));
         return in_array($extension, ['jpg', 'jpeg'], true);
     }
 
-    public static function deleteEventPhoto($eventId, $photoFileName)
+    public static function deleteEventPhoto(int|string|null $eventId, ?string $photoFileName): void
     {
         //parameter check
         if (!is_numeric($eventId) || !preg_match('/^[0-9]+$/', $eventId) ||

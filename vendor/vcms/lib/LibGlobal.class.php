@@ -26,12 +26,12 @@ use PDO;
 */
 final class LibGlobal
 {
-    public const VERSION = '15.13';
+    public const VERSION = '15.14';
 
     public const VCMS_HOSTNAME = 'ver' . 'bin' . 'dung' . 'scms' . '.' . 'de';
     public const MK_HOSTNAME = 'www' . '.' . 'mar' . 'kom' . 'ann' . 'ia' . '.' . 'org';
 
-    public static function getPageCanonicalUrl()
+    public static function getPageCanonicalUrl(): string
     {
         $result = '';
 
@@ -46,7 +46,7 @@ final class LibGlobal
         return $result;
     }
 
-    public static function getPageOgUrl()
+    public static function getPageOgUrl(): string
     {
         $result = '';
 
@@ -59,12 +59,12 @@ final class LibGlobal
         return $result;
     }
 
-    public static function getPageOgImageUrl()
+    public static function getPageOgImageUrl(): string
     {
         return self::getSiteUrl(). '/custom/styles/og_image.jpg';
     }
 
-    public static function getPageTitle()
+    public static function getPageTitle(): string
     {
         $result = '';
 
@@ -88,24 +88,24 @@ final class LibGlobal
         return $result;
     }
 
-    public static function getSiteUrl()
+    public static function getSiteUrl(): string
     {
         return (string) LibGenericStorage::loadValue('base_core', 'site_url');
     }
 
-    public static function getSiteUrlAuthority()
+    public static function getSiteUrlAuthority(): ?string
     {
         $siteUrl = self::getSiteUrl();
         return preg_replace('/https?:\/\//', '', $siteUrl);
     }
 
-    public static function getSiteUrlHost()
+    public static function getSiteUrlHost(): string|false|null
     {
         $siteUrl = self::getSiteUrl();
         return parse_url($siteUrl, PHP_URL_HOST);
     }
 
-    public static function isEventPage()
+    public static function isEventPage(): bool
     {
         return LibRequest::getPage()->getPid() == 'event'
                 && isset($_REQUEST['id']) && is_numeric($_REQUEST['id']);

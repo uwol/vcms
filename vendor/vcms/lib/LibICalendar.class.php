@@ -21,14 +21,15 @@ namespace vcms;
 
 class LibICalendar
 {
-    public $events = [];
+    /** @var array<mixed> */
+    public array $events = [];
 
-    public function addEvent($event)
+    public function addEvent(\vcms\LibICalendarEvent $event): void
     {
         $this->events[] = $event;
     }
 
-    public function printCalendar()
+    public function printCalendar(): void
     {
         $br = chr(13).chr(10); //define line break, RFC 5545 chapter 3.1
 

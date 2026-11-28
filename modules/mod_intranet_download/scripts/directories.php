@@ -255,7 +255,7 @@ if (!empty(LibAuth::getOffices())) {
 /*
 * functions
 */
-function listFolderContentRec(&$rootFolderObject, $firstLevel)
+function listFolderContentRec(\vcms\filesystem\Folder &$rootFolderObject, ?bool $firstLevel): void
 {
     // Nested levels are indented by one step. The top level is not, so that its cards
     // stay direct children of the grid row.
@@ -386,7 +386,7 @@ function listFolderContentRec(&$rootFolderObject, $firstLevel)
     }
 }
 
-function getSizeString($size)
+function getSizeString(int|float|string|null $size): string
 {
     if ($size > 1000000) {
         return round($size / 1000000, 1). ' MB';
