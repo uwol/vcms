@@ -17,52 +17,54 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal)) {
-    exit();
+use vcms\LibDb;
+use vcms\LibFilesystem;
+use vcms\LibMessages;
+
+// An engine before 15.12 includes this script while it still has its old classes loaded and
+// without VCMS; the new engine runs it again on its first request
+if (!defined('VCMS')) {
+    return;
 }
 
 
-function getColumns($table)
-{
-    global $libDb;
+if (!function_exists('getColumns')) {
+    function getColumns($table)
+    {
+        $stmt = LibDb::prepare('SHOW COLUMNS FROM ' .$table);
+        $stmt->execute();
 
-    $stmt = $libDb->prepare('SHOW COLUMNS FROM ' .$table);
-    $stmt->execute();
+        $result = [];
 
-    $result = [];
+        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            $result[] = $row['Field'];
+        }
 
-    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        $result[] = $row['Field'];
+        return $result;
     }
 
-    return $result;
-}
+    function getIndexes($table)
+    {
+        $stmt = LibDb::prepare('SHOW INDEX FROM ' .$table);
+        $stmt->execute();
 
-function getIndexes($table)
-{
-    global $libDb;
+        $result = [];
 
-    $stmt = $libDb->prepare('SHOW INDEX FROM ' .$table);
-    $stmt->execute();
+        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            $result[] = $row['Key_name'];
+        }
 
-    $result = [];
-
-    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        $result[] = $row['Key_name'];
+        return $result;
     }
 
-    return $result;
-}
-
-function renameStorageKey($moduleId, $oldArrayName, $newArrayName)
-{
-    global $libDb;
-
-    $stmt = $libDb->prepare('UPDATE sys_genericstorage SET array_name=:new_array_name WHERE moduleid=:moduleid AND array_name=:old_array_name');
-    $stmt->bindValue(':new_array_name', $newArrayName);
-    $stmt->bindValue(':moduleid', $moduleId);
-    $stmt->bindValue(':old_array_name', $oldArrayName);
-    $stmt->execute();
+    function renameStorageKey($moduleId, $oldArrayName, $newArrayName)
+    {
+        $stmt = LibDb::prepare('UPDATE sys_genericstorage SET array_name=:new_array_name WHERE moduleid=:moduleid AND array_name=:old_array_name');
+        $stmt->bindValue(':new_array_name', $newArrayName);
+        $stmt->bindValue(':moduleid', $moduleId);
+        $stmt->bindValue(':old_array_name', $oldArrayName);
+        $stmt->execute();
+    }
 }
 
 
@@ -73,8 +75,6 @@ if (!function_exists('vcmsMakeDateColumnNullable')) {
     */
     function vcmsMakeDateColumnNullable($table, $column, $type)
     {
-        global $libDb, $libGlobal;
-
         $definition = vcmsGetColumnDefinition($table, $column);
 
         if ($definition === null) {
@@ -83,27 +83,27 @@ if (!function_exists('vcmsMakeDateColumnNullable')) {
 
         // Relax sql_mode so that existing zero dates survive the table copy
         $previousSqlMode = null;
-        $stmt = $libDb->query('SELECT @@SESSION.sql_mode AS sql_mode');
+        $stmt = LibDb::query('SELECT @@SESSION.sql_mode AS sql_mode');
 
         if ($stmt !== false) {
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
             $previousSqlMode = $row['sql_mode'];
 
-            $stmt = $libDb->prepare('SET SESSION sql_mode = :sql_mode');
+            $stmt = LibDb::prepare('SET SESSION sql_mode = :sql_mode');
             $stmt->bindValue(':sql_mode', 'ALLOW_INVALID_DATES');
             $stmt->execute();
         }
 
         if ($definition['Null'] != 'YES' || $definition['Default'] !== null) {
-            $libGlobal->notificationTexts[] = 'Aktualisiere Spalte ' .$table. '.' .$column;
-            $libDb->query('ALTER TABLE ' .$table. ' MODIFY ' .$column. ' ' .$type. ' NULL DEFAULT NULL');
+            LibMessages::addNotification('Aktualisiere Spalte ' .$table. '.' .$column);
+            LibDb::query('ALTER TABLE ' .$table. ' MODIFY ' .$column. ' ' .$type. ' NULL DEFAULT NULL');
         }
 
         // Convert zero dates to NULL; the comparison avoids the zero literal
-        $libDb->query('UPDATE ' .$table. ' SET ' .$column. ' = NULL WHERE ' .$column. " < '1000-01-01'");
+        LibDb::query('UPDATE ' .$table. ' SET ' .$column. ' = NULL WHERE ' .$column. " < '1000-01-01'");
 
         if ($previousSqlMode !== null) {
-            $stmt = $libDb->prepare('SET SESSION sql_mode = :sql_mode');
+            $stmt = LibDb::prepare('SET SESSION sql_mode = :sql_mode');
             $stmt->bindValue(':sql_mode', $previousSqlMode);
             $stmt->execute();
         }
@@ -112,7 +112,7 @@ if (!function_exists('vcmsMakeDateColumnNullable')) {
         $definition = vcmsGetColumnDefinition($table, $column);
 
         if ($definition !== null && $definition['Null'] != 'YES') {
-            $libGlobal->errorTexts[] = 'Spalte ' .$table. '.' .$column. ' konnte nicht auf NULL umgestellt werden.';
+            LibMessages::addError('Spalte ' .$table. '.' .$column. ' konnte nicht auf NULL umgestellt werden.');
         }
     }
 
@@ -122,9 +122,7 @@ if (!function_exists('vcmsMakeDateColumnNullable')) {
     */
     function vcmsGetColumnDefinition($table, $column)
     {
-        global $libDb;
-
-        $stmt = $libDb->prepare('SHOW COLUMNS FROM ' .$table);
+        $stmt = LibDb::prepare('SHOW COLUMNS FROM ' .$table);
 
         if ($stmt === false || !$stmt->execute()) {
             return null;
@@ -149,18 +147,18 @@ if (!function_exists('vcmsMakeDateColumnNullable')) {
 $eventColumns = getColumns('base_veranstaltung');
 
 if (!in_array('datum_ende', $eventColumns)) {
-    $libGlobal->notificationTexts[] = 'Aktualisiere Tabelle base_veranstaltung';
-    $libDb->query('ALTER TABLE base_veranstaltung ADD datum_ende DATETIME AFTER datum');
+    LibMessages::addNotification('Aktualisiere Tabelle base_veranstaltung');
+    LibDb::query('ALTER TABLE base_veranstaltung ADD datum_ende DATETIME AFTER datum');
 }
 
 if (!in_array('fb_eventid', $eventColumns)) {
-    $libGlobal->notificationTexts[] = 'Aktualisiere Tabelle base_veranstaltung';
-    $libDb->query('ALTER TABLE base_veranstaltung ADD fb_eventid varchar(255)');
+    LibMessages::addNotification('Aktualisiere Tabelle base_veranstaltung');
+    LibDb::query('ALTER TABLE base_veranstaltung ADD fb_eventid varchar(255)');
 }
 
 if (!in_array('intern', $eventColumns)) {
-    $libGlobal->notificationTexts[] = 'Aktualisiere Tabelle base_veranstaltung';
-    $libDb->query('ALTER TABLE base_veranstaltung ADD intern tinyint(1) NOT NULL default 0');
+    LibMessages::addNotification('Aktualisiere Tabelle base_veranstaltung');
+    LibDb::query('ALTER TABLE base_veranstaltung ADD intern tinyint(1) NOT NULL default 0');
 }
 
 vcmsMakeDateColumnNullable('base_veranstaltung', 'datum', 'datetime');
@@ -179,53 +177,53 @@ $columnsBasePerson = getColumns('base_person');
 $indexesBasePerson = getIndexes('base_person');
 
 if (in_array('username', $indexesBasePerson)) {
-    $libGlobal->notificationTexts[] = 'Aktualisiere Index auf Tabelle base_person';
-    $libDb->query('DROP INDEX username ON base_person');
+    LibMessages::addNotification('Aktualisiere Index auf Tabelle base_person');
+    LibDb::query('DROP INDEX username ON base_person');
 }
 
 if (!in_array('geburtsname', $columnsBasePerson)) {
-    $libGlobal->notificationTexts[] = 'Aktualisiere Tabelle base_person';
-    $libDb->query('ALTER TABLE base_person ADD geburtsname varchar(255)');
+    LibMessages::addNotification('Aktualisiere Tabelle base_person');
+    LibDb::query('ALTER TABLE base_person ADD geburtsname varchar(255)');
 }
 
 if (in_array('austritt_grund', $columnsBasePerson)) {
-    $libGlobal->notificationTexts[] = 'Aktualisiere Tabelle base_person';
-    $libDb->query('ALTER TABLE base_person DROP austritt_grund');
+    LibMessages::addNotification('Aktualisiere Tabelle base_person');
+    LibDb::query('ALTER TABLE base_person DROP austritt_grund');
 }
 
 if (in_array('password_salt', $columnsBasePerson)) {
-    $libGlobal->notificationTexts[] = 'Aktualisiere Tabelle base_person';
-    $libDb->query('ALTER TABLE base_person DROP password_salt');
+    LibMessages::addNotification('Aktualisiere Tabelle base_person');
+    LibDb::query('ALTER TABLE base_person DROP password_salt');
 }
 
 if (in_array('icq', $columnsBasePerson)) {
-    $libGlobal->notificationTexts[] = 'Aktualisiere Tabelle base_person';
-    $libDb->query('ALTER TABLE base_person DROP icq');
+    LibMessages::addNotification('Aktualisiere Tabelle base_person');
+    LibDb::query('ALTER TABLE base_person DROP icq');
 }
 
 if (in_array('msn', $columnsBasePerson)) {
-    $libGlobal->notificationTexts[] = 'Aktualisiere Tabelle base_person';
-    $libDb->query('ALTER TABLE base_person DROP msn');
+    LibMessages::addNotification('Aktualisiere Tabelle base_person');
+    LibDb::query('ALTER TABLE base_person DROP msn');
 }
 
 if (in_array('jabber', $columnsBasePerson)) {
-    $libGlobal->notificationTexts[] = 'Aktualisiere Tabelle base_person';
-    $libDb->query('ALTER TABLE base_person DROP jabber');
+    LibMessages::addNotification('Aktualisiere Tabelle base_person');
+    LibDb::query('ALTER TABLE base_person DROP jabber');
 }
 
 if (in_array('vita_letzterautor', $columnsBasePerson)) {
-    $libGlobal->notificationTexts[] = 'Aktualisiere Tabelle base_person';
-    $libDb->query('ALTER TABLE base_person DROP vita_letzterautor');
+    LibMessages::addNotification('Aktualisiere Tabelle base_person');
+    LibDb::query('ALTER TABLE base_person DROP vita_letzterautor');
 }
 
 if (in_array('username', $columnsBasePerson)) {
-    $libGlobal->notificationTexts[] = 'Aktualisiere Tabelle base_person';
-    $libDb->query('ALTER TABLE base_person DROP username');
+    LibMessages::addNotification('Aktualisiere Tabelle base_person');
+    LibDb::query('ALTER TABLE base_person DROP username');
 }
 
 if (!in_array('email', $indexesBasePerson)) {
-    $libGlobal->notificationTexts[] = 'Aktualisiere Index auf Tabelle base_person';
-    $libDb->query('ALTER TABLE base_person ADD UNIQUE email (email)');
+    LibMessages::addNotification('Aktualisiere Index auf Tabelle base_person');
+    LibDb::query('ALTER TABLE base_person ADD UNIQUE email (email)');
 }
 
 
@@ -235,39 +233,39 @@ if (!in_array('email', $indexesBasePerson)) {
 $columnsBaseSemester = getColumns('base_semester');
 
 if (!in_array('vop', $columnsBaseSemester)) {
-    $libGlobal->notificationTexts[] = 'Aktualisiere Tabelle base_semester';
-    $libDb->query('ALTER TABLE base_semester ADD vop int(11)');
+    LibMessages::addNotification('Aktualisiere Tabelle base_semester');
+    LibDb::query('ALTER TABLE base_semester ADD vop int(11)');
 }
 
 if (!in_array('vvop', $columnsBaseSemester)) {
-    $libGlobal->notificationTexts[] = 'Aktualisiere Tabelle base_semester';
-    $libDb->query('ALTER TABLE base_semester ADD vvop int(11)');
+    LibMessages::addNotification('Aktualisiere Tabelle base_semester');
+    LibDb::query('ALTER TABLE base_semester ADD vvop int(11)');
 }
 
 if (!in_array('vopxx', $columnsBaseSemester)) {
-    $libGlobal->notificationTexts[] = 'Aktualisiere Tabelle base_semester';
-    $libDb->query('ALTER TABLE base_semester ADD vopxx int(11)');
+    LibMessages::addNotification('Aktualisiere Tabelle base_semester');
+    LibDb::query('ALTER TABLE base_semester ADD vopxx int(11)');
 }
 
 if (!in_array('vopxxx', $columnsBaseSemester)) {
-    $libGlobal->notificationTexts[] = 'Aktualisiere Tabelle base_semester';
-    $libDb->query('ALTER TABLE base_semester ADD vopxxx int(11)');
+    LibMessages::addNotification('Aktualisiere Tabelle base_semester');
+    LibDb::query('ALTER TABLE base_semester ADD vopxxx int(11)');
 }
 
 if (!in_array('vopxxxx', $columnsBaseSemester)) {
-    $libGlobal->notificationTexts[] = 'Aktualisiere Tabelle base_semester';
-    $libDb->query('ALTER TABLE base_semester ADD vopxxxx int(11)');
+    LibMessages::addNotification('Aktualisiere Tabelle base_semester');
+    LibDb::query('ALTER TABLE base_semester ADD vopxxxx int(11)');
 }
 
 if (!in_array('datenpflegewart', $columnsBaseSemester)) {
-    $libGlobal->notificationTexts[] = 'Aktualisiere Tabelle base_semester';
-    $libDb->query('ALTER TABLE base_semester ADD datenpflegewart int(11)');
+    LibMessages::addNotification('Aktualisiere Tabelle base_semester');
+    LibDb::query('ALTER TABLE base_semester ADD datenpflegewart int(11)');
 }
 
 /*
 * Update base_semester
 */
-$libGlobal->notificationTexts[] = 'Aktualisiere Tabelle sys_genericstorage';
+LibMessages::addNotification('Aktualisiere Tabelle sys_genericstorage');
 
 renameStorageKey('base_core', 'brandXs', 'brand_xs');
 renameStorageKey('base_core', 'deleteAusgetretene', 'delete_ausgetretene');
@@ -307,3 +305,151 @@ renameStorageKey('mod_internet_kontakt', 'showScriptor', 'show_scriptor');
 renameStorageKey('mod_intranet_download', 'rightsPreselection', 'preselect_rights');
 
 renameStorageKey('mod_intranet_rundbrief', 'preselectInteressierteAHAH', 'preselect_int_ahah');
+
+
+if (!function_exists('vcmsMigrateLegacyLibraryGlobals')) {
+    /**
+    * Engine 15.12 replaced the $lib* globals by static classes. Rewrites code in the modules and
+    * in custom/ that still uses the globals, above all the pages in the custom/ directory of a
+    * module, which survive module updates, and modules that are not part of the repository.
+    * Every changed file is backed up first and only written if the result parses. Can be run
+    * any number of times.
+    */
+    function vcmsMigrateLegacyLibraryGlobals()
+    {
+        $backupRelativePath = 'custom/backup-engine-15.12';
+        $migratedFiles = [];
+
+        foreach (['modules', 'custom'] as $directoryRelativePath) {
+            $directoryAbsolutePath = LibFilesystem::getAbsolutePath($directoryRelativePath);
+
+            if (!is_dir($directoryAbsolutePath)) {
+                continue;
+            }
+
+            $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directoryAbsolutePath, FilesystemIterator::SKIP_DOTS));
+
+            foreach ($iterator as $file) {
+                $fileRelativePath = $directoryRelativePath. '/' .substr($file->getPathname(), strlen($directoryAbsolutePath) + 1);
+
+                if (!$file->isFile() || !in_array(strtolower($file->getExtension()), ['php', 'html', 'htm'])
+                        || str_starts_with($fileRelativePath, $backupRelativePath. '/')) {
+                    continue;
+                }
+
+                $code = file_get_contents($file->getPathname());
+
+                if ($code === false || !preg_match('/\$lib[A-Z]/', $code)) {
+                    continue;
+                }
+
+                $migratedCode = vcmsRewriteLegacyLibraryGlobals($code);
+
+                if ($migratedCode === $code) {
+                    continue;
+                }
+
+                if (!vcmsIsParsablePhp($migratedCode)) {
+                    LibMessages::addError('Die Datei ' .$fileRelativePath. ' konnte nicht auf die statischen Klassen umgestellt werden und muss von Hand angepasst werden.');
+                    continue;
+                }
+
+                $backupAbsolutePath = LibFilesystem::getAbsolutePath($backupRelativePath. '/' .$fileRelativePath);
+                @mkdir(dirname($backupAbsolutePath), 0777, true);
+                file_put_contents(LibFilesystem::getAbsolutePath($backupRelativePath. '/.htaccess'), 'deny from all');
+
+                if (!copy($file->getPathname(), $backupAbsolutePath) || file_put_contents($file->getPathname(), $migratedCode) === false) {
+                    LibMessages::addError('Die Datei ' .$fileRelativePath. ' konnte nicht geschrieben werden.');
+                    continue;
+                }
+
+                $migratedFiles[] = $fileRelativePath;
+            }
+        }
+
+        if (count($migratedFiles) > 0) {
+            LibMessages::addNotification('Auf die statischen Klassen umgestellt, Sicherung in ' .$backupRelativePath. ': ' .implode(', ', $migratedFiles));
+        }
+
+        return $migratedFiles;
+    }
+
+    /*
+    * Mechanical rewrite of the $lib* globals; code that the rules do not cover keeps referring to
+    * the globals and fails at runtime with an undefined variable
+    */
+    function vcmsRewriteLegacyLibraryGlobals($code)
+    {
+        $classes = ['Association' => 'LibAssociation', 'Auth' => 'LibAuth', 'Cronjobs' => 'LibCronjobs',
+            'Db' => 'LibDb', 'Event' => 'LibEvent', 'Filesystem' => 'LibFilesystem', 'Form' => 'LibForm',
+            'Gallery' => 'LibGallery', 'GenericStorage' => 'LibGenericStorage', 'Global' => 'LibGlobal',
+            'Http' => 'LibHttp', 'Image' => 'LibImage', 'Mail' => 'LibMail', 'ModuleHandler' => 'LibModuleHandler',
+            'ModuleParser' => 'LibModuleParser', 'Person' => 'LibPerson', 'RepositoryClient' => 'LibRepositoryClient',
+            'SecurityManager' => 'LibSecurityManager', 'String' => 'LibString', 'Time' => 'LibTime'];
+        $requestProperties = ['semester' => 'Semester', 'pid' => 'Pid', 'page' => 'Page', 'module' => 'Module',
+            'iid' => 'Iid', 'libInclude' => 'Include'];
+        $boundary = '(?![A-Za-z0-9_])';
+
+        // Guard clauses
+        $code = preg_replace('/!is_object\(\$libGlobal\)\s*\|\|\s*!\$libAuth->isLoggedin\(\)/i', "!defined('VCMS') || !\\vcms\\LibAuth::isLoggedin()", $code);
+        $code = preg_replace('/!is_object\(\$libGlobal\)\s*\|\|\s*!is_object\(\$libAuth\)/', "!defined('VCMS')", $code);
+        $code = preg_replace('/!is_object\(\$libGlobal\)/', "!defined('VCMS')", $code);
+
+        // Global statements and explicit connects
+        $code = preg_replace_callback('/^([ \t]*)global\s+([^;]*);[ \t]*\r?\n/m', function ($match) {
+            $variables = array_filter(array_map('trim', explode(',', $match[2])), function ($variable) {
+                return !preg_match('/^\$lib(Config|[A-Z][A-Za-z]+)$/', $variable);
+            });
+
+            return count($variables) > 0 ? $match[1]. 'global ' .implode(', ', $variables). ";\n" : '';
+        }, $code);
+        $code = preg_replace('/^[ \t]*\$libDb->connect\(\);[ \t]*\r?\n/m', '', $code);
+
+        // Messages and request state of the former LibGlobal
+        $code = preg_replace('/\$libGlobal->errorTexts\[\]\s*=\s*(.*);/', '\\vcms\\LibMessages::addError($1);', $code);
+        $code = preg_replace('/\$libGlobal->notificationTexts\[\]\s*=\s*(.*);/', '\\vcms\\LibMessages::addNotification($1);', $code);
+        $code = preg_replace('/count\(\$libGlobal->errorTexts\)\s*>\s*0/', '\\vcms\\LibMessages::hasErrors()', $code);
+        $code = str_replace('$libGlobal->errorTexts', '\\vcms\\LibMessages::getErrors()', $code);
+        $code = preg_replace_callback('/\$libGlobal->(semester|pid|page|module|iid|libInclude)\s*=\s*(.*);/', function ($match) use ($requestProperties) {
+            return '\\vcms\\LibRequest::set' .$requestProperties[$match[1]]. '(' .$match[2]. ');';
+        }, $code);
+        $code = preg_replace_callback('/\$libGlobal->(semester|pid|page|module|iid|libInclude)' .$boundary. '(?!\s*\()/', function ($match) use ($requestProperties) {
+            return '\\vcms\\LibRequest::get' .$requestProperties[$match[1]]. '()';
+        }, $code);
+        $code = str_replace(
+            ['$libGlobal->version', '$libGlobal->vcmsHostname', '$libGlobal->mkHostname'],
+            ['\\vcms\\LibGlobal::VERSION', '\\vcms\\LibGlobal::VCMS_HOSTNAME', '\\vcms\\LibGlobal::MK_HOSTNAME'],
+            $code
+        );
+        $code = preg_replace('/\$libString->(getErrorBoxText|getNotificationBoxText|getErrorBoxHtml)\(/', '\\vcms\\LibMessages::$1(', $code);
+
+        // Libraries passed as values
+        $code = preg_replace('/,\s*\$libAuth\s*\)/', ')', $code);
+        $code = preg_replace('/LibTable\(\s*\$libDb\s*\)/', 'LibTable()', $code);
+        $code = preg_replace('/\[\s*\$lib([A-Z][A-Za-z]+)\s*,/', '[\\vcms\\Lib$1::class,', $code);
+
+        // Configuration and the remaining method calls
+        $code = preg_replace('/\$libConfig' .$boundary. '/', '\\vcms\\LibSystemConfig::get()', $code);
+        $code = preg_replace_callback('/\$lib(' .implode('|', array_keys($classes)). ')' .$boundary. '\s*->\s*([A-Za-z_][A-Za-z0-9_]*)\s*\(/', function ($match) use ($classes) {
+            return '\\vcms\\' .$classes[$match[1]]. '::' .$match[2]. '(';
+        }, $code);
+
+        return $code;
+    }
+
+    function vcmsIsParsablePhp($code)
+    {
+        try {
+            token_get_all($code, TOKEN_PARSE);
+            return true;
+        } catch (ParseError $e) {
+            return false;
+        }
+    }
+}
+
+
+/*
+* Engine 15.12: static classes instead of the $lib* globals
+*/
+vcmsMigrateLegacyLibraryGlobals();

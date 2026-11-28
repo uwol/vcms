@@ -28,36 +28,36 @@ class LibGenericStorage
     */
 
     //load
-    public function loadValue($moduleId, $attributeName)
+    public static function loadValue($moduleId, $attributeName)
     {
-        return $this->loadArrayValue($moduleId, $attributeName, 0);
+        return self::loadArrayValue($moduleId, $attributeName, 0);
     }
 
-    public function loadValueInCurrentModule($attributeName)
+    public static function loadValueInCurrentModule($attributeName)
     {
-        return $this->loadArrayValue($this->getCurrentModuleId(), $attributeName, 0);
+        return self::loadArrayValue(self::getCurrentModuleId(), $attributeName, 0);
     }
 
     //save
-    public function saveValue($moduleId, $attributeName, $value)
+    public static function saveValue($moduleId, $attributeName, $value)
     {
-        return $this->saveArrayValue($moduleId, $attributeName, 0, $value);
+        return self::saveArrayValue($moduleId, $attributeName, 0, $value);
     }
 
-    public function saveValueInCurrentModule($attributeName, $value)
+    public static function saveValueInCurrentModule($attributeName, $value)
     {
-        return $this->saveArrayValue($this->getCurrentModuleId(), $attributeName, 0, $value);
+        return self::saveArrayValue(self::getCurrentModuleId(), $attributeName, 0, $value);
     }
 
     //delete
-    public function deleteAttribute($moduleId, $attributeName)
+    public static function deleteAttribute($moduleId, $attributeName)
     {
-        return $this->deleteArray($moduleId, $attributeName);
+        return self::deleteArray($moduleId, $attributeName);
     }
 
-    public function deleteAttributeInCurrentModule($attributeName)
+    public static function deleteAttributeInCurrentModule($attributeName)
     {
-        return $this->deleteArray($this->getCurrentModuleId(), $attributeName);
+        return self::deleteArray(self::getCurrentModuleId(), $attributeName);
     }
 
     /*
@@ -65,11 +65,9 @@ class LibGenericStorage
     */
 
     //list
-    public function listAllArrayValues()
+    public static function listAllArrayValues()
     {
-        global $libDb;
-
-        $result = $libDb->query('SELECT moduleid, array_name, value, position FROM sys_genericstorage');
+        $result = LibDb::query('SELECT moduleid, array_name, value, position FROM sys_genericstorage');
 
         $array = [];
 
@@ -85,11 +83,9 @@ class LibGenericStorage
         return $array;
     }
 
-    public function attributeExists($moduleId, $arrayName)
+    public static function attributeExists($moduleId, $arrayName)
     {
-        global $libDb;
-
-        $stmt = $libDb->prepare('SELECT COUNT(*) AS number FROM sys_genericstorage WHERE moduleid=:moduleid AND array_name=:array_name');
+        $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM sys_genericstorage WHERE moduleid=:moduleid AND array_name=:array_name');
         $stmt->bindValue(':moduleid', $moduleId);
         $stmt->bindValue(':array_name', $arrayName);
         $stmt->execute();
@@ -103,17 +99,15 @@ class LibGenericStorage
         }
     }
 
-    public function attributeExistsInCurrentModule($arrayName)
+    public static function attributeExistsInCurrentModule($arrayName)
     {
-        return $this->attributeExists($this->getCurrentModuleId(), $arrayName);
+        return self::attributeExists(self::getCurrentModuleId(), $arrayName);
     }
 
     //load
-    public function loadArrayValue($moduleId, $arrayName, $position)
+    public static function loadArrayValue($moduleId, $arrayName, $position)
     {
-        global $libDb;
-
-        $stmt = $libDb->prepare('SELECT value FROM sys_genericstorage WHERE moduleid=:moduleid AND array_name=:array_name AND position=:position');
+        $stmt = LibDb::prepare('SELECT value FROM sys_genericstorage WHERE moduleid=:moduleid AND array_name=:array_name AND position=:position');
         $stmt->bindValue(':moduleid', $moduleId);
         $stmt->bindValue(':array_name', $arrayName);
         $stmt->bindValue(':position', $position, PDO::PARAM_INT);
@@ -124,16 +118,14 @@ class LibGenericStorage
         return $value;
     }
 
-    public function loadArrayValueInCurrentModule($arrayName, $position)
+    public static function loadArrayValueInCurrentModule($arrayName, $position)
     {
-        return $this->loadArrayValue($this->getCurrentModuleId(), $arrayName, $position);
+        return self::loadArrayValue(self::getCurrentModuleId(), $arrayName, $position);
     }
 
-    public function loadArray($moduleId, $arrayName)
+    public static function loadArray($moduleId, $arrayName)
     {
-        global $libDb;
-
-        $stmt = $libDb->prepare('SELECT value, position FROM sys_genericstorage WHERE moduleid=:moduleid AND array_name=:array_name');
+        $stmt = LibDb::prepare('SELECT value, position FROM sys_genericstorage WHERE moduleid=:moduleid AND array_name=:array_name');
         $stmt->bindValue(':moduleid', $moduleId);
         $stmt->bindValue(':array_name', $arrayName);
         $stmt->execute();
@@ -149,16 +141,14 @@ class LibGenericStorage
         return $array;
     }
 
-    public function loadArrayInCurrentModule($arrayName)
+    public static function loadArrayInCurrentModule($arrayName)
     {
-        return $this->loadArray($this->getCurrentModuleId(), $arrayName);
+        return self::loadArray(self::getCurrentModuleId(), $arrayName);
     }
 
-    public function loadArraysOfModule($moduleId)
+    public static function loadArraysOfModule($moduleId)
     {
-        global $libDb;
-
-        $stmt = $libDb->prepare('SELECT array_name, position, value FROM sys_genericstorage WHERE moduleid=:moduleid');
+        $stmt = LibDb::prepare('SELECT array_name, position, value FROM sys_genericstorage WHERE moduleid=:moduleid');
         $stmt->bindValue(':moduleid', $moduleId);
         $stmt->execute();
 
@@ -173,17 +163,15 @@ class LibGenericStorage
         return $moduleArrays;
     }
 
-    public function loadArraysOfModuleInCurrentModule()
+    public static function loadArraysOfModuleInCurrentModule()
     {
-        return $this->loadArraysOfModule($this->getCurrentModuleId());
+        return self::loadArraysOfModule(self::getCurrentModuleId());
     }
 
     //save
-    public function saveArrayValue($moduleId, $arrayName, $position, $value)
+    public static function saveArrayValue($moduleId, $arrayName, $position, $value)
     {
-        global $libDb;
-
-        $stmt = $libDb->prepare('SELECT COUNT(*) AS number FROM sys_genericstorage WHERE moduleid=:moduleid AND array_name=:array_name AND position=:position');
+        $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM sys_genericstorage WHERE moduleid=:moduleid AND array_name=:array_name AND position=:position');
         $stmt->bindValue(':moduleid', $moduleId);
         $stmt->bindValue(':array_name', $arrayName);
         $stmt->bindValue(':position', $position, PDO::PARAM_INT);
@@ -192,14 +180,14 @@ class LibGenericStorage
         $stmt->fetch();
 
         if ($count > 0) {
-            $stmt = $libDb->prepare('UPDATE sys_genericstorage SET value = :value WHERE moduleid=:moduleid AND array_name=:array_name AND position=:position');
+            $stmt = LibDb::prepare('UPDATE sys_genericstorage SET value = :value WHERE moduleid=:moduleid AND array_name=:array_name AND position=:position');
             $stmt->bindValue(':value', $value);
             $stmt->bindValue(':moduleid', $moduleId);
             $stmt->bindValue(':array_name', $arrayName);
             $stmt->bindValue(':position', $position, PDO::PARAM_INT);
             $stmt->execute();
         } else {
-            $stmt = $libDb->prepare('INSERT INTO sys_genericstorage (moduleid, array_name, position, value) VALUES (:moduleid, :array_name, :position, :value)');
+            $stmt = LibDb::prepare('INSERT INTO sys_genericstorage (moduleid, array_name, position, value) VALUES (:moduleid, :array_name, :position, :value)');
             $stmt->bindValue(':value', $value);
             $stmt->bindValue(':moduleid', $moduleId);
             $stmt->bindValue(':array_name', $arrayName);
@@ -208,50 +196,44 @@ class LibGenericStorage
         }
     }
 
-    public function saveArrayValueInCurrentModule($arrayName, $position, $value)
+    public static function saveArrayValueInCurrentModule($arrayName, $position, $value)
     {
-        return $this->saveArrayValue($this->getCurrentModuleId(), $arrayName, $position, $value);
+        return self::saveArrayValue(self::getCurrentModuleId(), $arrayName, $position, $value);
     }
 
     //delete
-    public function deleteArrayValue($moduleId, $arrayName, $position)
+    public static function deleteArrayValue($moduleId, $arrayName, $position)
     {
-        global $libDb;
-
-        $stmt = $libDb->prepare('DELETE FROM sys_genericstorage WHERE moduleid=:moduleid AND array_name=:array_name AND position=:position');
+        $stmt = LibDb::prepare('DELETE FROM sys_genericstorage WHERE moduleid=:moduleid AND array_name=:array_name AND position=:position');
         $stmt->bindValue(':moduleid', $moduleId);
         $stmt->bindValue(':array_name', $arrayName);
         $stmt->bindValue(':position', $position, PDO::PARAM_INT);
         $stmt->execute();
     }
 
-    public function deleteArrayValueInCurrentModule($arrayName, $position)
+    public static function deleteArrayValueInCurrentModule($arrayName, $position)
     {
-        return $this->deleteArrayValue($this->getCurrentModuleId(), $arrayName, $position);
+        return self::deleteArrayValue(self::getCurrentModuleId(), $arrayName, $position);
     }
 
-    public function deleteArray($moduleId, $arrayName)
+    public static function deleteArray($moduleId, $arrayName)
     {
-        global $libDb;
-
-        $stmt = $libDb->prepare('DELETE FROM sys_genericstorage WHERE moduleid=:moduleid AND array_name=:array_name');
+        $stmt = LibDb::prepare('DELETE FROM sys_genericstorage WHERE moduleid=:moduleid AND array_name=:array_name');
         $stmt->bindValue(':moduleid', $moduleId);
         $stmt->bindValue(':array_name', $arrayName);
         $stmt->execute();
     }
 
-    public function deleteArrayInCurrentModule($arrayName)
+    public static function deleteArrayInCurrentModule($arrayName)
     {
-        return $this->deleteArray($this->getCurrentModuleId(), $arrayName);
+        return self::deleteArray(self::getCurrentModuleId(), $arrayName);
     }
 
     /*
     * helper
     */
-    public function getCurrentModuleId()
+    public static function getCurrentModuleId()
     {
-        global $libGlobal;
-
-        return $libGlobal->module->getId();
+        return LibRequest::getModule()->getId();
     }
 }

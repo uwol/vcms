@@ -17,8 +17,13 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal)) {
-    exit();
+use vcms\LibDb;
+use vcms\LibMessages;
+
+// An engine before 15.12 includes this script while it still has its old classes loaded and
+// without VCMS; the new engine runs it again on its first request
+if (!defined('VCMS')) {
+    return;
 }
 
 
@@ -29,8 +34,6 @@ if (!function_exists('vcmsMakeDateColumnNullable')) {
     */
     function vcmsMakeDateColumnNullable($table, $column, $type)
     {
-        global $libDb, $libGlobal;
-
         $definition = vcmsGetColumnDefinition($table, $column);
 
         if ($definition === null) {
@@ -39,27 +42,27 @@ if (!function_exists('vcmsMakeDateColumnNullable')) {
 
         // Relax sql_mode so that existing zero dates survive the table copy
         $previousSqlMode = null;
-        $stmt = $libDb->query('SELECT @@SESSION.sql_mode AS sql_mode');
+        $stmt = LibDb::query('SELECT @@SESSION.sql_mode AS sql_mode');
 
         if ($stmt !== false) {
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
             $previousSqlMode = $row['sql_mode'];
 
-            $stmt = $libDb->prepare('SET SESSION sql_mode = :sql_mode');
+            $stmt = LibDb::prepare('SET SESSION sql_mode = :sql_mode');
             $stmt->bindValue(':sql_mode', 'ALLOW_INVALID_DATES');
             $stmt->execute();
         }
 
         if ($definition['Null'] != 'YES' || $definition['Default'] !== null) {
-            $libGlobal->notificationTexts[] = 'Aktualisiere Spalte ' .$table. '.' .$column;
-            $libDb->query('ALTER TABLE ' .$table. ' MODIFY ' .$column. ' ' .$type. ' NULL DEFAULT NULL');
+            LibMessages::addNotification('Aktualisiere Spalte ' .$table. '.' .$column);
+            LibDb::query('ALTER TABLE ' .$table. ' MODIFY ' .$column. ' ' .$type. ' NULL DEFAULT NULL');
         }
 
         // Convert zero dates to NULL; the comparison avoids the zero literal
-        $libDb->query('UPDATE ' .$table. ' SET ' .$column. ' = NULL WHERE ' .$column. " < '1000-01-01'");
+        LibDb::query('UPDATE ' .$table. ' SET ' .$column. ' = NULL WHERE ' .$column. " < '1000-01-01'");
 
         if ($previousSqlMode !== null) {
-            $stmt = $libDb->prepare('SET SESSION sql_mode = :sql_mode');
+            $stmt = LibDb::prepare('SET SESSION sql_mode = :sql_mode');
             $stmt->bindValue(':sql_mode', $previousSqlMode);
             $stmt->execute();
         }
@@ -68,7 +71,7 @@ if (!function_exists('vcmsMakeDateColumnNullable')) {
         $definition = vcmsGetColumnDefinition($table, $column);
 
         if ($definition !== null && $definition['Null'] != 'YES') {
-            $libGlobal->errorTexts[] = 'Spalte ' .$table. '.' .$column. ' konnte nicht auf NULL umgestellt werden.';
+            LibMessages::addError('Spalte ' .$table. '.' .$column. ' konnte nicht auf NULL umgestellt werden.');
         }
     }
 
@@ -78,9 +81,7 @@ if (!function_exists('vcmsMakeDateColumnNullable')) {
     */
     function vcmsGetColumnDefinition($table, $column)
     {
-        global $libDb;
-
-        $stmt = $libDb->prepare('SHOW COLUMNS FROM ' .$table);
+        $stmt = LibDb::prepare('SHOW COLUMNS FROM ' .$table);
 
         if ($stmt === false || !$stmt->execute()) {
             return null;

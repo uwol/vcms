@@ -20,6 +20,8 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 namespace vcms\genealogy;
 
 use PDO;
+use vcms\LibDb;
+use vcms\LibString;
 
 class LibGenealogyElement
 {
@@ -35,12 +37,10 @@ class LibGenealogyElement
 
     public function __construct($id, $memberId)
     {
-        global $libDb;
-
         $this->id = $id;
         $this->memberId = $memberId;
 
-        $stmt = $libDb->prepare('SELECT leibmitglied, titel, vorname, praefix, name, suffix, gruppe FROM base_person WHERE id=:id');
+        $stmt = LibDb::prepare('SELECT leibmitglied, titel, vorname, praefix, name, suffix, gruppe FROM base_person WHERE id=:id');
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -74,9 +74,7 @@ class LibGenealogyElement
 
     public function searchLeibSoehne()
     {
-        global $libDb;
-
-        $stmt = $libDb->prepare('SELECT id FROM base_person WHERE leibmitglied=:leibmitglied');
+        $stmt = LibDb::prepare('SELECT id FROM base_person WHERE leibmitglied=:leibmitglied');
         $stmt->bindValue(':leibmitglied', $this->id, PDO::PARAM_INT);
         $stmt->execute();
 
@@ -91,8 +89,6 @@ class LibGenealogyElement
 
     public function getString($depth)
     {
-        global $libString;
-
         $retstr = '';
 
         for ($i = 0; $i < $depth - 1; $i++) {
@@ -125,13 +121,13 @@ class LibGenealogyElement
         $retstr .= '">';
 
         if ($this->title != '') {
-            $retstr .= $libString->protectXSS((string) $this->title). ' ';
+            $retstr .= LibString::protectXSS((string) $this->title). ' ';
         }
 
-        $retstr .= $libString->protectXSS((string) $this->firstName). ' '
-            .$libString->protectXSS((string) $this->prefix). ' '
-            .$libString->protectXSS((string) $this->lastName). ' '
-            .$libString->protectXSS((string) $this->suffix);
+        $retstr .= LibString::protectXSS((string) $this->firstName). ' '
+            .LibString::protectXSS((string) $this->prefix). ' '
+            .LibString::protectXSS((string) $this->lastName). ' '
+            .LibString::protectXSS((string) $this->suffix);
 
         $retstr .= '</span>';
         $retstr .= '</a>';

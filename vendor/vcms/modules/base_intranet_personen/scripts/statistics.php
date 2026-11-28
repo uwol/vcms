@@ -17,21 +17,27 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal) || !$libAuth->isLoggedin()) {
+use vcms\LibAuth;
+use vcms\LibDb;
+use vcms\LibMessages;
+use vcms\LibString;
+use vcms\LibTime;
+
+if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
 
 echo '<h1>Statistik</h1>';
 
-echo $libString->getErrorBoxText();
-echo $libString->getNotificationBoxText();
+echo LibMessages::getErrorBoxText();
+echo LibMessages::getNotificationBoxText();
 
 $personsPerRow = 4;
 
 $tArray = [];
 
-$stmt = $libDb->prepare("SELECT semester FROM base_semester ORDER BY SUBSTRING(semester, 3) DESC LIMIT 0,25");
+$stmt = LibDb::prepare("SELECT semester FROM base_semester ORDER BY SUBSTRING(semester, 3) DESC LIMIT 0,25");
 $stmt->execute();
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
@@ -39,7 +45,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
 }
 
 
-$stmt = $libDb->prepare("SELECT id, vorname, praefix, name, status, gruppe, semester_reception, YEAR(FROM_DAYS(TO_DAYS(NOW()) - TO_DAYS(datum_geburtstag) + 1)) AS age FROM base_person WHERE (gruppe='B' OR gruppe='F') AND (YEAR(CURDATE()) - SUBSTRING(semester_reception, 3, 4) < 40) ORDER BY SUBSTRING(semester_reception, 3) DESC, status ASC");
+$stmt = LibDb::prepare("SELECT id, vorname, praefix, name, status, gruppe, semester_reception, YEAR(FROM_DAYS(TO_DAYS(NOW()) - TO_DAYS(datum_geburtstag) + 1)) AS age FROM base_person WHERE (gruppe='B' OR gruppe='F') AND (YEAR(CURDATE()) - SUBSTRING(semester_reception, 3, 4) < 40) ORDER BY SUBSTRING(semester_reception, 3) DESC, status ASC");
 $stmt->execute();
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
@@ -47,7 +53,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         $firstNameArray = explode(" ", (string) $row['vorname']);
         $firstName = $firstNameArray[0];
 
-        $stmt2 = $libDb->prepare("SELECT COUNT(*) AS number FROM base_person, base_semester WHERE id = :id AND (base_semester.senior = base_person.id OR base_semester.consenior = base_person.id OR base_semester.fuchsmajor = base_person.id OR base_semester.fuchsmajor2 = base_person.id OR base_semester.scriptor = base_person.id OR base_semester.quaestor = base_person.id OR base_semester.jubelsenior = base_person.id OR base_semester.vop = base_person.id OR base_semester.vvop = base_person.id OR base_semester.vopxx = base_person.id OR base_semester.vopxxx = base_person.id OR base_semester.vopxxxx = base_person.id)");
+        $stmt2 = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person, base_semester WHERE id = :id AND (base_semester.senior = base_person.id OR base_semester.consenior = base_person.id OR base_semester.fuchsmajor = base_person.id OR base_semester.fuchsmajor2 = base_person.id OR base_semester.scriptor = base_person.id OR base_semester.quaestor = base_person.id OR base_semester.jubelsenior = base_person.id OR base_semester.vop = base_person.id OR base_semester.vvop = base_person.id OR base_semester.vopxx = base_person.id OR base_semester.vopxxx = base_person.id OR base_semester.vopxxxx = base_person.id)");
         $stmt2->bindValue(':id', $row['id'], PDO::PARAM_INT);
         $stmt2->execute();
         $stmt2->bindColumn('number', $countChargen);
@@ -67,22 +73,22 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     }
 }
 
-$physikumSemester = $libTime->getSemesterName();
+$physikumSemester = LibTime::getSemesterName();
 
 for ($i = 0; $i < 4; $i++) {
-    $physikumSemester = $libTime->getPreviousSemesterNameOfSemester($physikumSemester);
+    $physikumSemester = LibTime::getPreviousSemesterNameOfSemester($physikumSemester);
 }
 
-$bachelorSemester = $libTime->getSemesterName();
+$bachelorSemester = LibTime::getSemesterName();
 
 for ($i = 0; $i < 6; $i++) {
-    $bachelorSemester = $libTime->getPreviousSemesterNameOfSemester($bachelorSemester);
+    $bachelorSemester = LibTime::getPreviousSemesterNameOfSemester($bachelorSemester);
 }
 
-$masterSemester = $libTime->getSemesterName();
+$masterSemester = LibTime::getSemesterName();
 
 for ($i = 0; $i < 10; $i++) {
-    $masterSemester = $libTime->getPreviousSemesterNameOfSemester($masterSemester);
+    $masterSemester = LibTime::getPreviousSemesterNameOfSemester($masterSemester);
 }
 
 /*
@@ -96,7 +102,7 @@ echo '<p>Füchse sind <span style="background-color: #66FF66">hellgrün</span> m
 
 echo '<div class="grid grid-cols-12 gap-x-6 gap-y-4">';
 
-$stmt = $libDb->prepare("SELECT COUNT(id) AS number FROM base_person WHERE gruppe='F' OR gruppe='B'");
+$stmt = LibDb::prepare("SELECT COUNT(id) AS number FROM base_person WHERE gruppe='F' OR gruppe='B'");
 $stmt->execute();
 $stmt->bindColumn('number', $aktive);
 $stmt->fetch();
@@ -108,7 +114,7 @@ echo '</p>';
 echo '</div>';
 
 
-$stmt = $libDb->prepare("SELECT COUNT(id) AS number FROM base_person WHERE (gruppe='F' OR gruppe='B') AND (status IS NULL OR status NOT LIKE '%ex loco%')");
+$stmt = LibDb::prepare("SELECT COUNT(id) AS number FROM base_person WHERE (gruppe='F' OR gruppe='B') AND (status IS NULL OR status NOT LIKE '%ex loco%')");
 $stmt->execute();
 $stmt->bindColumn('number', $inLoco);
 $stmt->fetch();
@@ -120,7 +126,7 @@ echo '</p>';
 echo '</div>';
 
 
-$stmt = $libDb->prepare("SELECT COUNT(id) AS number FROM base_person WHERE (gruppe='F' OR gruppe='B') AND (status LIKE '%ex loco%' OR status LIKE '%Inaktiv%')");
+$stmt = LibDb::prepare("SELECT COUNT(id) AS number FROM base_person WHERE (gruppe='F' OR gruppe='B') AND (status LIKE '%ex loco%' OR status LIKE '%Inaktiv%')");
 $stmt->execute();
 $stmt->bindColumn('number', $inaktive);
 $stmt->fetch();
@@ -175,13 +181,13 @@ foreach ($tArray as $key1 => $value1) {
         }
 
         echo '<a href="index.php?pid=intranet_person&amp;id=' .$key2. '">';
-        echo $libString->protectXSS($value2['vorname']);
+        echo LibString::protectXSS($value2['vorname']);
 
         if ($value2['praefix'] != '') {
-            echo ' ' .$libString->protectXSS(substr((string) $value2['praefix'], 0, 1)). '.';
+            echo ' ' .LibString::protectXSS(substr((string) $value2['praefix'], 0, 1)). '.';
         }
 
-        echo ' ' .$libString->protectXSS(substr((string) $value2['name'], 0, 1)). '.';
+        echo ' ' .LibString::protectXSS(substr((string) $value2['name'], 0, 1)). '.';
         echo '</a>';
 
         if (isset($value2['alter']) && is_numeric($value2['alter'])) {
@@ -248,9 +254,7 @@ echo '</section>';
 
 function fetchAges($group)
 {
-    global $libDb;
-
-    $stmt = $libDb->prepare("SELECT YEAR(FROM_DAYS(TO_DAYS(NOW()) - TO_DAYS(datum_geburtstag) + 1)) AS age FROM base_person WHERE gruppe=:gruppe HAVING age > 0 ORDER BY datum_geburtstag DESC");
+    $stmt = LibDb::prepare("SELECT YEAR(FROM_DAYS(TO_DAYS(NOW()) - TO_DAYS(datum_geburtstag) + 1)) AS age FROM base_person WHERE gruppe=:gruppe HAVING age > 0 ORDER BY datum_geburtstag DESC");
     $stmt->bindValue(':gruppe', $group);
     $stmt->execute();
 

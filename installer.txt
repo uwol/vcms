@@ -1,4 +1,5 @@
 <?php
+
 /*
 This file is part of VCMS.
 
@@ -16,10 +17,15 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
+use vcms\LibAuth;
+use vcms\LibDb;
+use vcms\LibModuleHandler;
+use vcms\LibSystemConfig;
+use vcms\LibTime;
+
 require_once('custom/systemconfig.php');
 require_once('vendor/vcms/initialize.php');
 
-$libDb->connect();
 
 ?><!DOCTYPE html>
 <html lang="de">
@@ -37,29 +43,29 @@ $libDb->connect();
 /*
 * check configuration
 */
-if ($libConfig->mysqlServer == '') {
+if (LibSystemConfig::get()->mysqlServer == '') {
     echo '<p class="ui-alert ui-alert-danger">Warnung: In der Konfiguration ist kein MySQL-Server angegeben.</p>';
 } else {
-    echo '<p class="ui-alert ui-alert-success">OK: In der Konfiguration ist ein MySQL-Server angegeben: ' .$libConfig->mysqlServer. '</p>';
+    echo '<p class="ui-alert ui-alert-success">OK: In der Konfiguration ist ein MySQL-Server angegeben: ' .LibSystemConfig::get()->mysqlServer. '</p>';
 }
 
-if ($libConfig->mysqlPort != '') {
-    echo '<p style="color:green">OK: In der Konfiguration ist ein MySQL-Port angegeben: ' .$libConfig->mysqlPort. '</p>';
+if (LibSystemConfig::get()->mysqlPort != '') {
+    echo '<p style="color:green">OK: In der Konfiguration ist ein MySQL-Port angegeben: ' .LibSystemConfig::get()->mysqlPort. '</p>';
 }
 
-if ($libConfig->mysqlDb == '') {
+if (LibSystemConfig::get()->mysqlDb == '') {
     echo '<p class="ui-alert ui-alert-danger">Warnung: In der Konfiguration ist keine MySQL-Datenbank angegeben.</p>';
 } else {
-    echo '<p class="ui-alert ui-alert-success">OK: In der Konfiguration ist eine MySQL-Datenbank angegeben: ' .$libConfig->mysqlDb. '</p>';
+    echo '<p class="ui-alert ui-alert-success">OK: In der Konfiguration ist eine MySQL-Datenbank angegeben: ' .LibSystemConfig::get()->mysqlDb. '</p>';
 }
 
-if ($libConfig->mysqlUser == '') {
+if (LibSystemConfig::get()->mysqlUser == '') {
     echo '<p class="ui-alert ui-alert-danger">Warnung: In der Konfiguration ist kein MySQL-User angegeben.</p>';
 } else {
-    echo '<p class="ui-alert ui-alert-success">OK: In der Konfiguration ist ein MySQL-User angegeben: ' .$libConfig->mysqlUser. '</p>';
+    echo '<p class="ui-alert ui-alert-success">OK: In der Konfiguration ist ein MySQL-User angegeben: ' .LibSystemConfig::get()->mysqlUser. '</p>';
 }
 
-if ($libConfig->mysqlPass == '') {
+if (LibSystemConfig::get()->mysqlPass == '') {
     echo '<p class="ui-alert ui-alert-danger">Warnung: In der Konfiguration ist kein MySQL-Passwort angegeben.</p>';
 } else {
     echo '<p class="ui-alert ui-alert-success">OK: In der Konfiguration ist ein MySQL-Passwort angegeben.</p>';
@@ -70,7 +76,7 @@ if ($libConfig->mysqlPass == '') {
 * actions
 */
 if (isset($_REQUEST['aktion'])) {
-    $libDb->setErrModeWarning();
+    LibDb::setErrModeWarning();
 
     /*
     * install all modules
@@ -79,7 +85,7 @@ if (isset($_REQUEST['aktion'])) {
         echo '<p class="ui-alert ui-alert-info">Der Installer für die Engine wird gestartet.</p>';
         include('vendor/vcms/install/install.php');
 
-        foreach ($libModuleHandler->getModules() as $module) {
+        foreach (LibModuleHandler::getModules() as $module) {
             if ($module->getInstallScript() != '') {
                 echo '<p class="ui-alert ui-alert-info">Der Installer ' .$module->getPath().'/'.$module->getInstallScript(). ' wird gestartet.</p>';
                 include($module->getPath().'/'.$module->getInstallScript());
@@ -93,40 +99,40 @@ if (isset($_REQUEST['aktion'])) {
     */ elseif ($_REQUEST['aktion'] == 'createInternetWart') {
         if (isset($_REQUEST['email']) && trim($_REQUEST['email']) != '' && isset($_REQUEST['pwd1']) && trim($_REQUEST['pwd1']) != '') {
             if ($_REQUEST['pwd1'] == ($_REQUEST['pwd2'] ?? '')) {
-                if ($libAuth->isValidPassword($_REQUEST['pwd1'])) {
+                if (LibAuth::isValidPassword($_REQUEST['pwd1'])) {
                     echo '<p class="ui-alert ui-alert-info">Datensatz für neuen Benutzer wird angelegt</p>';
 
-                    $stmt = $libDb->prepare('INSERT INTO base_person (name, vorname, email, gruppe) VALUES (:name, :vorname, :email, :gruppe)');
+                    $stmt = LibDb::prepare('INSERT INTO base_person (name, vorname, email, gruppe) VALUES (:name, :vorname, :email, :gruppe)');
                     $stmt->bindValue(':name', trim($_REQUEST['name'] ?? ''));
                     $stmt->bindValue(':vorname', trim($_REQUEST['vorname'] ?? ''));
                     $stmt->bindValue(':email', trim($_REQUEST['email']));
                     $stmt->bindValue(':gruppe', 'B');
                     $stmt->execute();
 
-                    $stmt = $libDb->prepare('SELECT id FROM base_person WHERE email = :email');
+                    $stmt = LibDb::prepare('SELECT id FROM base_person WHERE email = :email');
                     $stmt->bindValue(':email', trim($_REQUEST['email']));
                     $stmt->execute();
                     $stmt->bindColumn('id', $id);
                     $stmt->fetch();
 
-                    $libAuth->savePassword($id, $_REQUEST['pwd1']);
+                    LibAuth::savePassword($id, $_REQUEST['pwd1']);
 
-                    $stmt = $libDb->prepare('SELECT COUNT(*) AS number FROM base_semester WHERE semester = :semester');
-                    $stmt->bindValue(':semester', $libTime->getSemesterName());
+                    $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM base_semester WHERE semester = :semester');
+                    $stmt->bindValue(':semester', LibTime::getSemesterName());
                     $stmt->execute();
                     $stmt->bindColumn('number', $number);
                     $stmt->fetch();
 
                     if ($number == 0) {
                         echo '<p class="ui-alert ui-alert-info">Datensatz für das aktuelle Semester wird angelegt. Das neue Mitglied wird als Internetwart angegeben.</p>';
-                        $stmt = $libDb->prepare('INSERT INTO base_semester (semester, internetwart) VALUES (:semester, :internetwart)');
-                        $stmt->bindValue(':semester', $libTime->getSemesterName());
+                        $stmt = LibDb::prepare('INSERT INTO base_semester (semester, internetwart) VALUES (:semester, :internetwart)');
+                        $stmt->bindValue(':semester', LibTime::getSemesterName());
                         $stmt->bindValue(':internetwart', $id);
                         $stmt->execute();
                     } else {
                         echo '<p class="ui-alert ui-alert-info">Neuer Benutzer wird als Internetwart in das aktuelle Semester eingefügt. Falls bisher ein Internetwart in diesem Semester eingetragen war, wird dieser damit aus dem Semester entfernt.</p>';
-                        $stmt = $libDb->prepare('UPDATE base_semester SET internetwart=:internetwart WHERE semester=:semester');
-                        $stmt->bindValue(':semester', $libTime->getSemesterName());
+                        $stmt = LibDb::prepare('UPDATE base_semester SET internetwart=:internetwart WHERE semester=:semester');
+                        $stmt->bindValue(':semester', LibTime::getSemesterName());
                         $stmt->bindValue(':internetwart', $id);
                         $stmt->execute();
                     }
@@ -179,7 +185,7 @@ if (isset($_REQUEST['aktion'])) {
 					</div>
 				</form>
 
-				<p><?php echo $libAuth->getPasswordRequirements(); ?></p>
+				<p><?php echo LibAuth::getPasswordRequirements(); ?></p>
 				</section>
 			</div>
 		</main>

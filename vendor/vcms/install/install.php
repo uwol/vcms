@@ -17,7 +17,9 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal)) {
+use vcms\LibDb;
+
+if (!defined('VCMS')) {
     exit();
 }
 
@@ -28,7 +30,7 @@ $sql = "CREATE TABLE base_gruppe (
   beschreibung varchar(255),
   PRIMARY KEY (bezeichnung)
 ) ENGINE=MYISAM DEFAULT CHARSET=utf8;";
-$libDb->query($sql);
+LibDb::query($sql);
 
 
 echo 'Erstelle Tabelle base_status<br />';
@@ -37,7 +39,7 @@ $sql = "CREATE TABLE base_status (
   beschreibung varchar(255),
   PRIMARY KEY (bezeichnung)
 ) ENGINE=MYISAM DEFAULT CHARSET=utf8;";
-$libDb->query($sql);
+LibDb::query($sql);
 
 
 echo 'Erstelle Tabelle base_region<br />';
@@ -47,7 +49,7 @@ $sql = "CREATE TABLE base_region (
   PRIMARY KEY (id),
   UNIQUE KEY bezeichnung (bezeichnung)
 ) ENGINE=MYISAM DEFAULT CHARSET=utf8;";
-$libDb->query($sql);
+LibDb::query($sql);
 
 
 echo 'Erstelle Tabelle base_person<br />';
@@ -109,7 +111,7 @@ $sql = "CREATE TABLE base_person (
   KEY gruppe (gruppe),
   KEY status (status)
 ) ENGINE=MYISAM DEFAULT CHARSET=utf8;";
-$libDb->query($sql);
+LibDb::query($sql);
 
 
 echo 'Erstelle Tabelle base_semester<br />';
@@ -169,7 +171,7 @@ $sql = "CREATE TABLE base_semester (
   vopxxxx int(11),
   PRIMARY KEY (semester)
 ) ENGINE=MYISAM DEFAULT CHARSET=utf8;";
-$libDb->query($sql);
+LibDb::query($sql);
 
 
 echo 'Erstelle Tabelle base_veranstaltung<br />';
@@ -187,7 +189,7 @@ $sql = "CREATE TABLE base_veranstaltung (
   PRIMARY KEY (id),
   KEY datum (datum)
 ) ENGINE=MYISAM DEFAULT CHARSET=utf8;";
-$libDb->query($sql);
+LibDb::query($sql);
 
 
 echo 'Erstelle Tabelle base_verein<br />';
@@ -225,7 +227,7 @@ $sql = "CREATE TABLE base_verein (
   beschreibung text,
   PRIMARY KEY (id)
 ) ENGINE=MYISAM DEFAULT CHARSET=utf8;";
-$libDb->query($sql);
+LibDb::query($sql);
 
 
 echo 'Erstelle Tabelle base_vip<br />';
@@ -250,7 +252,7 @@ $sql = "CREATE TABLE base_vip (
   bemerkung varchar(255),
   PRIMARY KEY (id)
 ) ENGINE=MYISAM DEFAULT CHARSET=utf8;";
-$libDb->query($sql);
+LibDb::query($sql);
 
 
 echo 'Erstelle Tabelle base_verein_mitgliedschaft<br />';
@@ -263,7 +265,7 @@ $sql = "CREATE TABLE base_verein_mitgliedschaft (
   PRIMARY KEY (mitglied,verein),
   KEY verein (verein)
 ) ENGINE=MYISAM DEFAULT CHARSET=utf8;";
-$libDb->query($sql);
+LibDb::query($sql);
 
 
 echo 'Erstelle Tabelle base_veranstaltung_teilnahme<br />';
@@ -273,7 +275,7 @@ $sql = "CREATE TABLE base_veranstaltung_teilnahme (
   PRIMARY KEY (veranstaltung,person),
   KEY person (person)
 ) ENGINE=MYISAM DEFAULT CHARSET=utf8;";
-$libDb->query($sql);
+LibDb::query($sql);
 
 
 echo 'Erstelle Tabelle sys_genericstorage<br />';
@@ -284,7 +286,7 @@ $sql = "CREATE TABLE sys_genericstorage (
   value text,
   PRIMARY KEY (moduleid, array_name, position)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;";
-$libDb->query($sql);
+LibDb::query($sql);
 
 
 echo 'Erstelle Tabelle sys_log_intranet<br />';
@@ -300,7 +302,7 @@ $sql = "CREATE TABLE sys_log_intranet (
   KEY datum (datum),
   KEY aktion (aktion)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;";
-$libDb->query($sql);
+LibDb::query($sql);
 
 
 echo 'Speichere Standarddatensätze<br />';
@@ -315,7 +317,7 @@ $sql = "INSERT IGNORE INTO base_gruppe (bezeichnung, beschreibung) VALUES ('F', 
 ('V', 'Verstorbene Gattin'),
 ('Y', 'Vereinsfreund'),
 ('X', 'Ausgetreten');";
-$libDb->query($sql);
+LibDb::query($sql);
 
 
 $sql = "INSERT IGNORE INTO base_status (bezeichnung, beschreibung) VALUES ('A-Phil', 'A-Philister'),
@@ -326,71 +328,71 @@ $sql = "INSERT IGNORE INTO base_status (bezeichnung, beschreibung) VALUES ('A-Ph
 ('Inaktiv', 'inaktives Mitglied'),
 ('Inaktiv ex loco', 'Inaktives Mitglied an einem anderen Ort'),
 ('VG', 'Verkehrsgast');";
-$libDb->query($sql);
+LibDb::query($sql);
 
 
 // Fresh installations already store unencoded data; the migration in LibCronjobs is not needed
 $sql = "INSERT IGNORE INTO sys_genericstorage (moduleid, array_name, position, value) VALUES ('base_core', 'legacy_entities_decoded', 0, '1');";
-$libDb->query($sql);
+LibDb::query($sql);
 
 
 echo 'Speichere Demo-Datensätze<br />';
 
 $loremIpsum = 'Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.';
 
-$stmt = $libDb->prepare('INSERT IGNORE INTO base_person (id, vorname, name, gruppe) VALUES (1, :vorname, :name, :gruppe)');
+$stmt = LibDb::prepare('INSERT IGNORE INTO base_person (id, vorname, name, gruppe) VALUES (1, :vorname, :name, :gruppe)');
 $stmt->bindValue(':vorname', 'Felix');
 $stmt->bindValue(':name', 'Fuchs');
 $stmt->bindValue(':gruppe', 'F');
 $stmt->execute();
 
-$stmt = $libDb->prepare('INSERT IGNORE INTO base_person (id, vorname, name, gruppe) VALUES (2, :vorname, :name, :gruppe)');
+$stmt = LibDb::prepare('INSERT IGNORE INTO base_person (id, vorname, name, gruppe) VALUES (2, :vorname, :name, :gruppe)');
 $stmt->bindValue(':vorname', 'Bernd');
 $stmt->bindValue(':name', 'Bursche');
 $stmt->bindValue(':gruppe', 'B');
 $stmt->execute();
 
-$stmt = $libDb->prepare('INSERT IGNORE INTO base_person (id, titel, vorname, name, gruppe, datum_geburtstag, heirat_partner, heirat_datum) VALUES (3, :titel, :vorname, :name, :gruppe, DATE_SUB(CURDATE(), INTERVAL 50 YEAR), 4, DATE_SUB(CURDATE(), INTERVAL 2 DAY))');
+$stmt = LibDb::prepare('INSERT IGNORE INTO base_person (id, titel, vorname, name, gruppe, datum_geburtstag, heirat_partner, heirat_datum) VALUES (3, :titel, :vorname, :name, :gruppe, DATE_SUB(CURDATE(), INTERVAL 50 YEAR), 4, DATE_SUB(CURDATE(), INTERVAL 2 DAY))');
 $stmt->bindValue(':titel', 'Dr.');
 $stmt->bindValue(':vorname', 'Peter');
 $stmt->bindValue(':name', 'Philister');
 $stmt->bindValue(':gruppe', 'P');
 $stmt->execute();
 
-$stmt = $libDb->prepare('INSERT IGNORE INTO base_person (id, vorname, name, gruppe, heirat_partner) VALUES (4, :vorname, :name, :gruppe, 3)');
+$stmt = LibDb::prepare('INSERT IGNORE INTO base_person (id, vorname, name, gruppe, heirat_partner) VALUES (4, :vorname, :name, :gruppe, 3)');
 $stmt->bindValue(':vorname', 'Gabriele');
 $stmt->bindValue(':name', 'Gattin');
 $stmt->bindValue(':gruppe', 'G');
 $stmt->execute();
 
-$stmt = $libDb->prepare('INSERT IGNORE INTO base_person (id, vorname, name, gruppe) VALUES (5, :vorname, :name, :gruppe)');
+$stmt = LibDb::prepare('INSERT IGNORE INTO base_person (id, vorname, name, gruppe) VALUES (5, :vorname, :name, :gruppe)');
 $stmt->bindValue(':vorname', 'Claudia');
 $stmt->bindValue(':name', 'Couleurdame');
 $stmt->bindValue(':gruppe', 'C');
 $stmt->execute();
 
-$stmt = $libDb->prepare('INSERT IGNORE INTO base_person (id, vorname, name, gruppe, tod_datum, datum_geburtstag) VALUES (6, :vorname, :name, :gruppe, DATE_SUB(CURDATE(), INTERVAL 3 DAY), DATE_SUB(CURDATE(), INTERVAL 80 YEAR))');
+$stmt = LibDb::prepare('INSERT IGNORE INTO base_person (id, vorname, name, gruppe, tod_datum, datum_geburtstag) VALUES (6, :vorname, :name, :gruppe, DATE_SUB(CURDATE(), INTERVAL 3 DAY), DATE_SUB(CURDATE(), INTERVAL 80 YEAR))');
 $stmt->bindValue(':vorname', 'Valdemar');
 $stmt->bindValue(':name', 'Verstorbener');
 $stmt->bindValue(':gruppe', 'T');
 $stmt->execute();
 
-$stmt = $libDb->prepare('INSERT IGNORE INTO base_veranstaltung (id, datum, titel, beschreibung) VALUES (1, DATE_ADD(CURDATE(), INTERVAL 1 DAY), :titel, :beschreibung)');
+$stmt = LibDb::prepare('INSERT IGNORE INTO base_veranstaltung (id, datum, titel, beschreibung) VALUES (1, DATE_ADD(CURDATE(), INTERVAL 1 DAY), :titel, :beschreibung)');
 $stmt->bindValue(':titel', 'Semestergottesdienst');
 $stmt->bindValue(':beschreibung', $loremIpsum);
 $stmt->execute();
 
-$stmt = $libDb->prepare('INSERT IGNORE INTO base_veranstaltung (id, datum, titel, beschreibung) VALUES (2, DATE_ADD(CURDATE(), INTERVAL 2 DAY), :titel, :beschreibung)');
+$stmt = LibDb::prepare('INSERT IGNORE INTO base_veranstaltung (id, datum, titel, beschreibung) VALUES (2, DATE_ADD(CURDATE(), INTERVAL 2 DAY), :titel, :beschreibung)');
 $stmt->bindValue(':titel', 'Gästeabend');
 $stmt->bindValue(':beschreibung', $loremIpsum);
 $stmt->execute();
 
-$stmt = $libDb->prepare('INSERT IGNORE INTO base_veranstaltung (id, datum, titel, beschreibung) VALUES (3, DATE_ADD(CURDATE(), INTERVAL 10 DAY), :titel, :beschreibung)');
+$stmt = LibDb::prepare('INSERT IGNORE INTO base_veranstaltung (id, datum, titel, beschreibung) VALUES (3, DATE_ADD(CURDATE(), INTERVAL 10 DAY), :titel, :beschreibung)');
 $stmt->bindValue(':titel', 'Festkommers');
 $stmt->bindValue(':beschreibung', $loremIpsum);
 $stmt->execute();
 
-$stmt = $libDb->prepare('INSERT IGNORE INTO base_veranstaltung (id, datum, titel, beschreibung) VALUES (4, DATE_ADD(CURDATE(), INTERVAL 11 DAY), :titel, :beschreibung)');
+$stmt = LibDb::prepare('INSERT IGNORE INTO base_veranstaltung (id, datum, titel, beschreibung) VALUES (4, DATE_ADD(CURDATE(), INTERVAL 11 DAY), :titel, :beschreibung)');
 $stmt->bindValue(':titel', 'Festball');
 $stmt->bindValue(':beschreibung', $loremIpsum);
 $stmt->execute();

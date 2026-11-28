@@ -17,7 +17,12 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal) || !$libAuth->isLoggedin()) {
+use vcms\LibAuth;
+use vcms\LibDb;
+use vcms\LibPerson;
+use vcms\LibString;
+
+if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
@@ -36,29 +41,32 @@ class LibReservationTimelineEvent extends \vcms\timeline\LibTimelineEvent
 }
 
 
-$stmt = $libDb->prepare("SELECT id, person, datum, beschreibung FROM mod_reservierung_reservierung WHERE DATEDIFF(NOW(), datum) <= 0 AND DATEDIFF(datum, NOW()) <= :zeitraumlimit AND DATEDIFF(datum, :semesterstart) >= 0 AND DATEDIFF(datum, :semesterende) <= 0 ORDER BY datum");
-$stmt->bindValue(':semesterstart', $period[0]);
-$stmt->bindValue(':semesterende', $period[1]);
-$stmt->bindValue(':zeitraumlimit', $periodLimit, PDO::PARAM_INT);
-$stmt->execute();
+function addReservationTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEventSet, $period, $periodLimit)
+{
+    $stmt = LibDb::prepare("SELECT id, person, datum, beschreibung FROM mod_reservierung_reservierung WHERE DATEDIFF(NOW(), datum) <= 0 AND DATEDIFF(datum, NOW()) <= :zeitraumlimit AND DATEDIFF(datum, :semesterstart) >= 0 AND DATEDIFF(datum, :semesterende) <= 0 ORDER BY datum");
+    $stmt->bindValue(':semesterstart', $period[0]);
+    $stmt->bindValue(':semesterende', $period[1]);
+    $stmt->bindValue(':zeitraumlimit', $periodLimit, PDO::PARAM_INT);
+    $stmt->execute();
 
-while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-    $title = 'Reservierung durch ' .$libPerson->getNameString($row['person'], 0);
-    $url = 'index.php?pid=intranet_reservations#' .$row['id'];
+    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+        $title = 'Reservierung durch ' .LibPerson::getNameString($row['person'], 0);
+        $url = 'index.php?pid=intranet_reservations#' .$row['id'];
 
-    $timelineEvent = new LibReservationTimelineEvent();
+        $timelineEvent = new LibReservationTimelineEvent();
 
-    $timelineEvent->setTitle($title);
-    $timelineEvent->setDatetime($row['datum']);
+        $timelineEvent->setTitle($title);
+        $timelineEvent->setDatetime($row['datum']);
 
-    if (trim((string) $row['beschreibung']) != '') {
-        $timelineEvent->setDescription('<p>' .$libString->protectXSS((string) $row['beschreibung']). '</p>');
+        if (trim((string) $row['beschreibung']) != '') {
+            $timelineEvent->setDescription('<p>' .LibString::protectXSS((string) $row['beschreibung']). '</p>');
+        }
+
+        $timelineEvent->setAuthorId($row['person']);
+        $timelineEvent->setUrl($url);
+
+        $timelineEvent->hideAuthorSignature();
+
+        $timelineEventSet->addEvent($timelineEvent);
     }
-
-    $timelineEvent->setAuthorId($row['person']);
-    $timelineEvent->setUrl($url);
-
-    $timelineEvent->hideAuthorSignature();
-
-    $timelineEventSet->addEvent($timelineEvent);
 }

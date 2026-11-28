@@ -17,8 +17,13 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal)) {
-    exit();
+use vcms\LibDb;
+use vcms\LibMessages;
+
+// An engine before 15.12 includes this script while it still has its old classes loaded and
+// without VCMS; the new engine runs it again on its first request
+if (!defined('VCMS')) {
+    return;
 }
 
 
@@ -28,7 +33,7 @@ if (!is_object($libGlobal)) {
 */
 $tableExists = false;
 
-$stmt = $libDb->prepare('SHOW TABLES');
+$stmt = LibDb::prepare('SHOW TABLES');
 $stmt->execute();
 
 while ($row = $stmt->fetch(PDO::FETCH_NUM)) {
@@ -38,10 +43,10 @@ while ($row = $stmt->fetch(PDO::FETCH_NUM)) {
 }
 
 if ($tableExists) {
-    $libGlobal->notificationTexts[] = 'Aktualisiere Tabelle: mod_rundbrief_brief';
+    LibMessages::addNotification('Aktualisiere Tabelle: mod_rundbrief_brief');
 
     $sql = "DROP TABLE mod_rundbrief_brief";
-    $libDb->query($sql);
+    LibDb::query($sql);
 }
 
 
@@ -53,7 +58,7 @@ $fieldExistsInterested = false;
 $fieldExistsShouldReceive = false;
 $fieldExistsShouldReceiveInterestedAhAh = false;
 
-$stmt = $libDb->prepare('SHOW COLUMNS FROM mod_rundbrief_empfaenger');
+$stmt = LibDb::prepare('SHOW COLUMNS FROM mod_rundbrief_empfaenger');
 $stmt->execute();
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
@@ -69,25 +74,25 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
 }
 
 if ($fieldExistsShouldReceive) {
-    $libGlobal->notificationTexts[] = 'Aktualisiere Tabelle: mod_rundbrief_empfaenger, benenne Spalte um';
+    LibMessages::addNotification('Aktualisiere Tabelle: mod_rundbrief_empfaenger, benenne Spalte um');
 
     $sql = "ALTER TABLE mod_rundbrief_empfaenger CHANGE sollempfangen empfaenger tinyint(1) NOT NULL default '1'";
-    $libDb->query($sql);
+    LibDb::query($sql);
 } elseif (!$fieldExistsRecipient) {
-    $libGlobal->notificationTexts[] = 'Aktualisiere Tabelle: mod_rundbrief_empfaenger, füge Spalte hinzu';
+    LibMessages::addNotification('Aktualisiere Tabelle: mod_rundbrief_empfaenger, füge Spalte hinzu');
 
     $sql = "ALTER TABLE mod_rundbrief_empfaenger ADD empfaenger tinyint(1) NOT NULL default '1'";
-    $libDb->query($sql);
+    LibDb::query($sql);
 }
 
 if ($fieldExistsShouldReceiveInterestedAhAh) {
-    $libGlobal->notificationTexts[] = 'Aktualisiere Tabelle: mod_rundbrief_empfaenger, benenne Spalte um';
+    LibMessages::addNotification('Aktualisiere Tabelle: mod_rundbrief_empfaenger, benenne Spalte um');
 
     $sql = "ALTER TABLE mod_rundbrief_empfaenger CHANGE sollempfangen_interessierteahah interessiert tinyint(1) NOT NULL default '0'";
-    $libDb->query($sql);
+    LibDb::query($sql);
 } elseif (!$fieldExistsInterested) {
-    $libGlobal->notificationTexts[] = 'Aktualisiere Tabelle: mod_rundbrief_empfaenger, füge Spalte hinzu';
+    LibMessages::addNotification('Aktualisiere Tabelle: mod_rundbrief_empfaenger, füge Spalte hinzu');
 
     $sql = "ALTER TABLE mod_rundbrief_empfaenger ADD interessiert tinyint(1) NOT NULL default '0'";
-    $libDb->query($sql);
+    LibDb::query($sql);
 }

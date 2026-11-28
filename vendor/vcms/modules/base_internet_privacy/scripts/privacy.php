@@ -1,4 +1,5 @@
 <?php
+
 /*
 This file is part of VCMS.
 
@@ -16,30 +17,35 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal)) {
+use vcms\LibGenericStorage;
+use vcms\LibGlobal;
+use vcms\LibString;
+use vcms\LibSystemConfig;
+
+if (!defined('VCMS')) {
     exit();
 }
 
 
-if (!$libGenericStorage->attributeExistsInCurrentModule('datenschutzbeauftragter')) {
-    $libGenericStorage->saveValueInCurrentModule('datenschutzbeauftragter', '');
+if (!LibGenericStorage::attributeExistsInCurrentModule('datenschutzbeauftragter')) {
+    LibGenericStorage::saveValueInCurrentModule('datenschutzbeauftragter', '');
 }
 
-if (!$libGenericStorage->attributeExistsInCurrentModule('datenschutz_email')) {
-    $libGenericStorage->saveValueInCurrentModule('datenschutz_email', '');
+if (!LibGenericStorage::attributeExistsInCurrentModule('datenschutz_email')) {
+    LibGenericStorage::saveValueInCurrentModule('datenschutz_email', '');
 }
 
-$datenschutzbeauftragter = $libGenericStorage->loadValueInCurrentModule('datenschutzbeauftragter');
-$email = $libGenericStorage->loadValueInCurrentModule('datenschutz_email');
+$datenschutzbeauftragter = LibGenericStorage::loadValueInCurrentModule('datenschutzbeauftragter');
+$email = LibGenericStorage::loadValueInCurrentModule('datenschutz_email');
 
 if ($email == '') {
-    $email = $libConfig->emailInfo;
+    $email = LibSystemConfig::get()->emailInfo;
 }
 ?>
 
 <h1>Datenschutzerklärung</h1>
 
-<p>Wir freuen uns über Ihr Interesse an unserer Homepage. Der Schutz Ihrer Privatsphäre ist für uns sehr wichtig. Die Nutzung unserer Webseite (<?php echo $libString->protectXSS($libGlobal->getSiteUrl()); ?>) ist in der Regel ohne Angabe personenbezogener Daten möglich. Soweit auf unserer Seite personenbezogene Daten (beispielsweise Name, Anschrift, E-Mail-Adressen, im Rahmen einer Kontaktaufnahme oder Registrierung) doch erhoben werden sollte, erfolgt dies, soweit es uns möglich ist, nur auf freiwilliger Basis (vgl. § 13 TMG). Persönliche Daten werden ohne Ihre ausdrückliche Zustimmung nicht an Dritte weitergegeben. Wir weisen darauf hin, dass die Datenübertragung im Internet (z.B. bei der Kommunikation per E-Mail) Sicherheitslücken aufweisen kann. Ein lückenloser Schutz der Daten vor dem Zugriff durch Dritte ist nicht möglich. Der Übersendung von nicht ausdrücklich angeforderter Werbung und Informationsmaterialien durch die Benutzung der Kontaktdaten, die im Rahmen der Erfüllung der Impressumspflicht gem. § 5 TMG preisgegeben werden, wird hiermit ausdrücklich widersprochen. Wir behalten uns ausdrücklich rechtliche Schritte im Falle der unverlangten Zusendung von Werbeinformationen, etwa durch Spam-Mails (insbesondere Newsletter), vor.</p>
+<p>Wir freuen uns über Ihr Interesse an unserer Homepage. Der Schutz Ihrer Privatsphäre ist für uns sehr wichtig. Die Nutzung unserer Webseite (<?php echo LibString::protectXSS(LibGlobal::getSiteUrl()); ?>) ist in der Regel ohne Angabe personenbezogener Daten möglich. Soweit auf unserer Seite personenbezogene Daten (beispielsweise Name, Anschrift, E-Mail-Adressen, im Rahmen einer Kontaktaufnahme oder Registrierung) doch erhoben werden sollte, erfolgt dies, soweit es uns möglich ist, nur auf freiwilliger Basis (vgl. § 13 TMG). Persönliche Daten werden ohne Ihre ausdrückliche Zustimmung nicht an Dritte weitergegeben. Wir weisen darauf hin, dass die Datenübertragung im Internet (z.B. bei der Kommunikation per E-Mail) Sicherheitslücken aufweisen kann. Ein lückenloser Schutz der Daten vor dem Zugriff durch Dritte ist nicht möglich. Der Übersendung von nicht ausdrücklich angeforderter Werbung und Informationsmaterialien durch die Benutzung der Kontaktdaten, die im Rahmen der Erfüllung der Impressumspflicht gem. § 5 TMG preisgegeben werden, wird hiermit ausdrücklich widersprochen. Wir behalten uns ausdrücklich rechtliche Schritte im Falle der unverlangten Zusendung von Werbeinformationen, etwa durch Spam-Mails (insbesondere Newsletter), vor.</p>
 
 <section class="flex flex-col gap-4">
 <h2>Name und Kontaktdaten des für die Verarbeitung Verantwortlichen</h2>
@@ -48,10 +54,10 @@ if ($email == '') {
 
 <p>Verantwortlicher:
 <?php
-echo $libConfig->verbindungName .', '. $libConfig->verbindungStrasse .', '. $libConfig->verbindungPlz .' '. $libConfig->verbindungOrt;
+echo LibSystemConfig::get()->verbindungName .', '. LibSystemConfig::get()->verbindungStrasse .', '. LibSystemConfig::get()->verbindungPlz .' '. LibSystemConfig::get()->verbindungOrt;
 
-if ($libConfig->verbindungLand) {
-    echo ', '. $libConfig->verbindungLand;
+if (LibSystemConfig::get()->verbindungLand) {
+    echo ', '. LibSystemConfig::get()->verbindungLand;
 }
 ?>
 </p>
@@ -59,10 +65,10 @@ if ($libConfig->verbindungLand) {
 <p>Datenschutzbeauftragter:
 <?php
 if ($datenschutzbeauftragter != '') {
-    echo $libString->protectXSS((string) $datenschutzbeauftragter) .', ';
+    echo LibString::protectXSS((string) $datenschutzbeauftragter) .', ';
 }
 
-echo $libString->protectXSS((string) $email); ?>
+echo LibString::protectXSS((string) $email); ?>
 </p>
 </section>
 
@@ -71,7 +77,7 @@ echo $libString->protectXSS((string) $email); ?>
 
 <h3>a) Beim Besuch der Website</h3>
 
-<p>Beim Aufrufen unserer Website <?php echo $libString->protectXSS($libGlobal->getSiteUrl()); ?> werden durch den auf Ihrem Endgerät zum Einsatz kommenden Browser automatisch Informationen an den Server unserer Website gesendet. Diese Informationen werden temporär in einem sog. Logfile gespeichert. Folgende Informationen werden dabei ohne Ihr Zutun erfasst und bis zur automatisierten Löschung gespeichert:</p>
+<p>Beim Aufrufen unserer Website <?php echo LibString::protectXSS(LibGlobal::getSiteUrl()); ?> werden durch den auf Ihrem Endgerät zum Einsatz kommenden Browser automatisch Informationen an den Server unserer Website gesendet. Diese Informationen werden temporär in einem sog. Logfile gespeichert. Folgende Informationen werden dabei ohne Ihr Zutun erfasst und bis zur automatisierten Löschung gespeichert:</p>
 
 <ul>
 	<li>IP-Adresse des anfragenden Rechners,</li>
@@ -94,7 +100,7 @@ echo $libString->protectXSS((string) $email); ?>
 
 <h3>b)  Bei Nutzung unseres Kontaktformulars</h3>
 
-<p>Bei Fragen jeglicher Art rund um <?php echo $libConfig->verbindungName; ?> bieten wir Ihnen die Möglichkeit, mit uns über ein auf der Website bereitgestelltes Formular Kontakt aufzunehmen. Dabei ist die Angabe einer gültigen E-Mail-Adresse, Name und freiwillig auch Ihre Telefonnummer,  erforderlich, damit wir wissen, von wem die Anfrage stammt und um diese beantworten zu können. Die Datenverarbeitung zum Zwecke der Kontaktaufnahme mit uns erfolgt nach Art. 6 Abs. 1 S. 1 lit. A DSGVO auf Grundlage Ihrer freiwillig erteilten Einwilligung.</p>
+<p>Bei Fragen jeglicher Art rund um <?php echo LibSystemConfig::get()->verbindungName; ?> bieten wir Ihnen die Möglichkeit, mit uns über ein auf der Website bereitgestelltes Formular Kontakt aufzunehmen. Dabei ist die Angabe einer gültigen E-Mail-Adresse, Name und freiwillig auch Ihre Telefonnummer,  erforderlich, damit wir wissen, von wem die Anfrage stammt und um diese beantworten zu können. Die Datenverarbeitung zum Zwecke der Kontaktaufnahme mit uns erfolgt nach Art. 6 Abs. 1 S. 1 lit. A DSGVO auf Grundlage Ihrer freiwillig erteilten Einwilligung.</p>
 </section>
 
 <section class="flex flex-col gap-4">
@@ -148,7 +154,7 @@ echo $libString->protectXSS((string) $email); ?>
 <section class="flex flex-col gap-4">
 <h2>Widerspruchsrecht</h2>
 
-<p>Sofern Ihre personenbezogenen Daten auf Grundlage von berechtigten Interessen gemäß Art. 6 Abs. 1 S. 1 lit. f DSGVO verarbeitet werden, haben Sie das Recht, gemäß Art. 21 DSGVO Widerspruch gegen die Verarbeitung Ihrer personenbezogenen Daten einzulegen, soweit dafür Gründe vorliegen, die sich aus Ihrer besonderen Situation ergeben oder sich der Widerspruch gegen Direktwerbung richtet. Im letzteren Fall haben Sie ein generelles Widerspruchsrecht, das ohne Angabe einer besonderen Situation von uns umgesetzt wird. Möchten Sie von Ihrem Widerrufs- oder Widerspruchsrecht Gebrauch machen, genügt eine E-Mail an <?php echo $libString->protectXSS((string) $email); ?>
+<p>Sofern Ihre personenbezogenen Daten auf Grundlage von berechtigten Interessen gemäß Art. 6 Abs. 1 S. 1 lit. f DSGVO verarbeitet werden, haben Sie das Recht, gemäß Art. 21 DSGVO Widerspruch gegen die Verarbeitung Ihrer personenbezogenen Daten einzulegen, soweit dafür Gründe vorliegen, die sich aus Ihrer besonderen Situation ergeben oder sich der Widerspruch gegen Direktwerbung richtet. Im letzteren Fall haben Sie ein generelles Widerspruchsrecht, das ohne Angabe einer besonderen Situation von uns umgesetzt wird. Möchten Sie von Ihrem Widerrufs- oder Widerspruchsrecht Gebrauch machen, genügt eine E-Mail an <?php echo LibString::protectXSS((string) $email); ?>
 </section>
 
 <section class="flex flex-col gap-4">
@@ -160,5 +166,5 @@ echo $libString->protectXSS((string) $email); ?>
 <section class="flex flex-col gap-4">
 <h2>Aktualität und Änderung dieser Datenschutzerklärung</h2>
 
-<p>Diese Datenschutzerklärung ist aktuell gültig und hat den Stand Mai 2018. Durch die Weiterentwicklung unserer Website und Angebote darüber oder aufgrund geänderter gesetzlicher beziehungsweise behördlicher Vorgaben kann es notwendig werden, diese Datenschutzerklärung zu ändern. Die jeweils aktuelle Datenschutzerklärung kann jederzeit auf der Website unter <?php echo $libString->protectXSS($libGlobal->getPageCanonicalUrl()); ?> von Ihnen abgerufen und ausgedruckt werden.</p>
+<p>Diese Datenschutzerklärung ist aktuell gültig und hat den Stand Mai 2018. Durch die Weiterentwicklung unserer Website und Angebote darüber oder aufgrund geänderter gesetzlicher beziehungsweise behördlicher Vorgaben kann es notwendig werden, diese Datenschutzerklärung zu ändern. Die jeweils aktuelle Datenschutzerklärung kann jederzeit auf der Website unter <?php echo LibString::protectXSS(LibGlobal::getPageCanonicalUrl()); ?> von Ihnen abgerufen und ausgedruckt werden.</p>
 </section>

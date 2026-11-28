@@ -23,7 +23,7 @@ use PDO;
 
 class LibAssociation
 {
-    public function getColor($color)
+    public static function getColor($color)
     {
         $colors['blau']          = '0E65A8';
         $colors['dunkelblau']    = '000033';
@@ -65,7 +65,7 @@ class LibAssociation
         }
     }
 
-    public function getFoundationString($date)
+    public static function getFoundationString($date)
     {
         $date = (string) $date;
         $retstr = '';
@@ -87,11 +87,9 @@ class LibAssociation
         return $retstr;
     }
 
-    public function getAssociationNameString($associationId)
+    public static function getAssociationNameString($associationId)
     {
-        global $libDb;
-
-        $stmt = $libDb->prepare("SELECT titel, name FROM base_verein WHERE id = :id");
+        $stmt = LibDb::prepare("SELECT titel, name FROM base_verein WHERE id = :id");
         $stmt->bindValue(':id', $associationId, PDO::PARAM_INT);
         $stmt->execute();
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -103,11 +101,9 @@ class LibAssociation
         return $row['titel']. ' ' .$row['name'];
     }
 
-    public function getDaughtersString($associationId, $pid)
+    public static function getDaughtersString($associationId, $pid)
     {
-        global $libDb, $libString;
-
-        $stmt = $libDb->prepare("SELECT tochter.id, tochter.titel, tochter.name FROM base_verein AS mutter, base_verein AS tochter WHERE mutter.id = tochter.mutterverein AND mutter.id = :id");
+        $stmt = LibDb::prepare("SELECT tochter.id, tochter.titel, tochter.name FROM base_verein AS mutter, base_verein AS tochter WHERE mutter.id = tochter.mutterverein AND mutter.id = :id");
         $stmt->bindValue(':id', $associationId, PDO::PARAM_INT);
         $stmt->execute();
 
@@ -122,7 +118,7 @@ class LibAssociation
                 $retstr .= '<a href="index.php?pid=verein&amp;id=' .$row['id']. '">';
             }
 
-            $retstr .= $libString->protectXSS($row['titel']). ' ' .$libString->protectXSS($row['name']);
+            $retstr .= LibString::protectXSS($row['titel']). ' ' .LibString::protectXSS($row['name']);
 
             if ($pid != '') {
                 $retstr .= '</a>';
@@ -132,11 +128,9 @@ class LibAssociation
         return $retstr;
     }
 
-    public function getMergedString($associationId, $pid)
+    public static function getMergedString($associationId, $pid)
     {
-        global $libDb, $libString;
-
-        $stmt = $libDb->prepare("SELECT fusionierend.id, fusionierend.titel, fusionierend.name FROM base_verein AS fusionierend, base_verein AS fusioniert WHERE fusioniert.id = fusionierend.fusioniertin AND fusioniert.id = :id");
+        $stmt = LibDb::prepare("SELECT fusionierend.id, fusionierend.titel, fusionierend.name FROM base_verein AS fusionierend, base_verein AS fusioniert WHERE fusioniert.id = fusionierend.fusioniertin AND fusioniert.id = :id");
         $stmt->bindValue(':id', $associationId, PDO::PARAM_INT);
         $stmt->execute();
 
@@ -151,7 +145,7 @@ class LibAssociation
                 $retstr .= '<a href="index.php?pid=verein&amp;id=' .$row['id']. '">';
             }
 
-            $retstr .= $libString->protectXSS($row['titel']). ' ' .$libString->protectXSS($row['name']);
+            $retstr .= LibString::protectXSS($row['titel']). ' ' .LibString::protectXSS($row['name']);
 
             if ($pid != '') {
                 $retstr .= '</a>';
@@ -161,29 +155,25 @@ class LibAssociation
         return $retstr;
     }
 
-    public function getContactableActiveBoardIds()
+    public static function getContactableActiveBoardIds()
     {
-        global $libDb, $libTime;
-
         $currentMonth = @date('m');
 
         if ($currentMonth == 2 || $currentMonth == 3 || $currentMonth == 8 || $currentMonth == 9) {
-            $boardSemester = $libTime->getFollowingSemesterName();
+            $boardSemester = LibTime::getFollowingSemesterName();
         } else {
-            $boardSemester = $libTime->getSemesterName();
+            $boardSemester = LibTime::getSemesterName();
         }
 
-        $stmt = $libDb->prepare("SELECT senior, jubelsenior, consenior, fuchsmajor, fuchsmajor2, scriptor, quaestor FROM base_semester WHERE semester = :semester");
+        $stmt = LibDb::prepare("SELECT senior, jubelsenior, consenior, fuchsmajor, fuchsmajor2, scriptor, quaestor FROM base_semester WHERE semester = :semester");
         $stmt->bindValue(':semester', $boardSemester);
         $stmt->execute();
 
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    public function getValidInternetwarte()
+    public static function getValidInternetwarte()
     {
-        global $libDb;
-
         // A valid Internetwart
         // 1. must have been listed as such in at least one semester
         // 2. must have an email address and a password hash
@@ -191,7 +181,7 @@ class LibAssociation
 
         $internetwarte = [];
 
-        $stmt = $libDb->prepare('SELECT COUNT(*) AS anzahlsemester, base_person.id FROM base_person, base_semester WHERE base_semester.internetwart = base_person.id AND gruppe != "X" AND gruppe != "T" AND gruppe != "C" AND gruppe != "W" AND gruppe != "G" AND email IS NOT NULL AND email != "" AND password_hash IS NOT NULL AND password_hash != "" GROUP BY id');
+        $stmt = LibDb::prepare('SELECT COUNT(*) AS anzahlsemester, base_person.id FROM base_person, base_semester WHERE base_semester.internetwart = base_person.id AND gruppe != "X" AND gruppe != "T" AND gruppe != "C" AND gruppe != "W" AND gruppe != "G" AND email IS NOT NULL AND email != "" AND password_hash IS NOT NULL AND password_hash != "" GROUP BY id');
         $stmt->execute();
 
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
@@ -201,37 +191,35 @@ class LibAssociation
         return $internetwarte;
     }
 
-    public function importAssociations()
+    public static function importAssociations()
     {
-        global $libGlobal, $libHttp;
-
-        $mkHostname = $libGlobal->mkHostname;
+        $mkHostname = LibGlobal::MK_HOSTNAME;
         $path = '/api.php?iid=vereine_json';
         $jsonUrl = 'https://' .$mkHostname.$path;
-        $json = $libHttp->get($jsonUrl);
+        $json = LibHttp::get($jsonUrl);
 
         if (empty($json)) {
-            $libGlobal->errorTexts[] = 'Die Vereinsdaten konnten nicht von ' .$jsonUrl. ' geladen werden.';
+            LibMessages::addError('Die Vereinsdaten konnten nicht von ' .$jsonUrl. ' geladen werden.');
         } else {
             if (!is_array($json)) {
                 $json = json_decode($json, true);
             }
 
             if (!is_array($json)) {
-                $libGlobal->errorTexts[] = 'Die Vereinsdaten können nicht verarbeitet werden.';
+                LibMessages::addError('Die Vereinsdaten können nicht verarbeitet werden.');
             } else {
-                $libGlobal->notificationTexts[] = 'Importiere ' .count($json). ' Vereins-Datensätze.';
+                LibMessages::addNotification('Importiere ' .count($json). ' Vereins-Datensätze.');
 
                 foreach ($json as $association) {
-                    if ($this->isValidKvAssociation($association)) {
-                        $this->importAssociation($association);
+                    if (self::isValidKvAssociation($association)) {
+                        self::importAssociation($association);
                     }
                 }
             }
         }
     }
 
-    public function isValidKvAssociation($association)
+    public static function isValidKvAssociation($association)
     {
         $result = isset($association['id']) && is_numeric($association['id']) &&
                 isset($association['name']) && !empty($association['name']) &&
@@ -239,11 +227,9 @@ class LibAssociation
         return $result;
     }
 
-    public function importAssociation($association)
+    public static function importAssociation($association)
     {
-        global $libDb;
-
-        $stmt = $libDb->prepare("SELECT COUNT(*) as number FROM base_verein WHERE name = :name AND dachverbandnr = :dachverbandnr");
+        $stmt = LibDb::prepare("SELECT COUNT(*) as number FROM base_verein WHERE name = :name AND dachverbandnr = :dachverbandnr");
         $stmt->bindValue(':name', $association['name']);
         $stmt->bindValue(':dachverbandnr', $association['dachverbandnr'], PDO::PARAM_INT);
         $stmt->execute();
@@ -251,7 +237,7 @@ class LibAssociation
         $stmt->fetch();
 
         if ($number > 0) {
-            $stmt = $libDb->prepare('UPDATE base_verein SET kuerzel=:kuerzel, aktivitas=:aktivitas, ahahschaft=:ahahschaft, titel=:titel, rang=:rang, dachverband=:dachverband, zusatz1=:zusatz1, strasse1=:strasse1, ort1=:ort1, plz1=:plz1, land1=:land1, telefon1=:telefon1, datum_gruendung=:datum_gruendung, webseite=:webseite, wahlspruch=:wahlspruch, farbenstrophe=:farbenstrophe, fuchsenstrophe=:fuchsenstrophe, bundeslied=:bundeslied, farbe1=:farbe1, farbe2=:farbe2, farbe3=:farbe3, farbe4=:farbe4 WHERE name=:name AND dachverbandnr=:dachverbandnr');
+            $stmt = LibDb::prepare('UPDATE base_verein SET kuerzel=:kuerzel, aktivitas=:aktivitas, ahahschaft=:ahahschaft, titel=:titel, rang=:rang, dachverband=:dachverband, zusatz1=:zusatz1, strasse1=:strasse1, ort1=:ort1, plz1=:plz1, land1=:land1, telefon1=:telefon1, datum_gruendung=:datum_gruendung, webseite=:webseite, wahlspruch=:wahlspruch, farbenstrophe=:farbenstrophe, fuchsenstrophe=:fuchsenstrophe, bundeslied=:bundeslied, farbe1=:farbe1, farbe2=:farbe2, farbe3=:farbe3, farbe4=:farbe4 WHERE name=:name AND dachverbandnr=:dachverbandnr');
 
             $stmt->bindValue(':kuerzel', $association['kuerzel']);
             $stmt->bindValue(':aktivitas', $association['aktivitas'], PDO::PARAM_INT);
@@ -280,7 +266,7 @@ class LibAssociation
             $stmt->bindValue(':dachverbandnr', $association['dachverbandnr'], PDO::PARAM_INT);
             $stmt->execute();
         } else {
-            $stmt = $libDb->prepare('INSERT INTO base_verein (name, kuerzel, aktivitas, ahahschaft, titel, rang, dachverband, dachverbandnr, zusatz1, strasse1, ort1, plz1, land1, telefon1, datum_gruendung, webseite, wahlspruch, farbenstrophe, fuchsenstrophe, bundeslied, farbe1, farbe2, farbe3, farbe4) VALUES (:name, :kuerzel, :aktivitas, :ahahschaft, :titel, :rang, :dachverband, :dachverbandnr, :zusatz1, :strasse1, :ort1, :plz1, :land1, :telefon1, :datum_gruendung, :webseite, :wahlspruch, :farbenstrophe, :fuchsenstrophe, :bundeslied, :farbe1, :farbe2, :farbe3, :farbe4)');
+            $stmt = LibDb::prepare('INSERT INTO base_verein (name, kuerzel, aktivitas, ahahschaft, titel, rang, dachverband, dachverbandnr, zusatz1, strasse1, ort1, plz1, land1, telefon1, datum_gruendung, webseite, wahlspruch, farbenstrophe, fuchsenstrophe, bundeslied, farbe1, farbe2, farbe3, farbe4) VALUES (:name, :kuerzel, :aktivitas, :ahahschaft, :titel, :rang, :dachverband, :dachverbandnr, :zusatz1, :strasse1, :ort1, :plz1, :land1, :telefon1, :datum_gruendung, :webseite, :wahlspruch, :farbenstrophe, :fuchsenstrophe, :bundeslied, :farbe1, :farbe2, :farbe3, :farbe4)');
 
             $stmt->bindValue(':name', $association['name']);
             $stmt->bindValue(':kuerzel', $association['kuerzel']);
@@ -311,29 +297,27 @@ class LibAssociation
         }
     }
 
-    public function getAssociationSchema()
+    public static function getAssociationSchema()
     {
-        global $libConfig, $libGenericStorage, $libGlobal;
-
         $result = [];
 
         $result['@context'] = 'http://schema.org';
         $result['@type'] = 'Organization';
-        $result['name'] = $libConfig->verbindungName;
-        $result['url'] = $libGlobal->getSiteUrl();
-        $result['email'] = $libConfig->emailInfo;
-        $result['telephone'] = $libConfig->verbindungTelefon;
-        $result['image'] = $libGlobal->getPageOgImageUrl();
+        $result['name'] = LibSystemConfig::get()->verbindungName;
+        $result['url'] = LibGlobal::getSiteUrl();
+        $result['email'] = LibSystemConfig::get()->emailInfo;
+        $result['telephone'] = LibSystemConfig::get()->verbindungTelefon;
+        $result['image'] = LibGlobal::getPageOgImageUrl();
 
         $address = [];
         $address['@type'] = 'PostalAddress';
-        $address['streetAddress'] = $libConfig->verbindungStrasse;
-        $address['postalCode'] = $libConfig->verbindungPlz;
-        $address['addressLocality'] = $libConfig->verbindungOrt;
-        $address['addressCountry'] = $libConfig->verbindungLand;
+        $address['streetAddress'] = LibSystemConfig::get()->verbindungStrasse;
+        $address['postalCode'] = LibSystemConfig::get()->verbindungPlz;
+        $address['addressLocality'] = LibSystemConfig::get()->verbindungOrt;
+        $address['addressCountry'] = LibSystemConfig::get()->verbindungLand;
         $result['address'] = $address;
 
-        $wikipediaUrl = $libGenericStorage->loadValue('mod_internet_home', 'wikipedia_url');
+        $wikipediaUrl = LibGenericStorage::loadValue('mod_internet_home', 'wikipedia_url');
 
         if ($wikipediaUrl != '') {
             $result['sameAs'] = $wikipediaUrl;

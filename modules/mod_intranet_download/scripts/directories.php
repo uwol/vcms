@@ -17,13 +17,20 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal) || !$libAuth->isLoggedin()) {
+use vcms\LibAuth;
+use vcms\LibDb;
+use vcms\LibFilesystem;
+use vcms\LibGenericStorage;
+use vcms\LibMessages;
+use vcms\LibString;
+
+if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
 
-if (!$libGenericStorage->attributeExistsInCurrentModule('preselect_rights')) {
-    $libGenericStorage->saveValueInCurrentModule('preselect_rights', 1);
+if (!LibGenericStorage::attributeExistsInCurrentModule('preselect_rights')) {
+    LibGenericStorage::saveValueInCurrentModule('preselect_rights', 1);
 }
 
 
@@ -32,12 +39,12 @@ if (!isset($_SESSION['openFolders']) || !is_array($_SESSION['openFolders'])) {
 }
 
 $rootFolderPathString = 'custom/intranet/downloads';
-$rootFolderAbsolutePathString = $libFilesystem->getAbsolutePath($rootFolderPathString);
+$rootFolderAbsolutePathString = LibFilesystem::getAbsolutePath($rootFolderPathString);
 
 /*
 * pre scan actions
 */
-foreach ($libAuth->getOffices() as $office) {
+foreach (LibAuth::getOffices() as $office) {
     if (!is_dir($rootFolderAbsolutePathString. '/' .$office)) {
         mkdir($rootFolderAbsolutePathString. '/' .$office);
     }
@@ -61,21 +68,21 @@ $hashes = $rootFolderObject->getHashMap();
 if (isset($_POST['action']) && $_POST['action'] == 'delete' && isset($_POST['hash']) && isset($hashes[$_POST['hash']])) {
     $element = $hashes[$_POST['hash']];
 
-    if (in_array($element->owningOffice, $libAuth->getOffices())) {
+    if (in_array($element->owningOffice, LibAuth::getOffices())) {
         $element->delete();
-        $libGlobal->notificationTexts[] = 'Das Element wurde gelöscht.';
+        LibMessages::addNotification('Das Element wurde gelöscht.');
     } else {
-        $libGlobal->errorTexts[] = 'Du hast keine Löschberechtigung.';
+        LibMessages::addError('Du hast keine Löschberechtigung.');
     }
 }
 //upload file
 elseif (isset($_POST['action']) && $_POST['action'] == 'upload' && isset($_POST['hash']) && isset($hashes[$_POST['hash']])) {
     $folder = $hashes[$_POST['hash']];
 
-    if (in_array($folder->owningOffice, $libAuth->getOffices())) {
+    if (in_array($folder->owningOffice, LibAuth::getOffices())) {
         // Only accept groups that exist and may be selected in the upload form
         $validGroups = [];
-        $stmt = $libDb->prepare("SELECT bezeichnung FROM base_gruppe WHERE bezeichnung NOT IN ('X', 'T', 'V')");
+        $stmt = LibDb::prepare("SELECT bezeichnung FROM base_gruppe WHERE bezeichnung NOT IN ('X', 'T', 'V')");
         $stmt->execute();
 
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
@@ -94,30 +101,30 @@ elseif (isset($_POST['action']) && $_POST['action'] == 'upload' && isset($_POST[
 
         if (count($requestedGroups) > 0) {
             if (isset($_FILES['file']['tmp_name']) && $_FILES['file']['tmp_name'] != '') {
-                $groupArray = array_merge($requestedGroups, [$libAuth->getGroup()]);
+                $groupArray = array_merge($requestedGroups, [LibAuth::getGroup()]);
                 if ($folder->addFile($_FILES['file']['tmp_name'], $_FILES['file']['name'], $groupArray)) {
-                    $libGlobal->notificationTexts[] = 'Die Datei wurde hochgeladen.';
+                    LibMessages::addNotification('Die Datei wurde hochgeladen.');
                     $rootFolderObject->scanFileSystem();
                 } else {
-                    $libGlobal->errorTexts[] = 'Die Datei konnte nicht hochgeladen werden. Dieser Dateityp ist aus Sicherheitsgründen nicht erlaubt.';
+                    LibMessages::addError('Die Datei konnte nicht hochgeladen werden. Dieser Dateityp ist aus Sicherheitsgründen nicht erlaubt.');
                 }
             }
         } else {
-            $libGlobal->errorTexts[] = 'Du hast keine Gruppe mit Leseberechtigung ausgewählt.';
+            LibMessages::addError('Du hast keine Gruppe mit Leseberechtigung ausgewählt.');
         }
     } else {
-        $libGlobal->errorTexts[] = 'Du darfst die Datei nicht in diesen Ordner hochladen.';
+        LibMessages::addError('Du darfst die Datei nicht in diesen Ordner hochladen.');
     }
 }
 // new folder
 elseif (isset($_POST['action']) && $_POST['action'] == "newFolder" && isset($_POST['hash']) && isset($hashes[$_POST['hash']])) {
     $folder = $hashes[$_POST['hash']];
 
-    if (in_array($folder->owningOffice, $libAuth->getOffices())) {
+    if (in_array($folder->owningOffice, LibAuth::getOffices())) {
         $folder->addFolder($_POST['foldername'] ?? '');
-        $libGlobal->notificationTexts[] = 'Der Ordner wurde angelegt.';
+        LibMessages::addNotification('Der Ordner wurde angelegt.');
     } else {
-        $libGlobal->errorTexts[] = 'Du darfst in diesem Ordner keinen Unterordner anlegen.';
+        LibMessages::addError('Du darfst in diesem Ordner keinen Unterordner anlegen.');
     }
 }
 
@@ -127,8 +134,8 @@ elseif (isset($_POST['action']) && $_POST['action'] == "newFolder" && isset($_PO
 */
 echo '<h1>Dateien</h1>';
 
-echo $libString->getErrorBoxText();
-echo $libString->getNotificationBoxText();
+echo LibMessages::getErrorBoxText();
+echo LibMessages::getNotificationBoxText();
 
 echo '<div class="grid grid-cols-12 gap-6 empty:hidden">';
 
@@ -137,7 +144,7 @@ listFolderContentRec($rootFolderObject, true);
 echo '</div>';
 
 
-if (!empty($libAuth->getOffices())) {
+if (!empty(LibAuth::getOffices())) {
     /*
     * upload form
     */
@@ -154,8 +161,8 @@ if (!empty($libAuth->getOffices())) {
     echo '<div class="col-span-12 sm:col-span-3"><select name="hash" class="ui-form-select">';
 
     foreach ($rootFolderObject->getNestedFoldersRec() as $folderElement) {
-        if (in_array($folderElement->owningOffice, $libAuth->getOffices())) {
-            echo '<option value="' .$folderElement->getHash(). '">' .$libString->protectXSS((string) $folderElement->name). '</option>';
+        if (in_array($folderElement->owningOffice, LibAuth::getOffices())) {
+            echo '<option value="' .$folderElement->getHash(). '">' .LibString::protectXSS((string) $folderElement->name). '</option>';
         }
     }
 
@@ -167,19 +174,19 @@ if (!empty($libAuth->getOffices())) {
     echo '<label class="ui-col-form-label col-span-12 sm:col-span-3">mit Leserecht für</label>';
     echo '<div class="col-span-12 sm:col-span-9 flex flex-col gap-0.5">';
 
-    $stmt = $libDb->prepare("SELECT * FROM base_gruppe ORDER BY bezeichnung");
+    $stmt = LibDb::prepare("SELECT * FROM base_gruppe ORDER BY bezeichnung");
     $stmt->execute();
 
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         if ($row['bezeichnung'] != "X" && $row['bezeichnung'] != "T" && $row['bezeichnung'] != "V") {
-            echo '<div class="ui-form-check"><input class="ui-form-check-input" type="checkbox" name="gruppen[]" value="' .$libString->protectXSS($row['bezeichnung']). '"';
+            echo '<div class="ui-form-check"><input class="ui-form-check-input" type="checkbox" name="gruppen[]" value="' .LibString::protectXSS($row['bezeichnung']). '"';
 
-            if ($libGenericStorage->loadValueInCurrentModule('preselect_rights') == 1) {
+            if (LibGenericStorage::loadValueInCurrentModule('preselect_rights') == 1) {
                 echo ' checked="checked"';
             }
 
             echo '/><label class="ui-form-check-label">';
-            echo $libString->protectXSS($row['bezeichnung']). ' - ' .$libString->protectXSS((string) $row['beschreibung']);
+            echo LibString::protectXSS($row['bezeichnung']). ' - ' .LibString::protectXSS((string) $row['beschreibung']);
             echo '</label></div>';
         }
     }
@@ -222,8 +229,8 @@ if (!empty($libAuth->getOffices())) {
     echo '<div class="col-span-12 sm:col-span-3"><select name="hash" class="ui-form-select">';
 
     foreach ($rootFolderObject->getNestedFoldersRec() as $folderElement) {
-        if (in_array($folderElement->owningOffice, $libAuth->getOffices())) {
-            echo '<option value="' .$folderElement->getHash(). '">' .$libString->protectXSS((string) $folderElement->name). '</option>';
+        if (in_array($folderElement->owningOffice, LibAuth::getOffices())) {
+            echo '<option value="' .$folderElement->getHash(). '">' .LibString::protectXSS((string) $folderElement->name). '</option>';
         }
     }
 
@@ -250,8 +257,6 @@ if (!empty($libAuth->getOffices())) {
 */
 function listFolderContentRec(&$rootFolderObject, $firstLevel)
 {
-    global $libAuth, $libModuleHandler, $libString;
-
     // Nested levels are indented by one step. The top level is not, so that its cards
     // stay direct children of the grid row.
     if (!$firstLevel) {
@@ -278,7 +283,7 @@ function listFolderContentRec(&$rootFolderObject, $firstLevel)
                     echo '<a href="index.php?pid=intranet_directories&amp;action=open&amp;hash=' .$folderElement->getHash(). '">';
                 }
 
-                echo $libString->protectXSS((string) $folderElement->name);
+                echo LibString::protectXSS((string) $folderElement->name);
                 echo '</a>';
 
                 $size = $folderElement->getSize();
@@ -287,7 +292,7 @@ function listFolderContentRec(&$rootFolderObject, $firstLevel)
                     echo ' <span class="text-muted"><small>' .getSizeString($folderElement->getSize()). '</small></span>';
                 }
 
-                if ($folderElement->isDeleteable() && in_array($folderElement->owningOffice, $libAuth->getOffices())) {
+                if ($folderElement->isDeleteable() && in_array($folderElement->owningOffice, LibAuth::getOffices())) {
                     echo ' <form method="post" action="index.php?pid=intranet_directories" class="inline" onsubmit="return confirm(\'Willst Du den Ordner wirklich löschen?\')">';
                     echo '<input type="hidden" name="action" value="delete" />';
                     echo '<input type="hidden" name="hash" value="' .$folderElement->getHash(). '" />';
@@ -310,7 +315,7 @@ function listFolderContentRec(&$rootFolderObject, $firstLevel)
             }
         }
         //file & readable?
-        elseif ($folderElement->type == 2 && in_array($libAuth->getGroup(), $folderElement->readGroups)) {
+        elseif ($folderElement->type == 2 && in_array(LibAuth::getGroup(), $folderElement->readGroups)) {
             $extension = $folderElement->getExtension();
 
             switch ($extension) {
@@ -360,11 +365,11 @@ function listFolderContentRec(&$rootFolderObject, $firstLevel)
 
             $fileName = $folderElement->getFilename();
 
-            echo ' <a href="api.php?iid=intranet_download&amp;hash=' .$folderElement->getHash(). '">' .$libString->protectXSS((string) $fileName). '</a>';
-            echo ' <span class="text-muted"><small>' .implode('', array_map([$libString, 'protectXSS'], (array) $folderElement->readGroups)). '</small></span>';
+            echo ' <a href="api.php?iid=intranet_download&amp;hash=' .$folderElement->getHash(). '">' .LibString::protectXSS((string) $fileName). '</a>';
+            echo ' <span class="text-muted"><small>' .implode('', array_map([LibString::class, 'protectXSS'], (array) $folderElement->readGroups)). '</small></span>';
             echo ' <span class="text-muted"><small>' .getSizeString($folderElement->getSize()). '</small></span>';
 
-            if (in_array($folderElement->owningOffice, $libAuth->getOffices())) {
+            if (in_array($folderElement->owningOffice, LibAuth::getOffices())) {
                 echo ' <form method="post" action="index.php?pid=intranet_directories" class="inline" onsubmit="return confirm(\'Willst Du die Datei wirklich löschen?\')">';
                 echo '<input type="hidden" name="action" value="delete" />';
                 echo '<input type="hidden" name="hash" value="' .$folderElement->getHash(). '" />';

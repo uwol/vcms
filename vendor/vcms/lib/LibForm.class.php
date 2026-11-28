@@ -23,9 +23,9 @@ use PDO;
 
 class LibForm
 {
-    public $colLabel = 3;
+    private const COL_LABEL = 3;
 
-    public $colInput = 9;
+    private const COL_INPUT = 9;
 
     /*
     * Tailwind only emits classes that occur literally in the scanned files, so the column
@@ -43,78 +43,76 @@ class LibForm
         9 => 'sm:col-start-9', 10 => 'sm:col-start-10', 11 => 'sm:col-start-11', 12 => 'sm:col-start-12',
     ];
 
-    public function getLabelColumnClasses()
+    public static function getLabelColumnClasses()
     {
-        return 'col-span-12 ' .self::COLUMN_SPAN_CLASSES[$this->colLabel];
+        return 'col-span-12 ' .self::COLUMN_SPAN_CLASSES[self::COL_LABEL];
     }
 
     /**
     * With $offset the input column starts behind the label column, as for a submit button
     * without label.
     */
-    public function getInputColumnClasses($offset = false)
+    public static function getInputColumnClasses($offset = false)
     {
-        $classes = 'col-span-12 ' .self::COLUMN_SPAN_CLASSES[$this->colInput];
+        $classes = 'col-span-12 ' .self::COLUMN_SPAN_CLASSES[self::COL_INPUT];
 
         if ($offset) {
-            $classes .= ' ' .self::COLUMN_START_CLASSES[$this->colLabel + 1];
+            $classes .= ' ' .self::COLUMN_START_CLASSES[self::COL_LABEL + 1];
         }
 
         return $classes;
     }
 
-    public function printDisabledString($disabled)
+    public static function printDisabledString($disabled)
     {
         if ($disabled) {
             echo ' disabled';
         }
     }
 
-    public function printRequiredString($required)
+    public static function printRequiredString($required)
     {
         if ($required) {
             echo ' required';
         }
     }
 
-    public function printClassesString($classes)
+    public static function printClassesString($classes)
     {
         if (!empty($classes)) {
             echo ' ' .implode(' ', $classes);
         }
     }
 
-    public function printAcceptString($accepts)
+    public static function printAcceptString($accepts)
     {
         if (!empty($accepts)) {
             echo ' accept="' .implode(', ', $accepts). '"';
         }
     }
 
-    public function printTextInput($name, $label, $value, $type = 'text', $disabled = false, $required = false, $classes = [])
+    public static function printTextInput($name, $label, $value, $type = 'text', $disabled = false, $required = false, $classes = [])
     {
-        global $libString;
-
-        $value = $libString->protectXSS((string) $value);
+        $value = LibString::protectXSS((string) $value);
 
         echo '<div class="grid grid-cols-12 gap-x-6">';
-        echo '<label for="' .$name. '" class="' .$this->getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
-        echo '<div class="' .$this->getInputColumnClasses(). '">';
+        echo '<label for="' .$name. '" class="' .self::getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
+        echo '<div class="' .self::getInputColumnClasses(). '">';
         echo '<input type="' .$type. '" id="' .$name. '" name="' .$name. '" value="' .$value. '"';
 
-        $this->printDisabledString($disabled);
-        $this->printRequiredString($required);
+        self::printDisabledString($disabled);
+        self::printRequiredString($required);
 
         echo ' class="ui-form-control';
 
-        $this->printClassesString($classes);
+        self::printClassesString($classes);
 
         echo '" />';
         echo '</div>';
         echo '</div>';
     }
 
-    public function printMinMaxString($min, $max)
+    public static function printMinMaxString($min, $max)
     {
         if ($min != '') {
             echo ' min="' .$min. '"';
@@ -130,12 +128,10 @@ class LibForm
     * complete date (e.g. legacy data like 1985-00-00) are shown in a text field, so
     * that they remain visible and are not silently lost.
     */
-    public function printDateInput($name, $label, $value, $disabled = false, $required = false, $classes = [], $min = '', $max = '')
+    public static function printDateInput($name, $label, $value, $disabled = false, $required = false, $classes = [], $min = '', $max = '')
     {
-        global $libTime;
-
         $type = 'date';
-        $htmlValue = $libTime->formatHtmlDateString($value);
+        $htmlValue = LibTime::formatHtmlDateString($value);
 
         if ($htmlValue == '' && trim((string) $value) != '') {
             $type = 'text';
@@ -144,19 +140,17 @@ class LibForm
             $max = '';
         }
 
-        $this->printDateTimeInputInternal($name, $label, $htmlValue, $type, $disabled, $required, $classes, $min, $max);
+        self::printDateTimeInputInternal($name, $label, $htmlValue, $type, $disabled, $required, $classes, $min, $max);
     }
 
     /**
     * HTML5 field for date and time. The value is normalized to YYYY-MM-DDTHH:MM,
     * fallback as in printDateInput.
     */
-    public function printDateTimeInput($name, $label, $value, $disabled = false, $required = false, $classes = [], $min = '', $max = '')
+    public static function printDateTimeInput($name, $label, $value, $disabled = false, $required = false, $classes = [], $min = '', $max = '')
     {
-        global $libTime;
-
         $type = 'datetime-local';
-        $htmlValue = $libTime->formatHtmlDateTimeString($value);
+        $htmlValue = LibTime::formatHtmlDateTimeString($value);
 
         if ($htmlValue == '' && trim((string) $value) != '') {
             $type = 'text';
@@ -165,71 +159,67 @@ class LibForm
             $max = '';
         }
 
-        $this->printDateTimeInputInternal($name, $label, $htmlValue, $type, $disabled, $required, $classes, $min, $max);
+        self::printDateTimeInputInternal($name, $label, $htmlValue, $type, $disabled, $required, $classes, $min, $max);
     }
 
-    public function printDateTimeInputInternal($name, $label, $value, $type, $disabled, $required, $classes, $min, $max)
+    public static function printDateTimeInputInternal($name, $label, $value, $type, $disabled, $required, $classes, $min, $max)
     {
-        global $libString;
-
-        $value = $libString->protectXSS((string) $value);
+        $value = LibString::protectXSS((string) $value);
 
         echo '<div class="grid grid-cols-12 gap-x-6">';
-        echo '<label for="' .$name. '" class="' .$this->getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
-        echo '<div class="' .$this->getInputColumnClasses(). '">';
+        echo '<label for="' .$name. '" class="' .self::getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
+        echo '<div class="' .self::getInputColumnClasses(). '">';
         echo '<input type="' .$type. '" id="' .$name. '" name="' .$name. '" value="' .$value. '"';
 
-        $this->printMinMaxString($min, $max);
-        $this->printDisabledString($disabled);
-        $this->printRequiredString($required);
+        self::printMinMaxString($min, $max);
+        self::printDisabledString($disabled);
+        self::printRequiredString($required);
 
         echo ' class="ui-form-control';
 
-        $this->printClassesString($classes);
+        self::printClassesString($classes);
 
         echo '" />';
         echo '</div>';
         echo '</div>';
     }
 
-    public function printTextarea($name, $label, $value, $disabled = false, $required = false, $classes = [])
+    public static function printTextarea($name, $label, $value, $disabled = false, $required = false, $classes = [])
     {
-        global $libString;
-
-        $value = $libString->protectXSS((string) $value);
+        $value = LibString::protectXSS((string) $value);
 
         echo '<div class="grid grid-cols-12 gap-x-6">';
-        echo '<label for="' .$name. '" class="' .$this->getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
-        echo '<div class="' .$this->getInputColumnClasses(). '">';
+        echo '<label for="' .$name. '" class="' .self::getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
+        echo '<div class="' .self::getInputColumnClasses(). '">';
         echo '<textarea id="' .$name. '" name="' .$name. '" rows="10"';
 
-        $this->printDisabledString($disabled);
-        $this->printRequiredString($required);
+        self::printDisabledString($disabled);
+        self::printRequiredString($required);
 
         echo ' class="ui-form-control';
 
-        $this->printClassesString($classes);
+        self::printClassesString($classes);
 
         echo '">' .$value. '</textarea>';
         echo '</div>';
         echo '</div>';
     }
 
-    public function printFileInput($name, $label, $disabled = false, $required = false, $classes = [], $accepts = [])
+    public static function printFileInput($name, $label, $disabled = false, $required = false, $classes = [], $accepts = [])
     {
         echo '<div class="grid grid-cols-12 gap-x-6">';
-        echo '<label for="' .$name. '" class="' .$this->getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
-        echo '<div class="' .$this->getInputColumnClasses(). '">';
+        echo '<label for="' .$name. '" class="' .self::getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
+        echo '<div class="' .self::getInputColumnClasses(). '">';
         echo '<label class="ui-btn ui-btn-outline-secondary';
 
-        $this->printClassesString($classes);
+        self::printClassesString($classes);
 
         echo '">Datei wählen';
         echo '<input type="file" name="' .$name. '"';
 
-        $this->printDisabledString($disabled);
-        $this->printRequiredString($required);
-        $this->printAcceptString($accepts);
+        self::printDisabledString($disabled);
+        self::printRequiredString($required);
+        self::printAcceptString($accepts);
 
         echo ' style="display:none">';
         echo '</label>';
@@ -237,7 +227,7 @@ class LibForm
         echo '</div>';
     }
 
-    public function printFileUpload($name, $label, $disabled = false, $required = false, $classes = [], $accepts = [])
+    public static function printFileUpload($name, $label, $disabled = false, $required = false, $classes = [], $accepts = [])
     {
         /*
         * No grid row here: the button is the only element, and the eleven gaps of a twelve-column
@@ -246,69 +236,65 @@ class LibForm
         echo '<div>';
         echo '<label class="block ui-btn ui-btn-outline-secondary';
 
-        $this->printClassesString($classes);
+        self::printClassesString($classes);
 
         echo '">' .$label;
         echo '<input type="file" name="' .$name. '" onchange="this.form.submit()"';
 
-        $this->printDisabledString($disabled);
-        $this->printRequiredString($required);
-        $this->printAcceptString($accepts);
+        self::printDisabledString($disabled);
+        self::printRequiredString($required);
+        self::printAcceptString($accepts);
 
         echo ' style="display:none">';
         echo '</label>';
         echo '</div>';
     }
 
-    public function printStaticText($label, $value, $disabled = false, $required = false, $classes = [])
+    public static function printStaticText($label, $value, $disabled = false, $required = false, $classes = [])
     {
-        global $libString;
-
         echo '<div class="grid grid-cols-12 gap-x-6">';
-        echo '<label class="' .$this->getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
-        echo '<div class="' .$this->getInputColumnClasses(). '">';
+        echo '<label class="' .self::getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
+        echo '<div class="' .self::getInputColumnClasses(). '">';
         echo '<p class="ui-form-control-plaintext';
 
-        $this->printClassesString($classes);
+        self::printClassesString($classes);
 
         echo '">';
-        echo $libString->protectXSS((string) $value);
+        echo LibString::protectXSS((string) $value);
         echo '</p>';
         echo '</div>';
         echo '</div>';
     }
 
-    public function printSubmitButton($label, $classes = [])
+    public static function printSubmitButton($label, $classes = [])
     {
         echo '<div class="grid grid-cols-12 gap-x-6">';
-        echo '<div class="' .$this->getInputColumnClasses(true). '">';
+        echo '<div class="' .self::getInputColumnClasses(true). '">';
         echo '<button type="submit" class="ui-btn ui-btn-outline-secondary';
 
-        $this->printClassesString($classes);
+        self::printClassesString($classes);
 
         echo '">' .$label. '</button>';
         echo '</div>';
         echo '</div>';
     }
 
-    public function printSubmitButtonInline($label, $classes = [])
+    public static function printSubmitButtonInline($label, $classes = [])
     {
         echo '<button type="submit" class="ui-btn ui-btn-outline-secondary';
 
-        $this->printClassesString($classes);
+        self::printClassesString($classes);
 
         echo '">' .$label. '</button>';
     }
 
-    public function printMembersDropDownBox($name, $label, $activeElementId = '', $allowNull = true, $disabled = false)
+    public static function printMembersDropDownBox($name, $label, $activeElementId = '', $allowNull = true, $disabled = false)
     {
-        global $libDb, $libPerson, $libString;
-
         echo '<div class="grid grid-cols-12 gap-x-6">';
-        echo '<label for="' .$name. '" class="' .$this->getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
-        echo '<div class="' .$this->getInputColumnClasses(). '"><select id="' .$name. '" name="' .$name. '"';
+        echo '<label for="' .$name. '" class="' .self::getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
+        echo '<div class="' .self::getInputColumnClasses(). '"><select id="' .$name. '" name="' .$name. '"';
 
-        $this->printDisabledString($disabled);
+        self::printDisabledString($disabled);
 
         echo ' class="ui-form-select">';
 
@@ -316,7 +302,7 @@ class LibForm
             echo '<option value=""></option>';
         }
 
-        $stmt = $libDb->prepare("SELECT id, anrede, name, vorname, titel, rang, praefix, suffix, gruppe FROM base_person ORDER BY name, vorname");
+        $stmt = LibDb::prepare("SELECT id, anrede, name, vorname, titel, rang, praefix, suffix, gruppe FROM base_person ORDER BY name, vorname");
         $stmt->execute();
 
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
@@ -326,22 +312,20 @@ class LibForm
                 echo ' selected="selected"';
             }
 
-            echo '>' .$libString->protectXSS($libPerson->formatNameString($row['anrede'], $row['titel'], $row['rang'], $row['vorname'], $row['praefix'], $row['name'], $row['suffix'], 7)). ' [' .$libString->protectXSS((string) $row['gruppe']). ']</option>';
+            echo '>' .LibString::protectXSS(LibPerson::formatNameString($row['anrede'], $row['titel'], $row['rang'], $row['vorname'], $row['praefix'], $row['name'], $row['suffix'], 7)). ' [' .LibString::protectXSS((string) $row['gruppe']). ']</option>';
         }
 
         echo '</select></div>';
         echo '</div>';
     }
 
-    public function printAssociationsDropDownBox($name, $label, $activeElementId = '', $allowNull = true, $disabled = false)
+    public static function printAssociationsDropDownBox($name, $label, $activeElementId = '', $allowNull = true, $disabled = false)
     {
-        global $libDb, $libString;
-
         echo '<div class="grid grid-cols-12 gap-x-6">';
-        echo '<label for="' .$name. '" class="' .$this->getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
-        echo '<div class="' .$this->getInputColumnClasses(). '"><select id="' .$name. '" name="' .$name. '"';
+        echo '<label for="' .$name. '" class="' .self::getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
+        echo '<div class="' .self::getInputColumnClasses(). '"><select id="' .$name. '" name="' .$name. '"';
 
-        $this->printDisabledString($disabled);
+        self::printDisabledString($disabled);
 
         echo ' class="ui-form-select">';
 
@@ -349,7 +333,7 @@ class LibForm
             echo '<option value=""></option>';
         }
 
-        $stmt = $libDb->prepare("SELECT id, titel, name FROM base_verein ORDER BY name");
+        $stmt = LibDb::prepare("SELECT id, titel, name FROM base_verein ORDER BY name");
         $stmt->execute();
 
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
@@ -359,22 +343,20 @@ class LibForm
                 echo ' selected="selected"';
             }
 
-            echo '>' .$libString->protectXSS($row['name']). ', ' .$libString->protectXSS((string) $row['titel']). '</option>';
+            echo '>' .LibString::protectXSS($row['name']). ', ' .LibString::protectXSS((string) $row['titel']). '</option>';
         }
 
         echo '</select></div>';
         echo '</div>';
     }
 
-    public function printSemesterDropDownBox($name, $label, $selectedSemester = '', $allowNull = true, $disabled = false)
+    public static function printSemesterDropDownBox($name, $label, $selectedSemester = '', $allowNull = true, $disabled = false)
     {
-        global $libDb, $libString;
-
         echo '<div class="grid grid-cols-12 gap-x-6">';
-        echo '<label for="' .$name. '" class="' .$this->getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
-        echo '<div class="' .$this->getInputColumnClasses(). '"><select id="' .$name. '" name="' .$name. '"';
+        echo '<label for="' .$name. '" class="' .self::getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
+        echo '<div class="' .self::getInputColumnClasses(). '"><select id="' .$name. '" name="' .$name. '"';
 
-        $this->printDisabledString($disabled);
+        self::printDisabledString($disabled);
 
         echo ' class="ui-form-select">';
 
@@ -382,32 +364,30 @@ class LibForm
             echo '<option value=""></option>';
         }
 
-        $stmt = $libDb->prepare("SELECT semester FROM base_semester ORDER BY SUBSTRING(semester, 3) DESC");
+        $stmt = LibDb::prepare("SELECT semester FROM base_semester ORDER BY SUBSTRING(semester, 3) DESC");
         $stmt->execute();
 
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            echo '<option value="' .$libString->protectXSS($row['semester']). '"';
+            echo '<option value="' .LibString::protectXSS($row['semester']). '"';
 
             if ($selectedSemester == $row['semester']) {
                 echo ' selected="selected"';
             }
 
-            echo '>' .$libString->protectXSS($row['semester']). '</option>';
+            echo '>' .LibString::protectXSS($row['semester']). '</option>';
         }
 
         echo '</select></div>';
         echo '</div>';
     }
 
-    public function printStatusDropDownBox($name, $label, $selectedStatus = '', $allowNull = true, $disabled = false)
+    public static function printStatusDropDownBox($name, $label, $selectedStatus = '', $allowNull = true, $disabled = false)
     {
-        global $libDb, $libString;
-
         echo '<div class="grid grid-cols-12 gap-x-6">';
-        echo '<label for="' .$name. '" class="' .$this->getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
-        echo '<div class="' .$this->getInputColumnClasses(). '"><select id="' .$name. '" name="' .$name. '"';
+        echo '<label for="' .$name. '" class="' .self::getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
+        echo '<div class="' .self::getInputColumnClasses(). '"><select id="' .$name. '" name="' .$name. '"';
 
-        $this->printDisabledString($disabled);
+        self::printDisabledString($disabled);
 
         echo ' class="ui-form-select">';
 
@@ -415,32 +395,30 @@ class LibForm
             echo '<option value=""></option>';
         }
 
-        $stmt = $libDb->prepare("SELECT bezeichnung, beschreibung FROM base_status ORDER BY bezeichnung");
+        $stmt = LibDb::prepare("SELECT bezeichnung, beschreibung FROM base_status ORDER BY bezeichnung");
         $stmt->execute();
 
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            echo '<option value="' .$libString->protectXSS($row['bezeichnung']). '"';
+            echo '<option value="' .LibString::protectXSS($row['bezeichnung']). '"';
 
             if ($selectedStatus == $row['bezeichnung']) {
                 echo ' selected="selected"';
             }
 
-            echo '>' .$libString->protectXSS($row['bezeichnung']). ' - ' .$libString->protectXSS((string) $row['beschreibung']). '</option>';
+            echo '>' .LibString::protectXSS($row['bezeichnung']). ' - ' .LibString::protectXSS((string) $row['beschreibung']). '</option>';
         }
 
         echo '</select></div>';
         echo '</div>';
     }
 
-    public function printGroupDropDownBox($name, $label, $selectedGroup = '', $allowNull = true, $disabled = false)
+    public static function printGroupDropDownBox($name, $label, $selectedGroup = '', $allowNull = true, $disabled = false)
     {
-        global $libDb, $libString;
-
         echo '<div class="grid grid-cols-12 gap-x-6">';
-        echo '<label for="' .$name. '" class="' .$this->getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
-        echo '<div class="' .$this->getInputColumnClasses(). '"><select id="' .$name. '" name="' .$name. '"';
+        echo '<label for="' .$name. '" class="' .self::getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
+        echo '<div class="' .self::getInputColumnClasses(). '"><select id="' .$name. '" name="' .$name. '"';
 
-        $this->printDisabledString($disabled);
+        self::printDisabledString($disabled);
 
         echo ' class="ui-form-select">';
 
@@ -448,32 +426,30 @@ class LibForm
             echo '<option value=""></option>';
         }
 
-        $stmt = $libDb->prepare("SELECT bezeichnung, beschreibung FROM base_gruppe ORDER BY bezeichnung");
+        $stmt = LibDb::prepare("SELECT bezeichnung, beschreibung FROM base_gruppe ORDER BY bezeichnung");
         $stmt->execute();
 
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            echo '<option value="' .$libString->protectXSS($row['bezeichnung']). '"';
+            echo '<option value="' .LibString::protectXSS($row['bezeichnung']). '"';
 
             if ($selectedGroup == $row['bezeichnung']) {
                 echo ' selected="selected"';
             }
 
-            echo '>' .$libString->protectXSS($row['bezeichnung']). ' - ' .$libString->protectXSS((string) $row['beschreibung']). '</option>';
+            echo '>' .LibString::protectXSS($row['bezeichnung']). ' - ' .LibString::protectXSS((string) $row['beschreibung']). '</option>';
         }
 
         echo '</select></div>';
         echo '</div>';
     }
 
-    public function printRegionDropDownBox($name, $label, $selectedRegion = '', $allowNull = true, $disabled = false)
+    public static function printRegionDropDownBox($name, $label, $selectedRegion = '', $allowNull = true, $disabled = false)
     {
-        global $libDb, $libString;
-
         echo '<div class="grid grid-cols-12 gap-x-6">';
-        echo '<label for="' .$name. '" class="' .$this->getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
-        echo '<div class="' .$this->getInputColumnClasses(). '"><select id="' .$name. '" name="' .$name. '"';
+        echo '<label for="' .$name. '" class="' .self::getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
+        echo '<div class="' .self::getInputColumnClasses(). '"><select id="' .$name. '" name="' .$name. '"';
 
-        $this->printDisabledString($disabled);
+        self::printDisabledString($disabled);
 
         echo ' class="ui-form-select">';
 
@@ -481,11 +457,11 @@ class LibForm
             echo '<option value=""></option>';
         }
 
-        $stmt = $libDb->prepare("SELECT id, bezeichnung FROM base_region ORDER BY bezeichnung");
+        $stmt = LibDb::prepare("SELECT id, bezeichnung FROM base_region ORDER BY bezeichnung");
         $stmt->execute();
 
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            $stmt2 = $libDb->prepare("SELECT COUNT(*) AS number FROM base_person WHERE region1 = :region1 OR region2 = :region2");
+            $stmt2 = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person WHERE region1 = :region1 OR region2 = :region2");
             $stmt2->bindValue(':region1', $row['id'], PDO::PARAM_INT);
             $stmt2->bindValue(':region2', $row['id'], PDO::PARAM_INT);
             $stmt2->execute();
@@ -498,22 +474,20 @@ class LibForm
                 echo ' selected="selected"';
             }
 
-            echo '>' .$libString->protectXSS($row['bezeichnung']). ' [' .(int) $count. ' Personen]</option>';
+            echo '>' .LibString::protectXSS($row['bezeichnung']). ' [' .(int) $count. ' Personen]</option>';
         }
 
         echo '</select></div>';
         echo '</div>';
     }
 
-    public function printEventDropDownBox($name, $label, $selectedEvent = '', $allowNull = true, $disabled = false)
+    public static function printEventDropDownBox($name, $label, $selectedEvent = '', $allowNull = true, $disabled = false)
     {
-        global $libDb, $libString;
-
         echo '<div class="grid grid-cols-12 gap-x-6">';
-        echo '<label for="' .$name. '" class="' .$this->getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
-        echo '<div class="' .$this->getInputColumnClasses(). '"><select id="' .$name. '" name="' .$name. '"';
+        echo '<label for="' .$name. '" class="' .self::getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
+        echo '<div class="' .self::getInputColumnClasses(). '"><select id="' .$name. '" name="' .$name. '"';
 
-        $this->printDisabledString($disabled);
+        self::printDisabledString($disabled);
 
         echo ' class="ui-form-select">';
 
@@ -521,7 +495,7 @@ class LibForm
             echo '<option value=""></option>';
         }
 
-        $stmt = $libDb->prepare("SELECT id, titel, datum FROM base_veranstaltung ORDER BY datum DESC");
+        $stmt = LibDb::prepare("SELECT id, titel, datum FROM base_veranstaltung ORDER BY datum DESC");
         $stmt->execute();
 
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
@@ -531,18 +505,18 @@ class LibForm
                 echo ' selected="selected"';
             }
 
-            echo '>' .$libString->protectXSS(substr((string) $row['titel'], 0, 25)). ' [' .$libString->protectXSS($row['datum']). ']</option>';
+            echo '>' .LibString::protectXSS(substr((string) $row['titel'], 0, 25)). ' [' .LibString::protectXSS($row['datum']). ']</option>';
         }
 
         echo '</select></div>';
         echo '</div>';
     }
 
-    public function printBoolSelectBox($name, $label, $selectedValue = 0)
+    public static function printBoolSelectBox($name, $label, $selectedValue = 0)
     {
         echo '<div class="grid grid-cols-12 gap-x-6">';
-        echo '<label for="' .$name. '" class="' .$this->getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
-        echo '<div class="' .$this->getInputColumnClasses(). '"><select name="' .$name. '" class="ui-form-select">';
+        echo '<label for="' .$name. '" class="' .self::getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
+        echo '<div class="' .self::getInputColumnClasses(). '"><select name="' .$name. '" class="ui-form-select">';
         echo '<option value="1"';
 
         if ($selectedValue > 0) {

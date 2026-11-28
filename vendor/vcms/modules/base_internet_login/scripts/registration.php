@@ -17,7 +17,16 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal)) {
+use vcms\LibAuth;
+use vcms\LibForm;
+use vcms\LibGenericStorage;
+use vcms\LibGlobal;
+use vcms\LibMail;
+use vcms\LibMessages;
+use vcms\LibString;
+use vcms\LibSystemConfig;
+
+if (!defined('VCMS')) {
     exit();
 }
 
@@ -36,36 +45,36 @@ if (isset($_POST['registrationName']) || isset($_POST['registrationPhone']) ||
     $formSent = true;
 
     if (!isset($_POST['registrationName']) || $_POST['registrationName'] == '') {
-        $libGlobal->errorTexts[] = 'Bitte geben Sie einen Namen an.';
+        LibMessages::addError('Bitte geben Sie einen Namen an.');
         $formError = true;
     }
 
     if (!isset($_POST['registrationPhone']) || $_POST['registrationPhone'] == '') {
-        $libGlobal->errorTexts[] = 'Bitte geben Sie eine Telefonnummer an.';
+        LibMessages::addError('Bitte geben Sie eine Telefonnummer an.');
         $formError = true;
     }
 
     if (!isset($_POST['registrationEmail']) || $_POST['registrationEmail'] == '') {
-        $libGlobal->errorTexts[] = 'Bitte geben Sie eine E-Mail-Adresse an.';
+        LibMessages::addError('Bitte geben Sie eine E-Mail-Adresse an.');
         $formError = true;
-    } elseif (isset($_POST['registrationEmail']) && !$libString->isValidEmail($_POST['registrationEmail'])) {
-        $libGlobal->errorTexts[] = 'Die E-Mail-Adresse ist nicht gültig.';
+    } elseif (isset($_POST['registrationEmail']) && !LibString::isValidEmail($_POST['registrationEmail'])) {
+        LibMessages::addError('Die E-Mail-Adresse ist nicht gültig.');
         $formError = true;
     }
 
     if (!isset($_POST['registrationPassword1']) || trim($_POST['registrationPassword1']) == '') {
-        $libGlobal->errorTexts[] = 'Bitte geben Sie ein Passwort ein.';
+        LibMessages::addError('Bitte geben Sie ein Passwort ein.');
         $formError = true;
-    } elseif (!$libAuth->isValidPassword($_POST['registrationPassword1'])) {
-        $libGlobal->errorTexts[] = 'Das Passwort ist nicht komplex genug. ' .$libAuth->getPasswordRequirements();
+    } elseif (!LibAuth::isValidPassword($_POST['registrationPassword1'])) {
+        LibMessages::addError('Das Passwort ist nicht komplex genug. ' .LibAuth::getPasswordRequirements());
         $formError = true;
     } else {
         if (!isset($_POST['registrationPassword2']) || trim($_POST['registrationPassword2']) == '') {
-            $libGlobal->errorTexts[] = 'Bitte geben Sie das Passwort ein zweites Mal ein.';
+            LibMessages::addError('Bitte geben Sie das Passwort ein zweites Mal ein.');
             $formError = true;
         } else {
             if ($_POST['registrationPassword1'] != $_POST['registrationPassword2']) {
-                $libGlobal->errorTexts[] = 'Die beiden Passwörter stimmen nicht überein.';
+                LibMessages::addError('Die beiden Passwörter stimmen nicht überein.');
                 $formError = true;
             }
         }
@@ -79,10 +88,10 @@ if (isset($_POST['registrationName']) || isset($_POST['registrationPhone']) ||
 
 
 if ($formSent && !$formError) {
-    $password_hash = $libAuth->encryptPassword($_POST['registrationPassword1']);
+    $password_hash = LibAuth::encryptPassword($_POST['registrationPassword1']);
 
     // The mail is plain text, therefore no HTML escaping
-    $text = 'Auf ' .$libGlobal->getSiteUrl(). ' wurde folgende Registrierungsanfrage für das Intranet gestellt: ' . PHP_EOL;
+    $text = 'Auf ' .LibGlobal::getSiteUrl(). ' wurde folgende Registrierungsanfrage für das Intranet gestellt: ' . PHP_EOL;
     $text .= PHP_EOL;
     $text .= 'Name: ' .$_POST['registrationName'] . PHP_EOL;
     $text .= 'E-Mail-Adresse: ' .strtolower($_POST['registrationEmail']) . PHP_EOL;
@@ -100,10 +109,10 @@ if ($formSent && !$formError) {
     $text .= PHP_EOL;
     $text .= 'MBuH,';
 
-    $mail = $libMail->createPHPMailer();
+    $mail = LibMail::createPHPMailer();
 
-    $mail->addAddress($libConfig->emailWebmaster);
-    $mail->Subject = '[' .$libConfig->verbindungName. '] Intranet-Registrierung';
+    $mail->addAddress(LibSystemConfig::get()->emailWebmaster);
+    $mail->Subject = '[' .LibSystemConfig::get()->verbindungName. '] Intranet-Registrierung';
     $mail->Body = $text;
     $mail->addReplyTo($_POST['registrationEmail']);
 
@@ -112,33 +121,33 @@ if ($formSent && !$formError) {
     if ($mail->send()) {
         $mailsent = true;
     } else {
-        $libGlobal->errorTexts[] = $mail->ErrorInfo;
+        LibMessages::addError($mail->ErrorInfo);
     }
 
     if ($mailsent) {
         echo '<h1>E-Mail verschickt</h1>';
 
-        echo $libString->getErrorBoxText();
-        echo $libString->getNotificationBoxText();
+        echo LibMessages::getErrorBoxText();
+        echo LibMessages::getNotificationBoxText();
 
         echo '<p>Die Daten wurden weitergeleitet. Der Internetwart wird die Registrierung bearbeiten und über den Status der Aktivierung per E-Mail informieren. Bitte achten Sie auch in Ihrem Spam-Ordner auf Nachrichten vom Internetwart.</p>';
     } else {
         echo '<h1>Fehler</h1>';
 
-        echo $libString->getErrorBoxText();
-        echo $libString->getNotificationBoxText();
+        echo LibMessages::getErrorBoxText();
+        echo LibMessages::getNotificationBoxText();
 
-        echo '<p>Die Nachricht konnte nicht verschickt werden. Bitte schreiben Sie direkt an die E-Mail-Adresse ' .$libConfig->emailWebmaster. '</p>';
+        echo '<p>Die Nachricht konnte nicht verschickt werden. Bitte schreiben Sie direkt an die E-Mail-Adresse ' .LibSystemConfig::get()->emailWebmaster. '</p>';
     }
 } else {
     echo '<h1>Registrierung</h1>';
 
-    echo $libString->getErrorBoxText();
-    echo $libString->getNotificationBoxText();
+    echo LibMessages::getErrorBoxText();
+    echo LibMessages::getNotificationBoxText();
 
     echo '<div class="flex flex-col gap-4">';
     echo '<p>Mit diesem Formular kann man sich für das Intranet registrieren. Nachdem der Intranetwart den Zugang freigeschaltet hat, wird an die E-Mail-Adresse eine Benachrichtigung geschickt. Das Passwort wird automatisch verschlüsselt, bevor es an den Internetwart weitergeleitet wird.</p>';
-    echo '<p>' .$libAuth->getPasswordRequirements(). '</p>';
+    echo '<p>' .LibAuth::getPasswordRequirements(). '</p>';
     echo '</div>';
 
     $registrationName = '';
@@ -163,26 +172,26 @@ if ($formSent && !$formError) {
 
     $urlPrefix = '';
 
-    if ($libGlobal->getSiteUrlAuthority() != '') {
-        $sslProxyUrl = $libGenericStorage->loadValueInCurrentModule('ssl_proxy_url');
+    if (LibGlobal::getSiteUrlAuthority() != '') {
+        $sslProxyUrl = LibGenericStorage::loadValueInCurrentModule('ssl_proxy_url');
 
         if ($sslProxyUrl != '') {
-            $urlPrefix = 'https://' .$sslProxyUrl. '/' .$libGlobal->getSiteUrlAuthority(). '/';
+            $urlPrefix = 'https://' .$sslProxyUrl. '/' .LibGlobal::getSiteUrlAuthority(). '/';
         }
     }
 
     echo '<div class="ui-card">';
     echo '<div class="ui-card-body">';
-    echo '<form method="post" action="' .$libString->protectXSS($urlPrefix). 'index.php?pid=registration">';
+    echo '<form method="post" action="' .LibString::protectXSS($urlPrefix). 'index.php?pid=registration">';
     echo '<fieldset>';
 
-    $libForm->printTextInput('registrationName', 'Vorname und Nachname', $registrationName, 'text', false, true);
-    $libForm->printTextInput('registrationPhone', 'Telefonnummer', $registrationPhone, 'tel', false, true);
-    $libForm->printTextInput('registrationEmail', 'E-Mail-Adresse', $registrationEmail, 'email', false, true);
-    $libForm->printDateInput('registrationBirthdate', 'Geburtsdatum', $registrationBirthdate, false, true, [], '', date('Y-m-d'));
-    $libForm->printTextInput('registrationPassword1', 'Passwort', '', 'password', false, true);
-    $libForm->printTextInput('registrationPassword2', 'Passwort-Wiederholung', '', 'password', false, true);
-    $libForm->printSubmitButton('<i class="fa fa-pencil-square-o" aria-hidden="true"></i> Abschicken');
+    LibForm::printTextInput('registrationName', 'Vorname und Nachname', $registrationName, 'text', false, true);
+    LibForm::printTextInput('registrationPhone', 'Telefonnummer', $registrationPhone, 'tel', false, true);
+    LibForm::printTextInput('registrationEmail', 'E-Mail-Adresse', $registrationEmail, 'email', false, true);
+    LibForm::printDateInput('registrationBirthdate', 'Geburtsdatum', $registrationBirthdate, false, true, [], '', date('Y-m-d'));
+    LibForm::printTextInput('registrationPassword1', 'Passwort', '', 'password', false, true);
+    LibForm::printTextInput('registrationPassword2', 'Passwort-Wiederholung', '', 'password', false, true);
+    LibForm::printSubmitButton('<i class="fa fa-pencil-square-o" aria-hidden="true"></i> Abschicken');
 
     echo '</fieldset>';
     echo '</form>';

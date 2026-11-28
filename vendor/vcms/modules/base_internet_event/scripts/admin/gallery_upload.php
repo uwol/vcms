@@ -17,16 +17,19 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal) || !$libAuth->isLoggedin()) {
+use vcms\LibAuth;
+use vcms\LibImage;
+use vcms\LibMessages;
+
+if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
 
-$libDb->connect();
 
 header('Content-Type: application/json; charset=utf-8');
 
-if ($libAuth->isLoggedin() &&
+if (LibAuth::isLoggedin() &&
         isset($_REQUEST['veranstaltungId']) && is_numeric($_REQUEST['veranstaltungId']) &&
         preg_match("/^[0-9]+$/", $_REQUEST['veranstaltungId']) && isset($_FILES['files']['name'])) {
 
@@ -57,8 +60,6 @@ if ($libAuth->isLoggedin() &&
 
 function handleFileUpload($i, $allowedExtensions)
 {
-    global $libGlobal, $libImage;
-
     $name = $_FILES['files']['name'][$i];
     $tmp_name = $_FILES['files']['tmp_name'][$i];
     $size = $_FILES['files']['size'][$i];
@@ -73,10 +74,10 @@ function handleFileUpload($i, $allowedExtensions)
         $allowedExtensionsString = implode(', ', $allowedExtensions);
         $result['error'] = 'Die Dateiendung ist nicht korrekt. Erlaubt sind ' .$allowedExtensionsString. '.';
     } else {
-        $libImage->saveEventPhotoByAjax($_REQUEST['veranstaltungId'], $filename. '.' .$ext, $tmp_name);
+        LibImage::saveEventPhotoByAjax($_REQUEST['veranstaltungId'], $filename. '.' .$ext, $tmp_name);
 
-        if (count($libGlobal->errorTexts) > 0) {
-            $result['error'] = implode(' ', $libGlobal->errorTexts);
+        if (LibMessages::hasErrors()) {
+            $result['error'] = implode(' ', LibMessages::getErrors());
         } else {
             $result['size'] = $size;
         }

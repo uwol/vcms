@@ -17,7 +17,12 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal) || !$libAuth->isLoggedin()) {
+use vcms\LibAuth;
+use vcms\LibDb;
+use vcms\LibForm;
+use vcms\LibString;
+
+if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
@@ -29,24 +34,24 @@ echo '<div class="ui-card-body">';
 echo '<form action="index.php?pid=intranet_news" method="post">';
 echo '<fieldset>';
 
-$libForm->printTextarea('text', 'Nachricht', '');
+LibForm::printTextarea('text', 'Nachricht', '');
 
 echo '<div class="grid grid-cols-12 gap-x-6">';
 echo '<label for="category" class="ui-col-form-label col-span-12 sm:col-span-3">Kategorie</label>';
 echo '<div class="col-span-12 sm:col-span-9"><select id="category" name="category" class="ui-form-select">';
 
-$stmt = $libDb->prepare('SELECT * FROM mod_news_kategorie ORDER BY bezeichnung');
+$stmt = LibDb::prepare('SELECT * FROM mod_news_kategorie ORDER BY bezeichnung');
 $stmt->execute();
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-    echo '<option value="' .$row['id']. '">' .$libString->protectXSS($row['bezeichnung']). '</option>';
+    echo '<option value="' .$row['id']. '">' .LibString::protectXSS($row['bezeichnung']). '</option>';
 }
 
 echo '</select></div>';
 echo '</div>';
 
-$libForm->printMembersDropDownBox('betroffenesmitglied', 'Betroffenes Mitglied', '');
-$libForm->printSubmitButton('<i class="fa fa-pencil-square-o" aria-hidden="true"></i> Beitrag speichern');
+LibForm::printMembersDropDownBox('betroffenesmitglied', 'Betroffenes Mitglied', '');
+LibForm::printSubmitButton('<i class="fa fa-pencil-square-o" aria-hidden="true"></i> Beitrag speichern');
 
 echo '</fieldset>';
 echo '</form>';

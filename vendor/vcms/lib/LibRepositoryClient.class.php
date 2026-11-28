@@ -21,26 +21,24 @@ namespace vcms;
 
 class LibRepositoryClient
 {
-    public $repoHostname;
-    public $modulesRelativeDirectoryPath = 'modules';
-    public $engineUpdateScript = 'vendor/vcms/install/update.php';
-    public $tempRelativeDirectoryPath = 'temp';
-    public $tempAbsoluteDirectoryPath;
+    private const MODULES_RELATIVE_DIRECTORY_PATH = 'modules';
+    private const ENGINE_UPDATE_SCRIPT = 'vendor/vcms/install/update.php';
+    private const TEMP_RELATIVE_DIRECTORY_PATH = 'temp';
 
-    public function __construct()
+    public static function getRepoHostname()
     {
-        global $libGlobal, $libFilesystem;
-
-        $this->repoHostname = 'api.' . $libGlobal->vcmsHostname;
-        $this->tempAbsoluteDirectoryPath = $libFilesystem->getAbsolutePath($this->tempRelativeDirectoryPath);
+        return 'api.' . LibGlobal::VCMS_HOSTNAME;
     }
 
-    public function getModuleVersions()
+    public static function getTempAbsoluteDirectoryPath()
     {
-        global $libGlobal, $libHttp, $libModuleHandler;
+        return LibFilesystem::getAbsolutePath(self::TEMP_RELATIVE_DIRECTORY_PATH);
+    }
 
-        $manifestUrl = 'http://' .$this->repoHostname. '/manifest.json?id=' .$libGlobal->getSiteUrlAuthority(). '&version=' .$libGlobal->version;
-        $modules = $libHttp->get($manifestUrl);
+    public static function getModuleVersions()
+    {
+        $manifestUrl = 'http://' .self::getRepoHostname(). '/manifest.json?id=' .LibGlobal::getSiteUrlAuthority(). '&version=' .LibGlobal::VERSION;
+        $modules = LibHttp::get($manifestUrl);
 
         if (!is_array($modules)) {
             $modules = json_decode($modules, true);
@@ -50,7 +48,7 @@ class LibRepositoryClient
             $modules = [];
         }
 
-        foreach ($libModuleHandler->getModules() as $module) {
+        foreach (LibModuleHandler::getModules() as $module) {
             $isBaseModule = substr($module->getId(), 0, 5) == 'base_';
 
             if (!$isBaseModule) {
@@ -65,18 +63,16 @@ class LibRepositoryClient
         return $modules;
     }
 
-    public function getModuleStates()
+    public static function getModuleStates()
     {
-        global $libGlobal, $libModuleHandler;
-
-        $moduleVersions = $this->getModuleVersions();
+        $moduleVersions = self::getModuleVersions();
         $result = [];
 
         foreach ($moduleVersions as $key => $newVersion) {
             if ($key == 'engine') {
-                $result['engine'] = ((float) $newVersion) > ((float) $libGlobal->version);
-            } elseif ($libModuleHandler->moduleIsAvailable($key)) {
-                $module = $libModuleHandler->getModuleByModuleid($key);
+                $result['engine'] = ((float) $newVersion) > ((float) LibGlobal::VERSION);
+            } elseif (LibModuleHandler::moduleIsAvailable($key)) {
+                $module = LibModuleHandler::getModuleByModuleid($key);
                 $result[$key] = ((float) $newVersion) > ((float) $module->getVersion());
             }
         }
@@ -84,193 +80,218 @@ class LibRepositoryClient
         return $result;
     }
 
-    public function installModule($module)
+    public static function installModule($module)
     {
-        global $libHttp, $libModuleHandler, $libFilesystem;
-
         // globals required for install/update scripts
-        global $libGlobal, $libDb;
 
-        if (!$this->isValidModuleName($module)) {
-            $libGlobal->errorTexts[] = 'Ungültiger Modulname.';
+        if (!self::isValidModuleName($module)) {
+            LibMessages::addError('Ungültiger Modulname.');
             return;
         }
 
-        $tarRelativeFilePath = $this->tempRelativeDirectoryPath. '/' .$module. '.tar';
-        $tarAbsoluteFilePath = $libFilesystem->getAbsolutePath($tarRelativeFilePath);
+        $tarRelativeFilePath = self::TEMP_RELATIVE_DIRECTORY_PATH. '/' .$module. '.tar';
+        $tarAbsoluteFilePath = LibFilesystem::getAbsolutePath($tarRelativeFilePath);
 
-        $tempModuleRelativeDirectoryPath = $this->tempRelativeDirectoryPath. '/' .$module;
-        $tempModuleAbsoluteDirectoryPath = $libFilesystem->getAbsolutePath($tempModuleRelativeDirectoryPath);
+        $tempModuleRelativeDirectoryPath = self::TEMP_RELATIVE_DIRECTORY_PATH. '/' .$module;
+        $tempModuleAbsoluteDirectoryPath = LibFilesystem::getAbsolutePath($tempModuleRelativeDirectoryPath);
 
-        $moduleRelativeDirectoryPath = $this->modulesRelativeDirectoryPath. '/' .$module;
-        $moduleAbsoluteDirectoryPath = $libFilesystem->getAbsolutePath($moduleRelativeDirectoryPath);
+        $moduleRelativeDirectoryPath = self::MODULES_RELATIVE_DIRECTORY_PATH. '/' .$module;
+        $moduleAbsoluteDirectoryPath = LibFilesystem::getAbsolutePath($moduleRelativeDirectoryPath);
 
         $isUpdate = is_dir($moduleAbsoluteDirectoryPath);
 
-        $libGlobal->notificationTexts[] = 'Lade Modulpaket aus dem Repository.';
-        $libHttp->get('http://' .$this->repoHostname. '/packages/'. $module. '.tar', $tarAbsoluteFilePath);
+        LibMessages::addNotification('Lade Modulpaket aus dem Repository.');
+        LibHttp::get('http://' .self::getRepoHostname(). '/packages/'. $module. '.tar', $tarAbsoluteFilePath);
 
         //untar module package
         $tar = new \pear\Archive\Archive_Tar($tarAbsoluteFilePath);
-        $libGlobal->notificationTexts[] = 'Entpacke das Paket in den temp-Ordner.';
-        $tar->extract($this->tempRelativeDirectoryPath. '/');
+        LibMessages::addNotification('Entpacke das Paket in den temp-Ordner.');
+        $tar->extract(self::TEMP_RELATIVE_DIRECTORY_PATH. '/');
 
         if (is_dir($tempModuleAbsoluteDirectoryPath)) {
             if (is_file($tempModuleAbsoluteDirectoryPath. '/meta.json')) {
                 if (!$isUpdate) {
-                    $libFilesystem->copyDirectory($tempModuleRelativeDirectoryPath, $moduleRelativeDirectoryPath);
+                    LibFilesystem::copyDirectory($tempModuleRelativeDirectoryPath, $moduleRelativeDirectoryPath);
                 } else {
                     $filesToDelete = array_diff(scandir($moduleAbsoluteDirectoryPath), ['.', '..', 'custom']);
 
                     foreach ($filesToDelete as $file) {
                         $fileRelativePath = $moduleRelativeDirectoryPath. '/' .$file;
-                        $fileAbsolutePath = $libFilesystem->getAbsolutePath($fileRelativePath);
+                        $fileAbsolutePath = LibFilesystem::getAbsolutePath($fileRelativePath);
 
                         if (is_dir($fileAbsolutePath)) {
-                            $libGlobal->notificationTexts[] = 'Lösche ' .$fileRelativePath. '.';
-                            $libFilesystem->deleteDirectory($fileRelativePath);
+                            LibMessages::addNotification('Lösche ' .$fileRelativePath. '.');
+                            LibFilesystem::deleteDirectory($fileRelativePath);
                         } elseif (is_file($fileAbsolutePath)) {
-                            $libGlobal->notificationTexts[] = 'Lösche ' .$fileRelativePath. '.';
+                            LibMessages::addNotification('Lösche ' .$fileRelativePath. '.');
                             unlink($fileAbsolutePath);
                         }
                     }
 
-                    $libGlobal->notificationTexts[] = 'Kopiere aktualisiertes Modul in den Modulordner ' .$moduleRelativeDirectoryPath. '.';
+                    LibMessages::addNotification('Kopiere aktualisiertes Modul in den Modulordner ' .$moduleRelativeDirectoryPath. '.');
 
                     $filesToCopy = array_diff(scandir($tempModuleAbsoluteDirectoryPath), ['.', '..']);
 
                     foreach ($filesToCopy as $file) {
                         $fileRelativePath = $tempModuleRelativeDirectoryPath. '/' .$file;
-                        $fileAbsolutePath = $libFilesystem->getAbsolutePath($fileRelativePath);
+                        $fileAbsolutePath = LibFilesystem::getAbsolutePath($fileRelativePath);
 
                         if ($file == 'custom') {
-                            $libFilesystem->mergeDirectory($fileRelativePath, $moduleRelativeDirectoryPath. '/' .$file);
+                            LibFilesystem::mergeDirectory($fileRelativePath, $moduleRelativeDirectoryPath. '/' .$file);
                         } elseif (is_dir($fileAbsolutePath)) {
-                            $libFilesystem->copyDirectory($fileRelativePath, $moduleRelativeDirectoryPath. '/' .$file);
+                            LibFilesystem::copyDirectory($fileRelativePath, $moduleRelativeDirectoryPath. '/' .$file);
                         } elseif (is_file($fileAbsolutePath)) {
                             copy($fileRelativePath, $moduleRelativeDirectoryPath. '/' .$file);
                         }
                     }
                 }
 
-                $this->refreshModuleHandler();
+                self::refreshModuleHandler();
 
-                $moduleObject = $libModuleHandler->getModuleByModuleid($module);
+                $moduleObject = LibModuleHandler::getModuleByModuleid($module);
 
                 if (!$isUpdate && $moduleObject->getInstallScript() != '') {
-                    $libGlobal->notificationTexts[] = 'Führe Installationsskript des Moduls aus.';
-                    $scriptAbsolutePath = $libFilesystem->getAbsolutePath($moduleObject->getPath(). '/' .$moduleObject->getInstallScript());
+                    LibMessages::addNotification('Führe Installationsskript des Moduls aus.');
+                    $scriptAbsolutePath = LibFilesystem::getAbsolutePath($moduleObject->getPath(). '/' .$moduleObject->getInstallScript());
                     include($scriptAbsolutePath);
                 } elseif ($isUpdate && $moduleObject->getUpdateScript() != '') {
-                    $libGlobal->notificationTexts[] = 'Führe Aktualisierungsskript des Moduls aus.';
-                    $scriptAbsolutePath = $libFilesystem->getAbsolutePath($moduleObject->getPath(). '/' .$moduleObject->getUpdateScript());
+                    LibMessages::addNotification('Führe Aktualisierungsskript des Moduls aus.');
+                    $scriptAbsolutePath = LibFilesystem::getAbsolutePath($moduleObject->getPath(). '/' .$moduleObject->getUpdateScript());
                     include($scriptAbsolutePath);
                 }
             } else {
-                $libGlobal->errorTexts[] = 'Das heruntergeladene Modulpaket enthält keine meta.json';
+                LibMessages::addError('Das heruntergeladene Modulpaket enthält keine meta.json');
             }
         } else {
-            $libGlobal->errorTexts[] = 'Das heruntergeladene Modulpaket konnte nicht entpackt werden.';
+            LibMessages::addError('Das heruntergeladene Modulpaket konnte nicht entpackt werden.');
         }
 
         //delete temporary module folder
-        $libGlobal->notificationTexts[] = 'Lösche temporäres Modulpaket ' .$tarRelativeFilePath. '.';
+        LibMessages::addNotification('Lösche temporäres Modulpaket ' .$tarRelativeFilePath. '.');
         @unlink($tarAbsoluteFilePath);
 
-        $libGlobal->notificationTexts[] = 'Lösche temporären Modulordner ' .$tempModuleRelativeDirectoryPath. '.';
+        LibMessages::addNotification('Lösche temporären Modulordner ' .$tempModuleRelativeDirectoryPath. '.');
 
         if (is_dir($tempModuleAbsoluteDirectoryPath)) {
-            $libFilesystem->deleteDirectory($tempModuleRelativeDirectoryPath);
+            LibFilesystem::deleteDirectory($tempModuleRelativeDirectoryPath);
         }
     }
 
-    public function uninstallModule($module)
+    public static function uninstallModule($module)
     {
-        global $libModuleHandler, $libFilesystem;
-
         // globals required for install/update scripts
-        global $libGlobal, $libDb;
 
-        if (!$this->isValidModuleName($module)) {
-            $libGlobal->errorTexts[] = 'Ungültiger Modulname.';
+        if (!self::isValidModuleName($module)) {
+            LibMessages::addError('Ungültiger Modulname.');
             return;
         }
 
-        $moduleRelativeDirectoryPath = $this->modulesRelativeDirectoryPath. '/' .$module;
-        $moduleObject = $libModuleHandler->getModuleByModuleid($module);
+        $moduleRelativeDirectoryPath = self::MODULES_RELATIVE_DIRECTORY_PATH. '/' .$module;
+        $moduleObject = LibModuleHandler::getModuleByModuleid($module);
 
         if (is_object($moduleObject) && $moduleObject->getUninstallScript() != '') {
-            $libGlobal->notificationTexts[] = 'Führe Deinstallationsskript des Moduls aus.';
-            $scriptAbsolutePath = $libFilesystem->getAbsolutePath($moduleObject->getPath(). '/'. $moduleObject->getUninstallScript());
+            LibMessages::addNotification('Führe Deinstallationsskript des Moduls aus.');
+            $scriptAbsolutePath = LibFilesystem::getAbsolutePath($moduleObject->getPath(). '/'. $moduleObject->getUninstallScript());
             include($scriptAbsolutePath);
         }
 
         //delete module directory
-        $libGlobal->notificationTexts[] = 'Lösche den Modulordner ' .$moduleRelativeDirectoryPath. '.';
-        $libFilesystem->deleteDirectory($moduleRelativeDirectoryPath);
+        LibMessages::addNotification('Lösche den Modulordner ' .$moduleRelativeDirectoryPath. '.');
+        LibFilesystem::deleteDirectory($moduleRelativeDirectoryPath);
 
-        $this->refreshModuleHandler();
+        self::refreshModuleHandler();
     }
 
     // Module names become directory and file names, so they must not contain path separators or dots
-    private function isValidModuleName($module)
+    private static function isValidModuleName($module)
     {
         return is_string($module) && preg_match('/^[a-z0-9_]+$/', $module) === 1;
     }
 
-    public function updateEngine()
+    public static function updateEngine()
     {
-        global $libHttp, $libFilesystem, $libCronjobs;
-        // globals required for install/update scripts
-        global $libGlobal, $libDb, $libGenericStorage;
+        $tarRelativeFilePath = self::TEMP_RELATIVE_DIRECTORY_PATH. '/engine.tar';
+        $tarAbsoluteFilePath = LibFilesystem::getAbsolutePath($tarRelativeFilePath);
 
-        $tarRelativeFilePath = $this->tempRelativeDirectoryPath. '/engine.tar';
-        $tarAbsoluteFilePath = $libFilesystem->getAbsolutePath($tarRelativeFilePath);
+        $tempEngineRelativeDirectoryPath = self::TEMP_RELATIVE_DIRECTORY_PATH. '/engine';
+        $tempEngineAbsoluteDirectoryPath = LibFilesystem::getAbsolutePath($tempEngineRelativeDirectoryPath);
 
-        $tempEngineRelativeDirectoryPath = $this->tempRelativeDirectoryPath. '/engine';
-        $tempEngineAbsoluteDirectoryPath = $libFilesystem->getAbsolutePath($tempEngineRelativeDirectoryPath);
-
-        $libGlobal->notificationTexts[] = 'Lade Enginepaket aus dem Repository.';
-        $libHttp->get('http://' .$this->repoHostname. '/packages/engine.tar', $tarAbsoluteFilePath);
+        LibMessages::addNotification('Lade Enginepaket aus dem Repository.');
+        LibHttp::get('http://' .self::getRepoHostname(). '/packages/engine.tar', $tarAbsoluteFilePath);
 
         $tar = new \pear\Archive\Archive_Tar($tarRelativeFilePath);
-        $libGlobal->notificationTexts[] = 'Entpacke Enginepaket in den temp-Ordner.';
-        $tar->extract($this->tempRelativeDirectoryPath. '/');
+        LibMessages::addNotification('Entpacke Enginepaket in den temp-Ordner.');
+        $tar->extract(self::TEMP_RELATIVE_DIRECTORY_PATH. '/');
 
         if (!is_dir($tempEngineAbsoluteDirectoryPath)) {
-            $libGlobal->errorTexts[] = 'Das Enginepaket konnte nicht entpackt werden.';
+            LibMessages::addError('Das Enginepaket konnte nicht entpackt werden.');
         } elseif (!is_file($tempEngineAbsoluteDirectoryPath. '/index.php')) {
-            $libGlobal->errorTexts[] = 'Das Enginepaket ist fehlerhaft.';
+            LibMessages::addError('Das Enginepaket ist fehlerhaft.');
         } else {
-            $libCronjobs->deleteFiles();
+            LibCronjobs::deleteFiles();
 
-            unlink($libFilesystem->getAbsolutePath('api.php'));
-            unlink($libFilesystem->getAbsolutePath('index.php'));
+            unlink(LibFilesystem::getAbsolutePath('api.php'));
+            unlink(LibFilesystem::getAbsolutePath('index.php'));
 
-            $libFilesystem->deleteDirectory('vendor');
+            LibFilesystem::deleteDirectory('vendor');
 
-            $libGlobal->notificationTexts[] = 'Installiere neue Engine.';
-            $libFilesystem->copyDirectory($tempEngineRelativeDirectoryPath, '.');
+            LibMessages::addNotification('Installiere neue Engine.');
+            LibFilesystem::copyDirectory($tempEngineRelativeDirectoryPath, '.');
 
-            $libGlobal->notificationTexts[] = 'Führe Aktualisierungsskript der Engine aus.';
-            $scriptAbsolutePath = $libFilesystem->getAbsolutePath($this->engineUpdateScript);
+            // The classes of the old engine are still loaded in this request, so the update scripts
+            // run on the next request, see runUpdatesAfterEngineChange()
+            LibMessages::addNotification('Die Aktualisierungsskripte laufen beim nächsten Seitenaufruf.');
+        }
+    }
+
+    /*
+    * Runs the update scripts of the engine and of all modules once after the engine version has
+    * changed, whether the engine was updated by the module manager, by the auto-update or by
+    * hand. The scripts run on the first request of the new engine, because the request that
+    * copied the new engine still has the classes of the old engine loaded. They are idempotent.
+    */
+    public static function runUpdatesAfterEngineChange()
+    {
+        if (LibGenericStorage::loadValue('base_core', 'engine_version') === LibGlobal::VERSION) {
+            return;
+        }
+
+        // Stored before running, so that a failing script cannot block every following request
+        LibGenericStorage::saveValue('base_core', 'engine_version', LibGlobal::VERSION);
+
+        // The messages of the scripts must not appear on the page of an arbitrary visitor
+        $messages = LibMessages::capture(function () {
+            self::runUpdateScript(self::ENGINE_UPDATE_SCRIPT);
+
+            foreach (LibModuleHandler::getModules() as $moduleObject) {
+                if ($moduleObject->getUpdateScript() != '') {
+                    self::runUpdateScript($moduleObject->getPath(). '/' .$moduleObject->getUpdateScript());
+                }
+            }
+        });
+
+        foreach ($messages['errors'] as $error) {
+            error_log('VCMS update to engine ' .LibGlobal::VERSION. ': ' .$error);
+        }
+    }
+
+    private static function runUpdateScript($scriptRelativePath)
+    {
+        $scriptAbsolutePath = LibFilesystem::getAbsolutePath($scriptRelativePath);
+
+        if (is_file($scriptAbsolutePath)) {
             include($scriptAbsolutePath);
         }
     }
 
-    public function refreshModuleHandler()
+    public static function refreshModuleHandler()
     {
-        global $libModuleHandler;
-
-        $libModuleHandler = new \vcms\LibModuleHandler();
-        $libModuleHandler->initModules();
+        LibModuleHandler::initModules();
     }
 
-    public function resetTempDirectory()
+    public static function resetTempDirectory()
     {
-        global $libFilesystem;
-
-        $libFilesystem->deleteDirectory($this->tempRelativeDirectoryPath);
-        @mkdir($this->tempAbsoluteDirectoryPath);
+        LibFilesystem::deleteDirectory(self::TEMP_RELATIVE_DIRECTORY_PATH);
+        @mkdir(self::getTempAbsoluteDirectoryPath());
     }
 }

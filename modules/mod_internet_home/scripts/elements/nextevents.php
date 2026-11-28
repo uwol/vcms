@@ -17,20 +17,27 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal)) {
+use vcms\LibDb;
+use vcms\LibEvent;
+use vcms\LibModuleHandler;
+use vcms\LibRequest;
+use vcms\LibString;
+use vcms\LibTime;
+
+if (!defined('VCMS')) {
     exit();
 }
 
 
-$stmtCount = $libDb->prepare('SELECT COUNT(*) AS number FROM base_veranstaltung WHERE intern = 0 AND datum > NOW()');
+$stmtCount = LibDb::prepare('SELECT COUNT(*) AS number FROM base_veranstaltung WHERE intern = 0 AND datum > NOW()');
 $stmtCount->execute();
 $stmtCount->bindColumn('number', $numberOfNextEvents);
 $stmtCount->fetch();
 
 $semesterCoverAvailable = false;
 
-if ($libModuleHandler->moduleIsAvailable('mod_internet_semesterprogramm')) {
-    $semesterCoverString = $libTime->getSemesterCoverString($libGlobal->semester);
+if (LibModuleHandler::moduleIsAvailable('mod_internet_semesterprogramm')) {
+    $semesterCoverString = LibTime::getSemesterCoverString(LibRequest::getSemester());
     $semesterCoverAvailable = $semesterCoverString != '';
 }
 
@@ -53,7 +60,7 @@ if ($semesterCoverAvailable || $numberOfNextEvents > 0) {
             $maxNumberOfEvents = 3;
         }
 
-        $stmt = $libDb->prepare('SELECT id, titel, datum, ort, fb_eventid, intern FROM base_veranstaltung WHERE intern = 0 AND datum > NOW() ORDER BY datum LIMIT 0,' .$maxNumberOfEvents);
+        $stmt = LibDb::prepare('SELECT id, titel, datum, ort, fb_eventid, intern FROM base_veranstaltung WHERE intern = 0 AND datum > NOW() ORDER BY datum LIMIT 0,' .$maxNumberOfEvents);
         $stmt->execute();
 
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
@@ -75,14 +82,14 @@ if ($semesterCoverAvailable || $numberOfNextEvents > 0) {
 
             // No empty address, it would add a gap
             if ($row['ort'] != '') {
-                echo '<address>' .$libString->protectXSS($row['ort']). '</address>';
+                echo '<address>' .LibString::protectXSS($row['ort']). '</address>';
             }
 
             echo '<p class="social-buttons">';
 
-            $libEvent->printFacebookShareButton($row['id']);
-            $libEvent->printTwitterShareButton($row['id']);
-            $libEvent->printWhatsAppShareButton($row['id']);
+            LibEvent::printFacebookShareButton($row['id']);
+            LibEvent::printTwitterShareButton($row['id']);
+            LibEvent::printWhatsAppShareButton($row['id']);
 
             echo '</p>';
 
@@ -101,14 +108,14 @@ if ($semesterCoverAvailable || $numberOfNextEvents > 0) {
         echo '<div class="ui-card ui-card-img">';
 
         echo '<div class="semestercover-box block mx-auto">';
-        echo '<a href="index.php?pid=semesterprogramm&amp;semester=' .$libGlobal->semester. '">';
+        echo '<a href="index.php?pid=semesterprogramm&amp;semester=' .LibRequest::getSemester(). '">';
         echo $semesterCoverString;
         echo '</a>';
         echo '</div>';
 
         echo '<div class="ui-card-body">';
-        echo '<h3><i class="fa fa-calendar" aria-hidden="true"></i> <a href="index.php?pid=semesterprogramm&amp;semester=' .$libGlobal->semester. '">Semesterprogramm</a></h3>';
-        echo '<p>Weitere Veranstaltungen im <a href="index.php?pid=semesterprogramm&amp;semester=' .$libGlobal->semester. '">Semesterprogramm ' .$libTime->getSemesterString($libGlobal->semester). '</a></p>';
+        echo '<h3><i class="fa fa-calendar" aria-hidden="true"></i> <a href="index.php?pid=semesterprogramm&amp;semester=' .LibRequest::getSemester(). '">Semesterprogramm</a></h3>';
+        echo '<p>Weitere Veranstaltungen im <a href="index.php?pid=semesterprogramm&amp;semester=' .LibRequest::getSemester(). '">Semesterprogramm ' .LibTime::getSemesterString(LibRequest::getSemester()). '</a></p>';
         echo '</div>';
 
         echo '</div>';

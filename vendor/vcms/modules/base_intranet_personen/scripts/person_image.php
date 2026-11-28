@@ -17,14 +17,17 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal) || !is_object($libAuth)) {
+use vcms\LibAuth;
+use vcms\LibPerson;
+
+if (!defined('VCMS')) {
     http_response_code(500);
-} elseif (!$libAuth->isLoggedin()) {
+} elseif (!LibAuth::isLoggedin()) {
     http_response_code(403);
 } elseif (!isset($_GET['id']) || !is_numeric($_GET['id']) || !preg_match('/^[0-9]+$/', $_GET['id'])) {
     http_response_code(404);
 } else {
-    $path = $libPerson->getImageFilePath($_GET['id']);
+    $path = LibPerson::getImageFilePath($_GET['id']);
 
     if (!is_file($path)) {
         http_response_code(404);

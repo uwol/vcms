@@ -17,12 +17,20 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal) || !$libAuth->isLoggedin()) {
+use vcms\LibAuth;
+use vcms\LibDb;
+use vcms\LibForm;
+use vcms\LibImage;
+use vcms\LibMessages;
+use vcms\LibSecurityManager;
+use vcms\LibString;
+
+if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
 
-if ($libAuth->isLoggedin()) {
+if (LibAuth::isLoggedin()) {
     $orderby = 0;
 
     if (isset($_POST['orderby'])) {
@@ -32,59 +40,59 @@ if ($libAuth->isLoggedin()) {
     if (isset($_POST['action']) && $_POST['action'] == 'delete') {
         if (isset($_POST['id']) && $_POST['id'] != '') {
             // Is the editor not an Internetwart?
-            if (!in_array('internetwart', $libAuth->getOffices()) && !in_array('datenpflegewart', $libAuth->getOffices())) {
+            if (!in_array('internetwart', LibAuth::getOffices()) && !in_array('datenpflegewart', LibAuth::getOffices())) {
                 die('Diese Aktion darf nur von einem Internetwart ausgeführt werden.');
             }
 
             // Internetwart edge case: he may never be deleted so that there is always an admin in the system
-            $stmt = $libDb->prepare('SELECT COUNT(*) AS number FROM base_semester WHERE internetwart=:internetwart');
+            $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM base_semester WHERE internetwart=:internetwart');
             $stmt->bindValue(':internetwart', $_POST['id'], PDO::PARAM_INT);
             $stmt->execute();
             $stmt->bindColumn('number', $count);
             $stmt->fetch();
 
             if ($count > 0) {
-                $libGlobal->errorTexts[] = 'Die Person kann nicht gelöscht werden, weil sie ein Internetwart in mindestens einem Semester ist. Internetwarte können nicht gelöscht werden, weil sie die Administratoren sind und im Extremfall somit kein Administrator im System existiert. Falls diese Person gelöscht werden soll, so muss sie erst manuell von einem Internetwart in allen Semestern aus den Internetwartsposten entfernt werden.';
+                LibMessages::addError('Die Person kann nicht gelöscht werden, weil sie ein Internetwart in mindestens einem Semester ist. Internetwarte können nicht gelöscht werden, weil sie die Administratoren sind und im Extremfall somit kein Administrator im System existiert. Falls diese Person gelöscht werden soll, so muss sie erst manuell von einem Internetwart in allen Semestern aus den Internetwartsposten entfernt werden.');
             } else {
                 // Check for usage of the person in other tables
                 // Delete those entries first or release them from the member
 
                 // Delete event registrations
-                $stmt = $libDb->prepare('DELETE FROM base_veranstaltung_teilnahme WHERE person=:id');
+                $stmt = LibDb::prepare('DELETE FROM base_veranstaltung_teilnahme WHERE person=:id');
                 $stmt->bindValue(':id', $_POST['id'], PDO::PARAM_INT);
                 $stmt->execute();
 
                 // Delete association memberships
-                $stmt = $libDb->prepare('DELETE FROM base_verein_mitgliedschaft WHERE mitglied=:id');
+                $stmt = LibDb::prepare('DELETE FROM base_verein_mitgliedschaft WHERE mitglied=:id');
                 $stmt->bindValue(':id', $_POST['id'], PDO::PARAM_INT);
                 $stmt->execute();
 
                 // Delete semester offices
-                foreach ($libSecurityManager->getPossibleOffices() as $office) {
-                    $stmt = $libDb->prepare('UPDATE base_semester SET '.$office.' = NULL WHERE '.$office.'=:id');
+                foreach (LibSecurityManager::getPossibleOffices() as $office) {
+                    $stmt = LibDb::prepare('UPDATE base_semester SET '.$office.' = NULL WHERE '.$office.'=:id');
                     $stmt->bindValue(':id', $_POST['id'], PDO::PARAM_INT);
                     $stmt->execute();
                 }
 
                 // Remove leib father entries
-                $stmt = $libDb->prepare('UPDATE base_person SET leibmitglied = NULL WHERE leibmitglied=:id');
+                $stmt = LibDb::prepare('UPDATE base_person SET leibmitglied = NULL WHERE leibmitglied=:id');
                 $stmt->bindValue(':id', $_POST['id'], PDO::PARAM_INT);
                 $stmt->execute();
 
                 // Remove spouse entries
-                $stmt = $libDb->prepare('UPDATE base_person SET heirat_partner = NULL WHERE heirat_partner=:id');
+                $stmt = LibDb::prepare('UPDATE base_person SET heirat_partner = NULL WHERE heirat_partner=:id');
                 $stmt->bindValue(':id', $_POST['id'], PDO::PARAM_INT);
                 $stmt->execute();
 
                 // Delete the member from the database
-                $stmt = $libDb->prepare('DELETE FROM base_person WHERE id=:id');
+                $stmt = LibDb::prepare('DELETE FROM base_person WHERE id=:id');
                 $stmt->bindValue(':id', $_POST['id'], PDO::PARAM_INT);
                 $stmt->execute();
 
-                $libGlobal->notificationTexts[] = 'Datensatz gelöscht';
+                LibMessages::addNotification('Datensatz gelöscht');
 
                 // Delete the photo file
-                $libImage->deletePersonPhoto($_POST['id']);
+                LibImage::deletePersonPhoto($_POST['id']);
             }
         }
     }
@@ -108,10 +116,10 @@ if ($libAuth->isLoggedin()) {
 
     echo '<h1>Personen</h1>';
 
-    echo $libString->getErrorBoxText();
-    echo $libString->getNotificationBoxText();
+    echo LibMessages::getErrorBoxText();
+    echo LibMessages::getNotificationBoxText();
 
-    if (in_array('internetwart', $libAuth->getOffices()) || in_array('datenpflegewart', $libAuth->getOffices())) {
+    if (in_array('internetwart', LibAuth::getOffices()) || in_array('datenpflegewart', LibAuth::getOffices())) {
         echo '<div class="ui-card">';
         echo '<div class="ui-card-body">';
         echo '<div class="flex flex-wrap justify-start gap-2">';
@@ -158,7 +166,7 @@ if ($libAuth->isLoggedin()) {
     echo '>Id</option>';
     echo '</select>';
 
-    $libForm->printSubmitButtonInline('Sortieren');
+    LibForm::printSubmitButtonInline('Sortieren');
 
     echo '</fieldset>';
     echo '</form>';
@@ -174,19 +182,19 @@ if ($libAuth->isLoggedin()) {
     echo '<tr><th>Id</th><th>Präfix</th><th>Name</th><th>Suffix</th><th>Vorname</th><th>Gruppe</th><th>Status</th><th>Reception</th><th></th></tr>';
     echo '</thead>';
 
-    $stmt = $libDb->prepare('SELECT * FROM base_person ORDER BY ' .$order);
+    $stmt = LibDb::prepare('SELECT * FROM base_person ORDER BY ' .$order);
     $stmt->execute();
 
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         echo '<tr>';
         echo '<td>' .$row['id']. '</td>';
-        echo '<td>' .$libString->protectXSS($row['praefix']). '</td>';
-        echo '<td>' .$libString->protectXSS($row['name']). '</td>';
-        echo '<td>' .$libString->protectXSS($row['suffix']). '</td>';
-        echo '<td>' .$libString->protectXSS($row['vorname']). '</td>';
-        echo '<td>' .$libString->protectXSS($row['gruppe']). '</td>';
-        echo '<td>' .$libString->protectXSS($row['status']). '</td>';
-        echo '<td>' .$libString->protectXSS((string) $row['semester_reception']). '</td>';
+        echo '<td>' .LibString::protectXSS($row['praefix']). '</td>';
+        echo '<td>' .LibString::protectXSS($row['name']). '</td>';
+        echo '<td>' .LibString::protectXSS($row['suffix']). '</td>';
+        echo '<td>' .LibString::protectXSS($row['vorname']). '</td>';
+        echo '<td>' .LibString::protectXSS($row['gruppe']). '</td>';
+        echo '<td>' .LibString::protectXSS($row['status']). '</td>';
+        echo '<td>' .LibString::protectXSS((string) $row['semester_reception']). '</td>';
         echo '<td class="tool-column">';
         echo '<a href="index.php?pid=intranet_admin_person&amp;id=' .$row['id']. '">';
         echo '<i class="fa fa-cog" aria-hidden="true"></i>';

@@ -17,15 +17,17 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal) || !$libAuth->isLoggedin()) {
+use vcms\LibAuth;
+use vcms\LibPerson;
+use vcms\LibString;
+
+if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
 
 function printPersons($stmt)
 {
-    global $libDb, $libPerson, $libString;
-
     $stmt->execute();
 
     echo '<div class="ui-card">';
@@ -36,12 +38,12 @@ function printPersons($stmt)
         echo '<div class="persons-grid-element">';
 
         echo '<div>';
-        echo $libPerson->getSignature($row['id']);
+        echo LibPerson::getSignature($row['id']);
         echo '</div>';
 
         echo '<div class="persons-grid-description">';
-        echo '<b>' .$libString->protectXSS($libPerson->formatNameString($row['anrede'], $row['titel'], $row['rang'], $row['vorname'], $row['praefix'], $row['name'], $row['suffix'], 0)). '</b><br />';
-        echo $libString->protectXSS((string) $libPerson->getChargenString($row['id'])). ' ' .$libPerson->getAssociationsString($row['id']);
+        echo '<b>' .LibString::protectXSS(LibPerson::formatNameString($row['anrede'], $row['titel'], $row['rang'], $row['vorname'], $row['praefix'], $row['name'], $row['suffix'], 0)). '</b><br />';
+        echo LibString::protectXSS((string) LibPerson::getChargenString($row['id'])). ' ' .LibPerson::getAssociationsString($row['id']);
 
         if ($row['tod_datum'] != '' && $row['tod_datum'] != '0000-00-00') {
             echo '<br />';
@@ -52,7 +54,7 @@ function printPersons($stmt)
 
             echo ' - ' .substr((string) $row['tod_datum'], 0, 4);
         } elseif ($row['ort1'] != '') {
-            echo '<br />' .$libString->protectXSS($row['ort1']);
+            echo '<br />' .LibString::protectXSS($row['ort1']);
         }
 
         echo '</div>';

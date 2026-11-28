@@ -17,7 +17,16 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal) || !$libAuth->isLoggedin()) {
+use vcms\LibAuth;
+use vcms\LibCronjobs;
+use vcms\LibGenericStorage;
+use vcms\LibGlobal;
+use vcms\LibMessages;
+use vcms\LibModuleHandler;
+use vcms\LibRepositoryClient;
+use vcms\LibString;
+
+if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
@@ -27,28 +36,28 @@ echo '<h1>Module</h1>';
 
 if (isset($_POST['action'])) {
     if ($_POST['action'] == 'updateEngine') {
-        $libRepositoryClient->updateEngine();
+        LibRepositoryClient::updateEngine();
     }
 
     if (isset($_POST['module']) && $_POST['module'] != '' && $_POST['module'] != 'engine') {
         $module = $_POST['module'];
 
         if ($_POST['action'] == 'installModule' && $module != '') {
-            $libRepositoryClient->installModule($module);
+            LibRepositoryClient::installModule($module);
         } elseif ($_POST['action'] == 'uninstallModule' && $module != '') {
-            $libRepositoryClient->uninstallModule($module);
+            LibRepositoryClient::uninstallModule($module);
         }
     }
 
-    echo $libString->getErrorBoxText();
-    echo $libString->getNotificationBoxText();
+    echo LibMessages::getErrorBoxText();
+    echo LibMessages::getNotificationBoxText();
 
     echo '<p><a href="index.php?pid=modules" class="ui-btn ui-btn-outline-secondary" role="button">Module zeigen</a></p>';
 } else {
     echo '<p>Das VCMS besteht aus einer Engine und mehreren Modulen, die auf dieser Seite aktualisiert werden können. Die folgende Liste zeigt die im System installierten sowie die im Repository verfügbaren Versionen.</p>';
     echo '<p>Auto-Update: <a href="index.php?pid=configuration">';
 
-    if ($libGenericStorage->loadValue('base_core', 'auto_update')) {
+    if (LibGenericStorage::loadValue('base_core', 'auto_update')) {
         echo 'aktiviert';
     } else {
         echo 'deaktiviert';
@@ -72,9 +81,9 @@ if (isset($_POST['action'])) {
     echo '</thead>';
 
     $gitHubRepoUrl = 'https://github.com/uwol/vcms/tree/master';
-    $modules = $libRepositoryClient->getModuleVersions();
+    $modules = LibRepositoryClient::getModuleVersions();
 
-    $actualEngineVersion = (float) $libGlobal->version;
+    $actualEngineVersion = (float) LibGlobal::VERSION;
     $newEngineVersion = (float) ($modules['engine'] ?? 0);
 
     $engineIsOld = false;
@@ -96,10 +105,10 @@ if (isset($_POST['action'])) {
                 $url = $gitHubRepoUrl;
             }
 
-            echo '<a href="' .$libString->protectXSS($url). '">';
+            echo '<a href="' .LibString::protectXSS($url). '">';
         }
 
-        echo $libString->protectXSS((string) $key);
+        echo LibString::protectXSS((string) $key);
 
         if ($value) {
             echo '</a>';
@@ -111,7 +120,7 @@ if (isset($_POST['action'])) {
         echo '<td>';
 
         if ($key != 'engine') {
-            if ($libModuleHandler->moduleIsAvailable($key)) {
+            if (LibModuleHandler::moduleIsAvailable($key)) {
                 echo 'installiert';
             } else {
                 echo 'nicht installiert';
@@ -126,12 +135,12 @@ if (isset($_POST['action'])) {
         echo '<td>';
 
         if ($key != 'engine') {
-            if ($libModuleHandler->moduleIsAvailable($key)) {
-                $module = $libModuleHandler->getModuleByModuleid($key);
-                echo $libString->protectXSS((string) $module->getVersion());
+            if (LibModuleHandler::moduleIsAvailable($key)) {
+                $module = LibModuleHandler::getModuleByModuleid($key);
+                echo LibString::protectXSS((string) $module->getVersion());
             }
         } else {
-            echo $libGlobal->version;
+            echo LibGlobal::VERSION;
         }
 
         echo '</td>';
@@ -140,7 +149,7 @@ if (isset($_POST['action'])) {
         echo '<td>';
 
         if ($value != '') {
-            echo $libString->protectXSS((string) $value);
+            echo LibString::protectXSS((string) $value);
         } else {
             echo 'nicht im Repository';
         }
@@ -151,10 +160,10 @@ if (isset($_POST['action'])) {
         echo '<td class="tool-column">';
 
         if ($key != 'engine') {
-            if (!$engineIsOld && !$libModuleHandler->moduleIsAvailable($key)) {
+            if (!$engineIsOld && !LibModuleHandler::moduleIsAvailable($key)) {
                 echo '<form method="post" action="index.php?pid=modules" class="inline" onsubmit="return confirm(\'Willst Du das Modul wirklich installieren?\')">';
                 echo '<input type="hidden" name="action" value="installModule" />';
-                echo '<input type="hidden" name="module" value="' .$libString->protectXSS((string) $key). '" />';
+                echo '<input type="hidden" name="module" value="' .LibString::protectXSS((string) $key). '" />';
                 echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-plus-circle" aria-hidden="true"></i></button>';
                 echo '</form>';
             }
@@ -171,15 +180,15 @@ if (isset($_POST['action'])) {
             echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-cloud-download" aria-hidden="true"></i></button>';
             echo '</form>';
         } else {
-            if ($libModuleHandler->moduleIsAvailable($key)) {
-                $module = $libModuleHandler->getModuleByModuleid($key);
+            if (LibModuleHandler::moduleIsAvailable($key)) {
+                $module = LibModuleHandler::getModuleByModuleid($key);
                 $actualVersion = (float) $module->getVersion();
                 $newVersion = (float) $value;
 
                 if (!$engineIsOld && $newVersion > $actualVersion) {
                     echo '<form method="post" action="index.php?pid=modules" class="inline" onsubmit="return confirm(\'Willst Du das Modul wirklich aktualisieren?\')">';
                     echo '<input type="hidden" name="action" value="installModule" />';
-                    echo '<input type="hidden" name="module" value="' .$libString->protectXSS((string) $key). '" />';
+                    echo '<input type="hidden" name="module" value="' .LibString::protectXSS((string) $key). '" />';
                     echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-cloud-download" aria-hidden="true"></i></button>';
                     echo '</form>';
                 }
@@ -193,14 +202,14 @@ if (isset($_POST['action'])) {
         echo '<td class="tool-column">';
 
         if ($key != 'engine') {
-            if (!$engineIsOld && $libModuleHandler->moduleIsAvailable($key)) {
-                $module = $libModuleHandler->getModuleByModuleid($key);
+            if (!$engineIsOld && LibModuleHandler::moduleIsAvailable($key)) {
+                $module = LibModuleHandler::getModuleByModuleid($key);
                 $actualVersion = (float) $module->getVersion();
                 $newVersion = (float) $value;
 
                 echo '<form method="post" action="index.php?pid=modules" class="inline" onsubmit="return confirm(\'Willst Du das Modul wirklich deinstallieren?\')">';
                 echo '<input type="hidden" name="action" value="uninstallModule" />';
-                echo '<input type="hidden" name="module" value="' .$libString->protectXSS((string) $key). '" />';
+                echo '<input type="hidden" name="module" value="' .LibString::protectXSS((string) $key). '" />';
                 echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i></button>';
                 echo '</form>';
             }
@@ -214,6 +223,6 @@ if (isset($_POST['action'])) {
     echo '</div>';
     echo '</div>';
 
-    $libRepositoryClient->resetTempDirectory();
-    $libCronjobs->executeJobs();
+    LibRepositoryClient::resetTempDirectory();
+    LibCronjobs::executeJobs();
 }

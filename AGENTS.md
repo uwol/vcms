@@ -19,8 +19,8 @@ and a download area.
   - `mod_intranet_*` -- Internal intranet modules
 - `/vendor/` -- Third-party libraries plus the VCMS engine
   - `/vendor/vcms/` -- The VCMS engine, the only part of `/vendor` that is VCMS' own code
-    - `initialize.php` -- Bootstraps autoloaders, session, all `$lib*` globals, modules,
-      timezone, current semester and the authentication context
+    - `initialize.php` -- Bootstraps autoloaders, session, modules, timezone, current semester
+      and the authentication context, and defines the constant `VCMS` for the guard clauses
     - `autoload.php` -- PSR-4-style autoloader for namespace `vcms\`, mapping to `lib/*.class.php`
     - `lib/` -- Engine classes (`LibDb`, `LibAuth`, `LibString`, ...) plus the subnamespaces
       `calendar`, `filesystem`, `genealogy`, `menu`, `module`, `timeline`
@@ -98,7 +98,7 @@ in `.php-cs-fixer.dist.php`. When adding a new top-level PHP file, add it to bot
 
 ### Versioning
 
-- Changing anything in `/vendor/vcms/` MUST bump `$version` in
+- Changing anything in `/vendor/vcms/` MUST bump the constant `VERSION` in
   `/vendor/vcms/lib/LibGlobal.class.php`, e.g. `12.21` -> `12.22`. The engine version is compared
   as a float against the repository manifest by `LibRepositoryClient`.
 - Changing anything in a module under `/modules/` MUST bump `version` in that module's `meta.json`,
@@ -110,22 +110,32 @@ in `.php-cs-fixer.dist.php`. When adding a new top-level PHP file, add it to bot
 ### PHP Language
 
 - `bin/lint` MUST pass.
-- `bin/analyse` MUST pass (PHPStan level 0).
-- Known PHPStan findings live in `phpstan-baseline.neon`. Do not edit that file by hand; regenerate
-  it with `bin/analyse --generate-baseline=phpstan-baseline.neon`. It should shrink over time,
-  not grow. Never add a new finding to the baseline to make the build pass -- fix the code.
+- `bin/analyse` MUST pass (PHPStan level 2). There is no baseline and no `ignoreErrors`; fix every
+  finding in the code instead of suppressing it.
 - Code style beyond PSR-12: short array syntax, explicit visibility on properties, methods and
   constants, no unused imports, four spaces indentation.
 - The engine is object-oriented, the module scripts are procedural. Engine classes declare
   `namespace vcms;` (or a subnamespace) and are named `Lib*.class.php`; the autoloader maps
   `vcms\foo\LibBar` to `lib/foo/LibBar.class.php`. A new subnamespace needs a new subdirectory.
-- Module scripts use the `$lib*` globals created by `initialize.php`. Inside functions and methods,
-  declare them explicitly: `global $libDb, $libGlobal, $libString;`.
+- The engine libraries are static classes: `LibForm::printTextInput(...)`, `LibDb::prepare(...)`,
+  `LibAuth::isLoggedin()`. They are never instantiated. Scripts import them with
+  `use vcms\LibForm;` directly after the GPL header; HTML pages with embedded PHP in a module's
+  `custom/` directory use the fully qualified name `\vcms\LibForm::...`. There are no `$lib*`
+  globals and no `global` statements.
+- Fixed values of a library are class constants (`LibImage::GALLERY_IMAGE_WIDTH`). State is kept
+  only where a request needs it, in `private static` properties behind static methods, never in
+  `public static` properties: the database connection (`LibDb`), the logged-in member (`LibAuth`),
+  the loaded modules (`LibModuleHandler`), the requested page, include, module and semester
+  (`LibRequest`) and the error and notification texts (`LibMessages`).
+- `LibConfig` in `custom/systemconfig.php` belongs to the installation and keeps its instance
+  properties, so that existing configuration files keep working. It is read through
+  `LibSystemConfig::get()->verbindungName`.
+- Module scripts do not share variables with the script that includes them. Pass values as
+  function parameters instead, as `base_intranet_home` does with the timeline scripts.
 - Every module script MUST start with a guard clause so that it cannot be requested directly:
-  `if (!is_object($libGlobal)) { exit(); }` for public pages, and
-  `if (!is_object($libGlobal) || !$libAuth->isLoggedin()) { exit(); }` for everything internal.
-- `index.php` connects to the database for pages. Includes served by `api.php` MUST call
-  `$libDb->connect()` themselves.
+  `if (!defined('VCMS')) { exit(); }` for public pages, and
+  `if (!defined('VCMS') || !LibAuth::isLoggedin()) { exit(); }` for everything internal.
+- `LibDb` opens the database connection on first use; nothing has to connect explicitly.
 - Use `LibString`/`LibTime` helpers instead of reimplementing them: `protectXSS`, `isValidEmail`,
   `isValidURL`, `assureHttpScheme`, `randomAlphaNumericString`, `assureMysqlDate`,
   `assureMysqlDateTime`, `formatDateString`.
@@ -134,9 +144,9 @@ in `.php-cs-fixer.dist.php`. When adding a new top-level PHP file, add it to bot
 ### Security
 
 - Escape on output, not on input. Every value that reaches HTML MUST go through
-  `$libString->protectXSS($value)`; the database stores raw text. `xmlentities` exists for XML
+  `LibString::protectXSS($value)`; the database stores raw text. `xmlentities` exists for XML
   output only.
-- SQL MUST use prepared statements: `$libDb->prepare()` plus `bindValue()`, with
+- SQL MUST use prepared statements: `LibDb::prepare()` plus `bindValue()`, with
   `PDO::PARAM_INT` for numeric ids. Request data MUST NEVER be concatenated into SQL.
 - Mutating actions (insert, update, delete, send) MUST use POST, not GET.
 - Access control is declared in `meta.json` via `accessRestriction` and enforced by
@@ -162,17 +172,26 @@ in `.php-cs-fixer.dist.php`. When adding a new top-level PHP file, add it to bot
 - Table name prefixes: `base_` for engine domain data, `sys_` for system tables,
   `mod_<module>_` for module-owned tables.
 - Table creation belongs in the module's `install/install.php`, schema changes in
-  `install/update.php`. Both start with the `if (!is_object($libGlobal)) { exit(); }` guard and
-  run with `$libGlobal` and `$libDb` provided by the module manager.
-- Update scripts MUST be idempotent, because they run on every module update: use
-  `INSERT IGNORE`, inspect `SHOW COLUMNS` before `ALTER TABLE`, and guard helper function
-  definitions with `function_exists()`.
+  `install/update.php`. Both start with the guard `if (!defined('VCMS')) { return; }`: `return`
+  instead of `exit()`, because an engine before 15.12 includes them in the same request without
+  defining `VCMS` and must be able to continue.
+- After the engine version changed, the first request of the new engine runs
+  `vendor/vcms/install/update.php` and the update scripts of all installed modules
+  (`LibRepositoryClient::runUpdatesAfterEngineChange()`, called from `index.php` and `api.php`).
+  The request that copies a new engine still has the old classes loaded and runs no update
+  script. The messages of these scripts are written to the PHP error log, not to the page.
+- Update scripts MUST be idempotent, because they run on every module update and after every
+  engine update: use `INSERT IGNORE`, inspect `SHOW COLUMNS` before `ALTER TABLE`, and guard
+  helper function definitions with `function_exists()`, as all update scripts run in one request.
+- Rewrites of installation files that survive updates, such as the pages in a module's
+  `custom/` directory, belong in `vendor/vcms/install/update.php` as well. They back up every
+  file they change and only write results that parse, like `vcmsMigrateLegacyLibraryGlobals()`.
 - `date` and `datetime` columns MUST be nullable without a default. Zero dates
   (`0000-00-00`) MUST NOT be introduced; existing ones are migrated to `NULL`.
 - PDO runs in silent error mode, so failures are invisible. Check statement results in install and
-  update scripts and report problems via `$libGlobal->errorTexts[]`.
+  update scripts and report problems via `LibMessages::addError()`.
 - Configuration values that belong to the installation rather than to a file live in
-  `sys_genericstorage` and are accessed through `$libGenericStorage` (`loadValue`, `saveValue`,
+  `sys_genericstorage` and are accessed through `LibGenericStorage` (`loadValue`, `saveValue`,
   `loadArray`, `saveArrayValue`, ...). Do not add new config properties to `LibConfig` for values
   that administrators should edit in the intranet.
 - Intranet actions are logged to `sys_log_intranet` with a numeric `aktion` code; the codes are
@@ -286,9 +305,9 @@ A typical module is structured as follows:
   `printDateInput`, `printMembersDropDownBox`, `printSubmitButton`, ...) so that markup and
   escaping stay consistent.
 - Query results rendered as HTML tables or exported as CSV go through `LibTable`.
-- Errors and notifications are collected in `$libGlobal->errorTexts[]` and
-  `$libGlobal->notificationTexts[]` and rendered with `$libString->getErrorBoxText()` and
-  `$libString->getNotificationBoxText()` at the top of the page output.
+- Errors and notifications are collected with `LibMessages::addError()` and
+  `LibMessages::addNotification()` and rendered with `LibMessages::getErrorBoxText()` and
+  `LibMessages::getNotificationBoxText()` at the top of the page output.
 - HTML is echoed from PHP; keep the existing one-`echo`-per-line style of the surrounding file.
 - URL parameters in HTML output use `&amp;`, matching the `arg_separator.output` setting in
   `initialize.php`.

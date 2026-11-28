@@ -17,12 +17,18 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal)) {
+use vcms\LibAuth;
+use vcms\LibDb;
+use vcms\LibEvent;
+use vcms\LibGenericStorage;
+use vcms\LibString;
+use vcms\LibTime;
+
+if (!defined('VCMS')) {
     exit();
 }
 
 
-$libDb->connect();
 
 $id = '';
 
@@ -34,20 +40,20 @@ if ($id == '') {
     exit;
 }
 
-$stmt = $libDb->prepare('SELECT * FROM base_veranstaltung WHERE id=:id');
+$stmt = LibDb::prepare('SELECT * FROM base_veranstaltung WHERE id=:id');
 $stmt->bindValue(':id', $id);
 $stmt->execute();
 $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
 // Do not deliver internal events to anonymous visitors, analogous to the event page
-if (is_array($row) && $row['intern'] && !$libAuth->isLoggedin()) {
+if (is_array($row) && $row['intern'] && !LibAuth::isLoggedin()) {
     http_response_code(403);
     exit;
 }
 
-if ($libEvent->isFacebookEvent($row)) {
-    $facebookAppid = $libGenericStorage->loadValue('base_core', 'facebook_appid');
-    $facebookSecretKey = $libGenericStorage->loadValue('base_core', 'facebook_secret_key');
+if (LibEvent::isFacebookEvent($row)) {
+    $facebookAppid = LibGenericStorage::loadValue('base_core', 'facebook_appid');
+    $facebookSecretKey = LibGenericStorage::loadValue('base_core', 'facebook_secret_key');
     $fbAccessToken = $facebookAppid. '|' .$facebookSecretKey;
     $fbUrl = 'https://www.facebook.com';
     $fbGraphUrl = 'https://graph.facebook.com';
@@ -75,8 +81,8 @@ if ($libEvent->isFacebookEvent($row)) {
         echo '<div class="ui-card ui-card-img">';
 
         echo '<div class="img-frame">';
-        echo '<a href="' .$libString->protectXss($eventUrl). '">';
-        echo '<img src="' .$libString->protectXss($eventCoverSource). '" alt="" />';
+        echo '<a href="' .LibString::protectXss($eventUrl). '">';
+        echo '<img src="' .LibString::protectXss($eventCoverSource). '" alt="" />';
         echo '</a>';
         echo '</div>';
 
@@ -84,9 +90,9 @@ if ($libEvent->isFacebookEvent($row)) {
         echo '<div class="flex items-start gap-4">';
 
         echo '<div class="shrink-0" style="text-align:center">';
-        echo '<span style="font-size:32px;line-height:32px">' .$libTime->formatDayString($row['datum']). '</span><br />';
+        echo '<span style="font-size:32px;line-height:32px">' .LibTime::formatDayString($row['datum']). '</span><br />';
 
-        $monatName = $libTime->getMonth($libTime->formatMonthString($row['datum']));
+        $monatName = LibTime::getMonth(LibTime::formatMonthString($row['datum']));
         $monatNameSubstr = substr($monatName, 0, 3);
         $monatNameUpper = strtoupper($monatNameSubstr);
 
@@ -96,13 +102,13 @@ if ($libEvent->isFacebookEvent($row)) {
         echo '<div class="grow">';
 
         echo '<h3 style="font-weight:bold;font-size:14px">';
-        echo '<a href="' .$libString->protectXss($eventUrl). '" style="color:black">' .$libString->protectXss($row['titel']). '</a>';
+        echo '<a href="' .LibString::protectXss($eventUrl). '" style="color:black">' .LibString::protectXss($row['titel']). '</a>';
         echo '</h3>';
 
         echo '<p style="color:#90949c;font-size:12px">';
-        echo $libString->protectXss($eventInterestedCount). ' Personen sind interessiert';
+        echo LibString::protectXss($eventInterestedCount). ' Personen sind interessiert';
         echo ' · ';
-        echo $libString->protectXss($eventAttendingCount). ' Personen nehmen teil';
+        echo LibString::protectXss($eventAttendingCount). ' Personen nehmen teil';
         echo '</p>';
 
         echo '</div>';
@@ -111,7 +117,7 @@ if ($libEvent->isFacebookEvent($row)) {
         echo '<hr />';
 
         echo '<p class="social-buttons">';
-        echo '<a href="' .$libString->protectXss($eventUrl). '">';
+        echo '<a href="' .LibString::protectXss($eventUrl). '">';
         echo '<i class="fa fa-facebook-official fa-lg hvr-pop" aria-hidden="true"></i>';
         echo '</a>';
         echo '</p>';

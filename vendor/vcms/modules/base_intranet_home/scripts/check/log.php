@@ -17,7 +17,13 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal) || !$libAuth->isLoggedin()) {
+use vcms\LibAuth;
+use vcms\LibDb;
+use vcms\LibMessages;
+use vcms\LibPerson;
+use vcms\LibString;
+
+if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
@@ -25,8 +31,8 @@ if (!is_object($libGlobal) || !$libAuth->isLoggedin()) {
 $numberOfLoginErrorsThreshold = 14;
 $numberOfLoginErrorDaysThreshold = 14;
 
-if (in_array('internetwart', $libAuth->getOffices()) || in_array('datenpflegewart', $libAuth->getOffices())) {
-    $stmt = $libDb->prepare('SELECT COUNT(mitglied) AS numberOfLoginErrors FROM sys_log_intranet WHERE aktion = 2 AND DATEDIFF(NOW(), datum) < :days GROUP BY mitglied HAVING numberOfLoginErrors >= :errors');
+if (in_array('internetwart', LibAuth::getOffices()) || in_array('datenpflegewart', LibAuth::getOffices())) {
+    $stmt = LibDb::prepare('SELECT COUNT(mitglied) AS numberOfLoginErrors FROM sys_log_intranet WHERE aktion = 2 AND DATEDIFF(NOW(), datum) < :days GROUP BY mitglied HAVING numberOfLoginErrors >= :errors');
     $stmt->bindValue(':days', $numberOfLoginErrorDaysThreshold, PDO::PARAM_INT);
     $stmt->bindValue(':errors', $numberOfLoginErrorsThreshold, PDO::PARAM_INT);
     $stmt->execute();
@@ -36,7 +42,7 @@ if (in_array('internetwart', $libAuth->getOffices()) || in_array('datenpflegewar
     if ($count > 0) {
         $logText = 'Personen mit erfolglosen Intranet-Anmeldungen in den letzten ' .$numberOfLoginErrorDaysThreshold. ' Tagen: ';
 
-        $stmt = $libDb->prepare('SELECT COUNT(mitglied) AS numberOfLoginErrors, mitglied FROM sys_log_intranet WHERE aktion = 2 AND DATEDIFF(NOW(), datum) < :days GROUP BY mitglied HAVING numberOfLoginErrors >= :errors ORDER BY numberOfLoginErrors DESC');
+        $stmt = LibDb::prepare('SELECT COUNT(mitglied) AS numberOfLoginErrors, mitglied FROM sys_log_intranet WHERE aktion = 2 AND DATEDIFF(NOW(), datum) < :days GROUP BY mitglied HAVING numberOfLoginErrors >= :errors ORDER BY numberOfLoginErrors DESC');
         $stmt->bindValue(':days', $numberOfLoginErrorDaysThreshold, PDO::PARAM_INT);
         $stmt->bindValue(':errors', $numberOfLoginErrorsThreshold, PDO::PARAM_INT);
         $stmt->execute();
@@ -49,12 +55,12 @@ if (in_array('internetwart', $libAuth->getOffices()) || in_array('datenpflegewar
             $affectedMembers[] =
                 '<span class="ui-badge">' .((int) $row['numberOfLoginErrors']). '</span> ' .
                 '<a href="index.php?pid=intranet_person&amp;id=' .$memberId. '">' .
-                $libString->protectXSS($libPerson->getNameString($memberId, 4)). '</a>';
+                LibString::protectXSS(LibPerson::getNameString($memberId, 4)). '</a>';
         }
 
         // The member links make this message markup, so it cannot go through
         // errorTexts, which escapes its entries. Every dynamic part above is
         // escaped or cast to an integer instead.
-        echo $libString->getErrorBoxHtml($libString->protectXSS($logText). implode(', ', $affectedMembers));
+        echo LibMessages::getErrorBoxHtml(LibString::protectXSS($logText). implode(', ', $affectedMembers));
     }
 }

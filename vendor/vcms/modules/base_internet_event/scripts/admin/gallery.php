@@ -17,7 +17,14 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal) || !$libAuth->isLoggedin()) {
+use vcms\LibAuth;
+use vcms\LibEvent;
+use vcms\LibGallery;
+use vcms\LibImage;
+use vcms\LibMessages;
+use vcms\LibString;
+
+if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
@@ -34,14 +41,14 @@ if (isset($_REQUEST['id']) && is_numeric($_REQUEST['id'])) {
 }
 
 
-if ($libGallery->hasFotowartPrivilege($libAuth->getOffices())) {
+if (LibGallery::hasFotowartPrivilege(LibAuth::getOffices())) {
     //delete image
     if (isset($_POST['action']) && $_POST['action'] == 'deletePhoto') {
         if (is_numeric($id) && isset($_POST['bildnr']) && is_numeric($_POST['bildnr'])) {
-            $pictures = $libGallery->getPictures($id, 2);
+            $pictures = LibGallery::getPictures($id, 2);
 
             if (isset($pictures[$_POST['bildnr']])) {
-                $libImage->deleteEventPhoto($id, $pictures[$_POST['bildnr']]);
+                LibImage::deleteEventPhoto($id, $pictures[$_POST['bildnr']]);
             }
         }
     }
@@ -55,54 +62,54 @@ if ($libGallery->hasFotowartPrivilege($libAuth->getOffices())) {
                 $degree = 90;
             }
 
-            $pictures = $libGallery->getPictures($id, 2);
+            $pictures = LibGallery::getPictures($id, 2);
 
             if (isset($pictures[$_POST['bildnr']])) {
                 //rotate
-                $libImage->rotateImage('custom/veranstaltungsfotos/' .$id. '/' .$pictures[$_POST['bildnr']], $degree);
+                LibImage::rotateImage('custom/veranstaltungsfotos/' .$id. '/' .$pictures[$_POST['bildnr']], $degree);
             }
         }
     }
     //set as main image
     elseif (isset($_POST['action']) && $_POST['action'] == 'main') {
         if (is_numeric($id) && isset($_POST['bildnr']) && is_numeric($_POST['bildnr'])) {
-            $libGallery->setPublicityLevel($id, $_POST['bildnr'], 'M');
+            LibGallery::setPublicityLevel($id, $_POST['bildnr'], 'M');
         }
     }
     //publish image in internet
     elseif (isset($_POST['action']) && $_POST['action'] == 'public') {
         if (is_numeric($id) && isset($_POST['bildnr']) && is_numeric($_POST['bildnr'])) {
-            $libGallery->setPublicityLevel($id, $_POST['bildnr'], 'E');
+            LibGallery::setPublicityLevel($id, $_POST['bildnr'], 'E');
         }
     }
     //publish image in intranet
     elseif (isset($_POST['action']) && $_POST['action'] == 'intranet') {
         if (is_numeric($id) && isset($_POST['bildnr']) && is_numeric($_POST['bildnr'])) {
-            $libGallery->setPublicityLevel($id, $_POST['bildnr'], 'I');
+            LibGallery::setPublicityLevel($id, $_POST['bildnr'], 'I');
         }
     }
     //put image back in pool
     elseif (isset($_POST['action']) && $_POST['action'] == 'pool') {
         if (is_numeric($id) && isset($_POST['bildnr']) && is_numeric($_POST['bildnr'])) {
-            $libGallery->setPublicityLevel($id, $_POST['bildnr'], 'P');
+            LibGallery::setPublicityLevel($id, $_POST['bildnr'], 'P');
         }
     }
     //publish all images in internet
     elseif (isset($_POST['action']) && $_POST['action'] == 'publicAll') {
         if (is_numeric($id)) {
-            $libGallery->setPublicityLevels($id, 'E');
+            LibGallery::setPublicityLevels($id, 'E');
         }
     }
     // publish all images in intranet
     elseif (isset($_POST['action']) && $_POST['action'] == 'intranetAll') {
         if (is_numeric($id)) {
-            $libGallery->setPublicityLevels($id, 'I');
+            LibGallery::setPublicityLevels($id, 'I');
         }
     }
     //put all images back into pool
     elseif (isset($_POST['action']) && $_POST['action'] == 'poolAll') {
         if (is_numeric($id)) {
-            $libGallery->setPublicityLevels($id, 'P');
+            LibGallery::setPublicityLevels($id, 'P');
         }
     }
 }
@@ -110,10 +117,10 @@ if ($libGallery->hasFotowartPrivilege($libAuth->getOffices())) {
 
 //-------------------------------------------------------------------------------------------------
 
-echo '<h1>Galerie - ' .$libString->protectXSS((string) $libEvent->getTitle($id)). '</h1>';
+echo '<h1>Galerie - ' .LibString::protectXSS((string) LibEvent::getTitle($id)). '</h1>';
 
-echo $libString->getErrorBoxText();
-echo $libString->getNotificationBoxText();
+echo LibMessages::getErrorBoxText();
+echo LibMessages::getNotificationBoxText();
 
 echo '<div id="progress" class="ui-progress">';
 echo '<div class="ui-progress-bar bg-success"></div>';
@@ -224,7 +231,7 @@ echo '<p>Hochgeladene Fotos sind nach einer <a href="index.php?pid=event_admin_g
 
 
 if (is_dir('custom/veranstaltungsfotos/' .$id)) {
-    if ($libGallery->hasFotowartPrivilege($libAuth->getOffices())) {
+    if (LibGallery::hasFotowartPrivilege(LibAuth::getOffices())) {
         echo '<hr />';
 
         // Both forms form one block of actions without gap
@@ -246,8 +253,8 @@ if (is_dir('custom/veranstaltungsfotos/' .$id)) {
 
     echo '<hr />';
 
-    $pictures = $libGallery->getPictures($id, 2);
-    $mainPictureId = $libGallery->getMainPictureId($id);
+    $pictures = LibGallery::getPictures($id, 2);
+    $mainPictureId = LibGallery::getMainPictureId($id);
 
     if ($mainPictureId != -1) {
         echo '<div class="grid grid-cols-12 gap-x-6 gallery">';
@@ -271,7 +278,7 @@ if (is_dir('custom/veranstaltungsfotos/' .$id)) {
         echo '<div class="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3 flex flex-col gap-2">';
         echo '<div class="ui-card ui-card-img reveal">';
 
-        $visibility = $libGallery->getPublicityLevel($picture);
+        $visibility = LibGallery::getPublicityLevel($picture);
         $visibilityClass = '';
 
         if ($visibility == 0) {
@@ -290,7 +297,7 @@ if (is_dir('custom/veranstaltungsfotos/' .$id)) {
 
         echo '</div>';
 
-        if ($libGallery->hasFotowartPrivilege($libAuth->getOffices())) {
+        if (LibGallery::hasFotowartPrivilege(LibAuth::getOffices())) {
             echo '<div class="controls">';
 
             echo '<form method="post" action="index.php?pid=event_admin_galerie">';

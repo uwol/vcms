@@ -17,45 +17,45 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal)) {
+use vcms\LibGenericStorage;
+use vcms\LibString;
+use vcms\LibTime;
+
+if (!defined('VCMS')) {
     exit();
 }
 
 
-if (!$libGenericStorage->attributeExistsInCurrentModule('wikipedia_url')) {
-    $libGenericStorage->saveValueInCurrentModule('wikipedia_url', '');
+if (!LibGenericStorage::attributeExistsInCurrentModule('wikipedia_url')) {
+    LibGenericStorage::saveValueInCurrentModule('wikipedia_url', '');
 }
 
-if (!$libGenericStorage->attributeExistsInCurrentModule('twitter_url')) {
-    $libGenericStorage->saveValueInCurrentModule('twitter_url', '');
+if (!LibGenericStorage::attributeExistsInCurrentModule('twitter_url')) {
+    LibGenericStorage::saveValueInCurrentModule('twitter_url', '');
 }
 
-if (!$libGenericStorage->attributeExistsInCurrentModule('instagram_url')) {
-    $libGenericStorage->saveValueInCurrentModule('instagram_url', '');
+if (!LibGenericStorage::attributeExistsInCurrentModule('instagram_url')) {
+    LibGenericStorage::saveValueInCurrentModule('instagram_url', '');
 }
 
-if (!$libGenericStorage->attributeExistsInCurrentModule('facebook_url')) {
-    $libGenericStorage->saveValueInCurrentModule('facebook_url', '');
+if (!LibGenericStorage::attributeExistsInCurrentModule('facebook_url')) {
+    LibGenericStorage::saveValueInCurrentModule('facebook_url', '');
 }
 
-if (!$libGenericStorage->attributeExistsInCurrentModule('show_facebook_plugin')) {
-    $libGenericStorage->saveValueInCurrentModule('show_facebook_plugin', 1);
+if (!LibGenericStorage::attributeExistsInCurrentModule('show_facebook_plugin')) {
+    LibGenericStorage::saveValueInCurrentModule('show_facebook_plugin', 1);
 }
 
 
 function printEventTitle($row)
 {
-    global $libString;
-
-    echo $libString->protectXSS($row['titel']);
+    echo LibString::protectXSS($row['titel']);
 }
 
 function printEventDateTime($row)
 {
-    global $libTime;
-
-    echo '<time datetime="' .$libTime->formatUtcString($row['datum']). '">';
-    echo $libTime->formatDateTimeString($row['datum']);
+    echo '<time datetime="' .LibTime::formatUtcString($row['datum']). '">';
+    echo LibTime::formatDateTimeString($row['datum']);
     echo '</time>';
 }
 

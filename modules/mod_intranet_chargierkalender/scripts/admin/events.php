@@ -17,7 +17,15 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal) || !$libAuth->isLoggedin()) {
+use vcms\LibAssociation;
+use vcms\LibAuth;
+use vcms\LibDb;
+use vcms\LibMessages;
+use vcms\LibRequest;
+use vcms\LibString;
+use vcms\LibTime;
+
+if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
@@ -29,16 +37,16 @@ if (isset($_POST['action']) && $_POST['action'] == "delete") {
         //CASCADE deletion
 
         //delete event registrations
-        $stmt = $libDb->prepare("DELETE FROM mod_chargierkalender_teilnahme WHERE chargierveranstaltung=:chargierveranstaltung");
+        $stmt = LibDb::prepare("DELETE FROM mod_chargierkalender_teilnahme WHERE chargierveranstaltung=:chargierveranstaltung");
         $stmt->bindValue(':chargierveranstaltung', $_POST['id'], PDO::PARAM_INT);
         $stmt->execute();
 
         //delete event
-        $stmt = $libDb->prepare("DELETE FROM mod_chargierkalender_veranstaltung WHERE id=:id");
+        $stmt = LibDb::prepare("DELETE FROM mod_chargierkalender_veranstaltung WHERE id=:id");
         $stmt->bindValue(':id', $_POST['id'], PDO::PARAM_INT);
         $stmt->execute();
 
-        $libGlobal->notificationTexts[] = "Die Chargierveranstaltung wurde gelöscht.";
+        LibMessages::addNotification("Die Chargierveranstaltung wurde gelöscht.");
     }
 }
 
@@ -48,8 +56,8 @@ if (isset($_POST['action']) && $_POST['action'] == "delete") {
 
 echo "<h1>Chargierveranstaltungen</h1>";
 
-echo $libString->getErrorBoxText();
-echo $libString->getNotificationBoxText();
+echo LibMessages::getErrorBoxText();
+echo LibMessages::getNotificationBoxText();
 
 
 echo '<div class="ui-card">';
@@ -61,7 +69,7 @@ echo '</div>';
 echo '</div>';
 
 
-$stmt = $libDb->prepare("SELECT DATE_FORMAT(datum,'%Y-%m-01') AS datum FROM mod_chargierkalender_veranstaltung WHERE datum IS NOT NULL GROUP BY datum ORDER BY datum DESC");
+$stmt = LibDb::prepare("SELECT DATE_FORMAT(datum,'%Y-%m-01') AS datum FROM mod_chargierkalender_veranstaltung WHERE datum IS NOT NULL GROUP BY datum ORDER BY datum DESC");
 $stmt->execute();
 
 $data = [];
@@ -69,7 +77,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     $data[] = $row['datum'];
 }
 
-echo $libTime->getSemesterMenu($libTime->getSemestersFromDates($data), $libGlobal->semester);
+echo LibTime::getSemesterMenu(LibTime::getSemestersFromDates($data), LibRequest::getSemester());
 
 
 echo '<div class="ui-card">';
@@ -80,9 +88,9 @@ echo '<thead>';
 echo '<tr><th>Id</th><th>Verein</th><th>Beschreibung</th><th>Datum</th><th></th></tr>';
 echo '</thead>';
 
-$period = $libTime->getPeriod($libGlobal->semester);
+$period = LibTime::getPeriod(LibRequest::getSemester());
 
-$stmt = $libDb->prepare("SELECT * FROM mod_chargierkalender_veranstaltung WHERE datum IS NULL OR datum = :datum_equal OR (DATEDIFF(datum, :semester_start) > 0 AND DATEDIFF(datum, :semester_ende) < 0) ORDER BY datum DESC");
+$stmt = LibDb::prepare("SELECT * FROM mod_chargierkalender_veranstaltung WHERE datum IS NULL OR datum = :datum_equal OR (DATEDIFF(datum, :semester_start) > 0 AND DATEDIFF(datum, :semester_ende) < 0) ORDER BY datum DESC");
 $stmt->bindValue(':datum_equal', $period[0]);
 $stmt->bindValue(':semester_start', $period[0]);
 $stmt->bindValue(':semester_ende', $period[1]);
@@ -91,8 +99,8 @@ $stmt->execute();
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     echo '<tr>';
     echo '<td>' .$row['id']. '</td>';
-    echo '<td>' .$libString->protectXSS($libAssociation->getAssociationNameString($row['verein'])). '</td>';
-    echo '<td>' .$libString->protectXSS((string) $row['beschreibung']). '</td>';
+    echo '<td>' .LibString::protectXSS(LibAssociation::getAssociationNameString($row['verein'])). '</td>';
+    echo '<td>' .LibString::protectXSS((string) $row['beschreibung']). '</td>';
     echo '<td>' .$row['datum']. '</td>';
     echo '<td class="tool-column">';
     echo '<a href="index.php?pid=intranet_chargierkalender_adminveranstaltung&amp;id=' .$row['id']. '">';

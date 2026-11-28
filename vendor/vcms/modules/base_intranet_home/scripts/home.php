@@ -17,22 +17,32 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal) || !$libAuth->isLoggedin()) {
+use vcms\LibAuth;
+use vcms\LibDb;
+use vcms\LibGenericStorage;
+use vcms\LibMessages;
+use vcms\LibModuleHandler;
+use vcms\LibRequest;
+use vcms\LibSecurityManager;
+use vcms\LibString;
+use vcms\LibTime;
+
+if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
 
-if (!$libGenericStorage->attributeExistsInCurrentModule('icalendar_username') || !$libGenericStorage->attributeExistsInCurrentModule('icalendar_password')) {
-    $libGenericStorage->saveValueInCurrentModule('icalendar_username', $libString->randomAlphaNumericString(40));
-    $libGenericStorage->saveValueInCurrentModule('icalendar_password', $libString->randomAlphaNumericString(40));
+if (!LibGenericStorage::attributeExistsInCurrentModule('icalendar_username') || !LibGenericStorage::attributeExistsInCurrentModule('icalendar_password')) {
+    LibGenericStorage::saveValueInCurrentModule('icalendar_username', LibString::randomAlphaNumericString(40));
+    LibGenericStorage::saveValueInCurrentModule('icalendar_password', LibString::randomAlphaNumericString(40));
 }
 
-if (!$libGenericStorage->attributeExistsInCurrentModule('show_reservations')) {
-    $libGenericStorage->saveValueInCurrentModule('show_reservations', '1');
+if (!LibGenericStorage::attributeExistsInCurrentModule('show_reservations')) {
+    LibGenericStorage::saveValueInCurrentModule('show_reservations', '1');
 }
 
-if (!$libGenericStorage->attributeExistsInCurrentModule('show_chargierevents')) {
-    $libGenericStorage->saveValueInCurrentModule('show_chargierevents', '1');
+if (!LibGenericStorage::attributeExistsInCurrentModule('show_chargierevents')) {
+    LibGenericStorage::saveValueInCurrentModule('show_chargierevents', '1');
 }
 
 
@@ -41,8 +51,8 @@ echo '<h1>Intranet-Portal</h1>';
 require_once('check/log.php');
 require_once('check/system.php');
 
-echo $libString->getErrorBoxText();
-echo $libString->getNotificationBoxText();
+echo LibMessages::getErrorBoxText();
+echo LibMessages::getNotificationBoxText();
 
 
 // -----------------------------------------------------------------------
@@ -51,7 +61,7 @@ echo $libString->getNotificationBoxText();
 * semester menu
 */
 
-$stmt = $libDb->prepare('SELECT * FROM base_semester ORDER BY SUBSTRING(semester, 3) DESC');
+$stmt = LibDb::prepare('SELECT * FROM base_semester ORDER BY SUBSTRING(semester, 3) DESC');
 $stmt->execute();
 
 $semesters = [];
@@ -60,9 +70,9 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     $semesters[] = $row['semester'];
 }
 
-echo $libTime->getSemesterMenu($semesters, $libGlobal->semester);
+echo LibTime::getSemesterMenu($semesters, LibRequest::getSemester());
 
-$period = $libTime->getPeriod($libGlobal->semester);
+$period = LibTime::getPeriod(LibRequest::getSemester());
 $periodLimit = 7;
 
 
@@ -79,26 +89,35 @@ require_once('timeline/deceased.php');
 require_once('timeline/wedding.php');
 require_once('timeline/events.php');
 
-if ($libModuleHandler->moduleIsAvailable('mod_intranet_news')) {
+addBirthdayTimelineEvents($timelineEventSet, $period);
+addDeceasedTimelineEvents($timelineEventSet, $period);
+addWeddingTimelineEvents($timelineEventSet, $period);
+addEventTimelineEvents($timelineEventSet, $period, $periodLimit);
+
+if (LibModuleHandler::moduleIsAvailable('mod_intranet_news')) {
     require_once('timeline/news.php');
+    addNewsTimelineEvents($timelineEventSet, $period);
 }
 
 // The timeline also registers for chargier events, so it requires access to the chargier calendar itself
-if ($libModuleHandler->moduleIsAvailable('mod_intranet_chargierkalender')
-        && $libGenericStorage->loadValueInCurrentModule('show_chargierevents')
-        && $libModuleHandler->pageExists('intranet_chargierkalender')
-        && $libSecurityManager->hasAccess($libModuleHandler->getPage('intranet_chargierkalender'), $libAuth)) {
+if (LibModuleHandler::moduleIsAvailable('mod_intranet_chargierkalender')
+        && LibGenericStorage::loadValueInCurrentModule('show_chargierevents')
+        && LibModuleHandler::pageExists('intranet_chargierkalender')
+        && LibSecurityManager::hasAccess(LibModuleHandler::getPage('intranet_chargierkalender'))) {
     require_once('timeline/chargierkalender.php');
+    addChargiereventTimelineEvents($timelineEventSet, $period, $periodLimit);
 }
 
-if ($libModuleHandler->moduleIsAvailable('mod_intranet_reservierungen')
-        && $libGenericStorage->loadValueInCurrentModule('show_reservations')) {
+if (LibModuleHandler::moduleIsAvailable('mod_intranet_reservierungen')
+        && LibGenericStorage::loadValueInCurrentModule('show_reservations')) {
     require_once('timeline/reservations.php');
+    addReservationTimelineEvents($timelineEventSet, $period, $periodLimit);
 }
 
 $timelineEventSet->sortEvents();
 
 require_once('timeline/semester.php');
+addSemesterTimelineEvent($timelineEventSet, $period);
 
 
 // -----------------------------------------------------------------------

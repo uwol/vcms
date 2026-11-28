@@ -17,7 +17,15 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal) || !$libAuth->isLoggedin()) {
+use vcms\LibAuth;
+use vcms\LibDb;
+use vcms\LibForm;
+use vcms\LibImage;
+use vcms\LibMessages;
+use vcms\LibModuleHandler;
+use vcms\LibTime;
+
+if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
@@ -60,15 +68,15 @@ elseif ($action == 'insert') {
     }
 
     $valueArray = $_REQUEST;
-    $valueArray['startdatum'] = $libTime->assureMysqlDateTime($valueArray['startdatum'] ?? '');
+    $valueArray['startdatum'] = LibTime::assureMysqlDateTime($valueArray['startdatum'] ?? '');
 
     if (((int) substr($valueArray['startdatum'], 0, 4)) < 1) {
         $valueArray['startdatum'] = date('Y-m-d H:i:s');
     }
 
-    $valueArray['verfallsdatum'] = $libTime->assureMysqlDateTime($valueArray['verfallsdatum'] ?? '');
-    $array = $libDb->insertRow($fields, $valueArray, 'mod_internethome_nachricht', ['id' => '']);
-    $libGlobal->notificationTexts[] = 'Die Ankündigung wurde gespeichert.';
+    $valueArray['verfallsdatum'] = LibTime::assureMysqlDateTime($valueArray['verfallsdatum'] ?? '');
+    $array = LibDb::insertRow($fields, $valueArray, 'mod_internethome_nachricht', ['id' => '']);
+    LibMessages::addNotification('Die Ankündigung wurde gespeichert.');
 }
 //modification
 elseif ($action == 'update') {
@@ -77,25 +85,25 @@ elseif ($action == 'update') {
     }
 
     $valueArray = $_REQUEST;
-    $valueArray['startdatum'] = $libTime->assureMysqlDateTime($valueArray['startdatum'] ?? '');
+    $valueArray['startdatum'] = LibTime::assureMysqlDateTime($valueArray['startdatum'] ?? '');
 
     if (((int) substr($valueArray['startdatum'], 0, 4)) < 1) {
         $valueArray['startdatum'] = date('Y-m-d H:i:s');
     }
 
-    $valueArray['verfallsdatum'] = $libTime->assureMysqlDateTime($valueArray['verfallsdatum'] ?? '');
-    $array = $libDb->updateRow($fields, $valueArray, 'mod_internethome_nachricht', ['id' => $_REQUEST['id'] ?? '']);
+    $valueArray['verfallsdatum'] = LibTime::assureMysqlDateTime($valueArray['verfallsdatum'] ?? '');
+    $array = LibDb::updateRow($fields, $valueArray, 'mod_internethome_nachricht', ['id' => $_REQUEST['id'] ?? '']);
 
     // updateRow returns the reread row, or false if the id matched no row at all.
     if (is_array($array)) {
-        $libGlobal->notificationTexts[] = 'Die Ankündigung wurde gespeichert.';
+        LibMessages::addNotification('Die Ankündigung wurde gespeichert.');
     } else {
-        $libGlobal->errorTexts[] = 'Die Ankündigung wurde nicht gespeichert, da die angegebene Id unbekannt ist.';
+        LibMessages::addError('Die Ankündigung wurde nicht gespeichert, da die angegebene Id unbekannt ist.');
     }
 }
 // select
 else {
-    $stmt = $libDb->prepare('SELECT * FROM mod_internethome_nachricht WHERE id=:id');
+    $stmt = LibDb::prepare('SELECT * FROM mod_internethome_nachricht WHERE id=:id');
     $stmt->bindValue(':id', $_REQUEST['id'] ?? '', PDO::PARAM_INT);
     $stmt->execute();
     $array = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -115,10 +123,10 @@ $array['text'] = $array['text'] ?? '';
 //images
 if (isset($_POST['formType']) && $_POST['formType'] == 'imageUpload') {
     if ($_FILES['bilddatei']['tmp_name'] != '') {
-        $libImage->saveHomeImageByFilesArray($_REQUEST['id'] ?? '', 'bilddatei');
+        LibImage::saveHomeImageByFilesArray($_REQUEST['id'] ?? '', 'bilddatei');
     }
 } elseif (isset($_POST['action']) && $_POST['action'] == 'imageDelete') {
-    $libImage->deleteHomeImage($_POST['id'] ?? '');
+    LibImage::deleteHomeImage($_POST['id'] ?? '');
 }
 
 
@@ -129,8 +137,8 @@ if (isset($_POST['formType']) && $_POST['formType'] == 'imageUpload') {
 
 echo '<h1>Ankündigung</h1>';
 
-echo $libString->getErrorBoxText();
-echo $libString->getNotificationBoxText();
+echo LibMessages::getErrorBoxText();
+echo LibMessages::getNotificationBoxText();
 
 echo '<p>Hier können die Daten einer Ankündigung für die Startseite bearbeitet werden. Start- und Verfallsdatum müssen so gewählt werden, dass sich der Zeitraum ergibt, in dem die Ankündigung angezeigt werden soll.</p>';
 
@@ -168,14 +176,14 @@ echo '<fieldset>';
 echo '<input type="hidden" name="formType" value="newsData" />';
 echo '<input type="hidden" name="id" value="' .$array['id']. '" />';
 
-$libForm->printTextInput('id', 'Id', $array['id'], 'text', true);
-$libForm->printDateTimeInput('startdatum', 'Anzeigen ab', $array['startdatum']);
-$libForm->printDateTimeInput('verfallsdatum', 'Anzeigen bis (optional)', $array['verfallsdatum']);
-$libForm->printTextarea('text', 'Beschreibung', $array['text']);
+LibForm::printTextInput('id', 'Id', $array['id'], 'text', true);
+LibForm::printDateTimeInput('startdatum', 'Anzeigen ab', $array['startdatum']);
+LibForm::printDateTimeInput('verfallsdatum', 'Anzeigen bis (optional)', $array['verfallsdatum']);
+LibForm::printTextarea('text', 'Beschreibung', $array['text']);
 
 echo '<input type="hidden" name="form_complete" value="1" />';
 
-$libForm->printSubmitButton('Speichern');
+LibForm::printSubmitButton('Speichern');
 
 echo '</fieldset>';
 echo '</form>';
@@ -190,7 +198,7 @@ if ((isset($_REQUEST['id']) && $_REQUEST['id'] != '') || $array['id'] != '') {
         $array['id'] = $_REQUEST['id'];
     }
 
-    $posssibleImage = $libModuleHandler->getModuleDirectory(). '/custom/img/' .$array['id']. '.jpg';
+    $posssibleImage = LibModuleHandler::getModuleDirectory(). '/custom/img/' .$array['id']. '.jpg';
 
     if (is_file($posssibleImage)) {
         echo '<div class="block mx-auto">';
@@ -212,7 +220,7 @@ if ((isset($_REQUEST['id']) && $_REQUEST['id'] != '') || $array['id'] != '') {
     //image upload form
     echo '<form action="index.php?pid=intranet_admin_announcement&amp;id=' .$array['id']. '" method="post" enctype="multipart/form-data" class="text-center">';
     echo '<input type="hidden" name="formType" value="imageUpload" />';
-    $libForm->printFileUpload('bilddatei', 'Bild hochladen', false, false, [], ['image/jpeg']);
+    LibForm::printFileUpload('bilddatei', 'Bild hochladen', false, false, [], ['image/jpeg']);
     echo '</form>';
 }
 

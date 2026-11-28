@@ -25,12 +25,6 @@ class LibTable
 {
     public $header = [];
     public $tableRows = [];
-    public $libDb;
-
-    public function __construct(LibDb $libDb)
-    {
-        $this->libDb = $libDb;
-    }
 
     public function addHeader($header)
     {
@@ -60,8 +54,6 @@ class LibTable
 
     public function writeContentAsHtmlTable($filename)
     {
-        global $libString;
-
         $br = chr(13).chr(10);
 
         header('Content-Type: application/octet-stream');
@@ -82,7 +74,7 @@ class LibTable
 
         //header
         if (is_array($this->header) && count($this->header) > 0) {
-            $headerCells = array_map([$libString, 'xmlentities'], $this->header);
+            $headerCells = array_map([LibString::class, 'xmlentities'], $this->header);
 
             echo '<tr>'.$br.'<td>' .implode('</td>'.$br.'<td>', $headerCells). '</td>'.$br.'</tr>'.$br;
         }
@@ -93,7 +85,7 @@ class LibTable
                 echo '<tr>'.$br;
 
                 foreach ($row as $fieldKey => $field) {
-                    echo '<td>'.$libString->xmlentities($field).'</td>'.$br;
+                    echo '<td>'.LibString::xmlentities($field).'</td>'.$br;
                 }
 
                 echo '</tr>'.$br;

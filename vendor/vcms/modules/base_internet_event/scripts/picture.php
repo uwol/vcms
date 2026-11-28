@@ -17,7 +17,12 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal) || !is_object($libAuth)) {
+use vcms\LibAuth;
+use vcms\LibGallery;
+use vcms\LibModuleHandler;
+use vcms\LibSecurityManager;
+
+if (!defined('VCMS')) {
     http_response_code(500);
 } elseif (!isset($_GET['eventid']) || !is_numeric($_GET['eventid'])
         || !isset($_GET['id']) || !is_numeric($_GET['id'])
@@ -26,20 +31,20 @@ if (!is_object($libGlobal) || !is_object($libAuth)) {
 } else {
     $level = 0;
 
-    if ($libAuth->isLoggedin()) {
+    if (LibAuth::isLoggedin()) {
         $level = 1;
 
         // Unpublished pictures (level 2) are restricted to users with access to the gallery administration
-        if ($libModuleHandler->pageExists('event_admin_galerie')
-                && $libSecurityManager->hasAccess($libModuleHandler->getPage('event_admin_galerie'), $libAuth)) {
+        if (LibModuleHandler::pageExists('event_admin_galerie')
+                && LibSecurityManager::hasAccess(LibModuleHandler::getPage('event_admin_galerie'))) {
             $level = 2;
         }
     }
 
-    if (!$libGallery->hasPictures($_GET['eventid'], $level)) {
+    if (!LibGallery::hasPictures($_GET['eventid'], $level)) {
         http_response_code(404);
     } else {
-        $pictures = $libGallery->getPictures($_GET['eventid'], $level);
+        $pictures = LibGallery::getPictures($_GET['eventid'], $level);
 
         if (!isset($pictures[$_GET['id']]) || $pictures[$_GET['id']] == '') {
             http_response_code(404);

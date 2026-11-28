@@ -1,16 +1,24 @@
 <?php
 
+use vcms\LibAuth;
+use vcms\LibGenericStorage;
+use vcms\LibGlobal;
+use vcms\LibModuleHandler;
+use vcms\LibRequest;
+use vcms\LibString;
+use vcms\LibSystemConfig;
+
 echo '<!DOCTYPE html>' . PHP_EOL;
 echo '<html lang="de">' . PHP_EOL;
 echo '  <head prefix="og: http://ogp.me/ns# fb: http://ogp.me/ns/fb# business: http://ogp.me/ns/business#">' . PHP_EOL;
 echo '    <meta charset="utf-8" />' . PHP_EOL;
 echo '    <meta http-equiv="X-UA-Compatible" content="IE=edge" />' . PHP_EOL;
 echo '    <meta name="viewport" content="width=device-width,initial-scale=1,shrink-to-fit=no"/>' . PHP_EOL;
-echo '    <title>' .$libString->protectXSS($libGlobal->getPageTitle()). '</title>' . PHP_EOL;
-echo '    <meta name="description" content="' .$libConfig->seiteBeschreibung. '" />' . PHP_EOL;
-echo '    <meta name="keywords" content="' .$libConfig->seiteKeywords. '" />' . PHP_EOL;
-echo '    <link rel="stylesheet" href="' .$libString->addCacheVersion('vendor/fonts/libre-franklin/css/libre-franklin.css'). '" />' . PHP_EOL;
-echo '    <link rel="stylesheet" href="' .$libString->addCacheVersion('vendor/vcms/styles/vcms.css'). '" />' . PHP_EOL;
+echo '    <title>' .LibString::protectXSS(LibGlobal::getPageTitle()). '</title>' . PHP_EOL;
+echo '    <meta name="description" content="' .LibSystemConfig::get()->seiteBeschreibung. '" />' . PHP_EOL;
+echo '    <meta name="keywords" content="' .LibSystemConfig::get()->seiteKeywords. '" />' . PHP_EOL;
+echo '    <link rel="stylesheet" href="' .LibString::addCacheVersion('vendor/fonts/libre-franklin/css/libre-franklin.css'). '" />' . PHP_EOL;
+echo '    <link rel="stylesheet" href="' .LibString::addCacheVersion('vendor/vcms/styles/vcms.css'). '" />' . PHP_EOL;
 
 /*
 * Unlayered styles would win over all layers of vcms.css. Font Awesome is therefore imported
@@ -19,15 +27,15 @@ echo '    <link rel="stylesheet" href="' .$libString->addCacheVersion('vendor/vc
 * utilities.
 */
 echo '    <style>' . PHP_EOL;
-echo '      @import url("' .$libString->addCacheVersion('vendor/fonts/font-awesome/css/font-awesome.min.css'). '") layer(base);' . PHP_EOL;
-echo '      @import url("' .$libString->addCacheVersion('custom/styles/screen.css'). '") layer(components);' . PHP_EOL;
+echo '      @import url("' .LibString::addCacheVersion('vendor/fonts/font-awesome/css/font-awesome.min.css'). '") layer(base);' . PHP_EOL;
+echo '      @import url("' .LibString::addCacheVersion('custom/styles/screen.css'). '") layer(components);' . PHP_EOL;
 echo '    </style>' . PHP_EOL;
-echo '    <link rel="canonical" href="' .$libString->protectXSS($libGlobal->getPageCanonicalUrl()). '"/>' . PHP_EOL;
-echo '    <script src="' .$libString->addCacheVersion('vendor/vcms/styles/gallery/modal.js'). '"></script>' . PHP_EOL;
-echo '    <script src="' .$libString->addCacheVersion('vendor/vcms/styles/screen.js'). '"></script>' . PHP_EOL;
+echo '    <link rel="canonical" href="' .LibString::protectXSS(LibGlobal::getPageCanonicalUrl()). '"/>' . PHP_EOL;
+echo '    <script src="' .LibString::addCacheVersion('vendor/vcms/styles/gallery/modal.js'). '"></script>' . PHP_EOL;
+echo '    <script src="' .LibString::addCacheVersion('vendor/vcms/styles/screen.js'). '"></script>' . PHP_EOL;
 
-if (is_array($libGlobal->module->getHeaderStrings())) {
-    foreach ($libGlobal->module->getHeaderStrings() as $headerString) {
+if (is_array(LibRequest::getModule()->getHeaderStrings())) {
+    foreach (LibRequest::getModule()->getHeaderStrings() as $headerString) {
         echo '    ' .$headerString. PHP_EOL;
     }
 }
@@ -35,7 +43,7 @@ if (is_array($libGlobal->module->getHeaderStrings())) {
 /*
 * robots
 */
-if ($libGlobal->page->hasAccessRestriction()) {
+if (LibRequest::getPage()->hasAccessRestriction()) {
     echo '    <meta name="robots" content="noindex, nofollow, noarchive" />' . PHP_EOL;
 } else {
     echo '    <meta name="robots" content="index, follow, noarchive" />' . PHP_EOL;
@@ -44,30 +52,30 @@ if ($libGlobal->page->hasAccessRestriction()) {
 /*
 * Opengraph / Facebook meta data
 */
-if ($libGenericStorage->loadValue('base_core', 'facebook_appid')) {
-    echo '    <meta property="fb:app_id" content="' .$libString->protectXSS((string) $libGenericStorage->loadValue('base_core', 'facebook_appid')). '"/>' . PHP_EOL;
+if (LibGenericStorage::loadValue('base_core', 'facebook_appid')) {
+    echo '    <meta property="fb:app_id" content="' .LibString::protectXSS((string) LibGenericStorage::loadValue('base_core', 'facebook_appid')). '"/>' . PHP_EOL;
 }
 
 echo '    <meta property="og:type" content="business.business"/>' . PHP_EOL;
-echo '    <meta property="og:url" content="' .$libString->protectXSS($libGlobal->getPageOgUrl()). '"/>' . PHP_EOL;
-echo '    <meta property="og:title" content="' .$libString->protectXSS($libGlobal->getPageTitle()). '"/>' . PHP_EOL;
-echo '    <meta property="og:image" content="' .$libString->protectXSS($libGlobal->getPageOgImageUrl()). '"/>' . PHP_EOL;
+echo '    <meta property="og:url" content="' .LibString::protectXSS(LibGlobal::getPageOgUrl()). '"/>' . PHP_EOL;
+echo '    <meta property="og:title" content="' .LibString::protectXSS(LibGlobal::getPageTitle()). '"/>' . PHP_EOL;
+echo '    <meta property="og:image" content="' .LibString::protectXSS(LibGlobal::getPageOgImageUrl()). '"/>' . PHP_EOL;
 echo '    <meta property="og:image:type" content="image/jpeg" />' . PHP_EOL;
 echo '    <meta property="og:image:height" content="265"/>' . PHP_EOL;
 echo '    <meta property="og:image:width" content="265"/>' . PHP_EOL;
-echo '    <meta property="og:site_name" content="' .$libString->protectXSS($libGlobal->getSiteUrlAuthority()). '"/>' . PHP_EOL;
-echo '    <meta property="og:description" content="' .$libConfig->seiteBeschreibung. '"/>' . PHP_EOL;
-echo '    <meta property="business:contact_data:street_address" content="' .$libConfig->verbindungStrasse. '"/>' . PHP_EOL;
-echo '    <meta property="business:contact_data:locality" content="' .$libConfig->verbindungOrt. '"/>' . PHP_EOL;
-echo '    <meta property="business:contact_data:postal_code" content="' .$libConfig->verbindungPlz. '"/>' . PHP_EOL;
-echo '    <meta property="business:contact_data:country_name" content="' .$libConfig->verbindungLand. '"/>' . PHP_EOL;
+echo '    <meta property="og:site_name" content="' .LibString::protectXSS(LibGlobal::getSiteUrlAuthority()). '"/>' . PHP_EOL;
+echo '    <meta property="og:description" content="' .LibSystemConfig::get()->seiteBeschreibung. '"/>' . PHP_EOL;
+echo '    <meta property="business:contact_data:street_address" content="' .LibSystemConfig::get()->verbindungStrasse. '"/>' . PHP_EOL;
+echo '    <meta property="business:contact_data:locality" content="' .LibSystemConfig::get()->verbindungOrt. '"/>' . PHP_EOL;
+echo '    <meta property="business:contact_data:postal_code" content="' .LibSystemConfig::get()->verbindungPlz. '"/>' . PHP_EOL;
+echo '    <meta property="business:contact_data:country_name" content="' .LibSystemConfig::get()->verbindungLand. '"/>' . PHP_EOL;
 echo '  </head>' . PHP_EOL;
 echo '  <body>' . PHP_EOL;
 
-$libMenuRenderer = new \vcms\LibMenuRenderer();
-$libMenuRenderer->printNavbar($libMenuInternet, $libMenuIntranet, $libMenuAdministration, $libGlobal->pid, $libAuth->getGroup(), $libAuth->getOffices());
+$menuRenderer = new \vcms\LibMenuRenderer();
+$menuRenderer->printNavbar(LibModuleHandler::getMenuInternet(), LibModuleHandler::getMenuIntranet(), LibModuleHandler::getMenuAdministration(), LibRequest::getPid(), LibAuth::getGroup(), LibAuth::getOffices());
 
-if ($libGlobal->page->isContainerEnabled()) {
+if (LibRequest::getPage()->isContainerEnabled()) {
     echo '    <main id="content">' . PHP_EOL;
     echo '      <div id="container" class="ui-container flex flex-col gap-8 pt-8">' . PHP_EOL;
 }

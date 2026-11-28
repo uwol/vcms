@@ -21,22 +21,22 @@ namespace vcms;
 
 class LibCronjobs
 {
-    public $filesToDelete = ['.gitignore', 'composer.json', 'inc.php',
+    private const FILES_TO_DELETE = ['.gitignore', 'composer.json', 'inc.php',
         'installer.php', 'installer2.php', 'installer3.php', 'installer.txt',
         'Installationsanleitung.html', 'INSTALLATIONSANLEITUNG.txt', 'INSTALL.md',
         'LICENSE', 'LICENSE.txt', 'README.md'];
 
-    public $directoriesToDelete = ['design', 'js', 'lib', 'styles',
+    private const DIRECTORIES_TO_DELETE = ['design', 'js', 'lib', 'styles',
         'modules/base_core', 'modules/base_internet_login',
         'modules/base_internet_vereine', 'modules/base_intranet_administration_dbverwaltung',
         'modules/base_intranet_dbadmin', 'modules/base_intranet_home', 'modules/base_intranet_personen',
         'modules/base_updatemanager', 'modules/mod_intranet_administration_export'];
 
-    public $directoriesToCreate = ['temp', 'custom/styles', 'custom/intranet',
+    private const DIRECTORIES_TO_CREATE = ['temp', 'custom/styles', 'custom/intranet',
         'custom/intranet/downloads', 'custom/intranet/mitgliederfotos',
         'custom/semestercover', 'custom/veranstaltungsfotos'];
 
-    public $directoriesWithHtaccessFile = ['custom/intranet',
+    private const DIRECTORIES_WITH_HTACCESS_FILE = ['custom/intranet',
         'custom/veranstaltungsfotos', 'temp', 'vendor/httpful', 'vendor/pear',
         'vendor/phpass', 'vendor/phpmailer', 'vendor/vcms/install', 'vendor/vcms/layout',
         'vendor/vcms/lib', 'vendor/vcms/modules'];
@@ -53,7 +53,7 @@ class LibCronjobs
     *   only short, validated identifiers without & < >; decoding them would break
     *   the linkage between the tables.
     */
-    public $legacyEncodedColumns = [
+    private const LEGACY_ENCODED_COLUMNS = [
         'base_status' => ['beschreibung'],
         'base_region' => ['bezeichnung'],
         'base_gruppe' => ['beschreibung'],
@@ -78,59 +78,53 @@ class LibCronjobs
         'mod_reservierung_reservierung' => ['beschreibung'],
     ];
 
-    public function executeDueJobs()
+    public static function executeDueJobs()
     {
-        global $libDb;
-
-        $stmt = $libDb->prepare('SELECT COUNT(*) AS number FROM sys_log_intranet WHERE aktion = 10 AND DATEDIFF(NOW(), datum) < 1');
+        $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM sys_log_intranet WHERE aktion = 10 AND DATEDIFF(NOW(), datum) < 1');
         $stmt->execute();
         $stmt->bindColumn('number', $numberOfCronJobExecutionsToday);
         $stmt->fetch();
 
         if ($numberOfCronJobExecutionsToday == 0) {
-            $libDb->query('INSERT INTO sys_log_intranet (aktion, datum) VALUES (10, NOW())');
+            LibDb::query('INSERT INTO sys_log_intranet (aktion, datum) VALUES (10, NOW())');
 
-            $this->executeJobs();
+            self::executeJobs();
 
             if (date('j') == 1) {
-                $this->setGalleryPublicityLevels();
+                self::setGalleryPublicityLevels();
             }
         }
     }
 
-    public function executeJobs()
+    public static function executeJobs()
     {
-        global $libGenericStorage, $libDb;
+        self::deleteFiles();
+        self::deleteDirectories();
+        self::createMissingDirectories();
+        self::createHtaccessFiles();
+        self::cleanSysLogIntranet();
+        self::initConfiguration();
+        self::migrateLegacyHtmlEntities();
 
-        $this->deleteFiles();
-        $this->deleteDirectories();
-        $this->createMissingDirectories();
-        $this->createHtaccessFiles();
-        $this->cleanSysLogIntranet();
-        $this->initConfiguration();
-        $this->migrateLegacyHtmlEntities();
-
-        if ($libGenericStorage->loadValue('base_core', 'delete_ausgetretene') == 1) {
-            $this->cleanBasePerson();
+        if (LibGenericStorage::loadValue('base_core', 'delete_ausgetretene') == 1) {
+            self::cleanBasePerson();
         }
     }
 
-    public function getDirectoriesToCreate()
+    public static function getDirectoriesToCreate()
     {
-        return $this->directoriesToCreate;
+        return self::DIRECTORIES_TO_CREATE;
     }
 
-    public function getDirectoriesWithHtaccessFile()
+    public static function getDirectoriesWithHtaccessFile()
     {
-        return $this->directoriesWithHtaccessFile;
+        return self::DIRECTORIES_WITH_HTACCESS_FILE;
     }
 
-    public function deleteFiles()
+    public static function deleteFiles()
     {
-        global $libFilesystem;
-
-        foreach ($this->filesToDelete as $fileToDelete) {
-            $fileAbsolutePath = $libFilesystem->getAbsolutePath($fileToDelete);
+        foreach (self::FILES_TO_DELETE as $fileToDelete) {
+            $fileAbsolutePath = LibFilesystem::getAbsolutePath($fileToDelete);
 
             if (is_file($fileAbsolutePath)) {
                 unlink($fileAbsolutePath);
@@ -138,25 +132,21 @@ class LibCronjobs
         }
     }
 
-    public function deleteDirectories()
+    public static function deleteDirectories()
     {
-        global $libFilesystem;
-
-        foreach ($this->directoriesToDelete as $directoryRelativePath) {
-            $directoryAbsolutePath = $libFilesystem->getAbsolutePath($directoryRelativePath);
+        foreach (self::DIRECTORIES_TO_DELETE as $directoryRelativePath) {
+            $directoryAbsolutePath = LibFilesystem::getAbsolutePath($directoryRelativePath);
 
             if (is_dir($directoryAbsolutePath)) {
-                $libFilesystem->deleteDirectory($directoryRelativePath);
+                LibFilesystem::deleteDirectory($directoryRelativePath);
             }
         }
     }
 
-    public function createMissingDirectories()
+    public static function createMissingDirectories()
     {
-        global $libFilesystem;
-
-        foreach ($this->directoriesToCreate as $relativeDirectoryToCreate) {
-            $directoryAbsolutePath = $libFilesystem->getAbsolutePath($relativeDirectoryToCreate);
+        foreach (self::DIRECTORIES_TO_CREATE as $relativeDirectoryToCreate) {
+            $directoryAbsolutePath = LibFilesystem::getAbsolutePath($relativeDirectoryToCreate);
 
             if (!is_dir($directoryAbsolutePath)) {
                 @mkdir($directoryAbsolutePath);
@@ -164,12 +154,10 @@ class LibCronjobs
         }
     }
 
-    public function createHtaccessFiles()
+    public static function createHtaccessFiles()
     {
-        global $libFilesystem;
-
-        foreach ($this->directoriesWithHtaccessFile as $directoryRelativePath) {
-            $this->createHtaccessFile($directoryRelativePath);
+        foreach (self::DIRECTORIES_WITH_HTACCESS_FILE as $directoryRelativePath) {
+            self::createHtaccessFile($directoryRelativePath);
         }
 
         $files = array_diff(scandir('modules'), ['.', '..']);
@@ -177,46 +165,40 @@ class LibCronjobs
         foreach ($files as $file) {
             if (is_dir('modules/' .$file)) {
                 $moduleRelativePath = 'modules/' .$file;
-                $moduleAbsolutePath = $libFilesystem->getAbsolutePath($moduleRelativePath);
+                $moduleAbsolutePath = LibFilesystem::getAbsolutePath($moduleRelativePath);
 
                 if (is_dir($moduleAbsolutePath. '/scripts')) {
-                    if (!$this->hasHtaccessDenyFile($moduleAbsolutePath. '/scripts')) {
-                        $this->generateHtaccessDenyFile($moduleAbsolutePath. '/scripts');
+                    if (!self::hasHtaccessDenyFile($moduleAbsolutePath. '/scripts')) {
+                        self::generateHtaccessDenyFile($moduleAbsolutePath. '/scripts');
                     }
                 }
 
                 if (is_dir($moduleAbsolutePath. '/install')) {
-                    if (!$this->hasHtaccessDenyFile($moduleAbsolutePath. '/install')) {
-                        $this->generateHtaccessDenyFile($moduleAbsolutePath. '/install');
+                    if (!self::hasHtaccessDenyFile($moduleAbsolutePath. '/install')) {
+                        self::generateHtaccessDenyFile($moduleAbsolutePath. '/install');
                     }
                 }
             }
         }
     }
 
-    public function createHtaccessFile($directoryRelativePath)
+    public static function createHtaccessFile($directoryRelativePath)
     {
-        global $libFilesystem;
+        $directoryAbsolutePath = LibFilesystem::getAbsolutePath($directoryRelativePath);
 
-        $directoryAbsolutePath = $libFilesystem->getAbsolutePath($directoryRelativePath);
-
-        if (!$this->hasHtaccessDenyFile($directoryAbsolutePath)) {
-            $this->generateHtaccessDenyFile($directoryAbsolutePath);
+        if (!self::hasHtaccessDenyFile($directoryAbsolutePath)) {
+            self::generateHtaccessDenyFile($directoryAbsolutePath);
         }
     }
 
-    public function cleanSysLogIntranet()
+    public static function cleanSysLogIntranet()
     {
-        global $libDb;
-
-        $libDb->query('DELETE FROM sys_log_intranet WHERE datum IS NULL OR DATEDIFF(NOW(), datum) > 90');
+        LibDb::query('DELETE FROM sys_log_intranet WHERE datum IS NULL OR DATEDIFF(NOW(), datum) > 90');
     }
 
-    public function cleanBasePerson()
+    public static function cleanBasePerson()
     {
-        global $libDb;
-
-        $libDb->query("UPDATE base_person SET zusatz1=NULL, strasse1=NULL, ort1=NULL, plz1=NULL, land1=NULL, datum_adresse1_stand=NULL, zusatz2=NULL, strasse2=NULL, ort2=NULL, plz2=NULL, land2=NULL, datum_adresse2_stand=NULL, region1=NULL, region2=NULL, telefon1=NULL, telefon2=NULL, mobiltelefon=NULL, email=NULL, skype=NULL, webseite=NULL, datum_geburtstag=NULL, beruf=NULL, heirat_partner=NULL, heirat_datum=NULL, tod_datum=NULL, tod_ort=NULL, status=NULL, spitzname=NULL, vita=NULL, bemerkung=NULL, password_hash=NULL, validationkey=NULL WHERE gruppe='X' AND (datum_gruppe_stand < '1000-01-01' OR datum_gruppe_stand IS NULL OR DATEDIFF(NOW(), datum_gruppe_stand) > 30)");
+        LibDb::query("UPDATE base_person SET zusatz1=NULL, strasse1=NULL, ort1=NULL, plz1=NULL, land1=NULL, datum_adresse1_stand=NULL, zusatz2=NULL, strasse2=NULL, ort2=NULL, plz2=NULL, land2=NULL, datum_adresse2_stand=NULL, region1=NULL, region2=NULL, telefon1=NULL, telefon2=NULL, mobiltelefon=NULL, email=NULL, skype=NULL, webseite=NULL, datum_geburtstag=NULL, beruf=NULL, heirat_partner=NULL, heirat_datum=NULL, tod_datum=NULL, tod_ort=NULL, status=NULL, spitzname=NULL, vita=NULL, bemerkung=NULL, password_hash=NULL, validationkey=NULL WHERE gruppe='X' AND (datum_gruppe_stand < '1000-01-01' OR datum_gruppe_stand IS NULL OR DATEDIFF(NOW(), datum_gruppe_stand) > 30)");
     }
 
     /**
@@ -229,25 +211,23 @@ class LibCronjobs
     * literally entered like "&amp;amp;" to "&amp;". Hence the switch in the Generic
     * Storage.
     */
-    public function migrateLegacyHtmlEntities()
+    public static function migrateLegacyHtmlEntities()
     {
-        global $libDb, $libGenericStorage;
-
-        if ($libGenericStorage->attributeExists('base_core', 'legacy_entities_decoded')) {
+        if (LibGenericStorage::attributeExists('base_core', 'legacy_entities_decoded')) {
             return;
         }
 
-        foreach ($this->legacyEncodedColumns as $table => $columns) {
-            if (!$this->tableExists($table)) {
+        foreach (self::LEGACY_ENCODED_COLUMNS as $table => $columns) {
+            if (!self::tableExists($table)) {
                 continue;
             }
 
             foreach ($columns as $column) {
-                $this->decodeLegacyHtmlEntitiesInColumn($table, $column);
+                self::decodeLegacyHtmlEntitiesInColumn($table, $column);
             }
         }
 
-        $libGenericStorage->saveValue('base_core', 'legacy_entities_decoded', '1');
+        LibGenericStorage::saveValue('base_core', 'legacy_entities_decoded', '1');
     }
 
     /**
@@ -259,22 +239,18 @@ class LibCronjobs
     * The order matters. &lt; and &gt; are resolved first, &amp; last, so that a
     * literally entered "&lt;" (stored as "&amp;lt;") becomes "&lt;" again and not "<".
     */
-    public function decodeLegacyHtmlEntitiesInColumn($table, $column)
+    public static function decodeLegacyHtmlEntitiesInColumn($table, $column)
     {
-        global $libDb;
-
         $sql = 'UPDATE ' .$table. ' SET ' .$column. ' = '
             . "REPLACE(REPLACE(REPLACE(" .$column. ", '&lt;', '<'), '&gt;', '>'), '&amp;', '&') "
             . 'WHERE ' .$column. " LIKE '%&lt;%' OR " .$column. " LIKE '%&gt;%' OR " .$column. " LIKE '%&amp;%'";
 
-        $libDb->query($sql);
+        LibDb::query($sql);
     }
 
-    public function tableExists($table)
+    public static function tableExists($table)
     {
-        global $libDb;
-
-        $stmt = $libDb->prepare('SHOW TABLES LIKE :table');
+        $stmt = LibDb::prepare('SHOW TABLES LIKE :table');
         $stmt->bindValue(':table', $table);
 
         if ($stmt === false || !$stmt->execute()) {
@@ -284,110 +260,104 @@ class LibCronjobs
         return $stmt->fetch() !== false;
     }
 
-    public function setGalleryPublicityLevels()
+    public static function setGalleryPublicityLevels()
     {
-        global $libGenericStorage, $libGallery, $libTime;
-
-        $eventGalleryMaxPublicSemesters = $libGenericStorage->loadValue('base_core', 'event_public_gallery_semesters');
+        $eventGalleryMaxPublicSemesters = LibGenericStorage::loadValue('base_core', 'event_public_gallery_semesters');
 
         if ($eventGalleryMaxPublicSemesters > 0) {
-            $semester = $libTime->getSemesterName();
+            $semester = LibTime::getSemesterName();
 
             for ($i = 0; $i < $eventGalleryMaxPublicSemesters; $i++) {
-                $semester = $libTime->getPreviousSemesterNameOfSemester($semester);
+                $semester = LibTime::getPreviousSemesterNameOfSemester($semester);
             }
 
-            $libGallery->setPublicityLevelsUntilSemester($semester, 'I');
+            LibGallery::setPublicityLevelsUntilSemester($semester, 'I');
         }
     }
 
-    public function initConfiguration()
+    public static function initConfiguration()
     {
-        global $libGenericStorage, $libConfig;
-
-        if ($libGenericStorage->loadValue('base_core', 'site_url') == '') {
-            $libGenericStorage->saveValue('base_core', 'site_url', $this->getCurrentSiteUrl());
+        if (LibGenericStorage::loadValue('base_core', 'site_url') == '') {
+            LibGenericStorage::saveValue('base_core', 'site_url', self::getCurrentSiteUrl());
         }
 
-        if (!$libGenericStorage->attributeExists('base_core', 'smtp_host')) {
-            $libGenericStorage->saveValue('base_core', 'smtp_host', '');
+        if (!LibGenericStorage::attributeExists('base_core', 'smtp_host')) {
+            LibGenericStorage::saveValue('base_core', 'smtp_host', '');
         }
 
-        if (!$libGenericStorage->attributeExists('base_core', 'smtp_username')) {
-            $libGenericStorage->saveValue('base_core', 'smtp_username', '');
+        if (!LibGenericStorage::attributeExists('base_core', 'smtp_username')) {
+            LibGenericStorage::saveValue('base_core', 'smtp_username', '');
         }
 
-        if (!$libGenericStorage->attributeExists('base_core', 'smtp_password')) {
-            $libGenericStorage->saveValue('base_core', 'smtp_password', '');
+        if (!LibGenericStorage::attributeExists('base_core', 'smtp_password')) {
+            LibGenericStorage::saveValue('base_core', 'smtp_password', '');
         }
 
-        if (!$libGenericStorage->attributeExists('base_core', 'smtp_port')) {
-            $libGenericStorage->saveValue('base_core', 'smtp_port', 587);
+        if (!LibGenericStorage::attributeExists('base_core', 'smtp_port')) {
+            LibGenericStorage::saveValue('base_core', 'smtp_port', 587);
         }
 
-        if (!$libGenericStorage->attributeExists('base_core', 'smtp_debug')) {
-            $libGenericStorage->saveValue('base_core', 'smtp_debug', 0);
+        if (!LibGenericStorage::attributeExists('base_core', 'smtp_debug')) {
+            LibGenericStorage::saveValue('base_core', 'smtp_debug', 0);
         }
 
-        if (!$libGenericStorage->attributeExists('base_core', 'facebook_appid')) {
-            $libGenericStorage->saveValue('base_core', 'facebook_appid', '');
+        if (!LibGenericStorage::attributeExists('base_core', 'facebook_appid')) {
+            LibGenericStorage::saveValue('base_core', 'facebook_appid', '');
         }
 
-        if (!$libGenericStorage->attributeExists('base_core', 'facebook_secret_key')) {
-            $libGenericStorage->saveValue('base_core', 'facebook_secret_key', '');
+        if (!LibGenericStorage::attributeExists('base_core', 'facebook_secret_key')) {
+            LibGenericStorage::saveValue('base_core', 'facebook_secret_key', '');
         }
 
-        if (!$libGenericStorage->attributeExists('base_core', 'image_lib')) {
-            $libGenericStorage->saveValue('base_core', 'image_lib', '1');
+        if (!LibGenericStorage::attributeExists('base_core', 'image_lib')) {
+            LibGenericStorage::saveValue('base_core', 'image_lib', '1');
         }
 
-        if (!$libGenericStorage->attributeExists('base_core', 'brand')) {
-            $libGenericStorage->saveValue('base_core', 'brand', $libConfig->verbindungName);
+        if (!LibGenericStorage::attributeExists('base_core', 'brand')) {
+            LibGenericStorage::saveValue('base_core', 'brand', LibSystemConfig::get()->verbindungName);
         }
 
-        if (!$libGenericStorage->attributeExists('base_core', 'brand_xs')) {
-            $libGenericStorage->saveValue('base_core', 'brand_xs', $libConfig->verbindungName);
+        if (!LibGenericStorage::attributeExists('base_core', 'brand_xs')) {
+            LibGenericStorage::saveValue('base_core', 'brand_xs', LibSystemConfig::get()->verbindungName);
         }
 
-        if (!$libGenericStorage->attributeExists('base_core', 'delete_ausgetretene')) {
-            $libGenericStorage->saveValue('base_core', 'delete_ausgetretene', 0);
+        if (!LibGenericStorage::attributeExists('base_core', 'delete_ausgetretene')) {
+            LibGenericStorage::saveValue('base_core', 'delete_ausgetretene', 0);
         }
 
-        if (!$libGenericStorage->attributeExists('base_core', 'event_preselect_intern')) {
-            $libGenericStorage->saveValue('base_core', 'event_preselect_intern', 0);
+        if (!LibGenericStorage::attributeExists('base_core', 'event_preselect_intern')) {
+            LibGenericStorage::saveValue('base_core', 'event_preselect_intern', 0);
         }
 
-        if (!$libGenericStorage->attributeExists('base_core', 'event_banned_titles')) {
-            $libGenericStorage->saveValue('base_core', 'event_banned_titles', 'AH-Besuch,Vortrag,Vortragsabend');
+        if (!LibGenericStorage::attributeExists('base_core', 'event_banned_titles')) {
+            LibGenericStorage::saveValue('base_core', 'event_banned_titles', 'AH-Besuch,Vortrag,Vortragsabend');
         }
 
-        if (!$libGenericStorage->attributeExists('base_core', 'event_public_gallery_semesters')) {
-            $libGenericStorage->saveValue('base_core', 'event_public_gallery_semesters', 0);
+        if (!LibGenericStorage::attributeExists('base_core', 'event_public_gallery_semesters')) {
+            LibGenericStorage::saveValue('base_core', 'event_public_gallery_semesters', 0);
         }
 
-        if (!$libGenericStorage->attributeExists('base_core', 'auto_update')) {
-            $libGenericStorage->saveValue('base_core', 'auto_update', '1');
+        if (!LibGenericStorage::attributeExists('base_core', 'auto_update')) {
+            LibGenericStorage::saveValue('base_core', 'auto_update', '1');
         }
     }
 
     //------------------------------------------------------
 
-    public function generateHtaccessAllowFile($directoryAbsolutePath)
+    public static function generateHtaccessAllowFile($directoryAbsolutePath)
     {
         $content = 'allow from all';
-        $this->generateHtaccessFile($directoryAbsolutePath, $content);
+        self::generateHtaccessFile($directoryAbsolutePath, $content);
     }
 
-    public function generateHtaccessDenyFile($directoryAbsolutePath)
+    public static function generateHtaccessDenyFile($directoryAbsolutePath)
     {
         $content = 'deny from all';
-        $this->generateHtaccessFile($directoryAbsolutePath, $content);
+        self::generateHtaccessFile($directoryAbsolutePath, $content);
     }
 
-    public function generateHtaccessFile($directoryAbsolutePath, $content)
+    public static function generateHtaccessFile($directoryAbsolutePath, $content)
     {
-        global $libFilesystem;
-
         $fileAbsolutePath = $directoryAbsolutePath. '/.htaccess';
         $handle = @fopen($fileAbsolutePath, 'w');
 
@@ -399,10 +369,8 @@ class LibCronjobs
         @fclose($handle);
     }
 
-    public function hasHtaccessDenyFile($directoryAbsolutePath)
+    public static function hasHtaccessDenyFile($directoryAbsolutePath)
     {
-        global $libFilesystem;
-
         $fileAbsolutePath = $directoryAbsolutePath. '/.htaccess';
 
         if (!is_file($fileAbsolutePath)) {
@@ -428,7 +396,7 @@ class LibCronjobs
 
     //------------------------------------------------------
 
-    public function getCurrentSiteUrl()
+    public static function getCurrentSiteUrl()
     {
         $result = (@$_SERVER['HTTPS'] == 'on') ? 'https://' : 'http://';
         $result .= $_SERVER['SERVER_NAME'];

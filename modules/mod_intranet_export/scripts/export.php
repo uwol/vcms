@@ -1,4 +1,5 @@
 <?php
+
 /*
 This file is part of VCMS.
 
@@ -16,28 +17,31 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal) || !$libAuth->isLoggedin()) {
+use vcms\LibAuth;
+use vcms\LibTime;
+
+if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
 
-$semesterIterator = $libTime->getSemesterName();
+$semesterIterator = LibTime::getSemesterName();
 
 for ($i = 0; $i < 50; $i++) {
-    $semesterIterator = $libTime->getPreviousSemesterNameOfSemester($semesterIterator);
+    $semesterIterator = LibTime::getPreviousSemesterNameOfSemester($semesterIterator);
 }
 
 $semester50Back = $semesterIterator;
-$semester49Back = $libTime->getFollowingSemesterNameOfSemester($semester50Back);
-$semester51Back = $libTime->getPreviousSemesterNameOfSemester($semester50Back);
+$semester49Back = LibTime::getFollowingSemesterNameOfSemester($semester50Back);
+$semester51Back = LibTime::getPreviousSemesterNameOfSemester($semester50Back);
 
 for ($i = 0; $i < 50; $i++) {
-    $semesterIterator = $libTime->getPreviousSemesterNameOfSemester($semesterIterator);
+    $semesterIterator = LibTime::getPreviousSemesterNameOfSemester($semesterIterator);
 }
 
 $semester100Back = $semesterIterator;
-$semester99Back = $libTime->getFollowingSemesterNameOfSemester($semester100Back);
-$semester101Back = $libTime->getPreviousSemesterNameOfSemester($semester100Back);
+$semester99Back = LibTime::getFollowingSemesterNameOfSemester($semester100Back);
+$semester101Back = LibTime::getPreviousSemesterNameOfSemester($semester100Back);
 ?>
 <h1>Export</h1>
 <p>Das VCMS kann Datenbestände als CSV- und HTML-Tabellen exportieren. Die Dateien können in Word und LibreOffice/OpenOffice in der Serienbrieffunktion verwendet werden. Bitte behandle diese Dateien vertraulich, verschicke sie nicht per E-Mail und lösche sie nach der Verwendung.</p>
@@ -95,17 +99,17 @@ $semester101Back = $libTime->getPreviousSemesterNameOfSemester($semester100Back)
 			<tr>
 				<td>50-semestrige:</td>
 				<td>
-					<?php echo $libTime->getSemesterString($semester49Back);?> (<a href="api.php?iid=intranet_admin_export_daten_jubilaeen&amp;semester=<?php echo $semester49Back ;?>&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_jubilaeen&amp;semester=<?php echo $semester49Back ;?>&amp;type=html">HTML</a>),
-					<?php echo $libTime->getSemesterString($semester50Back);?> (<a href="api.php?iid=intranet_admin_export_daten_jubilaeen&amp;semester=<?php echo $semester50Back ;?>&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_jubilaeen&amp;semester=<?php echo $semester50Back ;?>&amp;type=html">HTML</a>), <br />
-					<?php echo $libTime->getSemesterString($semester51Back);?> (<a href="api.php?iid=intranet_admin_export_daten_jubilaeen&amp;semester=<?php echo $semester51Back ;?>&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_jubilaeen&amp;semester=<?php echo $semester51Back ;?>&amp;type=html">HTML</a>)
+					<?php echo LibTime::getSemesterString($semester49Back);?> (<a href="api.php?iid=intranet_admin_export_daten_jubilaeen&amp;semester=<?php echo $semester49Back ;?>&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_jubilaeen&amp;semester=<?php echo $semester49Back ;?>&amp;type=html">HTML</a>),
+					<?php echo LibTime::getSemesterString($semester50Back);?> (<a href="api.php?iid=intranet_admin_export_daten_jubilaeen&amp;semester=<?php echo $semester50Back ;?>&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_jubilaeen&amp;semester=<?php echo $semester50Back ;?>&amp;type=html">HTML</a>), <br />
+					<?php echo LibTime::getSemesterString($semester51Back);?> (<a href="api.php?iid=intranet_admin_export_daten_jubilaeen&amp;semester=<?php echo $semester51Back ;?>&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_jubilaeen&amp;semester=<?php echo $semester51Back ;?>&amp;type=html">HTML</a>)
 				</td>
 			</tr>
 			<tr>
 				<td rowspan="3">100-semestrige:</td>
 				<td>
-					<?php echo $libTime->getSemesterString($semester99Back);?> (<a href="api.php?iid=intranet_admin_export_daten_jubilaeen&amp;semester=<?php echo $semester99Back ;?>&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_jubilaeen&amp;semester=<?php echo $semester99Back ;?>&amp;type=html">HTML</a>),
-					<?php echo $libTime->getSemesterString($semester100Back);?> (<a href="api.php?iid=intranet_admin_export_daten_jubilaeen&amp;semester=<?php echo $semester100Back ;?>&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_jubilaeen&amp;semester=<?php echo $semester100Back ;?>&amp;type=html">HTML</a>), <br />
-					<?php echo $libTime->getSemesterString($semester101Back);?> (<a href="api.php?iid=intranet_admin_export_daten_jubilaeen&amp;semester=<?php echo $semester101Back ;?>&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_jubilaeen&amp;semester=<?php echo $semester101Back ;?>&amp;type=html">HTML</a>)
+					<?php echo LibTime::getSemesterString($semester99Back);?> (<a href="api.php?iid=intranet_admin_export_daten_jubilaeen&amp;semester=<?php echo $semester99Back ;?>&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_jubilaeen&amp;semester=<?php echo $semester99Back ;?>&amp;type=html">HTML</a>),
+					<?php echo LibTime::getSemesterString($semester100Back);?> (<a href="api.php?iid=intranet_admin_export_daten_jubilaeen&amp;semester=<?php echo $semester100Back ;?>&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_jubilaeen&amp;semester=<?php echo $semester100Back ;?>&amp;type=html">HTML</a>), <br />
+					<?php echo LibTime::getSemesterString($semester101Back);?> (<a href="api.php?iid=intranet_admin_export_daten_jubilaeen&amp;semester=<?php echo $semester101Back ;?>&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_jubilaeen&amp;semester=<?php echo $semester101Back ;?>&amp;type=html">HTML</a>)
 				</td>
 			</tr>
 		</table>

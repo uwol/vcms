@@ -17,12 +17,16 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal) || !$libAuth->isLoggedin()) {
+use vcms\LibAuth;
+use vcms\LibDb;
+use vcms\LibPerson;
+use vcms\LibString;
+
+if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
 
-$libDb->connect();
 
 echo '<h1>System-Protokoll</h1>';
 
@@ -35,7 +39,7 @@ echo '<tr><th>Datum</th><th>Meldung</th><th>Person</th><th>IP-Adresse</th></tr>'
 echo '</thead>';
 
 
-$stmt = $libDb->prepare('SELECT aktion, datum, mitglied, ipadresse FROM sys_log_intranet WHERE datum >= DATE_SUB(CURDATE(), INTERVAL 1 MONTH) AND aktion IS NOT NULL ORDER BY datum DESC');
+$stmt = LibDb::prepare('SELECT aktion, datum, mitglied, ipadresse FROM sys_log_intranet WHERE datum >= DATE_SUB(CURDATE(), INTERVAL 1 MONTH) AND aktion IS NOT NULL ORDER BY datum DESC');
 $stmt->execute();
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
@@ -62,8 +66,8 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     }
 
     echo '</td>';
-    echo '<td>' .$libString->protectXSS($libPerson->getNameString($row['mitglied'], $mode = 4)). '</td>';
-    echo '<td>' .$libString->protectXSS((string) $row['ipadresse']). '</td>';
+    echo '<td>' .LibString::protectXSS(LibPerson::getNameString($row['mitglied'], $mode = 4)). '</td>';
+    echo '<td>' .LibString::protectXSS((string) $row['ipadresse']). '</td>';
     echo '</tr>';
 }
 

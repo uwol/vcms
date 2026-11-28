@@ -17,7 +17,17 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal)) {
+use vcms\LibAuth;
+use vcms\LibDb;
+use vcms\LibForm;
+use vcms\LibGlobal;
+use vcms\LibMail;
+use vcms\LibMessages;
+use vcms\LibString;
+use vcms\LibSystemConfig;
+use vcms\LibTime;
+
+if (!defined('VCMS')) {
     exit();
 }
 
@@ -25,69 +35,69 @@ if (!is_object($libGlobal)) {
 if (isset($_POST['email']) && $_POST['email'] != '' &&
         isset($_POST['geburtsdatum']) && $_POST['geburtsdatum'] != '') {
 
-    if (!$libString->isValidEmail($_POST['email'])) {
-        $libGlobal->errorTexts[] = 'Die angegebene Adresse ist keine E-Mail-Adresse.';
+    if (!LibString::isValidEmail($_POST['email'])) {
+        LibMessages::addError('Die angegebene Adresse ist keine E-Mail-Adresse.');
     } else {
-        $stmt = $libDb->prepare("SELECT id, email, datum_geburtstag FROM base_person WHERE email=:email AND gruppe != 'T' AND gruppe != 'X' AND gruppe != 'V' AND gruppe != '' LIMIT 0,1");
+        $stmt = LibDb::prepare("SELECT id, email, datum_geburtstag FROM base_person WHERE email=:email AND gruppe != 'T' AND gruppe != 'X' AND gruppe != 'V' AND gruppe != '' LIMIT 0,1");
         $stmt->bindValue(':email', strtolower($_POST['email']));
         $stmt->execute();
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if (!is_array($row) || $row['id'] == '' || !is_numeric($row['id'])) {
             //burn CPU-cycles
-            $libAuth->encryptPassword('dummyPassword');
+            LibAuth::encryptPassword('dummyPassword');
         } elseif ($row['datum_geburtstag'] == '' || $row['datum_geburtstag'] == '0000-00-00') {
             //no birthday stored, password reset is not allowed
             //burn CPU-cycles
-            $libAuth->encryptPassword('dummyPassword');
-        } elseif ($row['datum_geburtstag'] != $libTime->assureMysqlDate($_POST['geburtsdatum'])) {
+            LibAuth::encryptPassword('dummyPassword');
+        } elseif ($row['datum_geburtstag'] != LibTime::assureMysqlDate($_POST['geburtsdatum'])) {
             //burn CPU-cycles
-            $libAuth->encryptPassword('dummyPassword');
+            LibAuth::encryptPassword('dummyPassword');
         } else {
             //generate new password
-            $newPassword = $libString->randomAlphaNumericString(20);
+            $newPassword = LibString::randomAlphaNumericString(20);
 
-            while (!$libAuth->isValidPassword($newPassword)) {
-                $newPassword = $libString->randomAlphaNumericString(20);
+            while (!LibAuth::isValidPassword($newPassword)) {
+                $newPassword = LibString::randomAlphaNumericString(20);
             }
 
             //save new password
-            $libAuth->savePassword($row['id'], $newPassword, true);
+            LibAuth::savePassword($row['id'], $newPassword, true);
 
             //send reset password
             $text =
-                'Auf ' .$libGlobal->getSiteUrl(). ' wurde ein neues Passwort für den Benutzer ' .$row['email']. ' erzeugt. ' .PHP_EOL.PHP_EOL.
+                'Auf ' .LibGlobal::getSiteUrl(). ' wurde ein neues Passwort für den Benutzer ' .$row['email']. ' erzeugt. ' .PHP_EOL.PHP_EOL.
                 'Das neue Passwort lautet ' .$newPassword. ' und kann im Intranet geändert werden.';
 
-            $mail = $libMail->createPHPMailer();
+            $mail = LibMail::createPHPMailer();
 
             $mail->addAddress($row['email']);
-            $mail->Subject = '[' .$libConfig->verbindungName. '] Passwortänderung';
+            $mail->Subject = '[' .LibSystemConfig::get()->verbindungName. '] Passwortänderung';
             $mail->Body = $text;
-            $mail->addReplyTo($libConfig->emailWebmaster);
+            $mail->addReplyTo(LibSystemConfig::get()->emailWebmaster);
 
             if (!$mail->send()) {
-                $libGlobal->errorTexts[] = $mail->ErrorInfo;
+                LibMessages::addError($mail->ErrorInfo);
             }
         }
 
-        $libGlobal->notificationTexts[] =  'Das neue Passwort wurde an Deine E-Mail-Adresse verschickt, falls die E-Mail-Adresse in Deinem Nutzerkonto eingetragen ist und das dort hinterlegte Geburtsdatum korrekt angegeben wurde.';
+        LibMessages::addNotification('Das neue Passwort wurde an Deine E-Mail-Adresse verschickt, falls die E-Mail-Adresse in Deinem Nutzerkonto eingetragen ist und das dort hinterlegte Geburtsdatum korrekt angegeben wurde.');
     }
 }
 
 echo '<h1>Neues Passwort anfordern</h1>';
 
-echo $libString->getErrorBoxText();
-echo $libString->getNotificationBoxText();
+echo LibMessages::getErrorBoxText();
+echo LibMessages::getNotificationBoxText();
 
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
 echo '<form action="index.php?pid=password" method="post">';
 echo '<fieldset>';
 
-$libForm->printTextInput('email', 'E-Mail-Adresse', '', 'email', false, true);
-$libForm->printDateInput('geburtsdatum', 'Geburtsdatum', '', false, true, [], '', date('Y-m-d'));
-$libForm->printSubmitButton('<i class="fa fa-pencil-square-o" aria-hidden="true"></i> Neues Passwort anfordern');
+LibForm::printTextInput('email', 'E-Mail-Adresse', '', 'email', false, true);
+LibForm::printDateInput('geburtsdatum', 'Geburtsdatum', '', false, true, [], '', date('Y-m-d'));
+LibForm::printSubmitButton('<i class="fa fa-pencil-square-o" aria-hidden="true"></i> Neues Passwort anfordern');
 
 echo '</fieldset>';
 echo '</form>';

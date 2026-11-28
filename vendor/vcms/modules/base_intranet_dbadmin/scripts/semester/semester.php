@@ -17,12 +17,20 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal) || !$libAuth->isLoggedin()) {
+use vcms\LibAuth;
+use vcms\LibDb;
+use vcms\LibForm;
+use vcms\LibImage;
+use vcms\LibMessages;
+use vcms\LibString;
+use vcms\LibTime;
+
+if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
 
-if ($libAuth->isLoggedin()) {
+if (LibAuth::isLoggedin()) {
     $action = '';
 
     if (isset($_REQUEST['action'])) {
@@ -54,7 +62,7 @@ if ($libAuth->isLoggedin()) {
 
     // The administrative offices grant access to all accounts, so only an Internetwart may assign them
     $adminOffices = ['internetwart', 'datenpflegewart'];
-    $isInternetwart = in_array('internetwart', $libAuth->getOffices());
+    $isInternetwart = in_array('internetwart', LibAuth::getOffices());
     $editableFields = $isInternetwart ? $fields : array_values(array_diff($fields, $adminOffices));
 
     /**
@@ -66,11 +74,11 @@ if ($libAuth->isLoggedin()) {
 
     // New semester, empty record
     if ($action == 'blank') {
-        $stmt = $libDb->prepare('SELECT * FROM base_semester ORDER BY SUBSTRING(semester,3) DESC LIMIT 0,1');
+        $stmt = LibDb::prepare('SELECT * FROM base_semester ORDER BY SUBSTRING(semester,3) DESC LIMIT 0,1');
         $stmt->execute();
         $lastSemester = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        $semesterRow['semester'] = $libTime->getFollowingSemesterName();
+        $semesterRow['semester'] = LibTime::getFollowingSemesterName();
 
         foreach ($board as $office) {
             $semesterRow[$office] = '';
@@ -99,25 +107,25 @@ if ($libAuth->isLoggedin()) {
             die('Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.');
         }
 
-        if (!$libTime->isValidSemesterString($_REQUEST['semester'])) {
-            die('Das Format des Semesters '.$libString->protectXSS($_REQUEST['semester']).' ist nicht korrekt. Erlaubt sind z. B. SS2015 oder WS20152016.');
+        if (!LibTime::isValidSemesterString($_REQUEST['semester'])) {
+            die('Das Format des Semesters '.LibString::protectXSS($_REQUEST['semester']).' ist nicht korrekt. Erlaubt sind z. B. SS2015 oder WS20152016.');
         }
 
-        $stmt = $libDb->prepare('SELECT COUNT(*) AS number FROM base_semester WHERE semester=:semester');
+        $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM base_semester WHERE semester=:semester');
         $stmt->bindValue(':semester', $_REQUEST['semester']);
         $stmt->execute();
         $stmt->bindColumn('number', $count);
         $stmt->fetch();
 
         if ($count > 0) {
-            $libGlobal->errorTexts[] = 'Das Semester ist bereits vorhanden.';
+            LibMessages::addError('Das Semester ist bereits vorhanden.');
             $semesterRow = $_REQUEST;
         } else {
             $valueArray = $_REQUEST;
 
             // Without the Internetwart office, the administrative offices are copied from the last semester
             if (!$isInternetwart) {
-                $stmt = $libDb->prepare('SELECT * FROM base_semester ORDER BY SUBSTRING(semester,3) DESC LIMIT 0,1');
+                $stmt = LibDb::prepare('SELECT * FROM base_semester ORDER BY SUBSTRING(semester,3) DESC LIMIT 0,1');
                 $stmt->execute();
                 $lastSemester = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -126,7 +134,7 @@ if ($libAuth->isLoggedin()) {
                 }
             }
 
-            $semesterRow = $libDb->insertRow($fields, $valueArray, 'base_semester', ['semester' => $_REQUEST['semester']]);
+            $semesterRow = LibDb::insertRow($fields, $valueArray, 'base_semester', ['semester' => $_REQUEST['semester']]);
         }
     }
     // Existing member data is being modified: UPDATE
@@ -135,20 +143,20 @@ if ($libAuth->isLoggedin()) {
             die('Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.');
         }
 
-        if (!$libTime->isValidSemesterString($_REQUEST['semester'])) {
-            die('Das Format des Semesters '.$libString->protectXSS($_REQUEST['semester']).' ist nicht korrekt. Erlaubt sind z. B. SS2015 oder WS20152016.');
+        if (!LibTime::isValidSemesterString($_REQUEST['semester'])) {
+            die('Das Format des Semesters '.LibString::protectXSS($_REQUEST['semester']).' ist nicht korrekt. Erlaubt sind z. B. SS2015 oder WS20152016.');
         }
 
-        $stmt = $libDb->prepare('SELECT * FROM base_semester WHERE semester=:semester');
+        $stmt = LibDb::prepare('SELECT * FROM base_semester WHERE semester=:semester');
         $stmt->bindValue(':semester', $_REQUEST['semester']);
         $stmt->execute();
         $semesterRow = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        $semesterRow = $libDb->updateRow($editableFields, $_REQUEST, 'base_semester', ['semester' => $_REQUEST['semester']]);
+        $semesterRow = LibDb::updateRow($editableFields, $_REQUEST, 'base_semester', ['semester' => $_REQUEST['semester']]);
     }
     // No action
     else {
-        $stmt = $libDb->prepare('SELECT * FROM base_semester WHERE semester=:semester');
+        $stmt = LibDb::prepare('SELECT * FROM base_semester WHERE semester=:semester');
         $stmt->bindValue(':semester', $_REQUEST['semester']);
         $stmt->execute();
         $semesterRow = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -158,11 +166,11 @@ if ($libAuth->isLoggedin()) {
     // Was a file uploaded?
     if (isset($_POST['formType']) && $_POST['formType'] == 'semesterCoverUpload') {
         if ($semesterRow['semester'] != '') {
-            $libImage->saveSemesterCoverByFilesArray($semesterRow['semester'], 'semestercover');
+            LibImage::saveSemesterCoverByFilesArray($semesterRow['semester'], 'semestercover');
         }
     } elseif (isset($_POST['action']) && $_POST['action'] == 'semesterCoverDelete') {
         if ($semesterRow['semester'] != '') {
-            $libImage->deleteSemesterCover($semesterRow['semester']);
+            LibImage::deleteSemesterCover($semesterRow['semester']);
         }
     }
 
@@ -174,8 +182,8 @@ if ($libAuth->isLoggedin()) {
     */
     echo '<h1>Semester</h1>';
 
-    echo $libString->getErrorBoxText();
-    echo $libString->getNotificationBoxText();
+    echo LibMessages::getErrorBoxText();
+    echo LibMessages::getNotificationBoxText();
 
     echo '<p>Hier können sämtliche Daten eines Semesters bearbeitet werden. Diese Seite ist nur für den Internetwart und den Datenpflegewart zugänglich, weil über die Vergabe von Vorstands- und Wartsposten im Semester die Zugangsberechtigungen geregelt werden. Die Ämter Internetwart und Datenpflegewart kann nur ein Internetwart vergeben.</p>';
     echo '<hr />';
@@ -221,73 +229,73 @@ if ($libAuth->isLoggedin()) {
         $semesterDisabled = true;
     }
 
-    $libForm->printTextInput('semester', 'Semester', $semesterRow['semester'], 'text', $semesterDisabled);
+    LibForm::printTextInput('semester', 'Semester', $semesterRow['semester'], 'text', $semesterDisabled);
 
     // Board
     echo '<h2>Vorstand</h2>';
-    $libForm->printMembersDropDownBox('senior', 'Senior', $semesterRow['senior']);
-    $libForm->printBoolSelectBox('sen_dech', 'Senior Decharge', $semesterRow['sen_dech']);
-    $libForm->printMembersDropDownBox('consenior', 'Consenior', $semesterRow['consenior']);
-    $libForm->printBoolSelectBox('con_dech', 'Consenior Decharge', $semesterRow['con_dech']);
-    $libForm->printMembersDropDownBox('fuchsmajor', 'Fuchsmajor', $semesterRow['fuchsmajor']);
-    $libForm->printBoolSelectBox('fm_dech', 'Fuchsmajor Decharge', $semesterRow['fm_dech']);
-    $libForm->printMembersDropDownBox('scriptor', 'Scriptor', $semesterRow['scriptor']);
-    $libForm->printBoolSelectBox('scr_dech', 'Scriptor Decharge', $semesterRow['scr_dech']);
-    $libForm->printMembersDropDownBox('quaestor', 'Quaestor', $semesterRow['quaestor']);
-    $libForm->printBoolSelectBox('quaes_dech', 'Quaestor Decharge', $semesterRow['quaes_dech']);
-    $libForm->printMembersDropDownBox('jubelsenior', 'Jubelsenior', $semesterRow['jubelsenior']);
-    $libForm->printBoolSelectBox('jubelsen_dech', 'Jubelsenior Decharge', $semesterRow['jubelsen_dech']);
-    $libForm->printMembersDropDownBox('fuchsmajor2', 'Fuchsmajor 2', $semesterRow['fuchsmajor2']);
-    $libForm->printBoolSelectBox('fm2_dech', 'Fuchsmajor 2 Decharge', $semesterRow['fm2_dech']);
+    LibForm::printMembersDropDownBox('senior', 'Senior', $semesterRow['senior']);
+    LibForm::printBoolSelectBox('sen_dech', 'Senior Decharge', $semesterRow['sen_dech']);
+    LibForm::printMembersDropDownBox('consenior', 'Consenior', $semesterRow['consenior']);
+    LibForm::printBoolSelectBox('con_dech', 'Consenior Decharge', $semesterRow['con_dech']);
+    LibForm::printMembersDropDownBox('fuchsmajor', 'Fuchsmajor', $semesterRow['fuchsmajor']);
+    LibForm::printBoolSelectBox('fm_dech', 'Fuchsmajor Decharge', $semesterRow['fm_dech']);
+    LibForm::printMembersDropDownBox('scriptor', 'Scriptor', $semesterRow['scriptor']);
+    LibForm::printBoolSelectBox('scr_dech', 'Scriptor Decharge', $semesterRow['scr_dech']);
+    LibForm::printMembersDropDownBox('quaestor', 'Quaestor', $semesterRow['quaestor']);
+    LibForm::printBoolSelectBox('quaes_dech', 'Quaestor Decharge', $semesterRow['quaes_dech']);
+    LibForm::printMembersDropDownBox('jubelsenior', 'Jubelsenior', $semesterRow['jubelsenior']);
+    LibForm::printBoolSelectBox('jubelsen_dech', 'Jubelsenior Decharge', $semesterRow['jubelsen_dech']);
+    LibForm::printMembersDropDownBox('fuchsmajor2', 'Fuchsmajor 2', $semesterRow['fuchsmajor2']);
+    LibForm::printBoolSelectBox('fm2_dech', 'Fuchsmajor 2 Decharge', $semesterRow['fm2_dech']);
 
     echo '<h2>Philister-Vorstand</h2>';
-    $libForm->printMembersDropDownBox('ahv_senior', 'AHV Senior', $semesterRow['ahv_senior']);
-    $libForm->printMembersDropDownBox('ahv_consenior', 'AHV Consenior', $semesterRow['ahv_consenior']);
-    $libForm->printMembersDropDownBox('ahv_keilbeauftragter', 'AHV Keilbeauftragter', $semesterRow['ahv_keilbeauftragter']);
-    $libForm->printMembersDropDownBox('ahv_scriptor', 'AHV Scriptor', $semesterRow['ahv_scriptor']);
-    $libForm->printMembersDropDownBox('ahv_quaestor', 'AHV Quaestor', $semesterRow['ahv_quaestor']);
-    $libForm->printMembersDropDownBox('ahv_beisitzer1', 'AHV Beisitzer 1', $semesterRow['ahv_beisitzer1']);
-    $libForm->printMembersDropDownBox('ahv_beisitzer2', 'AHV Beisitzer 2', $semesterRow['ahv_beisitzer2']);
+    LibForm::printMembersDropDownBox('ahv_senior', 'AHV Senior', $semesterRow['ahv_senior']);
+    LibForm::printMembersDropDownBox('ahv_consenior', 'AHV Consenior', $semesterRow['ahv_consenior']);
+    LibForm::printMembersDropDownBox('ahv_keilbeauftragter', 'AHV Keilbeauftragter', $semesterRow['ahv_keilbeauftragter']);
+    LibForm::printMembersDropDownBox('ahv_scriptor', 'AHV Scriptor', $semesterRow['ahv_scriptor']);
+    LibForm::printMembersDropDownBox('ahv_quaestor', 'AHV Quaestor', $semesterRow['ahv_quaestor']);
+    LibForm::printMembersDropDownBox('ahv_beisitzer1', 'AHV Beisitzer 1', $semesterRow['ahv_beisitzer1']);
+    LibForm::printMembersDropDownBox('ahv_beisitzer2', 'AHV Beisitzer 2', $semesterRow['ahv_beisitzer2']);
 
     echo '<h2>Hausvereins-Vorstand</h2>';
-    $libForm->printMembersDropDownBox('hv_vorsitzender', 'HV Vorsitzender', $semesterRow['hv_vorsitzender']);
-    $libForm->printMembersDropDownBox('hv_kassierer', 'HV Kassierer', $semesterRow['hv_kassierer']);
-    $libForm->printMembersDropDownBox('hv_beisitzer1', 'HV Beisitzer 1', $semesterRow['hv_beisitzer1']);
-    $libForm->printMembersDropDownBox('hv_beisitzer2', 'HV Beisitzer 2', $semesterRow['hv_beisitzer2']);
+    LibForm::printMembersDropDownBox('hv_vorsitzender', 'HV Vorsitzender', $semesterRow['hv_vorsitzender']);
+    LibForm::printMembersDropDownBox('hv_kassierer', 'HV Kassierer', $semesterRow['hv_kassierer']);
+    LibForm::printMembersDropDownBox('hv_beisitzer1', 'HV Beisitzer 1', $semesterRow['hv_beisitzer1']);
+    LibForm::printMembersDropDownBox('hv_beisitzer2', 'HV Beisitzer 2', $semesterRow['hv_beisitzer2']);
 
     echo '<h2>Warte</h2>';
-    $libForm->printMembersDropDownBox('archivar', 'Archivar', $semesterRow['archivar']);
-    $libForm->printMembersDropDownBox('ausflugswart', 'Ausflugswart', $semesterRow['ausflugswart']);
-    $libForm->printMembersDropDownBox('bierwart', 'Bierwart', $semesterRow['bierwart']);
-    $libForm->printMembersDropDownBox('bootshauswart', 'Bootshauswart', $semesterRow['bootshauswart']);
-    $libForm->printMembersDropDownBox('couleurartikelwart', 'Couleurartikelwart', $semesterRow['couleurartikelwart']);
-    $libForm->printMembersDropDownBox('dachverbandsberichterstatter', 'Dachverbandsberichterstatter', $semesterRow['dachverbandsberichterstatter']);
-    $libForm->printMembersDropDownBox('datenpflegewart', 'Datenpflegewart', $semesterRow['datenpflegewart'], true, !$isInternetwart);
-    $libForm->printMembersDropDownBox('fechtwart', 'Fechtwart', $semesterRow['fechtwart']);
-    $libForm->printMembersDropDownBox('ferienordner', 'Ferienordner', $semesterRow['ferienordner']);
-    $libForm->printMembersDropDownBox('fotowart', 'Fotowart', $semesterRow['fotowart']);
-    $libForm->printMembersDropDownBox('hauswart', 'Hauswart', $semesterRow['hauswart']);
-    $libForm->printMembersDropDownBox('huettenwart', 'Hüttenwart', $semesterRow['huettenwart']);
-    $libForm->printMembersDropDownBox('internetwart', 'Internetwart', $semesterRow['internetwart'], true, !$isInternetwart);
-    $libForm->printMembersDropDownBox('kuehlschrankwart', 'Kühlschrankwart', $semesterRow['kuehlschrankwart']);
-    $libForm->printMembersDropDownBox('musikwart', 'Musikwart', $semesterRow['musikwart']);
-    $libForm->printMembersDropDownBox('redaktionswart', 'Redaktionswart', $semesterRow['redaktionswart']);
-    $libForm->printMembersDropDownBox('sportwart', 'Sportwart', $semesterRow['sportwart']);
-    $libForm->printMembersDropDownBox('stammtischwart', 'Stammtischwart', $semesterRow['stammtischwart']);
-    $libForm->printMembersDropDownBox('technikwart', 'Technikwart', $semesterRow['technikwart']);
-    $libForm->printMembersDropDownBox('thekenwart', 'Thekenwart', $semesterRow['thekenwart']);
-    $libForm->printMembersDropDownBox('wirtschaftskassenwart', 'Wirtschaftskassenwart', $semesterRow['wirtschaftskassenwart']);
-    $libForm->printMembersDropDownBox('wichswart', 'Wichswart', $semesterRow['wichswart']);
+    LibForm::printMembersDropDownBox('archivar', 'Archivar', $semesterRow['archivar']);
+    LibForm::printMembersDropDownBox('ausflugswart', 'Ausflugswart', $semesterRow['ausflugswart']);
+    LibForm::printMembersDropDownBox('bierwart', 'Bierwart', $semesterRow['bierwart']);
+    LibForm::printMembersDropDownBox('bootshauswart', 'Bootshauswart', $semesterRow['bootshauswart']);
+    LibForm::printMembersDropDownBox('couleurartikelwart', 'Couleurartikelwart', $semesterRow['couleurartikelwart']);
+    LibForm::printMembersDropDownBox('dachverbandsberichterstatter', 'Dachverbandsberichterstatter', $semesterRow['dachverbandsberichterstatter']);
+    LibForm::printMembersDropDownBox('datenpflegewart', 'Datenpflegewart', $semesterRow['datenpflegewart'], true, !$isInternetwart);
+    LibForm::printMembersDropDownBox('fechtwart', 'Fechtwart', $semesterRow['fechtwart']);
+    LibForm::printMembersDropDownBox('ferienordner', 'Ferienordner', $semesterRow['ferienordner']);
+    LibForm::printMembersDropDownBox('fotowart', 'Fotowart', $semesterRow['fotowart']);
+    LibForm::printMembersDropDownBox('hauswart', 'Hauswart', $semesterRow['hauswart']);
+    LibForm::printMembersDropDownBox('huettenwart', 'Hüttenwart', $semesterRow['huettenwart']);
+    LibForm::printMembersDropDownBox('internetwart', 'Internetwart', $semesterRow['internetwart'], true, !$isInternetwart);
+    LibForm::printMembersDropDownBox('kuehlschrankwart', 'Kühlschrankwart', $semesterRow['kuehlschrankwart']);
+    LibForm::printMembersDropDownBox('musikwart', 'Musikwart', $semesterRow['musikwart']);
+    LibForm::printMembersDropDownBox('redaktionswart', 'Redaktionswart', $semesterRow['redaktionswart']);
+    LibForm::printMembersDropDownBox('sportwart', 'Sportwart', $semesterRow['sportwart']);
+    LibForm::printMembersDropDownBox('stammtischwart', 'Stammtischwart', $semesterRow['stammtischwart']);
+    LibForm::printMembersDropDownBox('technikwart', 'Technikwart', $semesterRow['technikwart']);
+    LibForm::printMembersDropDownBox('thekenwart', 'Thekenwart', $semesterRow['thekenwart']);
+    LibForm::printMembersDropDownBox('wirtschaftskassenwart', 'Wirtschaftskassenwart', $semesterRow['wirtschaftskassenwart']);
+    LibForm::printMembersDropDownBox('wichswart', 'Wichswart', $semesterRow['wichswart']);
 
-    $libForm->printMembersDropDownBox('vop', 'VOP', $semesterRow['vop']);
-    $libForm->printMembersDropDownBox('vvop', 'VVOP', $semesterRow['vvop']);
-    $libForm->printMembersDropDownBox('vopxx', 'VOPxx', $semesterRow['vopxx']);
-    $libForm->printMembersDropDownBox('vopxxx', 'VOPxxx', $semesterRow['vopxxx']);
-    $libForm->printMembersDropDownBox('vopxxxx', 'VOPxxxx', $semesterRow['vopxxxx']);
+    LibForm::printMembersDropDownBox('vop', 'VOP', $semesterRow['vop']);
+    LibForm::printMembersDropDownBox('vvop', 'VVOP', $semesterRow['vvop']);
+    LibForm::printMembersDropDownBox('vopxx', 'VOPxx', $semesterRow['vopxx']);
+    LibForm::printMembersDropDownBox('vopxxx', 'VOPxxx', $semesterRow['vopxxx']);
+    LibForm::printMembersDropDownBox('vopxxxx', 'VOPxxxx', $semesterRow['vopxxxx']);
 
     echo '<input type="hidden" name="form_complete" value="1" />';
 
-    $libForm->printSubmitButton('Speichern');
+    LibForm::printSubmitButton('Speichern');
 
     echo '</fieldset>';
     echo '</form>';
@@ -306,7 +314,7 @@ if ($libAuth->isLoggedin()) {
         echo '<div class="block mx-auto">';
         echo '<div class="img-box">';
 
-        $hasSemesterCover = $libTime->hasSemesterCover($semesterRow['semester']);
+        $hasSemesterCover = LibTime::hasSemesterCover($semesterRow['semester']);
 
         if ($hasSemesterCover) {
             echo '<span class="delete-icon-box">';
@@ -318,14 +326,14 @@ if ($libAuth->isLoggedin()) {
             echo '</span>';
         }
 
-        echo $libTime->getSemesterCoverString($semesterRow['semester']);
+        echo LibTime::getSemesterCoverString($semesterRow['semester']);
         echo '</div>';
         echo '</div>';
 
         //image upload form
         echo '<form method="post" enctype="multipart/form-data" action="index.php?pid=intranet_admin_semester&amp;semester='. $semesterRow['semester'] .'" class="text-center">';
         echo '<input type="hidden" name="formType" value="semesterCoverUpload" />';
-        $libForm->printFileUpload('semestercover', 'Semestercover hochladen', false, false, [], ['image/jpeg']);
+        LibForm::printFileUpload('semestercover', 'Semestercover hochladen', false, false, [], ['image/jpeg']);
         echo '</form>';
     }
 

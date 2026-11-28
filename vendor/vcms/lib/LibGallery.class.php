@@ -26,11 +26,11 @@ class LibGallery
     /*
     * external, internal, pooled, main
     */
-    public $validAccessStrings = ['E', 'I', 'P', 'M'];
+    private const VALID_ACCESS_STRINGS = ['E', 'I', 'P', 'M'];
 
-    public function hasPictures($eventid, $level)
+    public static function hasPictures($eventid, $level)
     {
-        $numberOfPictures = $this->getNumberOfPictures($eventid, $level);
+        $numberOfPictures = self::getNumberOfPictures($eventid, $level);
 
         if ($numberOfPictures > 0) {
             return true;
@@ -39,14 +39,14 @@ class LibGallery
         return false;
     }
 
-    public function getMainPictureId($eventId)
+    public static function getMainPictureId($eventId)
     {
-        return $this->getFirstVisiblePictureId($eventId, 0);
+        return self::getFirstVisiblePictureId($eventId, 0);
     }
 
-    public function getFirstVisiblePictureId($eventId, $level)
+    public static function getFirstVisiblePictureId($eventId, $level)
     {
-        $pictures = $this->getPictures($eventId, $level);
+        $pictures = self::getPictures($eventId, $level);
 
         $firstPictureId = -1;
         $firstMainPictureId = -1;
@@ -56,7 +56,7 @@ class LibGallery
                 $firstPictureId = $key;
             }
 
-            $accessString = $this->parseAccessString($picture);
+            $accessString = self::parseAccessString($picture);
 
             if ($firstMainPictureId == -1 && $accessString == 'M') {
                 $firstMainPictureId = $key;
@@ -71,7 +71,7 @@ class LibGallery
         return $firstPictureId;
     }
 
-    public function getPictures($eventId, $level)
+    public static function getPictures($eventId, $level)
     {
         if ($eventId != '' && !is_numeric($eventId)) {
             exit();
@@ -108,7 +108,7 @@ class LibGallery
         $i = 0;
 
         foreach ($pictures as $picture) {
-            $levelOfPicture = $this->getPublicityLevel($picture);
+            $levelOfPicture = self::getPublicityLevel($picture);
 
             if ($levelOfPicture <= $level) {
                 $visiblePictures[$i] = $picture;
@@ -120,17 +120,17 @@ class LibGallery
         return $visiblePictures;
     }
 
-    public function getNumberOfPictures($eventId, $level)
+    public static function getNumberOfPictures($eventId, $level)
     {
-        return count($this->getPictures($eventId, $level));
+        return count(self::getPictures($eventId, $level));
     }
 
-    public function parseAccessString($file)
+    public static function parseAccessString($file)
     {
         $filename = pathinfo((string) $file, PATHINFO_FILENAME);
         $accessSuffix = substr($filename, -2);
 
-        foreach ($this->validAccessStrings as $validAccessString) {
+        foreach (self::VALID_ACCESS_STRINGS as $validAccessString) {
             $validAccessSuffix = '-' .$validAccessString;
 
             if ($accessSuffix == $validAccessSuffix) {
@@ -139,9 +139,9 @@ class LibGallery
         }
     }
 
-    public function getPublicityLevel($file)
+    public static function getPublicityLevel($file)
     {
-        $accessString = $this->parseAccessString($file);
+        $accessString = self::parseAccessString($file);
 
         if ($accessString == 'E') {
             return 0;
@@ -156,19 +156,19 @@ class LibGallery
         }
     }
 
-    public function hasPublicityLevel($file)
+    public static function hasPublicityLevel($file)
     {
-        $accessString = $this->parseAccessString($file);
-        $result = in_array($accessString, $this->validAccessStrings);
+        $accessString = self::parseAccessString($file);
+        $result = in_array($accessString, self::VALID_ACCESS_STRINGS);
         return $result;
     }
 
-    public function getPublicityFilename($file, $accessString)
+    public static function getPublicityFilename($file, $accessString)
     {
         $file = (string) $file;
         $filename = pathinfo($file, PATHINFO_FILENAME);
         $extension = pathinfo($file, PATHINFO_EXTENSION);
-        $hasPublicityLevel = $this->hasPublicityLevel($file);
+        $hasPublicityLevel = self::hasPublicityLevel($file);
 
         if ($hasPublicityLevel) {
             $filename = substr($filename, 0, -2);
@@ -183,7 +183,7 @@ class LibGallery
         return $result;
     }
 
-    public function hasFotowartPrivilege($officesArrayOfUser)
+    public static function hasFotowartPrivilege($officesArrayOfUser)
     {
         $privilegedOffices = ['fotowart', 'internetwart', 'datenpflegewart', 'senior', 'consenior',
             'fuchsmajor', 'fuchsmajor2', 'scriptor', 'quaestor', 'jubelsenior'];
@@ -193,22 +193,20 @@ class LibGallery
         return $numberOfPrivilegedOfficesOfUser > 0;
     }
 
-    public function setPublicityLevel($eventId, $pictureId, $accessString)
+    public static function setPublicityLevel($eventId, $pictureId, $accessString)
     {
-        global $libGlobal;
-
         if ($accessString == 'M') {
-            $this->resetPublicityLevelMain($eventId);
+            self::resetPublicityLevelMain($eventId);
         }
 
-        $pictures = $this->getPictures($eventId, 2);
+        $pictures = self::getPictures($eventId, 2);
 
         if (!isset($pictures[$pictureId])) {
             return;
         }
 
         $filename = $pictures[$pictureId];
-        $currentAccessString = $this->parseAccessString($filename);
+        $currentAccessString = self::parseAccessString($filename);
 
         if ($currentAccessString != $accessString) {
             $notificationText = '';
@@ -228,48 +226,46 @@ class LibGallery
                     break;
             }
 
-            $libGlobal->notificationTexts[] = $notificationText;
+            LibMessages::addNotification($notificationText);
 
-            $publicityFilename = $this->getPublicityFilename($filename, $accessString);
+            $publicityFilename = self::getPublicityFilename($filename, $accessString);
             rename('custom/veranstaltungsfotos/' .$eventId. '/' .$filename, 'custom/veranstaltungsfotos/' .$eventId. '/' .$publicityFilename);
         }
     }
 
-    public function setPublicityLevels($eventId, $accessString)
+    public static function setPublicityLevels($eventId, $accessString)
     {
-        $pictures = $this->getPictures($eventId, 2);
+        $pictures = self::getPictures($eventId, 2);
 
         foreach ($pictures as $key => $value) {
-            $this->setPublicityLevel($eventId, $key, $accessString);
+            self::setPublicityLevel($eventId, $key, $accessString);
         }
     }
 
-    public function setPublicityLevelsUntilSemester($semesterString, $accessString)
+    public static function setPublicityLevelsUntilSemester($semesterString, $accessString)
     {
-        global $libTime, $libDb, $libGlobal;
+        $period = LibTime::getPeriod($semesterString);
 
-        $period = $libTime->getPeriod($semesterString);
-
-        $stmt = $libDb->prepare('SELECT id FROM base_veranstaltung WHERE DATEDIFF(datum, :semester_ende) <= 0 ORDER BY datum DESC');
+        $stmt = LibDb::prepare('SELECT id FROM base_veranstaltung WHERE DATEDIFF(datum, :semester_ende) <= 0 ORDER BY datum DESC');
         $stmt->bindValue(':semester_ende', $period[1]);
         $stmt->execute();
 
-        $libGlobal->notificationTexts[] = 'Gebe Bilder aller Veranstaltungen bis ' .$semesterString. ' für das Intranet frei.';
+        LibMessages::addNotification('Gebe Bilder aller Veranstaltungen bis ' .$semesterString. ' für das Intranet frei.');
 
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            $this->setPublicityLevels($row['id'], $accessString);
+            self::setPublicityLevels($row['id'], $accessString);
         }
     }
 
-    public function resetPublicityLevelMain($eventId)
+    public static function resetPublicityLevelMain($eventId)
     {
-        $pictures = $this->getPictures($eventId, 0);
+        $pictures = self::getPictures($eventId, 0);
 
         foreach ($pictures as $key => $file) {
-            $accessString = $this->parseAccessString($file);
+            $accessString = self::parseAccessString($file);
 
             if ($accessString == 'M') {
-                $this->setPublicityLevel($eventId, $key, 'E');
+                self::setPublicityLevel($eventId, $key, 'E');
             }
         }
     }

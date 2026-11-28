@@ -21,7 +21,7 @@ namespace vcms;
 
 class LibSecurityManager
 {
-    public $possibleOffices = [
+    private const POSSIBLE_OFFICES = [
             'senior', 'consenior', 'fuchsmajor', 'fuchsmajor2', 'scriptor', 'quaestor', 'jubelsenior',
             'ahv_senior', 'ahv_consenior', 'ahv_keilbeauftragter', 'ahv_scriptor', 'ahv_quaestor', 'ahv_beisitzer1', 'ahv_beisitzer2',
             'hv_vorsitzender', 'hv_kassierer', 'hv_beisitzer1', 'hv_beisitzer2',
@@ -40,26 +40,26 @@ class LibSecurityManager
             'wirtschaftskassenwart', 'wichswart',
             'vop', 'vvop', 'vopxx', 'vopxxx', 'vopxxxx'];
 
-    public function getPossibleOffices()
+    public static function getPossibleOffices()
     {
-        return $this->possibleOffices;
+        return self::POSSIBLE_OFFICES;
     }
 
-    public function hasAccess($libElement, $libAuth)
+    public static function hasAccess($libElement)
     {
         //public page?
         if (!$libElement->hasAccessRestriction()) {
             return true;
         } else { //internal page?
             //not logged in?
-            if (!$libAuth->isLoggedIn()) {
+            if (!LibAuth::isLoggedIn()) {
                 return false;
             }
 
             $accessRestriction = $libElement->getAccessRestriction();
 
             //enough rights?
-            if ($accessRestriction->isFulfilledBy($libAuth->getGroup(), $libAuth->getOffices())) {
+            if ($accessRestriction->isFulfilledBy(LibAuth::getGroup(), LibAuth::getOffices())) {
                 return true;
             } else {
                 return false;
@@ -67,7 +67,7 @@ class LibSecurityManager
         }
     }
 
-    public function generateAggregatedAccessRestriction($accessRestrictions)
+    public static function generateAggregatedAccessRestriction($accessRestrictions)
     {
         $includedGroups = [];
         $modifyGroups = true;

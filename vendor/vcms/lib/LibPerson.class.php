@@ -23,11 +23,9 @@ use PDO;
 
 class LibPerson
 {
-    public function getNameString($id, $mode)
+    public static function getNameString($id, $mode)
     {
-        global $libDb;
-
-        $stmt = $libDb->prepare("SELECT anrede, titel, rang, vorname, praefix, name, suffix FROM base_person WHERE id=:id");
+        $stmt = LibDb::prepare("SELECT anrede, titel, rang, vorname, praefix, name, suffix FROM base_person WHERE id=:id");
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
         $memberRow = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -36,12 +34,12 @@ class LibPerson
             return '';
         }
 
-        $memberString = $this->formatNameString($memberRow['anrede'], $memberRow['titel'], $memberRow['rang'], $memberRow['vorname'], $memberRow['praefix'], $memberRow['name'], $memberRow['suffix'], $mode);
+        $memberString = self::formatNameString($memberRow['anrede'], $memberRow['titel'], $memberRow['rang'], $memberRow['vorname'], $memberRow['praefix'], $memberRow['name'], $memberRow['suffix'], $mode);
 
         return $memberString;
     }
 
-    public function formatNameString($salutation, $title, $rank, $firstName, $prefix, $name, $suffix, $mode = 0)
+    public static function formatNameString($salutation, $title, $rank, $firstName, $prefix, $name, $suffix, $mode = 0)
     {
         $salutation = (string) $salutation;
         $title = (string) $title;
@@ -86,10 +84,8 @@ class LibPerson
         return $string;
     }
 
-    public function getIntranetActivity($id)
+    public static function getIntranetActivity($id)
     {
-        global $libDb;
-
         /*
         * define constants
         */
@@ -99,7 +95,7 @@ class LibPerson
         /*
         * sum points
         */
-        $stmt = $libDb->prepare("SELECT SUM(punkte) AS summe FROM sys_log_intranet WHERE mitglied = :mitglied AND DATE_SUB(CURDATE(),INTERVAL :interval DAY) <= datum");
+        $stmt = LibDb::prepare("SELECT SUM(punkte) AS summe FROM sys_log_intranet WHERE mitglied = :mitglied AND DATE_SUB(CURDATE(),INTERVAL :interval DAY) <= datum");
         $stmt->bindValue(':mitglied', $id, PDO::PARAM_INT);
         $stmt->bindValue(':interval', $averagePeriod, PDO::PARAM_INT);
         $stmt->execute();
@@ -118,12 +114,10 @@ class LibPerson
         return $activity;
     }
 
-    public function getIntranetActivityBox($id)
+    public static function getIntranetActivityBox($id)
     {
-        global $libDb;
-
         // determine group
-        $stmt = $libDb->prepare("SELECT gruppe FROM base_person WHERE id=:id");
+        $stmt = LibDb::prepare("SELECT gruppe FROM base_person WHERE id=:id");
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
         $stmt->bindColumn('gruppe', $group);
@@ -132,7 +126,7 @@ class LibPerson
         $retstr = '<div class="person-activity-box">';
 
         if ($group != 'T' && $group != 'V') {
-            $activityPercent = $this->getIntranetActivity($id) * 100;
+            $activityPercent = self::getIntranetActivity($id) * 100;
             $barWidthActivity = ceil($activityPercent);
             $barWidthInactivity = 100 - $barWidthActivity;
 
@@ -153,21 +147,21 @@ class LibPerson
         return $retstr;
     }
 
-    public function getSignature($id)
+    public static function getSignature($id)
     {
         $retstr = '<div class="person-signature-box block mx-auto">';
 
         $retstr .= '<div class="img-box">';
-        $retstr .= $this->getImage($id);
+        $retstr .= self::getImage($id);
         $retstr .= '</div>';
 
-        $retstr .= $this->getIntranetActivityBox($id);
+        $retstr .= self::getIntranetActivityBox($id);
         $retstr .= '</div>';
 
         return $retstr;
     }
 
-    public function getImage($id, $size = 'md')
+    public static function getImage($id, $size = 'md')
     {
         $id = (int) $id;
 
@@ -190,7 +184,7 @@ class LibPerson
         * No h-auto here: utilities win over the components, so it would override the fixed
         * height of person-img-xs. Images keep their aspect ratio without it anyway.
         */
-        if ($this->hasImageFile($id)) {
+        if (self::hasImageFile($id)) {
             $retstr .= '<img src="api.php?iid=base_intranet_personenbild&amp;id=' . $id . '" class="max-w-full hvr-glow ' .$sizeClass. '" alt=""/>';
         } else {
             $retstr .= '<div class="max-w-full hvr-glow person-img-dummy ' .$sizeClass. '"></div>';
@@ -201,51 +195,45 @@ class LibPerson
         return $retstr;
     }
 
-    public function hasImageFile($id)
+    public static function hasImageFile($id)
     {
-        return is_numeric($id) && is_file($this->getImageFilePath($id));
+        return is_numeric($id) && is_file(self::getImageFilePath($id));
     }
 
-    public function getImageFilePath($id)
+    public static function getImageFilePath($id)
     {
-        global $libFilesystem;
-
-        return $libFilesystem->getAbsolutePath('custom/intranet/mitgliederfotos/' .$id. '.jpg');
+        return LibFilesystem::getAbsolutePath('custom/intranet/mitgliederfotos/' .$id. '.jpg');
     }
 
-    public function setIntranetActivity($id, $points, $enablelimit)
+    public static function setIntranetActivity($id, $points, $enablelimit)
     {
-        global $libDb;
-
         if ($enablelimit) {
-            $stmt = $libDb->prepare("SELECT COUNT(*) AS number FROM sys_log_intranet WHERE mitglied=:mitglied AND DATE_SUB(CURDATE(),INTERVAL 0 DAY) <= datum");
+            $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM sys_log_intranet WHERE mitglied=:mitglied AND DATE_SUB(CURDATE(),INTERVAL 0 DAY) <= datum");
             $stmt->bindValue(':mitglied', $id, PDO::PARAM_INT);
             $stmt->execute();
             $stmt->bindColumn('number', $pointsAddedToday);
             $stmt->fetch();
 
             if ($pointsAddedToday < 2) {
-                $stmt = $libDb->prepare("INSERT INTO sys_log_intranet (mitglied, datum, punkte) VALUES (:mitglied, NOW(), :punkte)");
+                $stmt = LibDb::prepare("INSERT INTO sys_log_intranet (mitglied, datum, punkte) VALUES (:mitglied, NOW(), :punkte)");
                 $stmt->bindValue(':mitglied', $id, PDO::PARAM_INT);
                 $stmt->bindValue(':punkte', $points, PDO::PARAM_INT);
                 $stmt->execute();
             }
         } else {
-            $stmt = $libDb->prepare("INSERT INTO sys_log_intranet (mitglied, datum, punkte) VALUES (:mitglied, NOW(), :punkte)");
+            $stmt = LibDb::prepare("INSERT INTO sys_log_intranet (mitglied, datum, punkte) VALUES (:mitglied, NOW(), :punkte)");
             $stmt->bindValue(':mitglied', $id, PDO::PARAM_INT);
             $stmt->bindValue(':punkte', $points, PDO::PARAM_INT);
             $stmt->execute();
         }
     }
 
-    public function getChargenString($id)
+    public static function getChargenString($id)
     {
-        global $libDb, $libTime, $libConfig;
-
         /*
         * current offices; is the member currently on a board?
         */
-        $stmt = $libDb->prepare("
+        $stmt = LibDb::prepare("
 			SELECT *
 			FROM base_semester
 			WHERE ((base_semester.senior = :senior AND sen_dech = 0)
@@ -291,83 +279,83 @@ class LibPerson
         $stmt->bindValue(':vopxx', $id, PDO::PARAM_INT);
         $stmt->bindValue(':vopxxx', $id, PDO::PARAM_INT);
         $stmt->bindValue(':vopxxxx', $id, PDO::PARAM_INT);
-        $stmt->bindValue(':semester', $libTime->getSemesterName());
+        $stmt->bindValue(':semester', LibTime::getSemesterName());
         $stmt->execute();
 
         $currentChargen = [];
 
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
             if ($row['senior'] == $id) {
-                $currentChargen[] = $libConfig->chargenSenior;
+                $currentChargen[] = LibSystemConfig::get()->chargenSenior;
             }
             if ($row['jubelsenior'] == $id) {
-                $currentChargen[] = $libConfig->chargenJubelSenior;
+                $currentChargen[] = LibSystemConfig::get()->chargenJubelSenior;
             }
             if ($row['consenior'] == $id) {
-                $currentChargen[] = $libConfig->chargenConsenior;
+                $currentChargen[] = LibSystemConfig::get()->chargenConsenior;
             }
             if ($row['fuchsmajor'] == $id) {
-                $currentChargen[] = $libConfig->chargenFuchsmajor;
+                $currentChargen[] = LibSystemConfig::get()->chargenFuchsmajor;
             }
             if ($row['fuchsmajor2'] == $id) {
-                $currentChargen[] = $libConfig->chargenFuchsmajor2;
+                $currentChargen[] = LibSystemConfig::get()->chargenFuchsmajor2;
             }
             if ($row['scriptor'] == $id) {
-                $currentChargen[] = $libConfig->chargenScriptor;
+                $currentChargen[] = LibSystemConfig::get()->chargenScriptor;
             }
             if ($row['quaestor'] == $id) {
-                $currentChargen[] = $libConfig->chargenQuaestor;
+                $currentChargen[] = LibSystemConfig::get()->chargenQuaestor;
             }
             if ($row['ahv_senior'] == $id) {
-                $currentChargen[] = $libConfig->chargenAHVSenior;
+                $currentChargen[] = LibSystemConfig::get()->chargenAHVSenior;
             }
             if ($row['ahv_consenior'] == $id) {
-                $currentChargen[] = $libConfig->chargenAHVConsenior;
+                $currentChargen[] = LibSystemConfig::get()->chargenAHVConsenior;
             }
             if ($row['ahv_keilbeauftragter'] == $id) {
-                $currentChargen[] = $libConfig->chargenAHVKeilbeauftragter;
+                $currentChargen[] = LibSystemConfig::get()->chargenAHVKeilbeauftragter;
             }
             if ($row['ahv_scriptor'] == $id) {
-                $currentChargen[] = $libConfig->chargenAHVScriptor;
+                $currentChargen[] = LibSystemConfig::get()->chargenAHVScriptor;
             }
             if ($row['ahv_quaestor'] == $id) {
-                $currentChargen[] = $libConfig->chargenAHVQuaestor;
+                $currentChargen[] = LibSystemConfig::get()->chargenAHVQuaestor;
             }
             if ($row['hv_vorsitzender'] == $id) {
-                $currentChargen[] = $libConfig->chargenHVVorsitzender;
+                $currentChargen[] = LibSystemConfig::get()->chargenHVVorsitzender;
             }
             if ($row['hv_kassierer'] == $id) {
-                $currentChargen[] = $libConfig->chargenHVKassierer;
+                $currentChargen[] = LibSystemConfig::get()->chargenHVKassierer;
             }
             if ($row['archivar'] == $id) {
-                $currentChargen[] = $libConfig->chargenArchivar;
+                $currentChargen[] = LibSystemConfig::get()->chargenArchivar;
             }
             if ($row['redaktionswart'] == $id) {
-                $currentChargen[] = $libConfig->chargenRedaktionswart;
+                $currentChargen[] = LibSystemConfig::get()->chargenRedaktionswart;
             }
             if ($row['vop'] == $id) {
-                if (isset($libConfig->chargenVOP)) {
-                    $currentChargen[] = $libConfig->chargenVOP;
+                if (isset(LibSystemConfig::get()->chargenVOP)) {
+                    $currentChargen[] = LibSystemConfig::get()->chargenVOP;
                 }
             }
             if ($row['vvop'] == $id) {
-                if (isset($libConfig->chargenVVOP)) {
-                    $currentChargen[] = $libConfig->chargenVVOP;
+                if (isset(LibSystemConfig::get()->chargenVVOP)) {
+                    $currentChargen[] = LibSystemConfig::get()->chargenVVOP;
                 }
             }
             if ($row['vopxx'] == $id) {
-                if (isset($libConfig->chargenVOPxx)) {
-                    $currentChargen[] = $libConfig->chargenVOPxx;
+                if (isset(LibSystemConfig::get()->chargenVOPxx)) {
+                    $currentChargen[] = LibSystemConfig::get()->chargenVOPxx;
                 }
             }
             if ($row['vopxxx'] == $id) {
-                if (isset($libConfig->chargenVOPxxx)) {
-                    $currentChargen[] = $libConfig->chargenVOPxxx;
+                if (isset(LibSystemConfig::get()->chargenVOPxxx)) {
+                    $currentChargen[] = LibSystemConfig::get()->chargenVOPxxx;
                 }
             }
             if ($row['vopxxxx'] == $id) {
-                if (isset($libConfig->chargenVOPxxxx)) {
-                    $currentChargen[] = $libConfig->chargenVOPxxxx;
+                if (isset(LibSystemConfig::get()->chargenVOPxxxx)) {
+                    $currentChargen[] = LibSystemConfig::get()->chargenVOPxxxx;
                 }
             }
         }
@@ -385,7 +373,7 @@ class LibPerson
         /*
         * offices no longer held
         */
-        $stmt = $libDb->prepare("
+        $stmt = LibDb::prepare("
 			SELECT *
 			FROM base_semester
 			WHERE semester != :semester
@@ -434,124 +422,124 @@ class LibPerson
         $stmt->bindValue(':vopxx', $id, PDO::PARAM_INT);
         $stmt->bindValue(':vopxxx', $id, PDO::PARAM_INT);
         $stmt->bindValue(':vopxxxx', $id, PDO::PARAM_INT);
-        $stmt->bindValue(':semester', $libTime->getSemesterName());
+        $stmt->bindValue(':semester', LibTime::getSemesterName());
         $stmt->execute();
 
         $chargen = [];
 
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
             if ($row['senior'] == $id) {
-                $chargen[] = $libConfig->chargenSenior;
+                $chargen[] = LibSystemConfig::get()->chargenSenior;
             }
             if ($row['jubelsenior'] == $id) {
-                $chargen[] = $libConfig->chargenJubelSenior;
+                $chargen[] = LibSystemConfig::get()->chargenJubelSenior;
             }
             if ($row['consenior'] == $id) {
-                $chargen[] = $libConfig->chargenConsenior;
+                $chargen[] = LibSystemConfig::get()->chargenConsenior;
             }
             if ($row['fuchsmajor'] == $id) {
-                $chargen[] = $libConfig->chargenFuchsmajor;
+                $chargen[] = LibSystemConfig::get()->chargenFuchsmajor;
             }
             if ($row['fuchsmajor2'] == $id) {
-                $chargen[] = $libConfig->chargenFuchsmajor2;
+                $chargen[] = LibSystemConfig::get()->chargenFuchsmajor2;
             }
             if ($row['scriptor'] == $id) {
-                $chargen[] = $libConfig->chargenScriptor;
+                $chargen[] = LibSystemConfig::get()->chargenScriptor;
             }
             if ($row['quaestor'] == $id) {
-                $chargen[] = $libConfig->chargenQuaestor;
+                $chargen[] = LibSystemConfig::get()->chargenQuaestor;
             }
             if ($row['ahv_senior'] == $id) {
-                if (!in_array($libConfig->chargenAHVSenior, $chargen) &&
-                    !in_array($libConfig->chargenAHVSenior, $currentChargen)) {
-                    $chargen[] = $libConfig->chargenAHVSenior;
+                if (!in_array(LibSystemConfig::get()->chargenAHVSenior, $chargen) &&
+                    !in_array(LibSystemConfig::get()->chargenAHVSenior, $currentChargen)) {
+                    $chargen[] = LibSystemConfig::get()->chargenAHVSenior;
                 }
             }
             if ($row['ahv_consenior'] == $id) {
-                if (!in_array($libConfig->chargenAHVConsenior, $chargen) &&
-                    !in_array($libConfig->chargenAHVConsenior, $currentChargen)) {
-                    $chargen[] = $libConfig->chargenAHVConsenior;
+                if (!in_array(LibSystemConfig::get()->chargenAHVConsenior, $chargen) &&
+                    !in_array(LibSystemConfig::get()->chargenAHVConsenior, $currentChargen)) {
+                    $chargen[] = LibSystemConfig::get()->chargenAHVConsenior;
                 }
             }
             if ($row['ahv_keilbeauftragter'] == $id) {
-                if (!in_array($libConfig->chargenAHVKeilbeauftragter, $chargen) &&
-                    !in_array($libConfig->chargenAHVKeilbeauftragter, $currentChargen)) {
-                    $chargen[] = $libConfig->chargenAHVKeilbeauftragter;
+                if (!in_array(LibSystemConfig::get()->chargenAHVKeilbeauftragter, $chargen) &&
+                    !in_array(LibSystemConfig::get()->chargenAHVKeilbeauftragter, $currentChargen)) {
+                    $chargen[] = LibSystemConfig::get()->chargenAHVKeilbeauftragter;
                 }
             }
             if ($row['ahv_scriptor'] == $id) {
-                if (!in_array($libConfig->chargenAHVScriptor, $chargen) &&
-                    !in_array($libConfig->chargenAHVScriptor, $currentChargen)) {
-                    $chargen[] = $libConfig->chargenAHVScriptor;
+                if (!in_array(LibSystemConfig::get()->chargenAHVScriptor, $chargen) &&
+                    !in_array(LibSystemConfig::get()->chargenAHVScriptor, $currentChargen)) {
+                    $chargen[] = LibSystemConfig::get()->chargenAHVScriptor;
                 }
             }
             if ($row['ahv_quaestor'] == $id) {
-                if (!in_array($libConfig->chargenAHVQuaestor, $chargen) &&
-                    !in_array($libConfig->chargenAHVQuaestor, $currentChargen)) {
-                    $chargen[] = $libConfig->chargenAHVQuaestor;
+                if (!in_array(LibSystemConfig::get()->chargenAHVQuaestor, $chargen) &&
+                    !in_array(LibSystemConfig::get()->chargenAHVQuaestor, $currentChargen)) {
+                    $chargen[] = LibSystemConfig::get()->chargenAHVQuaestor;
                 }
             }
             if ($row['hv_vorsitzender'] == $id) {
-                if (!in_array($libConfig->chargenHVVorsitzender, $chargen) &&
-                    !in_array($libConfig->chargenHVVorsitzender, $currentChargen)) {
-                    $chargen[] = $libConfig->chargenHVVorsitzender;
+                if (!in_array(LibSystemConfig::get()->chargenHVVorsitzender, $chargen) &&
+                    !in_array(LibSystemConfig::get()->chargenHVVorsitzender, $currentChargen)) {
+                    $chargen[] = LibSystemConfig::get()->chargenHVVorsitzender;
                 }
             }
             if ($row['hv_kassierer'] == $id) {
-                if (!in_array($libConfig->chargenHVKassierer, $chargen) &&
-                    !in_array($libConfig->chargenHVKassierer, $currentChargen)) {
-                    $chargen[] = $libConfig->chargenHVKassierer;
+                if (!in_array(LibSystemConfig::get()->chargenHVKassierer, $chargen) &&
+                    !in_array(LibSystemConfig::get()->chargenHVKassierer, $currentChargen)) {
+                    $chargen[] = LibSystemConfig::get()->chargenHVKassierer;
                 }
             }
             if ($row['archivar'] == $id) {
-                if (!in_array($libConfig->chargenArchivar, $chargen) &&
-                    !in_array($libConfig->chargenArchivar, $currentChargen)) {
-                    $chargen[] = $libConfig->chargenArchivar;
+                if (!in_array(LibSystemConfig::get()->chargenArchivar, $chargen) &&
+                    !in_array(LibSystemConfig::get()->chargenArchivar, $currentChargen)) {
+                    $chargen[] = LibSystemConfig::get()->chargenArchivar;
                 }
             }
             if ($row['redaktionswart'] == $id) {
-                if (!in_array($libConfig->chargenRedaktionswart, $chargen) &&
-                    !in_array($libConfig->chargenRedaktionswart, $currentChargen)) {
-                    $chargen[] = $libConfig->chargenRedaktionswart;
+                if (!in_array(LibSystemConfig::get()->chargenRedaktionswart, $chargen) &&
+                    !in_array(LibSystemConfig::get()->chargenRedaktionswart, $currentChargen)) {
+                    $chargen[] = LibSystemConfig::get()->chargenRedaktionswart;
                 }
             }
             if ($row['vop'] == $id) {
-                if (!in_array($libConfig->chargenVOP, $chargen) &&
-                    !in_array($libConfig->chargenVOP, $currentChargen)) {
-                    if (isset($libConfig->chargenVOP)) {
-                        $chargen[] = $libConfig->chargenVOP;
+                if (!in_array(LibSystemConfig::get()->chargenVOP, $chargen) &&
+                    !in_array(LibSystemConfig::get()->chargenVOP, $currentChargen)) {
+                    if (isset(LibSystemConfig::get()->chargenVOP)) {
+                        $chargen[] = LibSystemConfig::get()->chargenVOP;
                     }
                 }
             }
             if ($row['vvop'] == $id) {
-                if (!in_array($libConfig->chargenVVOP, $chargen) &&
-                    !in_array($libConfig->chargenVVOP, $currentChargen)) {
-                    if (isset($libConfig->chargenVVOP)) {
-                        $chargen[] = $libConfig->chargenVVOP;
+                if (!in_array(LibSystemConfig::get()->chargenVVOP, $chargen) &&
+                    !in_array(LibSystemConfig::get()->chargenVVOP, $currentChargen)) {
+                    if (isset(LibSystemConfig::get()->chargenVVOP)) {
+                        $chargen[] = LibSystemConfig::get()->chargenVVOP;
                     }
                 }
             }
             if ($row['vopxx'] == $id) {
-                if (!in_array($libConfig->chargenVOPxx, $chargen) &&
-                    !in_array($libConfig->chargenVOPxx, $currentChargen)) {
-                    if (isset($libConfig->chargenVOPxx)) {
-                        $chargen[] = $libConfig->chargenVOPxx;
+                if (!in_array(LibSystemConfig::get()->chargenVOPxx, $chargen) &&
+                    !in_array(LibSystemConfig::get()->chargenVOPxx, $currentChargen)) {
+                    if (isset(LibSystemConfig::get()->chargenVOPxx)) {
+                        $chargen[] = LibSystemConfig::get()->chargenVOPxx;
                     }
                 }
             }
             if ($row['vopxxx'] == $id) {
-                if (!in_array($libConfig->chargenVOPxxx, $chargen) &&
-                    !in_array($libConfig->chargenVOPxxx, $currentChargen)) {
-                    if (isset($libConfig->chargenVOPxxx)) {
-                        $chargen[] = $libConfig->chargenVOPxxx;
+                if (!in_array(LibSystemConfig::get()->chargenVOPxxx, $chargen) &&
+                    !in_array(LibSystemConfig::get()->chargenVOPxxx, $currentChargen)) {
+                    if (isset(LibSystemConfig::get()->chargenVOPxxx)) {
+                        $chargen[] = LibSystemConfig::get()->chargenVOPxxx;
                     }
                 }
             }
             if ($row['vopxxxx'] == $id) {
-                if (!in_array($libConfig->chargenVOPxxxx, $chargen) &&
-                    !in_array($libConfig->chargenVOPxxxx, $currentChargen)) {
-                    if (isset($libConfig->chargenVOPxxxx)) {
-                        $chargen[] = $libConfig->chargenVOPxxxx;
+                if (!in_array(LibSystemConfig::get()->chargenVOPxxxx, $chargen) &&
+                    !in_array(LibSystemConfig::get()->chargenVOPxxxx, $currentChargen)) {
+                    if (isset(LibSystemConfig::get()->chargenVOPxxxx)) {
+                        $chargen[] = LibSystemConfig::get()->chargenVOPxxxx;
                     }
                 }
             }
@@ -579,11 +567,9 @@ class LibPerson
         return $retstr;
     }
 
-    public function getAssociationsString($id)
+    public static function getAssociationsString($id)
     {
-        global $libDb, $libString;
-
-        $stmt = $libDb->prepare("SELECT base_verein.id, base_verein.kuerzel, base_verein_mitgliedschaft.ehrenmitglied
+        $stmt = LibDb::prepare("SELECT base_verein.id, base_verein.kuerzel, base_verein_mitgliedschaft.ehrenmitglied
 			FROM base_verein, base_verein_mitgliedschaft
 			WHERE base_verein_mitgliedschaft.mitglied = :mitglied
 			AND base_verein_mitgliedschaft.verein = base_verein.id");
@@ -603,7 +589,7 @@ class LibPerson
                 $honoraryString = 'E.d. ';
             }
 
-            $associationsString .= '<a href="index.php?pid=verein&amp;id=' .(int) $row['id']. '">' .$honoraryString.$libString->protectXSS($row['kuerzel']). '</a>';
+            $associationsString .= '<a href="index.php?pid=verein&amp;id=' .(int) $row['id']. '">' .$honoraryString.LibString::protectXSS($row['kuerzel']). '</a>';
             unset($honoraryString);
         }
 
@@ -615,10 +601,8 @@ class LibPerson
     }
 
     // Returns true if setting $leibId as leibmitglied of $personId would close a cycle
-    public function createsLeibCycle($personId, $leibId)
+    public static function createsLeibCycle($personId, $leibId)
     {
-        global $libDb;
-
         if ($leibId == '' || $personId == '') {
             return false;
         }
@@ -633,7 +617,7 @@ class LibPerson
 
             $visitedIds[] = $currentId;
 
-            $stmt = $libDb->prepare('SELECT leibmitglied FROM base_person WHERE id=:id');
+            $stmt = LibDb::prepare('SELECT leibmitglied FROM base_person WHERE id=:id');
             $stmt->bindValue(':id', $currentId, PDO::PARAM_INT);
             $stmt->execute();
             $currentId = (string) $stmt->fetchColumn();
@@ -642,10 +626,8 @@ class LibPerson
         return false;
     }
 
-    public function getPersonSchema($row)
+    public static function getPersonSchema($row)
     {
-        global $libTime;
-
         $result = [];
 
         $result['@context'] = 'http://schema.org';
@@ -659,11 +641,11 @@ class LibPerson
         $result['url'] = $row['webseite'];
 
         if ($row['datum_geburtstag'] != '') {
-            $result['birthDate'] = $libTime->formatDateString($row['datum_geburtstag']);
+            $result['birthDate'] = LibTime::formatDateString($row['datum_geburtstag']);
         }
 
         if ($row['tod_datum'] != '') {
-            $result['deathDate'] = $libTime->formatDateString($row['tod_datum']);
+            $result['deathDate'] = LibTime::formatDateString($row['tod_datum']);
         }
 
         $address1 = [];

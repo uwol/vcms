@@ -21,12 +21,10 @@ namespace vcms;
 
 class LibHttp
 {
-    public function get($url, $destinationFile = false)
+    public static function get($url, $destinationFile = false)
     {
-        global $libGlobal;
-
         $response = \Httpful\Request::get($url)
-            ->addHeader('Referer', $libGlobal->getSiteUrl())
+            ->addHeader('Referer', LibGlobal::getSiteUrl())
             ->send();
 
         if (!$destinationFile) {

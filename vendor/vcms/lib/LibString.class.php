@@ -21,19 +21,19 @@ namespace vcms;
 
 class LibString
 {
-    public function xmlentities($string)
+    public static function xmlentities($string)
     {
         $string = (string) $string;
 
         return str_replace(['&', '"', "'", '<', '>'], ['&amp;' , '&quot;', '&apos;' , '&lt;' , '&gt;'], $string);
     }
 
-    public function protectXSS($value)
+    public static function protectXSS($value)
     {
         return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     }
 
-    public function randomAlphaNumericString($len, $chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789')
+    public static function randomAlphaNumericString($len, $chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789')
     {
         $string = '';
 
@@ -45,7 +45,7 @@ class LibString
         return $string;
     }
 
-    public function isValidEmail($email)
+    public static function isValidEmail($email)
     {
         $email = (string) $email;
 
@@ -62,7 +62,7 @@ class LibString
     * Ensures that a stored URL has an http(s) scheme. This way a database value
     * cannot become a javascript: link that escaping would not catch.
     */
-    public function assureHttpScheme($url)
+    public static function assureHttpScheme($url)
     {
         $url = trim((string) $url);
 
@@ -81,14 +81,12 @@ class LibString
     * Appends the engine version to a local asset URL, so that the browser
     * invalidates its cache whenever the engine is updated.
     */
-    public function addCacheVersion($src)
+    public static function addCacheVersion($src)
     {
-        global $libGlobal;
-
-        return $src . '?v=' . $libGlobal->version;
+        return $src . '?v=' . LibGlobal::VERSION;
     }
 
-    public function isValidURL($string)
+    public static function isValidURL($string)
     {
         $string = (string) $string;
 
@@ -107,40 +105,14 @@ class LibString
         }
     }
 
-    public function getNotificationBoxText()
-    {
-        global $libGlobal;
-
-        if (isset($libGlobal->notificationTexts) && is_array($libGlobal->notificationTexts)) {
-            if (count($libGlobal->notificationTexts) > 0) {
-                $notificationTexts = array_map([$this, 'protectXSS'], $libGlobal->notificationTexts);
-
-                return '<div class="ui-alert ui-alert-success" role="alert">'. implode('<br />', $notificationTexts). '</div>';
-            }
-        }
-    }
-
-    public function getErrorBoxText()
-    {
-        global $libGlobal;
-
-        if (isset($libGlobal->errorTexts) && is_array($libGlobal->errorTexts)) {
-            if (count($libGlobal->errorTexts) > 0) {
-                $errorTexts = array_map([$this, 'protectXSS'], $libGlobal->errorTexts);
-
-                return '<div class="ui-alert ui-alert-danger" role="alert">' . implode('<br />', $errorTexts) . '</div>';
-            }
-        }
-    }
-
-    public function getLastInsertId($lastInsertId, $id)
+    public static function getLastInsertId($lastInsertId, $id)
     {
         if ($lastInsertId == $id) {
             return ' last-insert-id ';
         }
     }
 
-    public function normalizeStreet($street)
+    public static function normalizeStreet($street)
     {
         $street = (string) $street;
 

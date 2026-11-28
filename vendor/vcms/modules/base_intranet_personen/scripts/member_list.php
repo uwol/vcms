@@ -17,22 +17,28 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal) || !$libAuth->isLoggedin()) {
+use vcms\LibAuth;
+use vcms\LibDb;
+use vcms\LibGenericStorage;
+use vcms\LibMessages;
+use vcms\LibSystemConfig;
+
+if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
 
-if (!$libGenericStorage->attributeExistsInCurrentModule('show_group_y')) {
-    $libGenericStorage->saveValueInCurrentModule('show_group_y', 1);
+if (!LibGenericStorage::attributeExistsInCurrentModule('show_group_y')) {
+    LibGenericStorage::saveValueInCurrentModule('show_group_y', 1);
 }
 
 require('lib/persons.php');
 
 
-echo '<h1>' .$libConfig->verbindungName. ' - Die Mitglieder</h1>';
+echo '<h1>' .LibSystemConfig::get()->verbindungName. ' - Die Mitglieder</h1>';
 
-echo $libString->getErrorBoxText();
-echo $libString->getNotificationBoxText();
+echo LibMessages::getErrorBoxText();
+echo LibMessages::getNotificationBoxText();
 
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
@@ -54,7 +60,7 @@ if (isset($_POST['searchterm']) && $_POST['searchterm'] != '') {
     echo '<section class="flex flex-col gap-4">';
     echo '<h2>Gefundene Personen</h2>';
 
-    $stmt = $libDb->prepare('SELECT * FROM base_person WHERE gruppe != "X" AND gruppe != "T" AND gruppe != "C" AND (
+    $stmt = LibDb::prepare('SELECT * FROM base_person WHERE gruppe != "X" AND gruppe != "T" AND gruppe != "C" AND (
 		anrede LIKE :anrede OR titel LIKE :titel OR rang LIKE :rang OR name LIKE :name OR vorname LIKE :vorname OR
 		zusatz1 LIKE :zusatz1 OR strasse1 LIKE :strasse1 OR ort1 LIKE :ort1 OR plz1 LIKE :plz1 OR land1 LIKE :land1 OR
 		zusatz2 LIKE :zusatz2 OR strasse2 LIKE :strasse2 OR ort2 LIKE :ort2 OR plz2 LIKE :plz2 OR land2 LIKE :land2 OR
@@ -99,7 +105,7 @@ if (isset($_POST['searchterm']) && $_POST['searchterm'] != '') {
 //no search term
 else {
     //without group
-    $stmt = $libDb->prepare('SELECT COUNT(*) AS number FROM base_person WHERE gruppe = "" OR gruppe IS NULL');
+    $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM base_person WHERE gruppe = "" OR gruppe IS NULL');
     $stmt->execute();
     $stmt->bindColumn('number', $count);
     $stmt->fetch();
@@ -109,13 +115,13 @@ else {
         echo '<h2>Mitglieder ohne Zuordnung</h2>';
         echo '<p>Die folgenden Mitglieder sind keiner Gruppe zugeordnet. Die Zuordnung kann von einem Internetwart vorgenommen werden.</p>';
 
-        $stmt = $libDb->prepare('SELECT * FROM base_person WHERE gruppe = "" OR gruppe IS NULL ORDER BY name');
+        $stmt = LibDb::prepare('SELECT * FROM base_person WHERE gruppe = "" OR gruppe IS NULL ORDER BY name');
         printPersons($stmt);
         echo '</section>';
     }
 
     // Foxes
-    $stmt = $libDb->prepare("SELECT COUNT(*) AS number FROM base_person WHERE gruppe = 'F'");
+    $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person WHERE gruppe = 'F'");
     $stmt->execute();
     $stmt->bindColumn('number', $count);
     $stmt->fetch();
@@ -124,13 +130,13 @@ else {
         echo '<section class="flex flex-col gap-4">';
         echo '<h2>Die Fuchsia (' .$count. ')</h2>';
 
-        $stmt = $libDb->prepare("SELECT * FROM base_person WHERE gruppe = 'F' ORDER BY name");
+        $stmt = LibDb::prepare("SELECT * FROM base_person WHERE gruppe = 'F' ORDER BY name");
         printPersons($stmt);
         echo '</section>';
     }
 
     // Brothers
-    $stmt = $libDb->prepare("SELECT COUNT(*) AS number FROM base_person WHERE gruppe = 'B'");
+    $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person WHERE gruppe = 'B'");
     $stmt->execute();
     $stmt->bindColumn('number', $count);
     $stmt->fetch();
@@ -140,31 +146,31 @@ else {
         echo '<h2>Die Burschen (' .$count. ')</h2>';
 
         // Active brothers
-        $stmt = $libDb->prepare("SELECT COUNT(*) AS number FROM base_person WHERE gruppe = 'B' AND (status IS NULL OR (status NOT LIKE '%ex loco%' AND status NOT LIKE '%Inaktiv%'))");
+        $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person WHERE gruppe = 'B' AND (status IS NULL OR (status NOT LIKE '%ex loco%' AND status NOT LIKE '%Inaktiv%'))");
         $stmt->execute();
         $stmt->bindColumn('number', $countActive);
         $stmt->fetch();
 
         if ($countActive > 0) {
-            $stmt = $libDb->prepare("SELECT * FROM base_person WHERE gruppe = 'B' AND (status IS NULL OR (status NOT LIKE '%ex loco%' AND status NOT LIKE '%Inaktiv%')) ORDER BY name");
+            $stmt = LibDb::prepare("SELECT * FROM base_person WHERE gruppe = 'B' AND (status IS NULL OR (status NOT LIKE '%ex loco%' AND status NOT LIKE '%Inaktiv%')) ORDER BY name");
             printPersons($stmt);
         }
 
         // Inactive brothers
-        $stmt = $libDb->prepare("SELECT COUNT(*) AS number FROM base_person WHERE gruppe = 'B' AND (status LIKE '%ex loco%' OR status LIKE '%Inaktiv%')");
+        $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person WHERE gruppe = 'B' AND (status LIKE '%ex loco%' OR status LIKE '%Inaktiv%')");
         $stmt->execute();
         $stmt->bindColumn('number', $countInactiveExLoco);
         $stmt->fetch();
 
         if ($countInactiveExLoco > 0) {
-            $stmt = $libDb->prepare("SELECT * FROM base_person WHERE gruppe = 'B' AND (status LIKE '%ex loco%' OR status LIKE '%Inaktiv%') ORDER BY name");
+            $stmt = LibDb::prepare("SELECT * FROM base_person WHERE gruppe = 'B' AND (status LIKE '%ex loco%' OR status LIKE '%Inaktiv%') ORDER BY name");
             printPersons($stmt);
         }
         echo '</section>';
     }
 
     // Alumni
-    $stmt = $libDb->prepare("SELECT COUNT(*) AS number FROM base_person WHERE gruppe = 'P'");
+    $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person WHERE gruppe = 'P'");
     $stmt->execute();
     $stmt->bindColumn('number', $count);
     $stmt->fetch();
@@ -173,14 +179,14 @@ else {
         echo '<section class="flex flex-col gap-4">';
         echo '<h2>Die alten Herren (' .$count. ')</h2>';
 
-        $stmt = $libDb->prepare("SELECT * FROM base_person WHERE gruppe = 'P' ORDER BY name");
+        $stmt = LibDb::prepare("SELECT * FROM base_person WHERE gruppe = 'P' ORDER BY name");
         printPersons($stmt);
         echo '</section>';
     }
 
-    if ($libGenericStorage->loadValueInCurrentModule('show_group_y')) {
+    if (LibGenericStorage::loadValueInCurrentModule('show_group_y')) {
         // Association friends
-        $stmt = $libDb->prepare("SELECT COUNT(*) AS number FROM base_person WHERE gruppe = 'Y'");
+        $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person WHERE gruppe = 'Y'");
         $stmt->execute();
         $stmt->bindColumn('number', $count);
         $stmt->fetch();
@@ -189,7 +195,7 @@ else {
             echo '<section class="flex flex-col gap-4">';
             echo '<h2>Vereinsfreunde (' .$count. ')</h2>';
 
-            $stmt = $libDb->prepare("SELECT * FROM base_person WHERE gruppe = 'Y' ORDER BY name");
+            $stmt = LibDb::prepare("SELECT * FROM base_person WHERE gruppe = 'Y' ORDER BY name");
             printPersons($stmt);
             echo '</section>';
         }

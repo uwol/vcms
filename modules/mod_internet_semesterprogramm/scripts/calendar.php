@@ -17,21 +17,30 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal)) {
+use vcms\LibAuth;
+use vcms\LibDb;
+use vcms\LibGallery;
+use vcms\LibGlobal;
+use vcms\LibMessages;
+use vcms\LibRequest;
+use vcms\LibString;
+use vcms\LibTime;
+
+if (!defined('VCMS')) {
     exit();
 }
 
 
-echo '<h1>Semesterprogramm ' .$libTime->getSemesterString($libGlobal->semester). '</h1>';
+echo '<h1>Semesterprogramm ' .LibTime::getSemesterString(LibRequest::getSemester()). '</h1>';
 
-echo $libString->getErrorBoxText();
-echo $libString->getNotificationBoxText();
+echo LibMessages::getErrorBoxText();
+echo LibMessages::getNotificationBoxText();
 
 
 echo '<div class="grid grid-cols-12 gap-6">';
 echo '<div class="col-span-12 sm:col-span-6 max-sm:empty:hidden">';
 
-$stmt = $libDb->prepare("SELECT DATE_FORMAT(datum,'%Y-%m-01') AS datum FROM base_veranstaltung WHERE datum IS NOT NULL GROUP BY datum ORDER BY datum DESC");
+$stmt = LibDb::prepare("SELECT DATE_FORMAT(datum,'%Y-%m-01') AS datum FROM base_veranstaltung WHERE datum IS NOT NULL GROUP BY datum ORDER BY datum DESC");
 $stmt->execute();
 
 $data = [];
@@ -40,7 +49,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     $data[] = $row['datum'];
 }
 
-echo $libTime->getSemesterMenu($libTime->getSemestersFromDates($data), $libGlobal->semester);
+echo LibTime::getSemesterMenu(LibTime::getSemestersFromDates($data), LibRequest::getSemester());
 
 echo '</div>';
 
@@ -48,7 +57,7 @@ echo '<div class="col-span-12 sm:col-span-6">';
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
 echo '<div class="flex flex-wrap justify-start gap-2">';
-echo '<a href="webcal://' .$libString->protectXSS($libGlobal->getSiteUrlAuthority()). '/api.php?iid=semesterprogramm_icalendar" class="ui-btn ui-btn-outline-secondary"><i class="fa fa-calendar" aria-hidden="true"></i> Semesterprogramm abonnieren</a>';
+echo '<a href="webcal://' .LibString::protectXSS(LibGlobal::getSiteUrlAuthority()). '/api.php?iid=semesterprogramm_icalendar" class="ui-btn ui-btn-outline-secondary"><i class="fa fa-calendar" aria-hidden="true"></i> Semesterprogramm abonnieren</a>';
 echo '</div>';
 echo '</div>';
 echo '</div>';
@@ -59,11 +68,11 @@ echo '</div>';
 
 echo '<div>';
 
-$period = $libTime->getPeriod($libGlobal->semester);
+$period = LibTime::getPeriod(LibRequest::getSemester());
 $calendar = new \vcms\calendar\LibCalendar($period[0], $period[1]);
-$intern = $libAuth->isLoggedin() ? 1 : 0;
+$intern = LibAuth::isLoggedin() ? 1 : 0;
 
-$stmt = $libDb->prepare("SELECT * FROM base_veranstaltung WHERE intern <= :intern AND ((DATEDIFF(datum, :startdatum1) >= 0 AND DATEDIFF(datum, :startdatum2) <= 0) OR (DATEDIFF(datum_ende, :enddatum1) >= 0 AND DATEDIFF(datum_ende, :enddatum2) <= 0)) ORDER BY datum");
+$stmt = LibDb::prepare("SELECT * FROM base_veranstaltung WHERE intern <= :intern AND ((DATEDIFF(datum, :startdatum1) >= 0 AND DATEDIFF(datum, :startdatum2) <= 0) OR (DATEDIFF(datum_ende, :enddatum1) >= 0 AND DATEDIFF(datum_ende, :enddatum2) <= 0)) ORDER BY datum");
 $stmt->bindValue(':startdatum1', $period[0]);
 $stmt->bindValue(':startdatum2', $period[1]);
 $stmt->bindValue(':enddatum1', $period[0]);
@@ -72,7 +81,7 @@ $stmt->bindValue(':intern', $intern);
 $stmt->execute();
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-    $level = $libAuth->isLoggedin() ? 1 : 0;
+    $level = LibAuth::isLoggedin() ? 1 : 0;
 
     //build event
     $event = new \vcms\calendar\LibCalendarEvent($row['datum']);
@@ -91,20 +100,20 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     }
 
     $description = "";
-    $pictureId = $libGallery->getMainPictureId($row['id']);
+    $pictureId = LibGallery::getMainPictureId($row['id']);
 
     if ($pictureId > -1) {
         $event->setImageUrl('api.php?iid=event_picture&amp;eventid=' .$row['id']. '&amp;id=' .$pictureId);
     }
 
-    $stmt2 = $libDb->prepare("SELECT COUNT(*) AS number FROM base_veranstaltung_teilnahme WHERE person=:person AND veranstaltung=:veranstaltung");
-    $stmt2->bindValue(':person', $libAuth->getId(), PDO::PARAM_INT);
+    $stmt2 = LibDb::prepare("SELECT COUNT(*) AS number FROM base_veranstaltung_teilnahme WHERE person=:person AND veranstaltung=:veranstaltung");
+    $stmt2->bindValue(':person', LibAuth::getId(), PDO::PARAM_INT);
     $stmt2->bindValue(':veranstaltung', $row['id'], PDO::PARAM_INT);
     $stmt2->execute();
     $stmt2->bindColumn('number', $count);
     $stmt2->fetch();
 
-    if ($libAuth->isloggedin() == true && $count > 0) {
+    if (LibAuth::isloggedin() == true && $count > 0) {
         $event->isAttended(true);
         $event->setAttendedIcon('<i class="fa fa-check-square-o" aria-hidden="true"></i>');
     }
