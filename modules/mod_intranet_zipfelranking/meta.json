@@ -1,6 +1,6 @@
 {
 	"moduleName": "Zipfelranking",
-	"version": 4.02,
+	"version": 4.03,
 	"installScript": "install/install.php",
 	"pages": [
 		{

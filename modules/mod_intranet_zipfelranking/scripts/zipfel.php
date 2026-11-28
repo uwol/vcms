@@ -17,17 +17,24 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal) || !$libAuth->isLoggedin()) {
+use vcms\LibAuth;
+use vcms\LibDb;
+use vcms\LibMessages;
+use vcms\LibModuleHandler;
+use vcms\LibPerson;
+use vcms\LibString;
+
+if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
 
 echo '<h1>Zipfelranking</h1>';
 
-echo $libString->getErrorBoxText();
-echo $libString->getNotificationBoxText();
+echo LibMessages::getErrorBoxText();
+echo LibMessages::getNotificationBoxText();
 
-$stmt = $libDb->prepare('SELECT * FROM base_person, mod_zipfelranking_anzahl WHERE base_person.id = mod_zipfelranking_anzahl.id AND anzahlzipfel > 0 ORDER BY anzahlzipfel DESC');
+$stmt = LibDb::prepare('SELECT * FROM base_person, mod_zipfelranking_anzahl WHERE base_person.id = mod_zipfelranking_anzahl.id AND anzahlzipfel > 0 ORDER BY anzahlzipfel DESC');
 $stmt->execute();
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
@@ -36,18 +43,18 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
 
     echo '<div class="grid grid-cols-12 gap-x-6">';
     echo '<div class="col-span-6 sm:col-span-2">';
-    echo $libPerson->getSignature($row['id']);
+    echo LibPerson::getSignature($row['id']);
     echo '</div>';
 
     echo '<div class="col-span-6 sm:col-span-2">';
-    echo '<b>' .$libString->protectXSS($libPerson->formatNameString($row['anrede'], $row['titel'], $row['rang'], $row['vorname'], $row['praefix'], $row['name'], $row['suffix'], 5)). '</b>';
+    echo '<b>' .LibString::protectXSS(LibPerson::formatNameString($row['anrede'], $row['titel'], $row['rang'], $row['vorname'], $row['praefix'], $row['name'], $row['suffix'], 5)). '</b>';
     echo '<p>' .$row['anzahlzipfel']. ' Zipfel</p>';
     echo '</div>';
 
     echo '<div class="hidden sm:block col-span-12 sm:col-span-8">';
 
     for ($j = 0; $j < $row['anzahlzipfel'] && $j < 50; $j++) {
-        echo '<img src="' .$libModuleHandler->getModuleDirectory(). '/custom/img/zipfel.png" class="zipfel" style="height:80px" />';
+        echo '<img src="' .LibModuleHandler::getModuleDirectory(). '/custom/img/zipfel.png" class="zipfel" style="height:80px" />';
     }
 
     echo '</div>';

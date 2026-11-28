@@ -17,7 +17,13 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal) || !$libAuth->isLoggedin()) {
+use vcms\LibAuth;
+use vcms\LibForm;
+use vcms\LibGenericStorage;
+use vcms\LibMessages;
+use vcms\LibString;
+
+if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
@@ -27,8 +33,8 @@ if (isset($_POST['delete_target']) && $_POST['delete_target'] != '') {
     $target = explode('#', $_POST['delete_target']);
 
     if (count($target) == 3 && $target[0] != '' && $target[1] != '' && $target[2] != '') {
-        $libGenericStorage->deleteArrayValue($target[0], $target[1], $target[2]);
-        $libGlobal->notificationTexts[] = 'Der Wert wurde gelöscht.';
+        LibGenericStorage::deleteArrayValue($target[0], $target[1], $target[2]);
+        LibMessages::addNotification('Der Wert wurde gelöscht.');
     }
 } elseif (isset($_POST['form_complete']) && $_POST['form_complete'] && isset($_POST['action']) && $_POST['action'] == "save") {
     foreach ($_POST as $key => $value) {
@@ -50,7 +56,7 @@ if (isset($_POST['delete_target']) && $_POST['delete_target'] != '') {
             }
 
             if ($moduleid != "" && $array_name != "" && $position != "") {
-                $libGenericStorage->saveArrayValue($moduleid, $array_name, $position, $value);
+                LibGenericStorage::saveArrayValue($moduleid, $array_name, $position, $value);
             }
         }
     }
@@ -58,10 +64,10 @@ if (isset($_POST['delete_target']) && $_POST['delete_target'] != '') {
 
 echo '<h1>Konfiguration</h1>';
 
-echo $libString->getErrorBoxText();
-echo $libString->getNotificationBoxText();
+echo LibMessages::getErrorBoxText();
+echo LibMessages::getNotificationBoxText();
 
-$storage = $libGenericStorage->listAllArrayValues();
+$storage = LibGenericStorage::listAllArrayValues();
 
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
@@ -70,26 +76,26 @@ echo '<fieldset>';
 
 //modules
 foreach ($storage as $moduleid => $arrays) {
-    echo '<h2>' .$libString->protectXSS($moduleid). '</h2>';
+    echo '<h2>' .LibString::protectXSS($moduleid). '</h2>';
 
     //arrays
     foreach ($arrays as $array_name => $positionen) {
         //positions and values at that positions
         foreach ($positionen as $position => $value) {
             echo '<div class="grid grid-cols-12 gap-x-6">';
-            echo '<label class="ui-col-form-label col-span-12 sm:col-span-4">' .$libString->protectXSS($array_name). '</label>';
+            echo '<label class="ui-col-form-label col-span-12 sm:col-span-4">' .LibString::protectXSS($array_name). '</label>';
 
             echo '<div class="col-span-12 sm:col-span-1">';
-            echo '<input type="text" name="' .$libString->protectXSS($moduleid) .'#'. $libString->protectXSS($array_name) .'#position' . '" value="' .$libString->protectXSS((string) $position). '" disabled="disabled" class="ui-form-control ui-form-control-sm" />';
+            echo '<input type="text" name="' .LibString::protectXSS($moduleid) .'#'. LibString::protectXSS($array_name) .'#position' . '" value="' .LibString::protectXSS((string) $position). '" disabled="disabled" class="ui-form-control ui-form-control-sm" />';
             echo '</div>';
 
             echo '<div class="col-span-12 sm:col-span-6">';
-            echo '<input type="text" name="'. $libString->protectXSS($moduleid) .'#'. $libString->protectXSS($array_name) .'#'. $libString->protectXSS((string) $position) .'#value" value="' .$libString->protectXSS((string) $value). '" class="ui-form-control ui-form-control-sm" />';
+            echo '<input type="text" name="'. LibString::protectXSS($moduleid) .'#'. LibString::protectXSS($array_name) .'#'. LibString::protectXSS((string) $position) .'#value" value="' .LibString::protectXSS((string) $value). '" class="ui-form-control ui-form-control-sm" />';
             echo '</div>';
 
             echo '<div class="col-span-12 sm:col-span-1">';
             echo '<div class="ui-form-control-plaintext p-0">';
-            echo '<button type="submit" name="delete_target" value="' .$libString->protectXSS($moduleid).'#'.$libString->protectXSS($array_name).'#'.$libString->protectXSS((string) $position). '" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" onclick="return confirm(\'Willst Du den Eintrag wirklich löschen?\')"><i class="fa fa-trash fa-lg" aria-hidden="true"></i></button>';
+            echo '<button type="submit" name="delete_target" value="' .LibString::protectXSS($moduleid).'#'.LibString::protectXSS($array_name).'#'.LibString::protectXSS((string) $position). '" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" onclick="return confirm(\'Willst Du den Eintrag wirklich löschen?\')"><i class="fa fa-trash fa-lg" aria-hidden="true"></i></button>';
             echo '</div>';
             echo '</div>';
 
@@ -101,7 +107,7 @@ foreach ($storage as $moduleid => $arrays) {
 echo '<input type="hidden" name="action" value="save" />';
 echo '<input type="hidden" name="form_complete" value="1" />';
 
-$libForm->printSubmitButton('Speichern');
+LibForm::printSubmitButton('Speichern');
 
 echo '</fieldset>';
 echo '</form>';

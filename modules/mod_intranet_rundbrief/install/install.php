@@ -17,8 +17,12 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal)) {
-    exit();
+use vcms\LibDb;
+
+// Return instead of exit, so that an including engine before 15.12, which does not define VCMS,
+// continues with its remaining work
+if (!defined('VCMS')) {
+    return;
 }
 
 
@@ -31,4 +35,4 @@ $sql = "CREATE TABLE mod_rundbrief_empfaenger (
 	PRIMARY KEY id (id)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;";
 
-$libDb->query($sql);
+LibDb::query($sql);

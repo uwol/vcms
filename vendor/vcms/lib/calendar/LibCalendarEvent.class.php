@@ -19,6 +19,9 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 
 namespace vcms\calendar;
 
+use vcms\LibString;
+use vcms\LibTime;
+
 class LibCalendarEvent
 {
     //time infos
@@ -137,7 +140,6 @@ class LibCalendarEvent
         //optionally, $forDate contains the date this event should be printed for
         //this is relevant for multi-day events, that should not contain time information for
         //days between startDate and endDate
-        global $libString, $libTime, $libEvent;
 
         $retstr = '';
         $timeString = '';
@@ -145,7 +147,7 @@ class LibCalendarEvent
         //format timeString
         if (!$this->allDay) { //event with timeinfo?
             if ($forDate == $this->getStartDate()) {
-                $timeString = $libTime->formatTimeString($this->startDateTime);
+                $timeString = LibTime::formatTimeString($this->startDateTime);
             }
         }
 
@@ -153,7 +155,7 @@ class LibCalendarEvent
         * print event
         */
         $retstr .= '<div id="t' .$this->id. '_' .$forDate. '" class="calendar-event">';
-        $retstr .= '<div><time datetime="' .$libTime->formatUtcString($this->startDateTime). '">' .$timeString. '</time></div>';
+        $retstr .= '<div><time datetime="' .LibTime::formatUtcString($this->startDateTime). '">' .$timeString. '</time></div>';
 
         //link
         if ($this->linkUrl != '') {
@@ -162,7 +164,7 @@ class LibCalendarEvent
 
         //summary
         $retstr .= '<div>';
-        $retstr .= $libString->protectXSS((string) $this->summary);
+        $retstr .= LibString::protectXSS((string) $this->summary);
         $retstr .= '</div>';
 
         //image
@@ -181,7 +183,7 @@ class LibCalendarEvent
         //description
         if ($this->description != '') {
             $retstr .= '<div>';
-            $retstr .= $libString->protectXSS((string) $this->description);
+            $retstr .= LibString::protectXSS((string) $this->description);
             $retstr .= '</div>';
         }
 
@@ -189,7 +191,7 @@ class LibCalendarEvent
         $retstr .= '<address>';
 
         if ($this->location != '') {
-            $retstr .= '<span>' .$libString->protectXSS((string) $this->location). '</span>';
+            $retstr .= '<span>' .LibString::protectXSS((string) $this->location). '</span>';
         }
 
         $retstr .= '</address>';
@@ -202,7 +204,7 @@ class LibCalendarEvent
         //status
         if ($this->status != '') {
             $retstr .= '<span class="status">';
-            $retstr .= $libString->protectXSS((string) $this->status);
+            $retstr .= LibString::protectXSS((string) $this->status);
             $retstr .= '</span>';
         }
 

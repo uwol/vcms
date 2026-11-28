@@ -19,6 +19,8 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 
 namespace vcms\menu;
 
+use vcms\LibSecurityManager;
+
 class LibMenuFolder extends LibMenuElement
 {
     public $elements = [];
@@ -155,8 +157,6 @@ class LibMenuFolder extends LibMenuElement
 
     public function applyMinAccessRestriction()
     {
-        global $libSecurityManager;
-
         //no foreach, as otherwise php4 does copy-by-value
         //apply min access restriction recursively
         for ($i = 0; $i < count($this->elements); $i++) {
@@ -185,8 +185,7 @@ class LibMenuFolder extends LibMenuElement
         }
 
         //aggregate access restrictions
-        $accessRestriction = $libSecurityManager->
-            generateAggregatedAccessRestriction($accessRestrictions);
+        $accessRestriction = LibSecurityManager::generateAggregatedAccessRestriction($accessRestrictions);
 
         if ($accessRestriction->hasGroupsRestriction() ||
             $accessRestriction->hasOfficesRestriction()) {

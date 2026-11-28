@@ -17,13 +17,15 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal)) {
+use vcms\LibGenericStorage;
+
+if (!defined('VCMS')) {
     exit();
 }
 
 
-$facebookUrl = (string) $libGenericStorage->loadValueInCurrentModule('facebook_url');
-$showFacebookPlugin = $libGenericStorage->loadValueInCurrentModule('show_facebook_plugin');
+$facebookUrl = (string) LibGenericStorage::loadValueInCurrentModule('facebook_url');
+$showFacebookPlugin = LibGenericStorage::loadValueInCurrentModule('show_facebook_plugin');
 $fbPagePluginEnabled = $showFacebookPlugin && $facebookUrl != '';
 
 if ($fbPagePluginEnabled) {

@@ -17,12 +17,20 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal) || !$libAuth->isLoggedin()) {
+use vcms\LibAuth;
+use vcms\LibDb;
+use vcms\LibEvent;
+use vcms\LibForm;
+use vcms\LibGenericStorage;
+use vcms\LibMessages;
+use vcms\LibTime;
+
+if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
 
-if ($libAuth->isLoggedin()) {
+if (LibAuth::isLoggedin()) {
 
     $id = '';
 
@@ -58,7 +66,7 @@ if ($libAuth->isLoggedin()) {
         $eventRow['status'] = '';
         $eventRow['ort'] = '';
         $eventRow['fb_eventid'] = '';
-        $eventRow['intern'] = $libGenericStorage->loadValue('base_core', 'event_preselect_intern');
+        $eventRow['intern'] = LibGenericStorage::loadValue('base_core', 'event_preselect_intern');
     }
     // Data was entered with blank, now being saved
     elseif ($action == 'insert') {
@@ -67,17 +75,17 @@ if ($libAuth->isLoggedin()) {
         }
 
         $valueArray = $_REQUEST;
-        $valueArray['datum'] = $libTime->assureMysqlDateTime($valueArray['datum']);
-        $valueArray['datum_ende'] = $libTime->assureMysqlDateTime($valueArray['datum_ende']);
+        $valueArray['datum'] = LibTime::assureMysqlDateTime($valueArray['datum']);
+        $valueArray['datum_ende'] = LibTime::assureMysqlDateTime($valueArray['datum_ende']);
 
         if ($valueArray['datum_ende'] != '0000-00-00 00:00:00' &&
                 $valueArray['datum_ende'] != '' &&
                 $valueArray['datum_ende'] < $valueArray['datum']) {
             $valueArray['datum_ende'] = '';
-            $libGlobal->errorTexts[] = 'Das Enddatum liegt vor dem Startdatum.';
+            LibMessages::addError('Das Enddatum liegt vor dem Startdatum.');
         }
 
-        $eventRow = $libDb->insertRow($fields, $valueArray, 'base_veranstaltung', ['id' => '']);
+        $eventRow = LibDb::insertRow($fields, $valueArray, 'base_veranstaltung', ['id' => '']);
     }
     // Existing data is being modified
     elseif ($action == 'update') {
@@ -86,26 +94,26 @@ if ($libAuth->isLoggedin()) {
         }
 
         $valueArray = $_REQUEST;
-        $valueArray['datum'] = $libTime->assureMysqlDateTime($valueArray['datum']);
-        $valueArray['datum_ende'] = $libTime->assureMysqlDateTime($valueArray['datum_ende']);
+        $valueArray['datum'] = LibTime::assureMysqlDateTime($valueArray['datum']);
+        $valueArray['datum_ende'] = LibTime::assureMysqlDateTime($valueArray['datum_ende']);
 
         if ($valueArray['datum_ende'] != '0000-00-00 00:00:00' &&
                 $valueArray['datum_ende'] != '' &&
                 $valueArray['datum_ende'] < $valueArray['datum']) {
             $valueArray['datum_ende'] = '';
-            $libGlobal->errorTexts[] = 'Das Enddatum liegt vor dem Startdatum.';
+            LibMessages::addError('Das Enddatum liegt vor dem Startdatum.');
         }
 
-        $eventRow = $libDb->updateRow($fields, $valueArray, 'base_veranstaltung', ['id' => $id]);
+        $eventRow = LibDb::updateRow($fields, $valueArray, 'base_veranstaltung', ['id' => $id]);
     } else {
-        $stmt = $libDb->prepare('SELECT * FROM base_veranstaltung WHERE id=:id');
+        $stmt = LibDb::prepare('SELECT * FROM base_veranstaltung WHERE id=:id');
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
         $eventRow = $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    if ($libEvent->hasBannedTitle($id)) {
-        $libGlobal->errorTexts[] = 'Der Veranstaltungstitel ist nicht optimal.';
+    if (LibEvent::hasBannedTitle($id)) {
+        LibMessages::addError('Der Veranstaltungstitel ist nicht optimal.');
     }
 
     /**
@@ -116,8 +124,8 @@ if ($libAuth->isLoggedin()) {
 
     echo '<h1>Veranstaltung</h1>';
 
-    echo $libString->getErrorBoxText();
-    echo $libString->getNotificationBoxText();
+    echo LibMessages::getErrorBoxText();
+    echo LibMessages::getNotificationBoxText();
 
     echo '<p>Hier können sämtliche Daten einer Veranstaltung bearbeitet werden.</p>';
     echo '<hr />';
@@ -154,20 +162,20 @@ if ($libAuth->isLoggedin()) {
     echo '<input type="hidden" name="formType" value="eventData" />';
     echo '<input type="hidden" name="id" value="' .$eventRow['id']. '" />';
 
-    $libForm->printTextInput('id', 'Id', $eventRow['id'], 'text', true);
-    $libForm->printDateTimeInput('datum', 'Beginn (Uhrzeit 00:00 = ganztägig)', $eventRow['datum']);
-    $libForm->printDateTimeInput('datum_ende', 'Ende (optional, Uhrzeit 00:00 = ganztägig)', $eventRow['datum_ende']);
-    $libForm->printTextInput('titel', 'Titel', $eventRow['titel']);
-    $libForm->printTextInput('spruch', 'Spruch', $eventRow['spruch']);
-    $libForm->printTextarea('beschreibung', 'Beschreibung', $eventRow['beschreibung']);
-    $libForm->printTextInput('status', 'Status (Maximal 2 Buchstaben, z. B. ho oder o)', $eventRow['status']);
-    $libForm->printTextInput('ort', 'Ort', $eventRow['ort']);
-    $libForm->printTextInput('fb_eventid', '<i class="fa fa-facebook-official" aria-hidden="true"></i> Event-Id', $eventRow['fb_eventid']);
-    $libForm->printBoolSelectBox('intern', 'Intern', $eventRow['intern']);
+    LibForm::printTextInput('id', 'Id', $eventRow['id'], 'text', true);
+    LibForm::printDateTimeInput('datum', 'Beginn (Uhrzeit 00:00 = ganztägig)', $eventRow['datum']);
+    LibForm::printDateTimeInput('datum_ende', 'Ende (optional, Uhrzeit 00:00 = ganztägig)', $eventRow['datum_ende']);
+    LibForm::printTextInput('titel', 'Titel', $eventRow['titel']);
+    LibForm::printTextInput('spruch', 'Spruch', $eventRow['spruch']);
+    LibForm::printTextarea('beschreibung', 'Beschreibung', $eventRow['beschreibung']);
+    LibForm::printTextInput('status', 'Status (Maximal 2 Buchstaben, z. B. ho oder o)', $eventRow['status']);
+    LibForm::printTextInput('ort', 'Ort', $eventRow['ort']);
+    LibForm::printTextInput('fb_eventid', '<i class="fa fa-facebook-official" aria-hidden="true"></i> Event-Id', $eventRow['fb_eventid']);
+    LibForm::printBoolSelectBox('intern', 'Intern', $eventRow['intern']);
 
     echo '<input type="hidden" name="form_complete" value="1" />';
 
-    $libForm->printSubmitButton('Speichern');
+    LibForm::printSubmitButton('Speichern');
 
     echo '</fieldset>';
     echo '</form>';

@@ -17,44 +17,48 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal)) {
+use vcms\LibCronjobs;
+use vcms\LibDb;
+use vcms\LibGenericStorage;
+use vcms\LibRepositoryClient;
+
+if (!defined('VCMS')) {
     exit();
 }
 
 
-$libDb->connect();
 
-if ($libGenericStorage->loadValue('base_core', 'auto_update')) {
-    $stmt = $libDb->prepare('SELECT COUNT(*) AS number FROM sys_log_intranet WHERE aktion = 20 AND DATEDIFF(NOW(), datum) < 1');
+if (LibGenericStorage::loadValue('base_core', 'auto_update')) {
+    $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM sys_log_intranet WHERE aktion = 20 AND DATEDIFF(NOW(), datum) < 1');
     $stmt->execute();
     $stmt->bindColumn('number', $numberOfAutoUpdateExecutionsToday);
     $stmt->fetch();
 
     if ($numberOfAutoUpdateExecutionsToday == 0) {
-        $libDb->query('INSERT INTO sys_log_intranet (aktion, datum) VALUES (20, NOW())');
+        LibDb::query('INSERT INTO sys_log_intranet (aktion, datum) VALUES (20, NOW())');
 
         ignore_user_abort(true);
 
-        $moduleStates = $libRepositoryClient->getModuleStates();
+        $moduleStates = LibRepositoryClient::getModuleStates();
         $autoUpdated = false;
 
         if (isset($moduleStates['engine']) && $moduleStates['engine']) {
-            $libRepositoryClient->updateEngine();
+            LibRepositoryClient::updateEngine();
             $autoUpdated = true;
         }
 
         foreach ($moduleStates as $key => $value) {
             if ($key !== 'engine' && $value) {
-                $libRepositoryClient->installModule($key);
+                LibRepositoryClient::installModule($key);
                 $autoUpdated = true;
             }
         }
 
         if ($autoUpdated) {
-            $libDb->query('INSERT INTO sys_log_intranet (aktion, datum) VALUES (21, NOW())');
+            LibDb::query('INSERT INTO sys_log_intranet (aktion, datum) VALUES (21, NOW())');
 
-            $libRepositoryClient->resetTempDirectory();
-            $libCronjobs->executeJobs();
+            LibRepositoryClient::resetTempDirectory();
+            LibCronjobs::executeJobs();
         }
     }
 }

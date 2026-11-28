@@ -17,18 +17,25 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
+use vcms\LibModuleHandler;
+use vcms\LibRepositoryClient;
+use vcms\LibRequest;
+use vcms\LibSecurityManager;
+
 require_once('custom/systemconfig.php');
 require_once('vendor/vcms/initialize.php');
 
+LibRepositoryClient::runUpdatesAfterEngineChange();
+
 
 if (isset($_REQUEST['iid'])) {
-    $libGlobal->iid = $_REQUEST['iid'];
-    $libGlobal->libInclude = $libModuleHandler->getInclude($libGlobal->iid);
-    $libGlobal->module = $libModuleHandler->getModuleByIncludeid($libGlobal->iid);
+    LibRequest::setIid($_REQUEST['iid']);
+    LibRequest::setInclude(LibModuleHandler::getInclude(LibRequest::getIid()));
+    LibRequest::setModule(LibModuleHandler::getModuleByIncludeid(LibRequest::getIid()));
 
-    if (is_object($libGlobal->libInclude) && $libSecurityManager->hasAccess($libGlobal->libInclude, $libAuth)) {
-        if (is_file($libGlobal->libInclude->getPath())) {
-            require_once($libGlobal->libInclude->getPath());
+    if (is_object(LibRequest::getInclude()) && LibSecurityManager::hasAccess(LibRequest::getInclude())) {
+        if (is_file(LibRequest::getInclude()->getPath())) {
+            require_once(LibRequest::getInclude()->getPath());
         }
     }
 }

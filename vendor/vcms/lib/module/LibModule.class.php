@@ -19,6 +19,8 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 
 namespace vcms\module;
 
+use vcms\LibMessages;
+
 class LibModule
 {
     public $id;
@@ -50,30 +52,28 @@ class LibModule
         $menuElementsIntranet,
         $menuElementsAdministration
     ) {
-        global $libGlobal;
-
         if ($id == '') {
-            $libGlobal->errorTexts[] = 'Fehlende Module-Id';
+            LibMessages::addError('Fehlende Module-Id');
         }
 
         if ($version != '' && !is_numeric($version)) {
-            $libGlobal->errorTexts[] = 'Versionsangabe nicht numerisch';
+            LibMessages::addError('Versionsangabe nicht numerisch');
         }
 
         if ($name == '') {
-            $libGlobal->errorTexts[] = 'Fehlende Namensangabe';
+            LibMessages::addError('Fehlende Namensangabe');
         }
 
         if ($path == '') {
-            $libGlobal->errorTexts[] = 'Fehlender Modulpfad';
+            LibMessages::addError('Fehlender Modulpfad');
         }
 
         if (!is_array($pages)) {
-            $libGlobal->errorTexts[] = 'Fehlendes Array pages';
+            LibMessages::addError('Fehlendes Array pages');
         }
 
         if (!is_array($includes)) {
-            $libGlobal->errorTexts[] = 'Fehlendes Array includes';
+            LibMessages::addError('Fehlendes Array includes');
         }
 
         $this->id = $id;

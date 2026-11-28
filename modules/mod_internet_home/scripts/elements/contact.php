@@ -17,12 +17,15 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal)) {
+use vcms\LibAssociation;
+use vcms\LibSystemConfig;
+
+if (!defined('VCMS')) {
     exit();
 }
 
 
-$associationSchema = $libAssociation->getAssociationSchema();
+$associationSchema = LibAssociation::getAssociationSchema();
 
 echo '<script type="application/ld+json">';
 echo str_replace(['<', '>', '&'], ['\u003c', '\u003e', '\u0026'], json_encode($associationSchema));
@@ -39,11 +42,11 @@ echo '<p>Interesse geweckt? Großartig! Melde Dich bei uns und wir antworten Dir
 echo '</div>';
 echo '<div class="text-center col-span-12 lg:col-span-4 lg:col-start-3">';
 echo '<i class="fa fa-phone fa-3x sr-contact reveal"></i>';
-echo '<p>' .$libConfig->verbindungTelefon. '</p>';
+echo '<p>' .LibSystemConfig::get()->verbindungTelefon. '</p>';
 echo '</div>';
 echo '<div class="text-center col-span-12 lg:col-span-4">';
 echo '<i class="fa fa-envelope-o fa-3x sr-contact reveal"></i>';
-echo '<p>' .$libConfig->emailInfo. '</p>';
+echo '<p>' .LibSystemConfig::get()->emailInfo. '</p>';
 
 echo '</div>';
 echo '</div>';

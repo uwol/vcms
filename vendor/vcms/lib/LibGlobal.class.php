@@ -21,116 +21,93 @@ namespace vcms;
 
 use PDO;
 
-class LibGlobal
+/*
+* Engine version, fixed host names and the URLs and titles derived from the site URL
+*/
+final class LibGlobal
 {
-    public $version = '15.11';
+    public const VERSION = '15.12';
 
-    public $semester;
-    public $module;
-    public $pid;
-    public $page;
-    public $iid;
-    public $libInclude;
+    public const VCMS_HOSTNAME = 'ver' . 'bin' . 'dung' . 'scms' . '.' . 'de';
+    public const MK_HOSTNAME = 'www' . '.' . 'mar' . 'kom' . 'ann' . 'ia' . '.' . 'org';
 
-    public $errorTexts = [];
-    public $notificationTexts = [];
-
-    public $vcmsHostname;
-    public $mkHostname;
-
-    public function __construct()
+    public static function getPageCanonicalUrl()
     {
-        $this->vcmsHostname = 'ver' . 'bin' . 'dung' . 'scms' . '.' . 'de';
-        $this->mkHostname = 'www' . '.' . 'mar' . 'kom' . 'ann' . 'ia' . '.' . 'org';
-    }
-
-    public function getPageCanonicalUrl()
-    {
-        global $libGlobal, $libConfig, $libEvent;
-
         $result = '';
 
-        if ($libGlobal->pid == $libConfig->defaultHome) {
-            $result = $libGlobal->getSiteUrl(). '/';
-        } elseif ($this->isEventPage()) {
-            $result = $libEvent->getEventUrl($_REQUEST['id']);
+        if (LibRequest::getPid() == LibSystemConfig::get()->defaultHome) {
+            $result = self::getSiteUrl(). '/';
+        } elseif (self::isEventPage()) {
+            $result = LibEvent::getEventUrl($_REQUEST['id']);
         } else {
-            $result = $libGlobal->getSiteUrl(). '/index.php?pid=' .$libGlobal->pid;
+            $result = self::getSiteUrl(). '/index.php?pid=' .LibRequest::getPid();
         }
 
         return $result;
     }
 
-    public function getPageOgUrl()
+    public static function getPageOgUrl()
     {
-        global $libGlobal;
-
         $result = '';
 
-        if ($this->isEventPage()) {
-            $result = $libGlobal->getSiteUrl(). '/index.php?pid=' .$libGlobal->pid. '&amp;id=' .$_REQUEST['id'];
+        if (self::isEventPage()) {
+            $result = self::getSiteUrl(). '/index.php?pid=' .LibRequest::getPid(). '&amp;id=' .$_REQUEST['id'];
         } else {
-            $result = $libGlobal->getSiteUrl(). '/';
+            $result = self::getSiteUrl(). '/';
         }
 
         return $result;
     }
 
-    public function getPageOgImageUrl()
+    public static function getPageOgImageUrl()
     {
-        return $this->getSiteUrl(). '/custom/styles/og_image.jpg';
+        return self::getSiteUrl(). '/custom/styles/og_image.jpg';
     }
 
-    public function getPageTitle()
+    public static function getPageTitle()
     {
-        global $libGlobal, $libConfig, $libTime, $libDb;
-
         $result = '';
 
-        if ($libGlobal->pid == $libConfig->defaultHome) {
-            $result = $libConfig->verbindungName;
-        } elseif ($this->isEventPage()) {
-            $stmt = $libDb->prepare("SELECT titel, datum, intern FROM base_veranstaltung WHERE id=:id");
+        if (LibRequest::getPid() == LibSystemConfig::get()->defaultHome) {
+            $result = LibSystemConfig::get()->verbindungName;
+        } elseif (self::isEventPage()) {
+            $stmt = LibDb::prepare("SELECT titel, datum, intern FROM base_veranstaltung WHERE id=:id");
             $stmt->bindValue(':id', $_REQUEST['id'], PDO::PARAM_INT);
             $stmt->execute();
             $event = $stmt->fetch(PDO::FETCH_ASSOC);
 
             if (is_array($event) && $event['titel'] != '' && $event['intern'] == 0) {
-                $result = $libConfig->verbindungName. ' - ' .$event['titel']. ' am ' .$libTime->formatDateString($event['datum']);
+                $result = LibSystemConfig::get()->verbindungName. ' - ' .$event['titel']. ' am ' .LibTime::formatDateString($event['datum']);
             } else {
-                $result = $libConfig->verbindungName. ' - ' .$libGlobal->page->getTitle();
+                $result = LibSystemConfig::get()->verbindungName. ' - ' .LibRequest::getPage()->getTitle();
             }
         } else {
-            $result = $libConfig->verbindungName. ' - ' .$libGlobal->page->getTitle();
+            $result = LibSystemConfig::get()->verbindungName. ' - ' .LibRequest::getPage()->getTitle();
         }
 
         return $result;
     }
 
-    public function getSiteUrl()
+    public static function getSiteUrl()
     {
-        global $libGenericStorage;
-
-        return (string) $libGenericStorage->loadValue('base_core', 'site_url');
+        return (string) LibGenericStorage::loadValue('base_core', 'site_url');
     }
 
-    public function getSiteUrlAuthority()
+    public static function getSiteUrlAuthority()
     {
-        $siteUrl = $this->getSiteUrl();
+        $siteUrl = self::getSiteUrl();
         return preg_replace('/https?:\/\//', '', $siteUrl);
     }
 
-    public function getSiteUrlHost()
+    public static function getSiteUrlHost()
     {
-        $siteUrl = $this->getSiteUrl();
+        $siteUrl = self::getSiteUrl();
         return parse_url($siteUrl, PHP_URL_HOST);
     }
 
-    public function isEventPage()
+    public static function isEventPage()
     {
-        global $libGlobal;
-
-        return $libGlobal->page->getPid() == 'event'
+        return LibRequest::getPage()->getPid() == 'event'
                 && isset($_REQUEST['id']) && is_numeric($_REQUEST['id']);
     }
 }

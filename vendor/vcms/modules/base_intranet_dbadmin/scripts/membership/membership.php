@@ -17,12 +17,19 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal) || !$libAuth->isLoggedin()) {
+use vcms\LibAuth;
+use vcms\LibDb;
+use vcms\LibForm;
+use vcms\LibMessages;
+use vcms\LibString;
+use vcms\LibTime;
+
+if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
 
-if ($libAuth->isLoggedin()) {
+if (LibAuth::isLoggedin()) {
     $action = '';
     if (isset($_REQUEST['action'])) {
         $action = $_REQUEST['action'];
@@ -63,20 +70,20 @@ if ($libAuth->isLoggedin()) {
 
         $error = false;
 
-        if ($_REQUEST['semester_reception'] != '' && !$libTime->isValidSemesterString($_REQUEST['semester_reception'])) {
-            $libGlobal->errorTexts[] = 'Das Receptionssemester ist falsch formatiert.';
+        if ($_REQUEST['semester_reception'] != '' && !LibTime::isValidSemesterString($_REQUEST['semester_reception'])) {
+            LibMessages::addError('Das Receptionssemester ist falsch formatiert.');
             $error = true;
         }
 
-        if ($_REQUEST['semester_philistrierung'] != '' && !$libTime->isValidSemesterString($_REQUEST['semester_philistrierung'])) {
-            $libGlobal->errorTexts[] = 'Das Philistrierungssemester ist falsch formatiert.';
+        if ($_REQUEST['semester_philistrierung'] != '' && !LibTime::isValidSemesterString($_REQUEST['semester_philistrierung'])) {
+            LibMessages::addError('Das Philistrierungssemester ist falsch formatiert.');
             $error = true;
         }
 
         if ($error) {
             $membershipRow = $_REQUEST;
         } else {
-            $membershipRow = $libDb->insertRow($fields, $_REQUEST, 'base_verein_mitgliedschaft', ['verein' => $association, 'mitglied' => $member]);
+            $membershipRow = LibDb::insertRow($fields, $_REQUEST, 'base_verein_mitgliedschaft', ['verein' => $association, 'mitglied' => $member]);
         }
     }
     // Existing data is being modified
@@ -87,23 +94,23 @@ if ($libAuth->isLoggedin()) {
 
         $error = false;
 
-        if ($_REQUEST['semester_reception'] != '' && !$libTime->isValidSemesterString($_REQUEST['semester_reception'])) {
-            $libGlobal->errorTexts[] = 'Das Receptionssemester ist falsch formatiert.';
+        if ($_REQUEST['semester_reception'] != '' && !LibTime::isValidSemesterString($_REQUEST['semester_reception'])) {
+            LibMessages::addError('Das Receptionssemester ist falsch formatiert.');
             $error = true;
         }
 
-        if ($_REQUEST['semester_philistrierung'] != '' && !$libTime->isValidSemesterString($_REQUEST['semester_philistrierung'])) {
-            $libGlobal->errorTexts[] = 'Das Philistrierungssemester ist falsch formatiert.';
+        if ($_REQUEST['semester_philistrierung'] != '' && !LibTime::isValidSemesterString($_REQUEST['semester_philistrierung'])) {
+            LibMessages::addError('Das Philistrierungssemester ist falsch formatiert.');
             $error = true;
         }
 
         if ($error) {
             $membershipRow = $_REQUEST;
         } else {
-            $membershipRow = $libDb->updateRow($fields, $_REQUEST, 'base_verein_mitgliedschaft', ['verein' => $association, 'mitglied' => $member]);
+            $membershipRow = LibDb::updateRow($fields, $_REQUEST, 'base_verein_mitgliedschaft', ['verein' => $association, 'mitglied' => $member]);
         }
     } else {
-        $stmt = $libDb->prepare('SELECT * FROM base_verein_mitgliedschaft WHERE verein=:verein AND mitglied=:mitglied');
+        $stmt = LibDb::prepare('SELECT * FROM base_verein_mitgliedschaft WHERE verein=:verein AND mitglied=:mitglied');
         $stmt->bindValue(':verein', $association, PDO::PARAM_INT);
         $stmt->bindValue(':mitglied', $member, PDO::PARAM_INT);
         $stmt->execute();
@@ -118,8 +125,8 @@ if ($libAuth->isLoggedin()) {
 
     echo '<h1>Vereinsmitgliedschaft</h1>';
 
-    echo $libString->getErrorBoxText();
-    echo $libString->getNotificationBoxText();
+    echo LibMessages::getErrorBoxText();
+    echo LibMessages::getNotificationBoxText();
 
     /**
     *
@@ -129,8 +136,8 @@ if ($libAuth->isLoggedin()) {
     if ($membershipRow['mitglied'] != '' && $membershipRow['verein'] != '') {
         echo '<form method="post" action="index.php?pid=intranet_admin_memberships" onsubmit="return confirm(\'Willst Du den Datensatz wirklich löschen?\')">';
         echo '<input type="hidden" name="action" value="delete" />';
-        echo '<input type="hidden" name="mitglied" value="' .$libString->protectXSS($membershipRow['mitglied']). '" />';
-        echo '<input type="hidden" name="verein" value="' .$libString->protectXSS($membershipRow['verein']). '" />';
+        echo '<input type="hidden" name="mitglied" value="' .LibString::protectXSS($membershipRow['mitglied']). '" />';
+        echo '<input type="hidden" name="verein" value="' .LibString::protectXSS($membershipRow['verein']). '" />';
         echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i> Datensatz löschen</button>';
         echo '</form>';
     }
@@ -150,25 +157,25 @@ if ($libAuth->isLoggedin()) {
     echo '<div class="ui-card-body">';
     echo '<form action="index.php?pid=intranet_admin_membership' .$extraActionParam. '" method="post">';
     echo '<fieldset>';
-    echo '<input type="hidden" name="verein" value="' .$libString->protectXSS($membershipRow['verein']). '" />';
-    echo '<input type="hidden" name="mitglied" value="' .$libString->protectXSS($membershipRow['mitglied']). '" />';
+    echo '<input type="hidden" name="verein" value="' .LibString::protectXSS($membershipRow['verein']). '" />';
+    echo '<input type="hidden" name="mitglied" value="' .LibString::protectXSS($membershipRow['mitglied']). '" />';
 
     if ($action == 'blank') {
-        $libForm->printMembersDropDownBox('mitglied', 'Mitglied', $membershipRow['mitglied'], false, false);
-        $libForm->printAssociationsDropDownBox('verein', 'Verein', $membershipRow['verein'], false, false);
+        LibForm::printMembersDropDownBox('mitglied', 'Mitglied', $membershipRow['mitglied'], false, false);
+        LibForm::printAssociationsDropDownBox('verein', 'Verein', $membershipRow['verein'], false, false);
     } else {
-        $libForm->printMembersDropDownBox('mitglied', 'Mitglied', $membershipRow['mitglied'], false, true);
-        $libForm->printAssociationsDropDownBox('verein', 'Verein', $membershipRow['verein'], false, true);
+        LibForm::printMembersDropDownBox('mitglied', 'Mitglied', $membershipRow['mitglied'], false, true);
+        LibForm::printAssociationsDropDownBox('verein', 'Verein', $membershipRow['verein'], false, true);
     }
 
-    $libForm->printBoolSelectBox('ehrenmitglied', 'Ehrenmitglied', $membershipRow['ehrenmitglied']);
+    LibForm::printBoolSelectBox('ehrenmitglied', 'Ehrenmitglied', $membershipRow['ehrenmitglied']);
 
-    $libForm->printTextInput('semester_reception', 'Semester Reception', $membershipRow['semester_reception']);
-    $libForm->printTextInput('semester_philistrierung', 'Semester Philistrierung', $membershipRow['semester_philistrierung']);
+    LibForm::printTextInput('semester_reception', 'Semester Reception', $membershipRow['semester_reception']);
+    LibForm::printTextInput('semester_philistrierung', 'Semester Philistrierung', $membershipRow['semester_philistrierung']);
 
     echo '<input type="hidden" name="form_complete" value="1" />';
 
-    $libForm->printSubmitButton('Speichern');
+    LibForm::printSubmitButton('Speichern');
 
     echo '</fieldset>';
     echo '</form>';

@@ -17,12 +17,16 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal)) {
+use vcms\LibDb;
+use vcms\LibModuleHandler;
+use vcms\LibString;
+
+if (!defined('VCMS')) {
     exit();
 }
 
 
-$stmt = $libDb->prepare("SELECT * FROM mod_internethome_nachricht WHERE startdatum < NOW() AND (verfallsdatum > NOW() || verfallsdatum IS NULL) ORDER BY startdatum DESC LIMIT 0,2");
+$stmt = LibDb::prepare("SELECT * FROM mod_internethome_nachricht WHERE startdatum < NOW() AND (verfallsdatum > NOW() || verfallsdatum IS NULL) ORDER BY startdatum DESC LIMIT 0,2");
 $stmt->execute();
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
@@ -32,7 +36,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     echo '<div class="col-span-12 lg:col-span-8 lg:col-start-3">';
     echo '<div class="ui-card ui-card-img">';
 
-    $image = $libModuleHandler->getModuleDirectory(). '/custom/img/' .$row['id']. '.jpg';
+    $image = LibModuleHandler::getModuleDirectory(). '/custom/img/' .$row['id']. '.jpg';
     $imageExists = is_file($image);
 
     if ($imageExists) {
@@ -40,7 +44,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     }
 
     echo '<div class="ui-card-body">';
-    echo '<p>' .nl2br($libString->protectXSS(trim((string) $row['text']))). '</p>';
+    echo '<p>' .nl2br(LibString::protectXSS(trim((string) $row['text']))). '</p>';
     echo '</div>';
 
     echo '</div>';

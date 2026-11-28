@@ -17,7 +17,13 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal)) {
+use vcms\LibForm;
+use vcms\LibGenericStorage;
+use vcms\LibGlobal;
+use vcms\LibMessages;
+use vcms\LibString;
+
+if (!defined('VCMS')) {
     exit();
 }
 
@@ -26,34 +32,34 @@ if (!is_object($libGlobal)) {
 * configuration
 */
 
-if (!$libGenericStorage->attributeExistsInCurrentModule('ssl_proxy_url')) {
-    $libGenericStorage->saveValueInCurrentModule('ssl_proxy_url', '');
+if (!LibGenericStorage::attributeExistsInCurrentModule('ssl_proxy_url')) {
+    LibGenericStorage::saveValueInCurrentModule('ssl_proxy_url', '');
 }
 
 
 echo '<h1>Intranet-Login</h1>';
 
-echo $libString->getErrorBoxText();
-echo $libString->getNotificationBoxText();
+echo LibMessages::getErrorBoxText();
+echo LibMessages::getNotificationBoxText();
 
 $urlPrefix = '';
 
-if ($libGlobal->getSiteUrlAuthority() != '') {
-    $sslProxyUrl = $libGenericStorage->loadValueInCurrentModule('ssl_proxy_url');
+if (LibGlobal::getSiteUrlAuthority() != '') {
+    $sslProxyUrl = LibGenericStorage::loadValueInCurrentModule('ssl_proxy_url');
 
     if ($sslProxyUrl != '') {
-        $urlPrefix = 'https://' . $sslProxyUrl . '/' . $libGlobal->getSiteUrlAuthority() . '/';
+        $urlPrefix = 'https://' . $sslProxyUrl . '/' . LibGlobal::getSiteUrlAuthority() . '/';
     }
 }
 
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
-echo '<form action="' .$libString->protectXSS($urlPrefix). 'index.php?pid=intranet_home" method="post">';
+echo '<form action="' .LibString::protectXSS($urlPrefix). 'index.php?pid=intranet_home" method="post">';
 echo '<fieldset>';
 
-$libForm->printTextInput('intranet_login_email', 'E-Mail-Adresse', '', 'email', false, true);
-$libForm->printTextInput('intranet_login_password', 'Passwort', '', 'password', false, true);
-$libForm->printSubmitButton('<i class="fa fa-sign-in" aria-hidden="true"></i> Anmelden');
+LibForm::printTextInput('intranet_login_email', 'E-Mail-Adresse', '', 'email', false, true);
+LibForm::printTextInput('intranet_login_password', 'Passwort', '', 'password', false, true);
+LibForm::printSubmitButton('<i class="fa fa-sign-in" aria-hidden="true"></i> Anmelden');
 
 echo '</fieldset>';
 echo '</form>';

@@ -21,21 +21,22 @@ namespace vcms;
 
 class LibFilesystem
 {
-    public $baseDir;
+    private static $baseDir;
 
-    public function __construct($baseDir)
+    // The installation root, three levels above vendor/vcms/lib
+    private static function getBaseDir()
     {
-        $this->baseDir = realpath($baseDir);
+        return self::$baseDir ??= realpath(__DIR__ . '/../../..');
     }
 
-    public function getAbsolutePath($relativePath)
+    public static function getAbsolutePath($relativePath)
     {
-        return $this->baseDir. '/' .$relativePath;
+        return self::getBaseDir(). '/' .$relativePath;
     }
 
-    public function deleteDirectory($relativePath)
+    public static function deleteDirectory($relativePath)
     {
-        $absolutePath = $this->getAbsolutePath($relativePath);
+        $absolutePath = self::getAbsolutePath($relativePath);
 
         if (is_dir($absolutePath)) {
             $files = array_diff(scandir($absolutePath), ['.', '..']);
@@ -45,7 +46,7 @@ class LibFilesystem
                 $absoluteFilePath = $absolutePath. '/' .$file;
 
                 if (is_dir($absoluteFilePath)) {
-                    $this->deleteDirectory($relativeFilePath);
+                    self::deleteDirectory($relativeFilePath);
                 } elseif (is_file($absoluteFilePath)) {
                     unlink($absoluteFilePath);
                 }
@@ -57,10 +58,10 @@ class LibFilesystem
         }
     }
 
-    public function copyDirectory($relativeSourcePath, $relativeDestPath)
+    public static function copyDirectory($relativeSourcePath, $relativeDestPath)
     {
-        $absoluteSourcePath = $this->getAbsolutePath($relativeSourcePath);
-        $absoluteDestPath = $this->getAbsolutePath($relativeDestPath);
+        $absoluteSourcePath = self::getAbsolutePath($relativeSourcePath);
+        $absoluteDestPath = self::getAbsolutePath($relativeDestPath);
 
         if (!is_dir($absoluteDestPath)) {
             mkdir($absoluteDestPath);
@@ -76,17 +77,17 @@ class LibFilesystem
             $absoluteFileDestPath = $absoluteDestPath. '/' .$file;
 
             if (is_dir($absoluteFileSourcePath)) {
-                $this->copyDirectory($relativeFileSourcePath, $relativeFileDestPath);
+                self::copyDirectory($relativeFileSourcePath, $relativeFileDestPath);
             } else {
                 copy($absoluteFileSourcePath, $absoluteFileDestPath);
             }
         }
     }
 
-    public function mergeDirectory($relativeSourcePath, $relativeDestPath)
+    public static function mergeDirectory($relativeSourcePath, $relativeDestPath)
     {
-        $absoluteSourcePath = $this->getAbsolutePath($relativeSourcePath);
-        $absoluteDestPath = $this->getAbsolutePath($relativeDestPath);
+        $absoluteSourcePath = self::getAbsolutePath($relativeSourcePath);
+        $absoluteDestPath = self::getAbsolutePath($relativeDestPath);
 
         if (!is_dir($absoluteDestPath)) {
             mkdir($absoluteDestPath);
@@ -102,7 +103,7 @@ class LibFilesystem
             $absoluteFileDestPath = $absoluteDestPath. '/' .$file;
 
             if (is_dir($absoluteFileSourcePath)) {
-                $this->mergeDirectory($relativeFileSourcePath, $relativeFileDestPath);
+                self::mergeDirectory($relativeFileSourcePath, $relativeFileDestPath);
             } elseif (!file_exists($absoluteFileDestPath)) {
                 copy($absoluteFileSourcePath, $absoluteFileDestPath);
             }

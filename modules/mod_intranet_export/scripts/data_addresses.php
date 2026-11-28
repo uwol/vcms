@@ -17,14 +17,16 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal) || !$libAuth->isLoggedin()) {
+use vcms\LibAuth;
+use vcms\LibDb;
+
+if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
 
-$libDb->connect();
 
-if ($libAuth->isLoggedin()) {
+if (LibAuth::isLoggedin()) {
     $sql = '';
     $header = '';
 
@@ -49,9 +51,9 @@ if ($libAuth->isLoggedin()) {
     }
 
     if ($sql != '' && is_array($header)) {
-        $stmt = $libDb->prepare($sql);
+        $stmt = LibDb::prepare($sql);
 
-        $table = new vcms\LibTable($libDb);
+        $table = new vcms\LibTable();
         $table->addHeader($header);
         $table->addTableByStatement($stmt);
 

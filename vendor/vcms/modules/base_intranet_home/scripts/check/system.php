@@ -17,17 +17,23 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal) || !$libAuth->isLoggedin()) {
+use vcms\LibAuth;
+use vcms\LibCronjobs;
+use vcms\LibFilesystem;
+use vcms\LibGenericStorage;
+use vcms\LibMessages;
+
+if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
 
-if (!$libGenericStorage->attributeExistsInCurrentModule('check_file_permissions')) {
-    $libGenericStorage->saveValueInCurrentModule('check_file_permissions', 0);
+if (!LibGenericStorage::attributeExistsInCurrentModule('check_file_permissions')) {
+    LibGenericStorage::saveValueInCurrentModule('check_file_permissions', 0);
 }
 
 
-if (in_array('internetwart', $libAuth->getOffices())) {
+if (in_array('internetwart', LibAuth::getOffices())) {
     /*
     * output
     */
@@ -51,10 +57,10 @@ if (in_array('internetwart', $libAuth->getOffices())) {
     /*
     * missing folders
     */
-    $directoriesToCreate = $libCronjobs->getDirectoriesToCreate();
+    $directoriesToCreate = LibCronjobs::getDirectoriesToCreate();
 
     foreach ($directoriesToCreate as $directoryRelativePath) {
-        $directoryAbsolutePath = $libFilesystem->getAbsolutePath($directoryRelativePath);
+        $directoryAbsolutePath = LibFilesystem::getAbsolutePath($directoryRelativePath);
 
         if (!is_dir($directoryAbsolutePath)) {
             $errors[] = 'Ordner ' .$directoryRelativePath. ' fehlt.';
@@ -66,13 +72,13 @@ if (in_array('internetwart', $libAuth->getOffices())) {
     /*
     * missing htaccess deny files
     */
-    $directoriesWithHtaccessFile = $libCronjobs->getDirectoriesWithHtaccessFile();
+    $directoriesWithHtaccessFile = LibCronjobs::getDirectoriesWithHtaccessFile();
 
     foreach ($directoriesWithHtaccessFile as $directoryRelativePath) {
-        $directoryAbsolutePath = $libFilesystem->getAbsolutePath($directoryRelativePath);
+        $directoryAbsolutePath = LibFilesystem::getAbsolutePath($directoryRelativePath);
 
         if (is_dir($directoryAbsolutePath)) {
-            if ($libCronjobs->hasHtaccessDenyFile($directoryAbsolutePath)) {
+            if (LibCronjobs::hasHtaccessDenyFile($directoryAbsolutePath)) {
                 $securedFolders[] = $directoryRelativePath;
             } else {
                 $unsecuredFolders[] = $directoryRelativePath;
@@ -81,10 +87,29 @@ if (in_array('internetwart', $libAuth->getOffices())) {
     }
 
     /*
+    * Files rewritten from the $lib* globals to the static classes by the engine update
+    */
+    $legacyBackupRelativePath = 'custom/backup-engine-15.12';
+    $legacyMigratedFiles = array_filter(explode("\n", (string) LibGenericStorage::loadValue('base_core', 'legacy_globals_migrated_files')));
+
+    if (count($legacyMigratedFiles) > 0 && is_dir(LibFilesystem::getAbsolutePath($legacyBackupRelativePath))) {
+        LibMessages::addNotification('Das Engine-Update hat diese Dateien auf die statischen Klassen umgestellt: ' .implode(', ', $legacyMigratedFiles). '. Die Originale liegen in ' .$legacyBackupRelativePath. '. Prüfe die betroffenen Seiten und lösche danach den Ordner, dann verschwindet dieser Hinweis.');
+    }
+
+    $legacyFailedFiles = array_filter(explode("\n", (string) LibGenericStorage::loadValue('base_core', 'legacy_globals_failed_files')), function ($fileRelativePath) {
+        $fileAbsolutePath = LibFilesystem::getAbsolutePath($fileRelativePath);
+        return is_file($fileAbsolutePath) && preg_match('/\$lib[A-Z]/', (string) file_get_contents($fileAbsolutePath));
+    });
+
+    if (count($legacyFailedFiles) > 0) {
+        $errors[] = 'Diese Dateien verwenden noch die alten $lib-Variablen und müssen von Hand auf die statischen Klassen umgestellt werden: ' .implode(', ', $legacyFailedFiles). '.';
+    }
+
+    /*
     * nonreadable files
     */
     if (function_exists('posix_access')) {
-        if ($libGenericStorage->loadValueInCurrentModule('check_file_permissions') == 1) {
+        if (LibGenericStorage::loadValueInCurrentModule('check_file_permissions') == 1) {
             $notReadableFiles = searchNotReadAbleFiles('.');
         }
     }
@@ -96,19 +121,19 @@ if (in_array('internetwart', $libAuth->getOffices())) {
     */
     if (count($errors) > 0 || count($unsecuredFolders) > 0 || count($notReadableFiles) > 0) {
         foreach ($errors as $error) {
-            $libGlobal->errorTexts[] = $error;
+            LibMessages::addError($error);
         }
 
         if (is_array($unsecuredFolders) && count($unsecuredFolders) > 0) {
             $unsecuredFoldersText = 'Folgende Ordner sind nicht durch eine htaccess-Datei geschützt: ';
             $unsecuredFoldersText .= implode(', ', $unsecuredFolders);
-            $libGlobal->errorTexts[] = $unsecuredFoldersText;
+            LibMessages::addError($unsecuredFoldersText);
         }
 
         if (is_array($notReadableFiles) && count($notReadableFiles) > 0) {
             $notReadableFilesText = 'PHP besitzt für die folgenden Dateien bzw. Ordner keine Zugriffsrechte: ';
             $notReadableFilesText .= implode(', ', $notReadableFiles);
-            $libGlobal->errorTexts[] = $notReadableFilesText;
+            LibMessages::addError($notReadableFilesText);
         }
     }
 }

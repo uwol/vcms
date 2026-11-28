@@ -21,93 +21,86 @@ namespace vcms;
 
 class LibModuleHandler
 {
-    public $modModulesRelativePath = 'modules';
-    public $baseModulesRelativePath = 'vendor/vcms/modules';
+    private const MOD_MODULES_RELATIVE_PATH = 'modules';
+    private const BASE_MODULES_RELATIVE_PATH = 'vendor/vcms/modules';
 
-    public $modules = [];
-    public $pages = [];
-    public $includes = [];
-    public $pidToModulePointer = [];
-    public $iidToModulePointer = [];
+    private static $modules = [];
+    private static $pages = [];
+    private static $includes = [];
+    private static $pidToModulePointer = [];
+    private static $iidToModulePointer = [];
 
-    public $menuInternet;
-    public $menuIntranet;
-    public $menuAdministration;
+    private static $menuInternet;
+    private static $menuIntranet;
+    private static $menuAdministration;
 
-    public function __construct()
+    public static function getModModuleFiles()
     {
-        $this->menuInternet = new \vcms\menu\LibMenu();
-        $this->menuIntranet = new \vcms\menu\LibMenu();
-        $this->menuAdministration = new \vcms\menu\LibMenu();
-    }
-
-    public function getModModuleFiles()
-    {
-        global $libFilesystem;
-
-        $modModulesAbsolutePath = $libFilesystem->getAbsolutePath($this->modModulesRelativePath);
+        $modModulesAbsolutePath = LibFilesystem::getAbsolutePath(self::MOD_MODULES_RELATIVE_PATH);
         $result = array_diff(scandir($modModulesAbsolutePath), ['.', '..']);
         sort($result);
         return $result;
     }
 
-    public function getBaseModuleFiles()
+    public static function getBaseModuleFiles()
     {
-        global $libFilesystem;
-
-        $baseModulesAbsolutePath = $libFilesystem->getAbsolutePath($this->baseModulesRelativePath);
+        $baseModulesAbsolutePath = LibFilesystem::getAbsolutePath(self::BASE_MODULES_RELATIVE_PATH);
         $result = array_diff(scandir($baseModulesAbsolutePath), ['.', '..']);
         sort($result);
         return $result;
     }
 
-    public function initModules()
+    public static function initModules()
     {
-        global $libFilesystem;
+        // Start from scratch, so that the modules can be reloaded after an installation
+        self::$modules = [];
+        self::$pages = [];
+        self::$includes = [];
+        self::$pidToModulePointer = [];
+        self::$iidToModulePointer = [];
+        self::$menuInternet = new \vcms\menu\LibMenu();
+        self::$menuIntranet = new \vcms\menu\LibMenu();
+        self::$menuAdministration = new \vcms\menu\LibMenu();
 
-        $modModuleFiles = $this->getModModuleFiles();
-        $baseModuleFiles = $this->getBaseModuleFiles();
+        $modModuleFiles = self::getModModuleFiles();
+        $baseModuleFiles = self::getBaseModuleFiles();
         $moduleRelativePaths = [];
 
         foreach ($modModuleFiles as $moduleFile) {
-            $moduleRelativePaths[$moduleFile] = $this->modModulesRelativePath. '/' .$moduleFile;
+            $moduleRelativePaths[$moduleFile] = self::MOD_MODULES_RELATIVE_PATH. '/' .$moduleFile;
         }
 
         foreach ($baseModuleFiles as $moduleFile) {
-            $moduleRelativePaths[$moduleFile] = $this->baseModulesRelativePath. '/' .$moduleFile;
+            $moduleRelativePaths[$moduleFile] = self::BASE_MODULES_RELATIVE_PATH. '/' .$moduleFile;
         }
 
         foreach ($moduleRelativePaths as $moduleFile => $moduleRelativePath) {
-            $moduleAbsolutePath = $libFilesystem->getAbsolutePath($moduleRelativePath);
+            $moduleAbsolutePath = LibFilesystem::getAbsolutePath($moduleRelativePath);
 
             if (is_dir($moduleAbsolutePath)) {
-                $this->initModule($moduleFile, $moduleRelativePath);
+                self::initModule($moduleFile, $moduleRelativePath);
             }
         }
     }
 
-    public function initModule($moduleDirectory, $moduleRelativePath)
+    public static function initModule($moduleDirectory, $moduleRelativePath)
     {
-        global $libGlobal, $libFilesystem, $libModuleParser;
-
-        $moduleAbsolutePath = $libFilesystem->getAbsolutePath($moduleRelativePath);
+        $moduleAbsolutePath = LibFilesystem::getAbsolutePath($moduleRelativePath);
 
         if (file_exists($moduleAbsolutePath. '/meta.json')) {
-            $module = $libModuleParser->parseMetaJson($moduleDirectory, $moduleRelativePath);
+            $module = LibModuleParser::parseMetaJson($moduleDirectory, $moduleRelativePath);
 
-            $this->modules[$moduleDirectory] = $module;
-            $valid = $this->validateModule($module);
+            self::$modules[$moduleDirectory] = $module;
+            $valid = self::validateModule($module);
 
             if ($valid) {
-                $this->registerModule($module, $moduleRelativePath);
+                self::registerModule($module, $moduleRelativePath);
             }
         }
     }
 
-    public function validateModule($module)
+    public static function validateModule($module)
     {
-        global $libGlobal, $libSecurityManager;
-
         $result = true;
 
         foreach ($module->pages as $page) {
@@ -119,11 +112,11 @@ class LibModuleHandler
                 if ($accessRestriction->hasOfficesRestriction()) {
                     $impossibleOffices = array_diff(
                         $accessRestriction->getOffices(),
-                        $libSecurityManager->getPossibleOffices()
+                        LibSecurityManager::getPossibleOffices()
                     );
 
                     if (is_array($impossibleOffices) && count($impossibleOffices) > 0) {
-                        $libGlobal->errorTexts[] = 'Seite ' .$page->getPid(). ' in Modul ' .$module->name. ' hat eine Restriktion mit den folgenden nicht vorgesehenen Ämtern: ' .implode(', ', $impossibleOffices);
+                        LibMessages::addError('Seite ' .$page->getPid(). ' in Modul ' .$module->name. ' hat eine Restriktion mit den folgenden nicht vorgesehenen Ämtern: ' .implode(', ', $impossibleOffices));
                         $result = false;
                     }
                 }
@@ -139,11 +132,11 @@ class LibModuleHandler
                 if ($accessRestriction->hasOfficesRestriction()) {
                     $impossibleOffices = array_diff(
                         $accessRestriction->getOffices(),
-                        $libSecurityManager->getPossibleOffices()
+                        LibSecurityManager::getPossibleOffices()
                     );
 
                     if (is_array($impossibleOffices) && count($impossibleOffices) > 0) {
-                        $libGlobal->errorTexts[] = 'Include ' .$include->getPid(). ' in Modul ' . $module->name. ' hat eine Restriktion mit den folgenden nicht vorgesehenen Ämtern: ' .implode(', ', $impossibleOffices);
+                        LibMessages::addError('Include ' .$include->getPid(). ' in Modul ' . $module->name. ' hat eine Restriktion mit den folgenden nicht vorgesehenen Ämtern: ' .implode(', ', $impossibleOffices));
                         $result = false;
                     }
                 }
@@ -152,35 +145,35 @@ class LibModuleHandler
 
         foreach ($module->pages as $page) {
             //check for colliding pid
-            if (array_key_exists($page->getPid(), $this->pidToModulePointer)) {
+            if (array_key_exists($page->getPid(), self::$pidToModulePointer)) {
                 $result = false;
             }
         }
 
         foreach ($module->includes as $include) {
             //check for colliding iid
-            if (array_key_exists($include->getIid(), $this->iidToModulePointer)) {
+            if (array_key_exists($include->getIid(), self::$iidToModulePointer)) {
                 $result = false;
             }
         }
 
         foreach ($module->menuElementsInternet as $menuElement) {
-            if (!$this->menuElementHasValidPid($menuElement, $module->pages)) {
-                $libGlobal->errorTexts[] = 'Die Seiten-Id ' .$menuElement->getPid(). ' in Modul ' .$module->name. ' existiert nicht für eine Seite, ist aber in einem Menüeintrag angegeben.';
+            if (!self::menuElementHasValidPid($menuElement, $module->pages)) {
+                LibMessages::addError('Die Seiten-Id ' .$menuElement->getPid(). ' in Modul ' .$module->name. ' existiert nicht für eine Seite, ist aber in einem Menüeintrag angegeben.');
                 $result = false;
             }
         }
 
         foreach ($module->menuElementsIntranet as $menuElement) {
-            if (!$this->menuElementHasValidPid($menuElement, $module->pages)) {
-                $libGlobal->errorTexts[] = 'Die Seiten-Id ' .$menuElement->getPid(). ' in Modul ' .$module->name. ' existiert nicht für eine Seite, ist aber in einem Menüeintrag angegeben.';
+            if (!self::menuElementHasValidPid($menuElement, $module->pages)) {
+                LibMessages::addError('Die Seiten-Id ' .$menuElement->getPid(). ' in Modul ' .$module->name. ' existiert nicht für eine Seite, ist aber in einem Menüeintrag angegeben.');
                 $result = false;
             }
         }
 
         foreach ($module->menuElementsAdministration as $menuElement) {
-            if (!$this->menuElementHasValidPid($menuElement, $module->pages)) {
-                $libGlobal->errorTexts[] = 'Die Seiten-Id ' .$menuElement->getPid(). ' in Modul ' .$module->name. ' existiert nicht für eine Seite, ist aber in einem Menüeintrag angegeben.';
+            if (!self::menuElementHasValidPid($menuElement, $module->pages)) {
+                LibMessages::addError('Die Seiten-Id ' .$menuElement->getPid(). ' in Modul ' .$module->name. ' existiert nicht für eine Seite, ist aber in einem Menüeintrag angegeben.');
                 $result = false;
             }
         }
@@ -188,7 +181,7 @@ class LibModuleHandler
         return $result;
     }
 
-    public function registerModule($module, $moduleRelativePath)
+    public static function registerModule($module, $moduleRelativePath)
     {
         foreach ($module->pages as $page) {
             $page->setDirectory($moduleRelativePath. '/' .$page->getDirectory());
@@ -199,38 +192,38 @@ class LibModuleHandler
         }
 
         foreach ($module->pages as $page) {
-            $this->pages[$page->getPid()] = $page;
+            self::$pages[$page->getPid()] = $page;
         }
 
         foreach ($module->includes as $include) {
-            $this->includes[$include->getIid()] = $include;
+            self::$includes[$include->getIid()] = $include;
         }
 
         foreach ($module->pages as $page) {
-            $this->pidToModulePointer[$page->getPid()] = $module;
+            self::$pidToModulePointer[$page->getPid()] = $module;
         }
 
         foreach ($module->includes as $include) {
-            $this->iidToModulePointer[$include->getIid()] = $module;
+            self::$iidToModulePointer[$include->getIid()] = $module;
         }
 
         foreach ($module->menuElementsInternet as $menuElement) {
-            $this->menuElementAddAccessRestriction($menuElement, $module->pages);
-            $this->menuInternet->addMenuElement($menuElement);
+            self::menuElementAddAccessRestriction($menuElement, $module->pages);
+            self::$menuInternet->addMenuElement($menuElement);
         }
 
         foreach ($module->menuElementsIntranet as $menuElement) {
-            $this->menuElementAddAccessRestriction($menuElement, $module->pages);
-            $this->menuIntranet->addMenuElement($menuElement);
+            self::menuElementAddAccessRestriction($menuElement, $module->pages);
+            self::$menuIntranet->addMenuElement($menuElement);
         }
 
         foreach ($module->menuElementsAdministration as $menuElement) {
-            $this->menuElementAddAccessRestriction($menuElement, $module->pages);
-            $this->menuAdministration->addMenuElement($menuElement);
+            self::menuElementAddAccessRestriction($menuElement, $module->pages);
+            self::$menuAdministration->addMenuElement($menuElement);
         }
     }
 
-    public function menuElementHasValidPid($menuElement, $pages)
+    public static function menuElementHasValidPid($menuElement, $pages)
     {
         if ($menuElement->getPid() != '' && ($menuElement->getType() == 1 || $menuElement->getType() == 2)) {
             $pidPresent = false;
@@ -247,10 +240,8 @@ class LibModuleHandler
         return $pidPresent;
     }
 
-    public function menuElementAddAccessRestriction($menuElement, $pages)
+    public static function menuElementAddAccessRestriction($menuElement, $pages)
     {
-        global $libGlobal;
-
         //for all menu entries except external links
         if ($menuElement->getType() != 3) {
             if ($menuElement->getPid() != '') {
@@ -265,7 +256,7 @@ class LibModuleHandler
                 }
 
                 if (!$pageFound) {
-                    $libGlobal->errorTexts[] = 'Für das Menüelement ' .$menuElement->getPid(). ' existiert keine Seite.';
+                    LibMessages::addError('Für das Menüelement ' .$menuElement->getPid(). ' existiert keine Seite.');
                 }
             }
         }
@@ -276,145 +267,131 @@ class LibModuleHandler
 
             for ($i = 0;$i < count($elements);$i++) {
                 $subMenuElement = $elements[$i];
-                $this->menuElementAddAccessRestriction($subMenuElement, $pages);
+                self::menuElementAddAccessRestriction($subMenuElement, $pages);
             }
         }
     }
 
-    public function getPage($pid)
+    public static function getPage($pid)
     {
-        global $libGlobal;
-
-        if (!array_key_exists($pid, $this->pidToModulePointer)) {
-            $libGlobal->errorTexts[] = 'Angeforderte Page-Id ' .$pid. ' unbekannt.';
+        if (!array_key_exists($pid, self::$pidToModulePointer)) {
+            LibMessages::addError('Angeforderte Page-Id ' .$pid. ' unbekannt.');
         } else {
-            $pages = $this->pidToModulePointer[$pid]->getPages();
+            $pages = self::$pidToModulePointer[$pid]->getPages();
             return $pages[$pid];
         }
     }
 
-    public function pageExists($pid)
+    public static function pageExists($pid)
     {
-        return array_key_exists($pid, $this->pidToModulePointer);
+        return array_key_exists($pid, self::$pidToModulePointer);
     }
 
-    public function getInclude($iid)
+    public static function getInclude($iid)
     {
-        global $libGlobal;
-
-        if (!array_key_exists($iid, $this->iidToModulePointer)) {
-            $libGlobal->errorTexts[] = 'Angeforderte Include-Id ' .$iid. ' unbekannt.';
+        if (!array_key_exists($iid, self::$iidToModulePointer)) {
+            LibMessages::addError('Angeforderte Include-Id ' .$iid. ' unbekannt.');
         } else {
-            $includes = $this->iidToModulePointer[$iid]->getIncludes();
+            $includes = self::$iidToModulePointer[$iid]->getIncludes();
             return $includes[$iid];
         }
     }
 
-    public function includeExists($iid)
+    public static function includeExists($iid)
     {
-        return array_key_exists($iid, $this->iidToModulePointer);
+        return array_key_exists($iid, self::$iidToModulePointer);
     }
 
-    public function getModuleByPageid($pid)
+    public static function getModuleByPageid($pid)
     {
-        global $libGlobal;
-
-        if (!array_key_exists($pid, $this->pidToModulePointer)) {
-            $libGlobal->errorTexts[] = 'Angeforderte Page-Id ' .$pid. ' unbekannt.';
+        if (!array_key_exists($pid, self::$pidToModulePointer)) {
+            LibMessages::addError('Angeforderte Page-Id ' .$pid. ' unbekannt.');
         } else {
-            return $this->pidToModulePointer[$pid];
+            return self::$pidToModulePointer[$pid];
         }
     }
 
-    public function getModuleByIncludeid($iid)
+    public static function getModuleByIncludeid($iid)
     {
-        global $libGlobal;
-
-        if (!array_key_exists($iid, $this->iidToModulePointer)) {
-            $libGlobal->errorTexts[] = 'Angeforderte Include-Id ' .$iid. ' unbekannt.';
+        if (!array_key_exists($iid, self::$iidToModulePointer)) {
+            LibMessages::addError('Angeforderte Include-Id ' .$iid. ' unbekannt.');
         } else {
-            return $this->iidToModulePointer[$iid];
+            return self::$iidToModulePointer[$iid];
         }
     }
 
-    public function getModuleByModuleid($moduleid)
+    public static function getModuleByModuleid($moduleid)
     {
-        global $libGlobal;
-
-        if (!array_key_exists($moduleid, $this->modules)) {
-            $libGlobal->errorTexts[] = 'Angeforderte Modul-Id ' .$moduleid. ' unbekannt.';
+        if (!array_key_exists($moduleid, self::$modules)) {
+            LibMessages::addError('Angeforderte Modul-Id ' .$moduleid. ' unbekannt.');
         } else {
-            return $this->modules[$moduleid];
+            return self::$modules[$moduleid];
         }
     }
 
-    public function getModule()
+    public static function getModule()
     {
-        global $libGlobal;
-
-        if ($libGlobal->pid != '') {
-            return $this->getModuleByPageid($libGlobal->pid);
-        } elseif ($libGlobal->iid != '') {
-            return $this->getModuleByIncludeid($libGlobal->iid);
+        if (LibRequest::getPid() != '') {
+            return self::getModuleByPageid(LibRequest::getPid());
+        } elseif (LibRequest::getIid() != '') {
+            return self::getModuleByIncludeid(LibRequest::getIid());
         } else {
-            $libGlobal->errorTexts[] = 'Weder $libGlobal->pid noch $libGlobal->iid sind mit einem Wert belegt';
+            LibMessages::addError('Weder LibRequest::getPid() noch LibRequest::getIid() sind mit einem Wert belegt');
         }
     }
 
-    public function getModuleDirectoryByPageid($pid)
+    public static function getModuleDirectoryByPageid($pid)
     {
-        $module = $this->getModuleByPageid($pid);
+        $module = self::getModuleByPageid($pid);
         return $module->getPath();
     }
 
-    public function getModuleDirectoryByIncludeid($iid)
+    public static function getModuleDirectoryByIncludeid($iid)
     {
-        $module = $this->getModuleByIncludeid($iid);
+        $module = self::getModuleByIncludeid($iid);
         return $module->getPath();
     }
 
-    public function getModuleDirectoryByModuleid($moduleid)
+    public static function getModuleDirectoryByModuleid($moduleid)
     {
-        $module = $this->getModuleByModuleid($moduleid);
+        $module = self::getModuleByModuleid($moduleid);
         return $module->getPath();
     }
 
-    public function getModuleDirectory()
+    public static function getModuleDirectory()
     {
-        global $libGlobal;
-
-        if ($libGlobal->pid != '') {
-            return $this->getModuleDirectoryByPageid($libGlobal->pid);
-        } elseif ($libGlobal->iid != '') {
-            return $this->getModuleDirectoryByIncludeid($libGlobal->iid);
+        if (LibRequest::getPid() != '') {
+            return self::getModuleDirectoryByPageid(LibRequest::getPid());
+        } elseif (LibRequest::getIid() != '') {
+            return self::getModuleDirectoryByIncludeid(LibRequest::getIid());
         } else {
-            $libGlobal->errorTexts[] = 'Weder $libGlobal->pid noch $libGlobal->iid sind mit einem Wert belegt';
+            LibMessages::addError('Weder LibRequest::getPid() noch LibRequest::getIid() sind mit einem Wert belegt');
         }
     }
 
-    public function moduleIsAvailable($moduleId)
+    public static function moduleIsAvailable($moduleId)
     {
-        return array_key_exists($moduleId, $this->modules);
+        return array_key_exists($moduleId, self::$modules);
     }
 
-    public function getModules()
+    public static function getModules()
     {
-        return $this->modules;
+        return self::$modules;
     }
 
-    public function getPages()
+    public static function getPages()
     {
-        return $this->pages;
+        return self::$pages;
     }
 
-    public function getIncludes()
+    public static function getIncludes()
     {
-        return $this->includes;
+        return self::$includes;
     }
 
-    public function getMenuInternet()
+    public static function getMenuInternet()
     {
-        $menu = $this->menuInternet;
+        $menu = self::$menuInternet;
 
         $menu->canonizeElements();
         $menu->sortElementsByPosition();
@@ -423,9 +400,9 @@ class LibModuleHandler
         return $menu;
     }
 
-    public function getMenuIntranet()
+    public static function getMenuIntranet()
     {
-        $menu = $this->menuIntranet;
+        $menu = self::$menuIntranet;
 
         $menu->canonizeElements();
         $menu->sortElementsByPosition();
@@ -434,9 +411,9 @@ class LibModuleHandler
         return $menu;
     }
 
-    public function getMenuAdministration()
+    public static function getMenuAdministration()
     {
-        $menu = $this->menuAdministration;
+        $menu = self::$menuAdministration;
 
         $menu->canonizeElements();
         $menu->sortElementsByPosition();

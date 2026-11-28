@@ -4,10 +4,7 @@
 # Catches semantic errors that `bin/lint` cannot see, such as undefined variables,
 # calls to unknown methods and wrong argument counts.
 #
-# Known findings are listed in phpstan-baseline.neon and are not reported.
-# To refresh that list after fixing some of them:
-#
-#     bin/analyse --generate-baseline=phpstan-baseline.neon
+# There is no baseline: every finding fails the run and has to be fixed.
 #
 # Requires: brew install phpstan
 

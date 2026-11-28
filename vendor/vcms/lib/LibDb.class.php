@@ -21,59 +21,66 @@ namespace vcms;
 
 use PDO;
 use PDOException;
+use PDOStatement;
 use Pdo\Mysql;
 
 class LibDb
 {
-    public $connection;
+    private static ?PDO $connection = null;
 
-    public function connect()
+    /*
+    * The connection is opened on first use, so that neither pages nor includes have to connect
+    */
+    private static function connection(): PDO
     {
-        global $libConfig;
+        return self::$connection ??= self::createConnection();
+    }
 
+    private static function createConnection(): PDO
+    {
         $mysqlPort = 3306;
 
-        if ($libConfig->mysqlPort != "") {
-            $mysqlPort = $libConfig->mysqlPort;
+        if (LibSystemConfig::get()->mysqlPort != "") {
+            $mysqlPort = LibSystemConfig::get()->mysqlPort;
 
-            if ($libConfig->mysqlServer == 'localhost') {
+            if (LibSystemConfig::get()->mysqlServer == 'localhost') {
                 // required fix due to http://php.net/manual/de/pdo.connections.php
-                $libConfig->mysqlServer = '127.0.0.1';
+                LibSystemConfig::get()->mysqlServer = '127.0.0.1';
             }
         }
 
         $dsn = sprintf(
             'mysql:host=%s;port=%s;dbname=%s;charset=utf8',
-            $libConfig->mysqlServer,
+            LibSystemConfig::get()->mysqlServer,
             $mysqlPort,
-            $libConfig->mysqlDb
+            LibSystemConfig::get()->mysqlDb
         );
 
         $options = [Mysql::ATTR_INIT_COMMAND => "SET NAMES utf8"];
 
         try {
-            $this->connection = new PDO($dsn, $libConfig->mysqlUser, $libConfig->mysqlPass, $options);
+            return new PDO($dsn, LibSystemConfig::get()->mysqlUser, LibSystemConfig::get()->mysqlPass, $options);
         } catch (PDOException $e) {
             die('Error: the connection to the MySQL database could not be established. Probably the MySQL parameters in custom/systemconfig.php are invalid.');
         }
     }
 
-    public function lastInsertId()
+    public static function lastInsertId()
     {
-        return $this->connection->lastInsertId();
+        return self::connection()->lastInsertId();
     }
 
-    public function prepare($stmt)
+    public static function prepare($stmt): PDOStatement|false
     {
-        return $this->connection->prepare($stmt);
+        return self::connection()->prepare($stmt);
     }
 
-    public function query($stmt)
+    public static function query($stmt): PDOStatement|false
     {
-        return $this->connection->query($stmt);
+        return self::connection()->query($stmt);
     }
 
-    public function updateRow($fieldsArray, $valueArray, $table, $idArray)
+    public static function updateRow($fieldsArray, $valueArray, $table, $idArray)
     {
         $setString = '';
 
@@ -98,7 +105,7 @@ class LibDb
         }
 
         // build update command
-        $stmt = $this->prepare('UPDATE '.$table.' SET ' .$setString. ' WHERE '.$idString);
+        $stmt = self::prepare('UPDATE '.$table.' SET ' .$setString. ' WHERE '.$idString);
 
         // bind values
         foreach ($fieldsArray as $field) {
@@ -108,22 +115,22 @@ class LibDb
                 $value = $valueArray[$field];
             }
 
-            $stmt->bindValue(':'.$field, $value, $this->determinePdoType($value));
+            $stmt->bindValue(':'.$field, $value, self::determinePdoType($value));
         }
 
         // bind ids
         foreach ($idArray as $key => $value) {
-            $stmt->bindValue(':id_'.$key, $value, $this->determinePdoType($value));
+            $stmt->bindValue(':id_'.$key, $value, self::determinePdoType($value));
         }
 
         // execute
         $stmt->execute();
 
         // fetch new data
-        $stmt = $this->prepare('SELECT * FROM '.$table.' WHERE '.$idString);
+        $stmt = self::prepare('SELECT * FROM '.$table.' WHERE '.$idString);
 
         foreach ($idArray as $key => $value) {
-            $stmt->bindValue(':id_'.$key, $value, $this->determinePdoType($value));
+            $stmt->bindValue(':id_'.$key, $value, self::determinePdoType($value));
         }
 
         $stmt->execute();
@@ -131,7 +138,7 @@ class LibDb
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    public function insertRow($fieldsArray, $valueArray, $table, $idArray)
+    public static function insertRow($fieldsArray, $valueArray, $table, $idArray)
     {
         $fieldsString = implode(',', $fieldsArray);
 
@@ -147,7 +154,7 @@ class LibDb
         }
 
         // build insert command
-        $stmt = $this->prepare('INSERT INTO '.$table.' (' .$fieldsString. ') VALUES ('.$valuesString.')');
+        $stmt = self::prepare('INSERT INTO '.$table.' (' .$fieldsString. ') VALUES ('.$valuesString.')');
 
         // bind values
         foreach ($fieldsArray as $field) {
@@ -157,7 +164,7 @@ class LibDb
                 $value = $valueArray[$field];
             }
 
-            $stmt->bindValue(':'.$field, $value, $this->determinePdoType($value));
+            $stmt->bindValue(':'.$field, $value, self::determinePdoType($value));
         }
 
         // execute
@@ -187,16 +194,16 @@ class LibDb
                 $idString .= $key.'=:id_'.$key;
             }
 
-            $stmt = $this->prepare('SELECT * FROM '.$table.' WHERE '.$idString);
+            $stmt = self::prepare('SELECT * FROM '.$table.' WHERE '.$idString);
 
             foreach ($idArray as $key => $value) {
-                $stmt->bindValue(':id_'.$key, $value, $this->determinePdoType($value));
+                $stmt->bindValue(':id_'.$key, $value, self::determinePdoType($value));
             }
         } else {
             $keys = array_keys($idArray);
-            $lastInsertId = $this->lastInsertId();
+            $lastInsertId = self::lastInsertId();
 
-            $stmt = $this->prepare('SELECT * FROM '.$table.' WHERE '.$keys[0].'=:lastinsert');
+            $stmt = self::prepare('SELECT * FROM '.$table.' WHERE '.$keys[0].'=:lastinsert');
             $stmt->bindValue(':lastinsert', $lastInsertId, PDO::PARAM_INT);
         }
 
@@ -204,7 +211,7 @@ class LibDb
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    public function determinePdoType($value)
+    public static function determinePdoType($value)
     {
         if (is_null($value)) {
             return PDO::PARAM_NULL;
@@ -215,8 +222,8 @@ class LibDb
         }
     }
 
-    public function setErrModeWarning()
+    public static function setErrModeWarning()
     {
-        $this->connection->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_WARNING);
+        self::connection()->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_WARNING);
     }
 }

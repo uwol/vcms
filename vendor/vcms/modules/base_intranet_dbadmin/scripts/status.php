@@ -17,24 +17,30 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal) || !$libAuth->isLoggedin()) {
+use vcms\LibAuth;
+use vcms\LibDb;
+use vcms\LibForm;
+use vcms\LibMessages;
+use vcms\LibString;
+
+if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
 
-if ($libAuth->isLoggedin()) {
+if (LibAuth::isLoggedin()) {
     if (isset($_POST['action']) && $_POST['action'] == 'create') {
         if ($_POST['bezeichnung'] != '') {
-            $stmt = $libDb->prepare('INSERT INTO base_status (bezeichnung, beschreibung) VALUES (:bezeichnung, :beschreibung)');
+            $stmt = LibDb::prepare('INSERT INTO base_status (bezeichnung, beschreibung) VALUES (:bezeichnung, :beschreibung)');
             $stmt->bindValue(':bezeichnung', $_POST['bezeichnung']);
             $stmt->bindValue(':beschreibung', $_POST['beschreibung']);
             $stmt->execute();
         } else {
-            $libGlobal->errorTexts[] = 'Keine Bezeichnung angegeben.';
+            LibMessages::addError('Keine Bezeichnung angegeben.');
         }
     } elseif (isset($_POST['action']) && $_POST['action'] == 'delete') {
         if ($_POST['bezeichnung'] != '') {
-            $stmt = $libDb->prepare('SELECT COUNT(*) AS number FROM base_person WHERE status = :status');
+            $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM base_person WHERE status = :status');
             $stmt->bindValue(':status', $_POST['bezeichnung']);
             $stmt->execute();
             $stmt->bindColumn('number', $count);
@@ -42,23 +48,23 @@ if ($libAuth->isLoggedin()) {
 
             // Is this status still used in base_person?
             if ($count > 0) {
-                $libGlobal->errorTexts[] = 'Dieser Status wird von Mitgliedern verwendet.';
+                LibMessages::addError('Dieser Status wird von Mitgliedern verwendet.');
             } else {
-                $stmt = $libDb->prepare('DELETE FROM base_status WHERE bezeichnung = :bezeichnung');
+                $stmt = LibDb::prepare('DELETE FROM base_status WHERE bezeichnung = :bezeichnung');
                 $stmt->bindValue(':bezeichnung', $_POST['bezeichnung']);
                 $stmt->execute();
 
-                $libGlobal->notificationTexts[] = 'Status gelöscht.';
+                LibMessages::addNotification('Status gelöscht.');
             }
         } else {
-            $libGlobal->errorTexts[] = 'Kein Status angegeben.';
+            LibMessages::addError('Kein Status angegeben.');
         }
     }
 
     echo '<h1>Status</h1>';
 
-    echo $libString->getErrorBoxText();
-    echo $libString->getNotificationBoxText();
+    echo LibMessages::getErrorBoxText();
+    echo LibMessages::getNotificationBoxText();
 
     echo '<div class="ui-card">';
     echo '<div class="ui-card-body">';
@@ -68,19 +74,19 @@ if ($libAuth->isLoggedin()) {
     echo '<tr><th>Bezeichnung</th><th>Beschreibung</th><th></th></tr>';
     echo '</thead>';
 
-    $stmt = $libDb->prepare('SELECT * FROM base_status');
+    $stmt = LibDb::prepare('SELECT * FROM base_status');
     $stmt->execute();
 
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         echo '<tr>';
-        echo '<td>' .$libString->protectXSS($row['bezeichnung']). '</td>';
-        echo '<td>' .$libString->protectXSS((string) $row['beschreibung']). '</td>';
+        echo '<td>' .LibString::protectXSS($row['bezeichnung']). '</td>';
+        echo '<td>' .LibString::protectXSS((string) $row['beschreibung']). '</td>';
         echo '<td class="tool-column">';
 
         if ($row['bezeichnung'] != 'A-Phil' && $row['bezeichnung'] != 'B-Phil' && $row['bezeichnung'] != 'Ehrenmitglied' && $row['bezeichnung'] != 'ex loco' && $row['bezeichnung'] != 'HV-M' && $row['bezeichnung'] != 'Inaktiv ex loco' && $row['bezeichnung'] != 'Inaktiv' && $row['bezeichnung'] != 'VG') {
             echo '<form method="post" action="index.php?pid=intranet_admin_status" class="inline" onsubmit="return confirm(\'Willst Du den Datensatz wirklich löschen?\')">';
             echo '<input type="hidden" name="action" value="delete" />';
-            echo '<input type="hidden" name="bezeichnung" value="' .$libString->protectXSS($row['bezeichnung']). '" />';
+            echo '<input type="hidden" name="bezeichnung" value="' .LibString::protectXSS($row['bezeichnung']). '" />';
             echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i></button>';
             echo '</form>';
         }
@@ -103,9 +109,9 @@ if ($libAuth->isLoggedin()) {
     echo '<fieldset>';
     echo '<input type="hidden" name="action" value="create" />';
 
-    $libForm->printTextInput('bezeichnung', 'Bezeichnung (maximal 20 Buchstaben)', '');
-    $libForm->printTextInput('beschreibung', 'Beschreibung', '');
-    $libForm->printSubmitButton('Anlegen');
+    LibForm::printTextInput('bezeichnung', 'Bezeichnung (maximal 20 Buchstaben)', '');
+    LibForm::printTextInput('beschreibung', 'Beschreibung', '');
+    LibForm::printSubmitButton('Anlegen');
 
     echo '</fieldset>';
     echo '</form>';

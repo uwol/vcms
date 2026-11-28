@@ -17,7 +17,16 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal) || !$libAuth->isLoggedin()) {
+use vcms\LibAuth;
+use vcms\LibDb;
+use vcms\LibImage;
+use vcms\LibMessages;
+use vcms\LibModuleHandler;
+use vcms\LibRequest;
+use vcms\LibString;
+use vcms\LibTime;
+
+if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
@@ -26,14 +35,14 @@ if (!is_object($libGlobal) || !$libAuth->isLoggedin()) {
 */
 if (isset($_POST['action']) && $_POST['action'] == 'delete') {
     if (isset($_POST['id']) && $_POST['id'] != '') {
-        $stmt = $libDb->prepare('DELETE FROM mod_internethome_nachricht WHERE id=:id');
+        $stmt = LibDb::prepare('DELETE FROM mod_internethome_nachricht WHERE id=:id');
         $stmt->bindValue(':id', $_POST['id'], PDO::PARAM_INT);
         $stmt->execute();
 
-        $libGlobal->notificationTexts[] = 'Ankündigung gelöscht.';
-        $libImage->deleteHomeImage($_POST['id']);
+        LibMessages::addNotification('Ankündigung gelöscht.');
+        LibImage::deleteHomeImage($_POST['id']);
     } else {
-        $libGlobal->errorTexts[] = 'Keine Ankündigung angegeben.';
+        LibMessages::addError('Keine Ankündigung angegeben.');
     }
 }
 
@@ -44,8 +53,8 @@ if (isset($_POST['action']) && $_POST['action'] == 'delete') {
 
 echo '<h1>Ankündigungen auf der Startseite</h1>';
 
-echo $libString->getErrorBoxText();
-echo $libString->getNotificationBoxText();
+echo LibMessages::getErrorBoxText();
+echo LibMessages::getNotificationBoxText();
 
 
 echo '<div class="ui-card">';
@@ -60,7 +69,7 @@ echo '</div>';
 /*
 * semester selection
 */
-$stmt = $libDb->prepare("SELECT DATE_FORMAT(startdatum,'%Y-%m-01') AS datum FROM mod_internethome_nachricht WHERE startdatum IS NOT NULL GROUP BY startdatum ORDER BY startdatum DESC");
+$stmt = LibDb::prepare("SELECT DATE_FORMAT(startdatum,'%Y-%m-01') AS datum FROM mod_internethome_nachricht WHERE startdatum IS NOT NULL GROUP BY startdatum ORDER BY startdatum DESC");
 $stmt->execute();
 
 $data = [];
@@ -69,7 +78,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     $data[] = $row['datum'];
 }
 
-echo $libTime->getSemesterMenu($libTime->getSemestersFromDates($data), $libGlobal->semester);
+echo LibTime::getSemesterMenu(LibTime::getSemestersFromDates($data), LibRequest::getSemester());
 
 
 echo '<table class="ui-table ui-table-sm ui-table-striped ui-table-hover">';
@@ -77,9 +86,9 @@ echo '<thead>';
 echo '<tr><th>Bild</th><th>Start</th><th>Text</th><th></th></tr>';
 echo '</thead>';
 
-$period = $libTime->getPeriod($libGlobal->semester);
+$period = LibTime::getPeriod(LibRequest::getSemester());
 
-$stmt = $libDb->prepare('SELECT * FROM mod_internethome_nachricht WHERE startdatum IS NULL OR startdatum = :startdatum_equal OR (DATEDIFF(startdatum, :startdatum) >= 0 AND DATEDIFF(startdatum , :enddatum) < 0) ORDER BY startdatum DESC');
+$stmt = LibDb::prepare('SELECT * FROM mod_internethome_nachricht WHERE startdatum IS NULL OR startdatum = :startdatum_equal OR (DATEDIFF(startdatum, :startdatum) >= 0 AND DATEDIFF(startdatum , :enddatum) < 0) ORDER BY startdatum DESC');
 $stmt->bindValue(':startdatum_equal', $period[0]);
 $stmt->bindValue(':startdatum', $period[0]);
 $stmt->bindValue(':enddatum', $period[1]);
@@ -89,7 +98,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     echo '<tr>';
     echo '<td class="img-column">';
 
-    $posssibleImage = $libModuleHandler->getModuleDirectory(). '/custom/img/' .$row['id']. '.jpg';
+    $posssibleImage = LibModuleHandler::getModuleDirectory(). '/custom/img/' .$row['id']. '.jpg';
 
     if (is_file($posssibleImage)) {
         echo '<a href="index.php?pid=intranet_admin_announcement&amp;id=' .$row['id']. '">';
@@ -99,7 +108,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
 
     echo '</td>';
     echo '<td>' .$row['startdatum']. '</td>';
-    echo '<td>' .$libString->protectXSS((string) $row['text']). '</td>';
+    echo '<td>' .LibString::protectXSS((string) $row['text']). '</td>';
     echo '<td class="tool-column">';
     echo '<a href="index.php?pid=intranet_admin_announcement&amp;id=' .$row['id']. '">';
     echo '<i class="fa fa-cog" aria-hidden="true"></i>';

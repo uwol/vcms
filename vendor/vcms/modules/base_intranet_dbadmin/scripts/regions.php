@@ -17,23 +17,29 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal) || !$libAuth->isLoggedin()) {
+use vcms\LibAuth;
+use vcms\LibDb;
+use vcms\LibForm;
+use vcms\LibMessages;
+use vcms\LibString;
+
+if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
 
-if ($libAuth->isLoggedin()) {
+if (LibAuth::isLoggedin()) {
     if (isset($_POST['action']) && $_POST['action'] == 'create') {
         if ($_POST['bezeichnung'] != '') {
-            $stmt = $libDb->prepare('INSERT INTO base_region (bezeichnung) VALUES (:bezeichnung)');
+            $stmt = LibDb::prepare('INSERT INTO base_region (bezeichnung) VALUES (:bezeichnung)');
             $stmt->bindValue(':bezeichnung', $_POST['bezeichnung']);
             $stmt->execute();
         } else {
-            $libGlobal->errorTexts[] = 'Keine Bezeichnung angegeben.';
+            LibMessages::addError('Keine Bezeichnung angegeben.');
         }
     } elseif (isset($_POST['action']) && $_POST['action'] == 'delete') {
         if (isset($_POST['id']) && $_POST['id'] != '') {
-            $stmt = $libDb->prepare('SELECT COUNT(*) AS number FROM base_person WHERE region1 = :region OR region2 = :region');
+            $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM base_person WHERE region1 = :region OR region2 = :region');
             $stmt->bindValue(':region', $_POST['id'], PDO::PARAM_INT);
             $stmt->execute();
             $stmt->bindColumn('number', $count);
@@ -41,23 +47,23 @@ if ($libAuth->isLoggedin()) {
 
             // Is this region still used in base_person?
             if ($count > 0) {
-                $libGlobal->errorTexts[] = 'Diese Region ist bei Personen angegeben.';
+                LibMessages::addError('Diese Region ist bei Personen angegeben.');
             } else {
-                $stmt = $libDb->prepare('DELETE FROM base_region WHERE id = :id');
+                $stmt = LibDb::prepare('DELETE FROM base_region WHERE id = :id');
                 $stmt->bindValue(':id', $_POST['id'], PDO::PARAM_INT);
                 $stmt->execute();
 
-                $libGlobal->notificationTexts[] = 'Region gelöscht.';
+                LibMessages::addNotification('Region gelöscht.');
             }
         } else {
-            $libGlobal->errorTexts[] = 'Keine Region angegeben.';
+            LibMessages::addError('Keine Region angegeben.');
         }
     }
 
     echo '<h1>Region</h1>';
 
-    echo $libString->getErrorBoxText();
-    echo $libString->getNotificationBoxText();
+    echo LibMessages::getErrorBoxText();
+    echo LibMessages::getNotificationBoxText();
 
     echo '<div class="ui-card">';
     echo '<div class="ui-card-body">';
@@ -67,18 +73,18 @@ if ($libAuth->isLoggedin()) {
     echo '<tr><th>Region</th><th>Anzahl Personen</th><th></th></tr>';
     echo '</thead>';
 
-    $stmt = $libDb->prepare('SELECT bezeichnung,id FROM base_region');
+    $stmt = LibDb::prepare('SELECT bezeichnung,id FROM base_region');
     $stmt->execute();
 
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        $stmt2 = $libDb->prepare('SELECT COUNT(*) AS number FROM base_person WHERE region1 = :region OR region2 = :region');
+        $stmt2 = LibDb::prepare('SELECT COUNT(*) AS number FROM base_person WHERE region1 = :region OR region2 = :region');
         $stmt2->bindValue(':region', $row['id'], PDO::PARAM_INT);
         $stmt2->execute();
         $stmt2->bindColumn('number', $count);
         $stmt2->fetch();
 
         echo '<tr>';
-        echo '<td>' .$libString->protectXSS($row['bezeichnung']). '</td>';
+        echo '<td>' .LibString::protectXSS($row['bezeichnung']). '</td>';
         echo '<td>' .$count. ' Personen</td>';
         echo '<td class="tool-column">';
         echo '<form method="post" action="index.php?pid=intranet_admin_regions" class="inline" onsubmit="return confirm(\'Willst Du den Datensatz wirklich löschen?\')">';
@@ -104,8 +110,8 @@ if ($libAuth->isLoggedin()) {
     echo '<fieldset>';
     echo '<input type="hidden" name="action" value="create" />';
 
-    $libForm->printTextInput('bezeichnung', 'Bezeichnung', '');
-    $libForm->printSubmitButton('Anlegen');
+    LibForm::printTextInput('bezeichnung', 'Bezeichnung', '');
+    LibForm::printSubmitButton('Anlegen');
 
     echo '</fieldset>';
     echo '</form>';

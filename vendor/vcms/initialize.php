@@ -17,6 +17,12 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
+use vcms\LibAuth;
+use vcms\LibModuleHandler;
+use vcms\LibRequest;
+use vcms\LibSystemConfig;
+use vcms\LibTime;
+
 /*
 * register autoloaders
 */
@@ -46,7 +52,7 @@ if (isset($_COOKIE[session_name()])) {
     session_start();
 }
 
-if ((isset($_REQUEST['logout']) && $_REQUEST['logout'] == 1) ||
+if ((isset($_POST['logout']) && $_POST['logout'] == 1) ||
         (isset($_SESSION) && isset($_SESSION['session_timeout_timestamp']) &&
         ($_SESSION['session_timeout_timestamp'] == '' || $_SESSION['session_timeout_timestamp'] < time()))) {
     $_SESSION = [];
@@ -60,42 +66,22 @@ if (isset($_COOKIE[session_name()])) {
 
 
 /*
-* instantiate libraries
+* Mark the engine as initialized; module scripts exit without it, see their guard clause
 */
-$libConfig = new LibConfig();
-
-$libAssociation = new \vcms\LibAssociation();
-$libCronjobs = new \vcms\LibCronjobs();
-$libDb = new \vcms\LibDb();
-$libEvent = new \vcms\LibEvent();
-$libFilesystem = new \vcms\LibFilesystem(__DIR__ . '/../..');
-$libForm = new \vcms\LibForm();
-$libGallery = new \vcms\LibGallery();
-$libGenericStorage = new \vcms\LibGenericStorage();
-$libGlobal = new \vcms\LibGlobal();
-$libHttp = new \vcms\LibHttp();
-$libImage = new \vcms\LibImage();
-$libMail = new \vcms\LibMail();
-$libPerson = new \vcms\LibPerson();
-$libModuleHandler = new \vcms\LibModuleHandler();
-$libModuleParser = new \vcms\LibModuleParser();
-$libRepositoryClient = new \vcms\LibRepositoryClient();
-$libSecurityManager = new \vcms\LibSecurityManager();
-$libString = new \vcms\LibString();
-$libTime = new \vcms\LibTime();
+define('VCMS', true);
 
 
 /*
 * init modules
 */
-$libModuleHandler->initModules();
+LibModuleHandler::initModules();
 
 
 /*
 * set timezone
 */
-if (isset($libConfig->timezone) && $libConfig->timezone != '') {
-    date_default_timezone_set($libConfig->timezone);
+if (isset(LibSystemConfig::get()->timezone) && LibSystemConfig::get()->timezone != '') {
+    date_default_timezone_set(LibSystemConfig::get()->timezone);
 } else {
     date_default_timezone_set('Europe/Berlin');
 }
@@ -104,18 +90,18 @@ if (isset($libConfig->timezone) && $libConfig->timezone != '') {
 /*
 * set the current semester
 */
-if (isset($_REQUEST['semester']) && $libTime->isValidSemesterString($_REQUEST['semester'])) {
-    $libGlobal->semester = $_REQUEST['semester'];
+if (isset($_REQUEST['semester']) && LibTime::isValidSemesterString($_REQUEST['semester'])) {
+    LibRequest::setSemester($_REQUEST['semester']);
 } else {
-    $libGlobal->semester = $libTime->getSemesterName();
+    LibRequest::setSemester(LibTime::getSemesterName());
 }
 
 
 /*
-* instantiate authentication context
+* restore authentication context
 */
-if (isset($_SESSION) && isset($_SESSION['libAuth'])) {
-    $libAuth = $_SESSION['libAuth'];
-} else {
-    $libAuth = new \vcms\LibAuth();
+if (isset($_SESSION) && isset($_SESSION['authPersonId'])) {
+    if (!LibAuth::restore($_SESSION['authPersonId'])) {
+        unset($_SESSION['authPersonId']);
+    }
 }

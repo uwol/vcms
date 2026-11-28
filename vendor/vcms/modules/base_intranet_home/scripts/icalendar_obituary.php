@@ -17,30 +17,34 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal)) {
+use vcms\LibDb;
+use vcms\LibGenericStorage;
+use vcms\LibGlobal;
+use vcms\LibPerson;
+
+if (!defined('VCMS')) {
     exit();
 }
 
 
-$libDb->connect();
 
-$calendarId = $libGlobal->getSiteUrlAuthority().'_todestage_';
+$calendarId = LibGlobal::getSiteUrlAuthority().'_todestage_';
 
 if (isset($_GET['user']) &&
-        $_GET['user'] == $libGenericStorage->loadValueInCurrentModule('icalendar_username') &&
+        $_GET['user'] == LibGenericStorage::loadValueInCurrentModule('icalendar_username') &&
         isset($_GET['pass']) &&
-        $_GET['pass'] == $libGenericStorage->loadValueInCurrentModule('icalendar_password') &&
-        $libGenericStorage->loadValueInCurrentModule('icalendar_username') != '' &&
-        $libGenericStorage->loadValueInCurrentModule('icalendar_password') != '') {
+        $_GET['pass'] == LibGenericStorage::loadValueInCurrentModule('icalendar_password') &&
+        LibGenericStorage::loadValueInCurrentModule('icalendar_username') != '' &&
+        LibGenericStorage::loadValueInCurrentModule('icalendar_password') != '') {
 
     $calendar = new vcms\LibICalendar();
 
     // Compare with 1000-01-01, which excludes NULL and legacy zero dates; an empty string or a zero date literal fails in strict sql_mode
-    $stmt = $libDb->prepare("SELECT id, tod_datum FROM base_person WHERE gruppe = 'T' AND tod_datum >= '1000-01-01'");
+    $stmt = LibDb::prepare("SELECT id, tod_datum FROM base_person WHERE gruppe = 'T' AND tod_datum >= '1000-01-01'");
     $stmt->execute();
 
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        $name = $libPerson->getNameString($row['id'], 0);
+        $name = LibPerson::getNameString($row['id'], 0);
 
         $e = new vcms\LibICalendarEvent();
         $e->summary = $name;

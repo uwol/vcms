@@ -17,7 +17,13 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal) || !$libAuth->isLoggedin()) {
+use vcms\LibAuth;
+use vcms\LibDb;
+use vcms\LibForm;
+use vcms\LibMessages;
+use vcms\LibTime;
+
+if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
@@ -52,10 +58,10 @@ elseif (isset($_REQUEST['action']) && $_REQUEST['action'] == "insert") {
     }
 
     $valueArray = $_REQUEST;
-    $valueArray['datum'] = $libTime->assureMysqlDateTime($valueArray['datum']);
+    $valueArray['datum'] = LibTime::assureMysqlDateTime($valueArray['datum']);
 
-    $array = $libDb->insertRow($fields, $valueArray, "mod_chargierkalender_veranstaltung", ["id" => '']);
-    $libGlobal->notificationTexts[] = 'Die Chargierveranstaltung wurde gespeichert.';
+    $array = LibDb::insertRow($fields, $valueArray, "mod_chargierkalender_veranstaltung", ["id" => '']);
+    LibMessages::addNotification('Die Chargierveranstaltung wurde gespeichert.');
 }
 //data modification
 elseif (isset($_REQUEST['action']) && $_REQUEST['action'] == "update") {
@@ -64,14 +70,14 @@ elseif (isset($_REQUEST['action']) && $_REQUEST['action'] == "update") {
     }
 
     $valueArray = $_REQUEST;
-    $valueArray['datum'] = $libTime->assureMysqlDateTime($valueArray['datum']);
+    $valueArray['datum'] = LibTime::assureMysqlDateTime($valueArray['datum']);
 
-    $array = $libDb->updateRow($fields, $valueArray, "mod_chargierkalender_veranstaltung", ["id" => $id]);
-    $libGlobal->notificationTexts[] = 'Die Chargierveranstaltung wurde gespeichert.';
+    $array = LibDb::updateRow($fields, $valueArray, "mod_chargierkalender_veranstaltung", ["id" => $id]);
+    LibMessages::addNotification('Die Chargierveranstaltung wurde gespeichert.');
 }
 // select
 else {
-    $stmt = $libDb->prepare("SELECT * FROM mod_chargierkalender_veranstaltung WHERE id=:id");
+    $stmt = LibDb::prepare("SELECT * FROM mod_chargierkalender_veranstaltung WHERE id=:id");
     $stmt->bindValue(':id', $id, PDO::PARAM_INT);
     $stmt->execute();
     $array = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -86,8 +92,8 @@ else {
 
 echo '<h1>Chargierveranstaltung</h1>';
 
-echo $libString->getErrorBoxText();
-echo $libString->getNotificationBoxText();
+echo LibMessages::getErrorBoxText();
+echo LibMessages::getNotificationBoxText();
 
 /*
 * delete option
@@ -117,14 +123,14 @@ echo '<fieldset>';
 echo '<input type="hidden" name="formType" value="eventData" />';
 echo '<input type="hidden" name="id" value="' .$array['id']. '" />';
 
-$libForm->printTextInput('id', 'Id', $array['id'], 'text', true);
-$libForm->printDateTimeInput('datum', 'Datum und Uhrzeit (00:00 = ganztägig)', $array['datum']);
-$libForm->printAssociationsDropDownBox("verein", "Verein", $array['verein'], true, false);
-$libForm->printTextInput('beschreibung', 'Beschreibung', $array['beschreibung']);
+LibForm::printTextInput('id', 'Id', $array['id'], 'text', true);
+LibForm::printDateTimeInput('datum', 'Datum und Uhrzeit (00:00 = ganztägig)', $array['datum']);
+LibForm::printAssociationsDropDownBox("verein", "Verein", $array['verein'], true, false);
+LibForm::printTextInput('beschreibung', 'Beschreibung', $array['beschreibung']);
 
 echo '<input type="hidden" name="form_complete" value="1" />';
 
-$libForm->printSubmitButton('Speichern');
+LibForm::printSubmitButton('Speichern');
 
 echo '</fieldset>';
 echo '</form>';

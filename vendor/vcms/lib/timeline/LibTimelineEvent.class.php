@@ -19,6 +19,10 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 
 namespace vcms\timeline;
 
+use vcms\LibPerson;
+use vcms\LibString;
+use vcms\LibTime;
+
 class LibTimelineEvent
 {
     public $title;
@@ -94,8 +98,6 @@ class LibTimelineEvent
 
     public function toString()
     {
-        global $libPerson, $libTime, $libString;
-
         $retstr = '<article class="timeline-event">';
 
         if (!$this->isFullWidth()) {
@@ -114,8 +116,8 @@ class LibTimelineEvent
         $retstr .= '<h3 class="ui-card-title">';
 
         if ($this->datetime != '') {
-            $retstr .= '<time datetime="' .$libTime->formatUtcString($this->datetime). '">';
-            $retstr .= $libTime->formatDateString($this->datetime);
+            $retstr .= '<time datetime="' .LibTime::formatUtcString($this->datetime). '">';
+            $retstr .= LibTime::formatDateString($this->datetime);
             $retstr .= '</time> ';
         }
 
@@ -123,7 +125,7 @@ class LibTimelineEvent
             $retstr .= '<a href="' .$this->url. '">';
         }
 
-        $retstr .= $libString->protectXSS((string) $this->title);
+        $retstr .= LibString::protectXSS((string) $this->title);
 
         if ($this->url != '') {
             $retstr .=  '</a>';
@@ -161,11 +163,11 @@ class LibTimelineEvent
             $retstr .= '<div class="hidden sm:flex sm:flex-col gap-4 col-span-12 sm:col-span-3">';
 
             if ($this->authorId != '' && !$this->hideAuthorSignature) {
-                $retstr .= $libPerson->getSignature($this->authorId);
+                $retstr .= LibPerson::getSignature($this->authorId);
             }
 
             if ($this->referencedPersonId != '' && !$this->hideReferencedPersonSignature) {
-                $retstr .= $libPerson->getSignature($this->referencedPersonId);
+                $retstr .= LibPerson::getSignature($this->referencedPersonId);
             }
 
             $retstr .= '</div>';

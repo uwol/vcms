@@ -17,57 +17,66 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal) || !$libAuth->isLoggedin()) {
+use vcms\LibAuth;
+use vcms\LibDb;
+use vcms\LibForm;
+use vcms\LibGenericStorage;
+use vcms\LibMessages;
+use vcms\LibPerson;
+use vcms\LibString;
+use vcms\LibSystemConfig;
+
+if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
 
 // synchronize tables
-$libDb->query("INSERT INTO mod_rundbrief_empfaenger (id, empfaenger) SELECT id, 1 FROM base_person WHERE (SELECT COUNT(*) FROM mod_rundbrief_empfaenger WHERE id=base_person.id) = 0");
+LibDb::query("INSERT INTO mod_rundbrief_empfaenger (id, empfaenger) SELECT id, 1 FROM base_person WHERE (SELECT COUNT(*) FROM mod_rundbrief_empfaenger WHERE id=base_person.id) = 0");
 
 /*
 * receiver counters
 */
-$stmt = $libDb->prepare("SELECT COUNT(*) AS number FROM base_person, mod_rundbrief_empfaenger WHERE base_person.id = mod_rundbrief_empfaenger.id AND email != '' AND email IS NOT NULL AND empfaenger=1 AND gruppe='F'");
+$stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person, mod_rundbrief_empfaenger WHERE base_person.id = mod_rundbrief_empfaenger.id AND email != '' AND email IS NOT NULL AND empfaenger=1 AND gruppe='F'");
 $stmt->execute();
 $stmt->bindColumn('number', $countFuechse);
 $stmt->fetch();
 
-$stmt = $libDb->prepare("SELECT COUNT(*) AS number FROM base_person, mod_rundbrief_empfaenger WHERE base_person.id = mod_rundbrief_empfaenger.id AND email != '' AND email IS NOT NULL AND empfaenger=1 AND gruppe='B'");
+$stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person, mod_rundbrief_empfaenger WHERE base_person.id = mod_rundbrief_empfaenger.id AND email != '' AND email IS NOT NULL AND empfaenger=1 AND gruppe='B'");
 $stmt->execute();
 $stmt->bindColumn('number', $countBurschen);
 $stmt->fetch();
 
-$streetNormalized = $libString->normalizeStreet($libConfig->verbindungStrasse);
+$streetNormalized = LibString::normalizeStreet(LibSystemConfig::get()->verbindungStrasse);
 
-$stmt = $libDb->prepare("SELECT COUNT(*) AS number FROM base_person, mod_rundbrief_empfaenger WHERE base_person.id = mod_rundbrief_empfaenger.id AND email != '' AND email IS NOT NULL AND empfaenger=1 AND (gruppe='F' OR gruppe='B') AND plz1=:plz AND strasse1 LIKE :street");
-$stmt->bindValue(':plz', $libConfig->verbindungPlz);
+$stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person, mod_rundbrief_empfaenger WHERE base_person.id = mod_rundbrief_empfaenger.id AND email != '' AND email IS NOT NULL AND empfaenger=1 AND (gruppe='F' OR gruppe='B') AND plz1=:plz AND strasse1 LIKE :street");
+$stmt->bindValue(':plz', LibSystemConfig::get()->verbindungPlz);
 $stmt->bindValue(':street', '%' .$streetNormalized. '%');
 $stmt->execute();
 $stmt->bindColumn('number', $countResidents);
 $stmt->fetch();
 
-$stmt = $libDb->prepare("SELECT COUNT(*) AS number FROM base_person, mod_rundbrief_empfaenger WHERE base_person.id = mod_rundbrief_empfaenger.id AND email != '' AND email IS NOT NULL AND empfaenger=1 AND gruppe='P'");
+$stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person, mod_rundbrief_empfaenger WHERE base_person.id = mod_rundbrief_empfaenger.id AND email != '' AND email IS NOT NULL AND empfaenger=1 AND gruppe='P'");
 $stmt->execute();
 $stmt->bindColumn('number', $countAhah);
 $stmt->fetch();
 
-$stmt = $libDb->prepare("SELECT COUNT(*) AS number FROM base_person, mod_rundbrief_empfaenger WHERE base_person.id = mod_rundbrief_empfaenger.id AND email != '' AND email IS NOT NULL AND empfaenger=1 AND gruppe='P' AND interessiert= 1");
+$stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person, mod_rundbrief_empfaenger WHERE base_person.id = mod_rundbrief_empfaenger.id AND email != '' AND email IS NOT NULL AND empfaenger=1 AND gruppe='P' AND interessiert= 1");
 $stmt->execute();
 $stmt->bindColumn('number', $countParticularlyInterestedAhah);
 $stmt->fetch();
 
-$stmt = $libDb->prepare("SELECT COUNT(*) AS number FROM base_person, mod_rundbrief_empfaenger WHERE base_person.id = mod_rundbrief_empfaenger.id AND email != '' AND email IS NOT NULL AND empfaenger=1 AND gruppe='C'");
+$stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person, mod_rundbrief_empfaenger WHERE base_person.id = mod_rundbrief_empfaenger.id AND email != '' AND email IS NOT NULL AND empfaenger=1 AND gruppe='C'");
 $stmt->execute();
 $stmt->bindColumn('number', $countCouleurdamen);
 $stmt->fetch();
 
-$stmt = $libDb->prepare("SELECT COUNT(*) AS number FROM base_person, mod_rundbrief_empfaenger WHERE base_person.id = mod_rundbrief_empfaenger.id AND email != '' AND email IS NOT NULL AND empfaenger=1 AND (gruppe='G' OR gruppe='W')");
+$stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person, mod_rundbrief_empfaenger WHERE base_person.id = mod_rundbrief_empfaenger.id AND email != '' AND email IS NOT NULL AND empfaenger=1 AND (gruppe='G' OR gruppe='W')");
 $stmt->execute();
 $stmt->bindColumn('number', $countGattinnen);
 $stmt->fetch();
 
-$stmt = $libDb->prepare("SELECT COUNT(*) AS number FROM base_person, mod_rundbrief_empfaenger WHERE base_person.id = mod_rundbrief_empfaenger.id AND email != '' AND email IS NOT NULL AND empfaenger=1 AND (gruppe='G' OR gruppe='W') AND interessiert=1");
+$stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person, mod_rundbrief_empfaenger WHERE base_person.id = mod_rundbrief_empfaenger.id AND email != '' AND email IS NOT NULL AND empfaenger=1 AND (gruppe='G' OR gruppe='W') AND interessiert=1");
 $stmt->execute();
 $stmt->bindColumn('number', $countParticularlyInterestedGattinnen);
 $stmt->fetch();
@@ -77,15 +86,15 @@ $stmt->fetch();
 * configuration
 */
 
-if (!$libGenericStorage->attributeExistsInCurrentModule('preselect_int_ahah')) {
-    $libGenericStorage->saveValueInCurrentModule('preselect_int_ahah', 1);
+if (!LibGenericStorage::attributeExistsInCurrentModule('preselect_int_ahah')) {
+    LibGenericStorage::saveValueInCurrentModule('preselect_int_ahah', 1);
 }
 
 
 echo '<h1>Rundbrief an Mitglieder verschicken</h1>';
 
-echo $libString->getErrorBoxText();
-echo $libString->getNotificationBoxText();
+echo LibMessages::getErrorBoxText();
+echo LibMessages::getNotificationBoxText();
 
 
 echo '<div class="ui-card">';
@@ -107,7 +116,7 @@ echo '</label></div>';
 
 $ahahInterestedChecked = '';
 
-if ($libGenericStorage->loadValueInCurrentModule('preselect_int_ahah') == 1) {
+if (LibGenericStorage::loadValueInCurrentModule('preselect_int_ahah') == 1) {
     $ahahInterestedChecked = 'checked="checked"';
 }
 
@@ -140,14 +149,14 @@ echo '</label></div>';
 
 echo '</div></div>';
 
-$libForm->printRegionDropDownBox("region", "Nach Region", "");
+LibForm::printRegionDropDownBox("region", "Nach Region", "");
 
 echo '<hr />';
 
-$formattedMemberNameString = $libPerson->formatNameString($libAuth->getSalutation(), $libAuth->getTitle(), '', $libAuth->getFirstName(), $libAuth->getPrefix(), $libAuth->getLastName(), $libAuth->getSuffix(), 4);
+$formattedMemberNameString = LibPerson::formatNameString(LibAuth::getSalutation(), LibAuth::getTitle(), '', LibAuth::getFirstName(), LibAuth::getPrefix(), LibAuth::getLastName(), LibAuth::getSuffix(), 4);
 
-$stmt = $libDb->prepare("SELECT email FROM base_person WHERE id=:id");
-$stmt->bindValue(':id', $libAuth->getId(), PDO::PARAM_INT);
+$stmt = LibDb::prepare("SELECT email FROM base_person WHERE id=:id");
+$stmt->bindValue(':id', LibAuth::getId(), PDO::PARAM_INT);
 $stmt->execute();
 $stmt->bindColumn('email', $email);
 $stmt->fetch();
@@ -155,11 +164,11 @@ $stmt->fetch();
 // printStaticText escapes itself, therefore the special characters are passed through unescaped
 $formattedSenderString = $formattedMemberNameString. ' <' .$email. '>';
 
-$libForm->printStaticText('Absender', $formattedSenderString);
-$libForm->printTextInput('subject', 'Betreff', '');
-$libForm->printFileInput('anhang', 'Anhang');
-$libForm->printTextarea('message', 'Nachricht', '');
-$libForm->printSubmitButton('<i class="fa fa-envelope-o" aria-hidden="true"></i> Nachricht verschicken');
+LibForm::printStaticText('Absender', $formattedSenderString);
+LibForm::printTextInput('subject', 'Betreff', '');
+LibForm::printFileInput('anhang', 'Anhang');
+LibForm::printTextarea('message', 'Nachricht', '');
+LibForm::printSubmitButton('<i class="fa fa-envelope-o" aria-hidden="true"></i> Nachricht verschicken');
 
 echo '</fieldset>';
 echo '</form>';

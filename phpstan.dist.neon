@@ -7,11 +7,8 @@
 # (httpful, pear, phpass, phpmailer etc.) are merely scanned so that their
 # classes are known, but they are not reported on.
 #
-includes:
-    - phpstan-baseline.neon
-
 parameters:
-    level: 0
+    level: 2
 
     paths:
         - custom

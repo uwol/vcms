@@ -17,6 +17,15 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
+use vcms\LibAuth;
+use vcms\LibCronjobs;
+use vcms\LibMessages;
+use vcms\LibModuleHandler;
+use vcms\LibRepositoryClient;
+use vcms\LibRequest;
+use vcms\LibSecurityManager;
+use vcms\LibSystemConfig;
+
 if (is_file('installer.php')) {
     die('Um das VCMS zu nutzen, muss nach der Installation die Datei installer.php entfernt werden.');
 }
@@ -24,63 +33,58 @@ if (is_file('installer.php')) {
 require_once('custom/systemconfig.php');
 require_once('vendor/vcms/initialize.php');
 
+LibRepositoryClient::runUpdatesAfterEngineChange();
 
-$libDb->connect();
-$libCronjobs->executeDueJobs();
+
+LibCronjobs::executeDueJobs();
 
 
 if (isset($_POST['intranet_login_email']) && isset($_POST['intranet_login_password'])) {
-    $libAuth = new \vcms\LibAuth();
-    $isLoggedIn = $libAuth->login($_POST['intranet_login_email'], $_POST['intranet_login_password']);
+    $isLoggedIn = LibAuth::login($_POST['intranet_login_email'], $_POST['intranet_login_password']);
 
     if ($isLoggedIn) {
         session_start();
         session_regenerate_id(true);
-        $_SESSION['libAuth'] = $libAuth;
+        $_SESSION['authPersonId'] = LibAuth::getId();
     }
 }
-
-
-$libMenuInternet = $libModuleHandler->getMenuInternet();
-$libMenuIntranet = $libModuleHandler->getMenuIntranet();
-$libMenuAdministration = $libModuleHandler->getMenuAdministration();
 
 
 if (!isset($_GET['pid']) || $_GET['pid'] == '') {
-    $defaultHomeExists = $libModuleHandler->pageExists($libConfig->defaultHome);
+    $defaultHomeExists = LibModuleHandler::pageExists(LibSystemConfig::get()->defaultHome);
 
     if ($defaultHomeExists) {
-        $libGlobal->pid = $libConfig->defaultHome;
+        LibRequest::setPid(LibSystemConfig::get()->defaultHome);
     } else {
-        $libGlobal->pid = 'login';
+        LibRequest::setPid('login');
     }
 } else {
-    $libGlobal->pid = $_GET['pid'];
+    LibRequest::setPid($_GET['pid']);
 }
 
 
-if (!$libModuleHandler->pageExists($libGlobal->pid)) {
+if (!LibModuleHandler::pageExists(LibRequest::getPid())) {
     http_response_code(404);
     die('HTTP-Fehler 404: Seite nicht gefunden.');
-} elseif (!$libSecurityManager->hasAccess($libModuleHandler->getPage($libGlobal->pid), $libAuth)) {
+} elseif (!LibSecurityManager::hasAccess(LibModuleHandler::getPage(LibRequest::getPid()))) {
     http_response_code(403);
 }
 
 
-$libGlobal->page = $libModuleHandler->getPage($libGlobal->pid);
-$libGlobal->module = $libModuleHandler->getModuleByPageid($libGlobal->pid);
+LibRequest::setPage(LibModuleHandler::getPage(LibRequest::getPid()));
+LibRequest::setModule(LibModuleHandler::getModuleByPageid(LibRequest::getPid()));
 
 
 require_once('vendor/vcms/layout/header.php');
 
-if (is_object($libGlobal->page) && $libSecurityManager->hasAccess($libGlobal->page, $libAuth)) {
-    if (is_file($libGlobal->page->getPath())) {
-        require_once($libGlobal->page->getPath());
+if (is_object(LibRequest::getPage()) && LibSecurityManager::hasAccess(LibRequest::getPage())) {
+    if (is_file(LibRequest::getPage()->getPath())) {
+        require_once(LibRequest::getPage()->getPath());
     }
 } else {
     echo '<h1>Zugriffsfehler</h1>';
-    echo $libString->getErrorBoxText();
-    echo $libString->getNotificationBoxText();
+    echo LibMessages::getErrorBoxText();
+    echo LibMessages::getNotificationBoxText();
     echo '<p>Für diese Seite ist eine <a href="index.php?pid=login">Anmeldung im Intranet</a> nötig.</p>';
 }
 

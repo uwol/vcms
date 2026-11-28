@@ -17,7 +17,14 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal) || !$libAuth->isLoggedin()) {
+use vcms\LibAuth;
+use vcms\LibDb;
+use vcms\LibPerson;
+use vcms\LibRequest;
+use vcms\LibString;
+use vcms\LibTime;
+
+if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
@@ -36,292 +43,292 @@ class LibSemesterTimelineEvent extends \vcms\timeline\LibTimelineEvent
 }
 
 
-$stmt = $libDb->prepare('SELECT * FROM base_semester WHERE semester=:semester');
-$stmt->bindValue(':semester', $libGlobal->semester);
-$stmt->execute();
+function addSemesterTimelineEvent(\vcms\timeline\LibTimelineEventSet $timelineEventSet, $period)
+{
+    $stmt = LibDb::prepare('SELECT * FROM base_semester WHERE semester=:semester');
+    $stmt->bindValue(':semester', LibRequest::getSemester());
+    $stmt->execute();
 
-$row = $stmt->fetch(PDO::FETCH_ASSOC);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
-$title = $libTime->getSemesterString($row['semester']);
-$url = 'index.php?pid=semesterprogramm&amp;semester=' .$row['semester'];
-$description = '';
+    $title = LibTime::getSemesterString($row['semester']);
+    $url = 'index.php?pid=semesterprogramm&amp;semester=' .$row['semester'];
+    $description = '';
 
 
-/**
-* semester cover
-*/
-$semesterCover = $libTime->getSemesterCoverString($row['semester']);
+    /**
+    * semester cover
+    */
+    $semesterCover = LibTime::getSemesterCoverString($row['semester']);
 
-if ($semesterCover != '') {
-    $description .= '<div class="grid grid-cols-12 gap-x-6">';
-    $description .= '<div class="col-span-12 sm:col-start-3 md:col-start-4 sm:col-span-8 md:col-span-6">';
-    $description .= $semesterCover;
+    if ($semesterCover != '') {
+        $description .= '<div class="grid grid-cols-12 gap-x-6">';
+        $description .= '<div class="col-span-12 sm:col-start-3 md:col-start-4 sm:col-span-8 md:col-span-6">';
+        $description .= $semesterCover;
+        $description .= '</div>';
+        $description .= '</div>';
+    }
+
+    /**
+    * Board. Below sm the cells are stacked, so that empty cells and the spacer columns are hidden
+    * there, otherwise each of them would add a gap.
+    */
+    $description .= '<div class="grid grid-cols-12 gap-6">';
+    $description .= '<div class="hidden sm:block col-span-12 sm:col-span-1"></div>';
+    $description .= '<div class="col-span-12 sm:col-span-2 max-sm:empty:hidden">';
+
+    if ($row['senior']) {
+        $description .= '<div class="grid grid-cols-12 gap-x-6 gap-y-4 sm:flex sm:flex-col">';
+        $description .= '<div class="col-span-6 sm:col-span-12">';
+
+        $description .= '<a href="index.php?pid=intranet_person&amp;id=' .$row['senior']. '">';
+        $description .= LibPerson::getSignature($row['senior']);
+        $description .= '</a>';
+
+        $description .= '</div>';
+        $description .= '<div class="col-span-6 sm:col-span-12">';
+
+        $description .= '<p>';
+        $description .= 'Senior<br/>';
+        $description .= '<a href="index.php?pid=intranet_person&amp;id=' .$row['senior']. '">';
+        $description .= LibString::protectXSS(LibPerson::getNameString($row['senior'], 0));
+        $description .= '</a>';
+        $description .= '</p>';
+
+        $description .= '</div>';
+        $description .= '</div>';
+    }
+
+    $description .= '</div>';
+    $description .= '<div class="col-span-12 sm:col-span-2 max-sm:empty:hidden">';
+
+    if ($row['consenior']) {
+        $description .= '<div class="grid grid-cols-12 gap-x-6 gap-y-4 sm:flex sm:flex-col">';
+        $description .= '<div class="col-span-6 sm:col-span-12">';
+
+        $description .= '<a href="index.php?pid=intranet_person&amp;id=' .$row['consenior']. '">';
+        $description .= LibPerson::getSignature($row['consenior']);
+        $description .= '</a>';
+
+        $description .= '</div>';
+        $description .= '<div class="col-span-6 sm:col-span-12">';
+
+        $description .= '<p>';
+        $description .= 'Consenior<br/>';
+        $description .= '<a href="index.php?pid=intranet_person&amp;id=' .$row['consenior']. '">';
+        $description .= LibString::protectXSS(LibPerson::getNameString($row['consenior'], 0));
+        $description .= '</a>';
+        $description .= '</p>';
+
+        $description .= '</div>';
+        $description .= '</div>';
+    }
+
+    $description .= '</div>';
+    $description .= '<div class="col-span-12 sm:col-span-2 max-sm:empty:hidden">';
+
+    if ($row['fuchsmajor']) {
+        $description .= '<div class="grid grid-cols-12 gap-x-6 gap-y-4 sm:flex sm:flex-col">';
+        $description .= '<div class="col-span-6 sm:col-span-12">';
+
+        $description .= '<a href="index.php?pid=intranet_person&amp;id=' .$row['fuchsmajor']. '">';
+        $description .= LibPerson::getSignature($row['fuchsmajor']);
+        $description .= '</a>';
+
+        $description .= '</div>';
+        $description .= '<div class="col-span-6 sm:col-span-12">';
+
+        $description .= '<p>';
+        $description .= 'Fuchsmajor<br/>';
+        $description .= '<a href="index.php?pid=intranet_person&amp;id=' .$row['fuchsmajor']. '">';
+        $description .= LibString::protectXSS(LibPerson::getNameString($row['fuchsmajor'], 0));
+        $description .= '</a>';
+        $description .= '</p>';
+
+        $description .= '</div>';
+        $description .= '</div>';
+    }
+
+    $description .= '</div>';
+    $description .= '<div class="col-span-12 sm:col-span-2 max-sm:empty:hidden">';
+
+    if ($row['scriptor']) {
+        $description .= '<div class="grid grid-cols-12 gap-x-6 gap-y-4 sm:flex sm:flex-col">';
+        $description .= '<div class="col-span-6 sm:col-span-12">';
+
+        $description .= '<a href="index.php?pid=intranet_person&amp;id=' .$row['scriptor']. '">';
+        $description .= LibPerson::getSignature($row['scriptor']);
+        $description .= '</a>';
+
+        $description .= '</div>';
+        $description .= '<div class="col-span-6 sm:col-span-12">';
+
+        $description .= '<p>';
+        $description .= 'Scriptor<br/>';
+        $description .= '<a href="index.php?pid=intranet_person&amp;id=' .$row['scriptor']. '">';
+        $description .= LibString::protectXSS(LibPerson::getNameString($row['scriptor'], 0));
+        $description .= '</a>';
+        $description .= '</p>';
+
+        $description .= '</div>';
+        $description .= '</div>';
+    }
+
+    $description .= '</div>';
+    $description .= '<div class="col-span-12 sm:col-span-2 max-sm:empty:hidden">';
+
+    if ($row['quaestor']) {
+        $description .= '<div class="grid grid-cols-12 gap-x-6 gap-y-4 sm:flex sm:flex-col">';
+        $description .= '<div class="col-span-6 sm:col-span-12">';
+
+        $description .= '<a href="index.php?pid=intranet_person&amp;id=' .$row['quaestor']. '">';
+        $description .= LibPerson::getSignature($row['quaestor']);
+        $description .= '</a>';
+
+        $description .= '</div>';
+        $description .= '<div class="col-span-6 sm:col-span-12">';
+
+        $description .= '<p>';
+        $description .= 'Quaestor<br/>';
+        $description .= '<a href="index.php?pid=intranet_person&amp;id=' .$row['quaestor']. '">';
+        $description .= LibString::protectXSS(LibPerson::getNameString($row['quaestor'], 0));
+        $description .= '</a>';
+        $description .= '</p>';
+
+        $description .= '</div>';
+        $description .= '</div>';
+    }
+
+    $description .= '</div>';
+    $description .= '<div class="hidden sm:block col-span-12 sm:col-span-1"></div>';
+    $description .= '</div>';
+
+    /*
+    * Offices
+    */
+
+    $description .= '<div class="grid grid-cols-12 gap-6">';
+    $description .= '<div class="col-span-12 md:col-span-6 flex flex-col gap-6">';
+
+    $description .= getOffice('Jubelsenior', $row['jubelsenior']);
+    $description .= getOffice('Fuchsmajor 2', $row['fuchsmajor2']);
+
+    /**
+    * Receptions
+    */
+    $stmt2 = LibDb::prepare("SELECT id FROM base_person WHERE semester_reception=:semester");
+    $stmt2->bindValue(':semester', $row['semester']);
+
+    $description .= getAssociationGroup($stmt2, 'Receptionen');
+
+
+    /**
+    * Promotions
+    */
+    $stmt2 = LibDb::prepare("SELECT id FROM base_person WHERE semester_promotion = :semester");
+    $stmt2->bindValue(':semester', $row['semester']);
+
+    $description .= getAssociationGroup($stmt2, 'Promotionen');
+
+
+    /**
+    * Philistriations
+    */
+    $stmt2 = LibDb::prepare("SELECT id FROM base_person WHERE semester_philistrierung = :semester");
+    $stmt2->bindValue(':semester', $row['semester']);
+
+    $description .= getAssociationGroup($stmt2, 'Philistrierungen');
+
+
+    /**
+    * Admissions
+    */
+    $stmt2 = LibDb::prepare("SELECT id FROM base_person WHERE semester_aufnahme = :semester");
+    $stmt2->bindValue(':semester', $row['semester']);
+
+    $description .= getAssociationGroup($stmt2, 'Aufnahmen');
+
+
+    /**
+    * Mergers
+    */
+    $stmt2 = LibDb::prepare("SELECT id FROM base_person WHERE semester_fusion = :semester");
+    $stmt2->bindValue(':semester', $row['semester']);
+
+    $description .= getAssociationGroup($stmt2, 'Fusionierte');
+
+
+    /**
+    * other functions
+    */
+    $description .= getOffice('VOP', $row['vop']);
+    $description .= getOffice('VVOP', $row['vvop']);
+    $description .= getOffice('VOPxx', $row['vopxx']);
+    $description .= getOffice('VOPxxx', $row['vopxxx']);
+    $description .= getOffice('VOPxxxx', $row['vopxxxx']);
+
+    $description .= getOffice('Senior Altherrenvorstand', $row['ahv_senior']);
+    $description .= getOffice('Consenior Altherrenvorstand', $row['ahv_consenior']);
+    $description .= getOffice('Keilbeauftragter', $row['ahv_keilbeauftragter']);
+    $description .= getOffice('Scriptor Altherrenvorstand', $row['ahv_scriptor']);
+    $description .= getOffice('Quaestor Altherrenvorstand', $row['ahv_quaestor']);
+    $description .= getOffice('Beisitzer 1 Altherrenvorstand', $row['ahv_beisitzer1']);
+    $description .= getOffice('Beisitzer 2 Altherrenvorstand', $row['ahv_beisitzer2']);
+
+    $description .= getOffice('Vorsitzender Hausverein', $row['hv_vorsitzender']);
+    $description .= getOffice('Kassierer Hausverein', $row['hv_kassierer']);
+    $description .= getOffice('Beisitzender 1 Hausverein', $row['hv_beisitzer1']);
+    $description .= getOffice('Beisitzender 2 Hausverein', $row['hv_beisitzer2']);
+
+    $description .= '</div>';
+    $description .= '<div class="col-span-12 md:col-span-6 flex flex-col gap-6">';
+
+    $description .= getOffice('Ausflugswart', $row['ausflugswart']);
+    $description .= getOffice('Bierwart', $row['bierwart']);
+    $description .= getOffice('Bootshauswart', $row['bootshauswart']);
+    $description .= getOffice('Couleurartikelwart', $row['couleurartikelwart']);
+    $description .= getOffice('Datenpflegewart', $row['datenpflegewart']);
+    $description .= getOffice('Fechtwart', $row['fechtwart']);
+    $description .= getOffice('Fotowart', $row['fotowart']);
+    $description .= getOffice('Hauswart', $row['hauswart']);
+    $description .= getOffice('Hüttenwart', $row['huettenwart']);
+    $description .= getOffice('Internetwart', $row['internetwart']);
+    $description .= getOffice('Kühlschrankwart', $row['kuehlschrankwart']);
+    $description .= getOffice('Musikwart', $row['musikwart']);
+    $description .= getOffice('Redaktionswart', $row['redaktionswart']);
+    $description .= getOffice('Sportwart', $row['sportwart']);
+    $description .= getOffice('Stammtischwart', $row['stammtischwart']);
+    $description .= getOffice('Technikwart', $row['technikwart']);
+    $description .= getOffice('Thekenwart', $row['thekenwart']);
+    $description .= getOffice('Wichswart', $row['wichswart']);
+    $description .= getOffice('Wirtschaftskassenwart', $row['wirtschaftskassenwart']);
+
+    $description .= getOffice('Archivar', $row['archivar']);
+    $description .= getOffice('Dachverbandsberichterstatter', $row['dachverbandsberichterstatter']);
+    $description .= getOffice('Ferienordner', $row['ferienordner']);
+
     $description .= '</div>';
     $description .= '</div>';
+
+
+    $timelineEvent = new LibSemesterTimelineEvent();
+
+    $timelineEvent->setTitle($title);
+    $timelineEvent->setDatetime($period[0]);
+    $timelineEvent->setDescription($description);
+    $timelineEvent->setUrl($url);
+
+    $timelineEventSet->addEvent($timelineEvent);
 }
-
-/**
-* Board. Below sm the cells are stacked, so that empty cells and the spacer columns are hidden
-* there, otherwise each of them would add a gap.
-*/
-$description .= '<div class="grid grid-cols-12 gap-6">';
-$description .= '<div class="hidden sm:block col-span-12 sm:col-span-1"></div>';
-$description .= '<div class="col-span-12 sm:col-span-2 max-sm:empty:hidden">';
-
-if ($row['senior']) {
-    $description .= '<div class="grid grid-cols-12 gap-x-6 gap-y-4 sm:flex sm:flex-col">';
-    $description .= '<div class="col-span-6 sm:col-span-12">';
-
-    $description .= '<a href="index.php?pid=intranet_person&amp;id=' .$row['senior']. '">';
-    $description .= $libPerson->getSignature($row['senior'], '');
-    $description .= '</a>';
-
-    $description .= '</div>';
-    $description .= '<div class="col-span-6 sm:col-span-12">';
-
-    $description .= '<p>';
-    $description .= 'Senior<br/>';
-    $description .= '<a href="index.php?pid=intranet_person&amp;id=' .$row['senior']. '">';
-    $description .= $libString->protectXSS($libPerson->getNameString($row['senior'], 0));
-    $description .= '</a>';
-    $description .= '</p>';
-
-    $description .= '</div>';
-    $description .= '</div>';
-}
-
-$description .= '</div>';
-$description .= '<div class="col-span-12 sm:col-span-2 max-sm:empty:hidden">';
-
-if ($row['consenior']) {
-    $description .= '<div class="grid grid-cols-12 gap-x-6 gap-y-4 sm:flex sm:flex-col">';
-    $description .= '<div class="col-span-6 sm:col-span-12">';
-
-    $description .= '<a href="index.php?pid=intranet_person&amp;id=' .$row['consenior']. '">';
-    $description .= $libPerson->getSignature($row['consenior'], '');
-    $description .= '</a>';
-
-    $description .= '</div>';
-    $description .= '<div class="col-span-6 sm:col-span-12">';
-
-    $description .= '<p>';
-    $description .= 'Consenior<br/>';
-    $description .= '<a href="index.php?pid=intranet_person&amp;id=' .$row['consenior']. '">';
-    $description .= $libString->protectXSS($libPerson->getNameString($row['consenior'], 0));
-    $description .= '</a>';
-    $description .= '</p>';
-
-    $description .= '</div>';
-    $description .= '</div>';
-}
-
-$description .= '</div>';
-$description .= '<div class="col-span-12 sm:col-span-2 max-sm:empty:hidden">';
-
-if ($row['fuchsmajor']) {
-    $description .= '<div class="grid grid-cols-12 gap-x-6 gap-y-4 sm:flex sm:flex-col">';
-    $description .= '<div class="col-span-6 sm:col-span-12">';
-
-    $description .= '<a href="index.php?pid=intranet_person&amp;id=' .$row['fuchsmajor']. '">';
-    $description .= $libPerson->getSignature($row['fuchsmajor'], '');
-    $description .= '</a>';
-
-    $description .= '</div>';
-    $description .= '<div class="col-span-6 sm:col-span-12">';
-
-    $description .= '<p>';
-    $description .= 'Fuchsmajor<br/>';
-    $description .= '<a href="index.php?pid=intranet_person&amp;id=' .$row['fuchsmajor']. '">';
-    $description .= $libString->protectXSS($libPerson->getNameString($row['fuchsmajor'], 0));
-    $description .= '</a>';
-    $description .= '</p>';
-
-    $description .= '</div>';
-    $description .= '</div>';
-}
-
-$description .= '</div>';
-$description .= '<div class="col-span-12 sm:col-span-2 max-sm:empty:hidden">';
-
-if ($row['scriptor']) {
-    $description .= '<div class="grid grid-cols-12 gap-x-6 gap-y-4 sm:flex sm:flex-col">';
-    $description .= '<div class="col-span-6 sm:col-span-12">';
-
-    $description .= '<a href="index.php?pid=intranet_person&amp;id=' .$row['scriptor']. '">';
-    $description .= $libPerson->getSignature($row['scriptor'], '');
-    $description .= '</a>';
-
-    $description .= '</div>';
-    $description .= '<div class="col-span-6 sm:col-span-12">';
-
-    $description .= '<p>';
-    $description .= 'Scriptor<br/>';
-    $description .= '<a href="index.php?pid=intranet_person&amp;id=' .$row['scriptor']. '">';
-    $description .= $libString->protectXSS($libPerson->getNameString($row['scriptor'], 0));
-    $description .= '</a>';
-    $description .= '</p>';
-
-    $description .= '</div>';
-    $description .= '</div>';
-}
-
-$description .= '</div>';
-$description .= '<div class="col-span-12 sm:col-span-2 max-sm:empty:hidden">';
-
-if ($row['quaestor']) {
-    $description .= '<div class="grid grid-cols-12 gap-x-6 gap-y-4 sm:flex sm:flex-col">';
-    $description .= '<div class="col-span-6 sm:col-span-12">';
-
-    $description .= '<a href="index.php?pid=intranet_person&amp;id=' .$row['quaestor']. '">';
-    $description .= $libPerson->getSignature($row['quaestor'], '');
-    $description .= '</a>';
-
-    $description .= '</div>';
-    $description .= '<div class="col-span-6 sm:col-span-12">';
-
-    $description .= '<p>';
-    $description .= 'Quaestor<br/>';
-    $description .= '<a href="index.php?pid=intranet_person&amp;id=' .$row['quaestor']. '">';
-    $description .= $libString->protectXSS($libPerson->getNameString($row['quaestor'], 0));
-    $description .= '</a>';
-    $description .= '</p>';
-
-    $description .= '</div>';
-    $description .= '</div>';
-}
-
-$description .= '</div>';
-$description .= '<div class="hidden sm:block col-span-12 sm:col-span-1"></div>';
-$description .= '</div>';
-
-/*
-* Offices
-*/
-
-$description .= '<div class="grid grid-cols-12 gap-6">';
-$description .= '<div class="col-span-12 md:col-span-6 flex flex-col gap-6">';
-
-$description .= getOffice('Jubelsenior', $row['jubelsenior']);
-$description .= getOffice('Fuchsmajor 2', $row['fuchsmajor2']);
-
-/**
-* Receptions
-*/
-$stmt2 = $libDb->prepare("SELECT id FROM base_person WHERE semester_reception=:semester");
-$stmt2->bindValue(':semester', $row['semester']);
-
-$description .= getAssociationGroup($stmt2, 'Receptionen');
-
-
-/**
-* Promotions
-*/
-$stmt2 = $libDb->prepare("SELECT id FROM base_person WHERE semester_promotion = :semester");
-$stmt2->bindValue(':semester', $row['semester']);
-
-$description .= getAssociationGroup($stmt2, 'Promotionen');
-
-
-/**
-* Philistriations
-*/
-$stmt2 = $libDb->prepare("SELECT id FROM base_person WHERE semester_philistrierung = :semester");
-$stmt2->bindValue(':semester', $row['semester']);
-
-$description .= getAssociationGroup($stmt2, 'Philistrierungen');
-
-
-/**
-* Admissions
-*/
-$stmt2 = $libDb->prepare("SELECT id FROM base_person WHERE semester_aufnahme = :semester");
-$stmt2->bindValue(':semester', $row['semester']);
-
-$description .= getAssociationGroup($stmt2, 'Aufnahmen');
-
-
-/**
-* Mergers
-*/
-$stmt2 = $libDb->prepare("SELECT id FROM base_person WHERE semester_fusion = :semester");
-$stmt2->bindValue(':semester', $row['semester']);
-
-$description .= getAssociationGroup($stmt2, 'Fusionierte');
-
-
-/**
-* other functions
-*/
-$description .= getOffice('VOP', $row['vop']);
-$description .= getOffice('VVOP', $row['vvop']);
-$description .= getOffice('VOPxx', $row['vopxx']);
-$description .= getOffice('VOPxxx', $row['vopxxx']);
-$description .= getOffice('VOPxxxx', $row['vopxxxx']);
-
-$description .= getOffice('Senior Altherrenvorstand', $row['ahv_senior']);
-$description .= getOffice('Consenior Altherrenvorstand', $row['ahv_consenior']);
-$description .= getOffice('Keilbeauftragter', $row['ahv_keilbeauftragter']);
-$description .= getOffice('Scriptor Altherrenvorstand', $row['ahv_scriptor']);
-$description .= getOffice('Quaestor Altherrenvorstand', $row['ahv_quaestor']);
-$description .= getOffice('Beisitzer 1 Altherrenvorstand', $row['ahv_beisitzer1']);
-$description .= getOffice('Beisitzer 2 Altherrenvorstand', $row['ahv_beisitzer2']);
-
-$description .= getOffice('Vorsitzender Hausverein', $row['hv_vorsitzender']);
-$description .= getOffice('Kassierer Hausverein', $row['hv_kassierer']);
-$description .= getOffice('Beisitzender 1 Hausverein', $row['hv_beisitzer1']);
-$description .= getOffice('Beisitzender 2 Hausverein', $row['hv_beisitzer2']);
-
-$description .= '</div>';
-$description .= '<div class="col-span-12 md:col-span-6 flex flex-col gap-6">';
-
-$description .= getOffice('Ausflugswart', $row['ausflugswart']);
-$description .= getOffice('Bierwart', $row['bierwart']);
-$description .= getOffice('Bootshauswart', $row['bootshauswart']);
-$description .= getOffice('Couleurartikelwart', $row['couleurartikelwart']);
-$description .= getOffice('Datenpflegewart', $row['datenpflegewart']);
-$description .= getOffice('Fechtwart', $row['fechtwart']);
-$description .= getOffice('Fotowart', $row['fotowart']);
-$description .= getOffice('Hauswart', $row['hauswart']);
-$description .= getOffice('Hüttenwart', $row['huettenwart']);
-$description .= getOffice('Internetwart', $row['internetwart']);
-$description .= getOffice('Kühlschrankwart', $row['kuehlschrankwart']);
-$description .= getOffice('Musikwart', $row['musikwart']);
-$description .= getOffice('Redaktionswart', $row['redaktionswart']);
-$description .= getOffice('Sportwart', $row['sportwart']);
-$description .= getOffice('Stammtischwart', $row['stammtischwart']);
-$description .= getOffice('Technikwart', $row['technikwart']);
-$description .= getOffice('Thekenwart', $row['thekenwart']);
-$description .= getOffice('Wichswart', $row['wichswart']);
-$description .= getOffice('Wirtschaftskassenwart', $row['wirtschaftskassenwart']);
-
-$description .= getOffice('Archivar', $row['archivar']);
-$description .= getOffice('Dachverbandsberichterstatter', $row['dachverbandsberichterstatter']);
-$description .= getOffice('Ferienordner', $row['ferienordner']);
-
-$description .= '</div>';
-$description .= '</div>';
-
-
-$timelineEvent = new LibSemesterTimelineEvent();
-
-$timelineEvent->setTitle($title);
-$timelineEvent->setDatetime($period[0]);
-$timelineEvent->setDescription($description);
-$timelineEvent->setUrl($url);
-
-$timelineEventSet->addEvent($timelineEvent);
-
 
 function getAssociationGroup($stmt, $title)
 {
-    global $libPerson, $libString;
-
     $nameStrings = [];
 
     $stmt->execute();
 
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        $nameStrings[] = '<a href="index.php?pid=intranet_person&amp;id=' .$row['id']. '">' .$libString->protectXSS($libPerson->getNameString($row['id'], 0)). '</a>';
+        $nameStrings[] = '<a href="index.php?pid=intranet_person&amp;id=' .$row['id']. '">' .LibString::protectXSS(LibPerson::getNameString($row['id'], 0)). '</a>';
     }
 
     $retstr = '';
@@ -338,14 +345,12 @@ function getAssociationGroup($stmt, $title)
 
 function getOffice($officeName, $id)
 {
-    global $libPerson, $libString;
-
     $retstr = '';
 
     if ($id != '') {
         $retstr .= '<p>';
         $retstr .= $officeName. '<br/>';
-        $retstr .= '<a href="index.php?pid=intranet_person&amp;id=' .(int) $id. '">' .$libString->protectXSS($libPerson->getNameString($id, 0)). '</a>';
+        $retstr .= '<a href="index.php?pid=intranet_person&amp;id=' .(int) $id. '">' .LibString::protectXSS(LibPerson::getNameString($id, 0)). '</a>';
         $retstr .= '</p>';
     }
 

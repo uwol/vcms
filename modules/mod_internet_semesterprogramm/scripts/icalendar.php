@@ -17,21 +17,24 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal)) {
+use vcms\LibAuth;
+use vcms\LibDb;
+use vcms\LibGlobal;
+
+if (!defined('VCMS')) {
     exit();
 }
 
 
-$libDb->connect();
 
-$calendarId = $libGlobal->getSiteUrlAuthority(). '_semesterprogramm_';
+$calendarId = LibGlobal::getSiteUrlAuthority(). '_semesterprogramm_';
 
 $calendar = new vcms\LibICalendar();
 
 // Internal events only for logged-in members, analogous to the calendar page
-$intern = $libAuth->isLoggedin() ? 1 : 0;
+$intern = LibAuth::isLoggedin() ? 1 : 0;
 
-$stmt = $libDb->prepare('SELECT id, datum, datum_ende, titel, beschreibung, status, ort FROM base_veranstaltung WHERE intern <= :intern AND datum >= CURDATE() ORDER BY datum DESC');
+$stmt = LibDb::prepare('SELECT id, datum, datum_ende, titel, beschreibung, status, ort FROM base_veranstaltung WHERE intern <= :intern AND datum >= CURDATE() ORDER BY datum DESC');
 $stmt->bindValue(':intern', $intern, PDO::PARAM_INT);
 $stmt->execute();
 
@@ -41,7 +44,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     $e->setStartAndEndDateTime($row['datum'], $row['datum_ende']);
     $e->description = $row['beschreibung'];
     $e->location = $row['ort'];
-    $e->url = $libGlobal->getSiteUrl(). '/index.php?pid=event&id='. $row['id'];
+    $e->url = LibGlobal::getSiteUrl(). '/index.php?pid=event&id='. $row['id'];
     $e->uid = $calendarId.$row['id'];
     $calendar->addEvent($e);
 }

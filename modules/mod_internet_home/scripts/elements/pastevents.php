@@ -17,12 +17,15 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal)) {
+use vcms\LibDb;
+use vcms\LibGallery;
+
+if (!defined('VCMS')) {
     exit();
 }
 
 
-$stmt = $libDb->prepare('SELECT id FROM base_veranstaltung WHERE intern = 0 AND DATEDIFF(NOW(), datum) < 365 ORDER BY datum DESC');
+$stmt = LibDb::prepare('SELECT id FROM base_veranstaltung WHERE intern = 0 AND DATEDIFF(NOW(), datum) < 365 ORDER BY datum DESC');
 $stmt->execute();
 
 $maxNumberOfThumbnails = 6;
@@ -31,7 +34,7 @@ $i = 0;
 $eventIds = [];
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-    $pictureId = $libGallery->getMainPictureId($row['id']);
+    $pictureId = LibGallery::getMainPictureId($row['id']);
 
     if ($pictureId > -1) {
         $eventIds[] = $row['id'];
@@ -48,12 +51,12 @@ if (count($eventIds) > 0) {
     echo '<div class="grid grid-cols-12">';
 
     foreach ($eventIds as $eventId) {
-        $stmt = $libDb->prepare('SELECT id, titel, datum, ort, intern FROM base_veranstaltung WHERE id = :id');
+        $stmt = LibDb::prepare('SELECT id, titel, datum, ort, intern FROM base_veranstaltung WHERE id = :id');
         $stmt->bindValue(':id', $eventId);
         $stmt->execute();
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        $pictureId = $libGallery->getMainPictureId($eventId);
+        $pictureId = LibGallery::getMainPictureId($eventId);
 
         echo '<div class="col-span-12 lg:col-span-4 sm:col-span-6">';
 

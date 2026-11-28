@@ -17,12 +17,19 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal) || !$libAuth->isLoggedin()) {
+use vcms\LibAssociation;
+use vcms\LibAuth;
+use vcms\LibDb;
+use vcms\LibGlobal;
+use vcms\LibMessages;
+use vcms\LibString;
+
+if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
 
-if ($libAuth->isLoggedin()) {
+if (LibAuth::isLoggedin()) {
 
     if (isset($_POST['action']) && $_POST['action'] == 'delete') {
         if (isset($_POST['id']) && $_POST['id'] != '') {
@@ -30,34 +37,34 @@ if ($libAuth->isLoggedin()) {
             // Delete those entries first, since InnoDB is not used and therefore no CASCADE ALL applies.
 
             // Delete association memberships
-            $stmt = $libDb->prepare('DELETE FROM base_verein_mitgliedschaft WHERE verein=:verein');
+            $stmt = LibDb::prepare('DELETE FROM base_verein_mitgliedschaft WHERE verein=:verein');
             $stmt->bindValue(':verein', $_POST['id'], PDO::PARAM_INT);
             $stmt->execute();
 
             // If the association is a parent or merger association, set the referencing entries to null
-            $stmt = $libDb->prepare('UPDATE base_verein SET mutterverein = NULL WHERE mutterverein=:mutterverein');
+            $stmt = LibDb::prepare('UPDATE base_verein SET mutterverein = NULL WHERE mutterverein=:mutterverein');
             $stmt->bindValue(':mutterverein', $_POST['id'], PDO::PARAM_INT);
             $stmt->execute();
 
-            $stmt = $libDb->prepare('UPDATE base_verein SET fusioniertin = NULL WHERE fusioniertin=:fusioniertin');
+            $stmt = LibDb::prepare('UPDATE base_verein SET fusioniertin = NULL WHERE fusioniertin=:fusioniertin');
             $stmt->bindValue(':fusioniertin', $_POST['id'], PDO::PARAM_INT);
             $stmt->execute();
 
             // Delete the association from the database
-            $stmt = $libDb->prepare('DELETE FROM base_verein WHERE id=:id');
+            $stmt = LibDb::prepare('DELETE FROM base_verein WHERE id=:id');
             $stmt->bindValue(':id', $_POST['id'], PDO::PARAM_INT);
             $stmt->execute();
 
-            $libGlobal->notificationTexts[] = 'Datensatz gelöscht';
+            LibMessages::addNotification('Datensatz gelöscht');
         }
     } elseif (isset($_POST['action']) && $_POST['action'] == 'import') {
-        $libAssociation->importAssociations();
+        LibAssociation::importAssociations();
     }
 
     echo '<h1>Vereine</h1>';
 
-    echo $libString->getErrorBoxText();
-    echo $libString->getNotificationBoxText();
+    echo LibMessages::getErrorBoxText();
+    echo LibMessages::getNotificationBoxText();
 
 
     echo '<div class="ui-card">';
@@ -65,7 +72,7 @@ if ($libAuth->isLoggedin()) {
     echo '<div class="flex flex-wrap justify-start gap-2">';
     echo '<form method="post" action="index.php?pid=intranet_admin_associations" onsubmit="return confirm(\'Willst den Import wirklich durchführen?\')">';
     echo '<input type="hidden" name="action" value="import" />';
-    echo '<button type="submit" class="ui-btn ui-btn-outline-secondary"><i class="fa fa-cloud-download" aria-hidden="true"></i> KV-Vereine von ' .$libGlobal->mkHostname. ' importieren</button>';
+    echo '<button type="submit" class="ui-btn ui-btn-outline-secondary"><i class="fa fa-cloud-download" aria-hidden="true"></i> KV-Vereine von ' .LibGlobal::MK_HOSTNAME. ' importieren</button>';
     echo '</form>';
     echo '<a href="index.php?pid=intranet_admin_association&amp;action=blank" class="ui-btn ui-btn-outline-secondary">Einen neuen Verein anlegen</a>';
     echo '</div>';
@@ -81,15 +88,15 @@ if ($libAuth->isLoggedin()) {
     echo '<tr><th>Id</th><th>Name</th><th>Dachverband</th><th>Ort</th><th></th></tr>';
     echo '</thead>';
 
-    $stmt = $libDb->prepare('SELECT * FROM base_verein ORDER BY name');
+    $stmt = LibDb::prepare('SELECT * FROM base_verein ORDER BY name');
     $stmt->execute();
 
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         echo '<tr>';
         echo '<td>' .$row['id']. '</td>';
-        echo '<td>' .$libString->protectXSS($row['name']). '</td>';
-        echo '<td>' .$libString->protectXSS($row['dachverband']). '</td>';
-        echo '<td>' .$libString->protectXSS($row['ort1']). '</td>';
+        echo '<td>' .LibString::protectXSS($row['name']). '</td>';
+        echo '<td>' .LibString::protectXSS($row['dachverband']). '</td>';
+        echo '<td>' .LibString::protectXSS($row['ort1']). '</td>';
         echo '<td class="tool-column">';
         echo '<a href="index.php?pid=intranet_admin_association&amp;id=' .$row['id']. '">';
         echo '<i class="fa fa-cog" aria-hidden="true"></i>';

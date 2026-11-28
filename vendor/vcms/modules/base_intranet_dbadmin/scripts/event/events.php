@@ -17,12 +17,19 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-if (!is_object($libGlobal) || !$libAuth->isLoggedin()) {
+use vcms\LibAuth;
+use vcms\LibDb;
+use vcms\LibMessages;
+use vcms\LibRequest;
+use vcms\LibString;
+use vcms\LibTime;
+
+if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
 
-if ($libAuth->isLoggedin()) {
+if (LibAuth::isLoggedin()) {
 
     if (isset($_POST['action']) && $_POST['action'] == 'delete') {
         if (isset($_POST['id']) && $_POST['id'] != '') {
@@ -30,23 +37,23 @@ if ($libAuth->isLoggedin()) {
             // Delete those entries first
 
             // Delete event registrations
-            $stmt = $libDb->prepare('DELETE FROM base_veranstaltung_teilnahme WHERE veranstaltung=:veranstaltung');
+            $stmt = LibDb::prepare('DELETE FROM base_veranstaltung_teilnahme WHERE veranstaltung=:veranstaltung');
             $stmt->bindValue(':veranstaltung', $_POST['id'], PDO::PARAM_INT);
             $stmt->execute();
 
             // Delete the event from the database
-            $stmt = $libDb->prepare('DELETE FROM base_veranstaltung WHERE id=:id');
+            $stmt = LibDb::prepare('DELETE FROM base_veranstaltung WHERE id=:id');
             $stmt->bindValue(':id', $_POST['id'], PDO::PARAM_INT);
             $stmt->execute();
 
-            $libGlobal->notificationTexts[] = 'Datensatz gelöscht.';
+            LibMessages::addNotification('Datensatz gelöscht.');
         }
     }
 
     echo '<h1>Veranstaltungen</h1>';
 
-    echo $libString->getErrorBoxText();
-    echo $libString->getNotificationBoxText();
+    echo LibMessages::getErrorBoxText();
+    echo LibMessages::getNotificationBoxText();
 
 
     echo '<div class="ui-card">';
@@ -59,7 +66,7 @@ if ($libAuth->isLoggedin()) {
 
 
     // Semester selection
-    $stmt = $libDb->prepare("SELECT DATE_FORMAT(datum,'%Y-%m-01') AS datum FROM base_veranstaltung WHERE datum IS NOT NULL GROUP BY datum ORDER BY datum DESC");
+    $stmt = LibDb::prepare("SELECT DATE_FORMAT(datum,'%Y-%m-01') AS datum FROM base_veranstaltung WHERE datum IS NOT NULL GROUP BY datum ORDER BY datum DESC");
     $stmt->execute();
 
     $data = [];
@@ -68,7 +75,7 @@ if ($libAuth->isLoggedin()) {
         $data[] = $row['datum'];
     }
 
-    echo $libTime->getSemesterMenu($libTime->getSemestersFromDates($data), $libGlobal->semester);
+    echo LibTime::getSemesterMenu(LibTime::getSemestersFromDates($data), LibRequest::getSemester());
 
 
     echo '<div class="ui-card">';
@@ -79,9 +86,9 @@ if ($libAuth->isLoggedin()) {
     echo '<tr><th>Id</th><th>Datum</th><th>Titel</th><th>Status</th><th>Intern</th><th></th></tr>';
     echo '</thead>';
 
-    $period = $libTime->getPeriod($libGlobal->semester);
+    $period = LibTime::getPeriod(LibRequest::getSemester());
 
-    $stmt = $libDb->prepare('SELECT * FROM base_veranstaltung WHERE datum IS NULL OR datum = :datum OR (DATEDIFF(datum, :semester_start) >= 0 AND DATEDIFF(datum, :semester_ende) <= 0) ORDER BY datum DESC');
+    $stmt = LibDb::prepare('SELECT * FROM base_veranstaltung WHERE datum IS NULL OR datum = :datum OR (DATEDIFF(datum, :semester_start) >= 0 AND DATEDIFF(datum, :semester_ende) <= 0) ORDER BY datum DESC');
     $stmt->bindValue(':datum', $period[0]);
     $stmt->bindValue(':semester_start', $period[0]);
     $stmt->bindValue(':semester_ende', $period[1]);
@@ -91,8 +98,8 @@ if ($libAuth->isLoggedin()) {
         echo '<tr>';
         echo '<td>' .$row['id']. '</td>';
         echo '<td>' .$row['datum']. '</td>';
-        echo '<td>' .$libString->protectXSS($row['titel']). '</td>';
-        echo '<td>' .$libString->protectXSS((string) $row['status']). '</td>';
+        echo '<td>' .LibString::protectXSS($row['titel']). '</td>';
+        echo '<td>' .LibString::protectXSS((string) $row['status']). '</td>';
         echo '<td class="tool-column">';
 
         if ($row['intern']) {
