@@ -27,6 +27,7 @@ use vcms\LibModuleHandler;
 use vcms\LibPerson;
 use vcms\LibString;
 use vcms\LibSystemConfig;
+use vcms\LibValue;
 
 if (!defined('VCMS')) {
     exit();
@@ -85,23 +86,23 @@ if (LibGenericStorage::loadValueInCurrentModule('show_form')) {
             LibMessages::addError('Die angegebene E-Mail-Adresse ist nicht korrekt.');
         }
 
-        if (trim($_POST['message']) == '') {
+        if (trim(LibValue::string($_POST['message'])) == '') {
             $error_message = true;
             LibMessages::addError('Es wurde keine Nachricht eingegeben.');
         }
 
         if (!$error_emailaddress && !$error_message) {
-            $message = $_POST['name']. ' mit der Telefonnummer ' .$_POST['phone']. ' und der E-Mail-Adresse ' .$_POST['emailaddress']. ' hat über das Kontaktformular folgende Nachricht geschrieben:' . PHP_EOL;
+            $message = LibValue::string($_POST['name']). ' mit der Telefonnummer ' .LibValue::string($_POST['phone']). ' und der E-Mail-Adresse ' .LibValue::string($_POST['emailaddress']). ' hat über das Kontaktformular folgende Nachricht geschrieben:' . PHP_EOL;
             $message .= PHP_EOL;
-            $message .= $_POST['message'];
+            $message .= LibValue::string($_POST['message']);
 
             $mail = LibMail::createPHPMailer();
 
             $mail->addAddress(LibSystemConfig::get()->emailInfo);
             // The mail is plain text, therefore no HTML escaping
-            $mail->Subject = 'E-Mail von ' .$_POST['name']. ' über ' . LibGlobal::getSiteUrl();
+            $mail->Subject = 'E-Mail von ' .LibValue::string($_POST['name']). ' über ' . LibGlobal::getSiteUrl();
             $mail->Body = $message;
-            $mail->addReplyTo($_POST['emailaddress']);
+            $mail->addReplyTo(LibValue::string($_POST['emailaddress']));
 
             if ($mail->send()) {
                 $mailsent = true;
@@ -151,31 +152,31 @@ echo '<p class="contact-vorstand">';
 $board = LibAssociation::getContactableActiveBoardIds();
 
 if (LibGenericStorage::loadValueInCurrentModule('show_senior') && $board['senior']) {
-    echo 'Senior: ' .LibString::protectXSS(LibPerson::getNameString($board['senior'], 0)). '<br />';
+    echo 'Senior: ' .LibString::protectXSS(LibPerson::getNameString(LibValue::id($board['senior']), 0)). '<br />';
 }
 
 if (LibGenericStorage::loadValueInCurrentModule('show_jubelsenior') && $board['jubelsenior']) {
-    echo 'Jubelsenior: ' .LibString::protectXSS(LibPerson::getNameString($board['jubelsenior'], 0)). '<br />';
+    echo 'Jubelsenior: ' .LibString::protectXSS(LibPerson::getNameString(LibValue::id($board['jubelsenior']), 0)). '<br />';
 }
 
 if (LibGenericStorage::loadValueInCurrentModule('show_consenior') && $board['consenior']) {
-    echo 'Consenior: ' .LibString::protectXSS(LibPerson::getNameString($board['consenior'], 0)). '<br />';
+    echo 'Consenior: ' .LibString::protectXSS(LibPerson::getNameString(LibValue::id($board['consenior']), 0)). '<br />';
 }
 
 if (LibGenericStorage::loadValueInCurrentModule('show_fuchsmajor') && $board['fuchsmajor']) {
-    echo 'Fuchsmajor: ' .LibString::protectXSS(LibPerson::getNameString($board['fuchsmajor'], 0)). '<br />';
+    echo 'Fuchsmajor: ' .LibString::protectXSS(LibPerson::getNameString(LibValue::id($board['fuchsmajor']), 0)). '<br />';
 }
 
 if (LibGenericStorage::loadValueInCurrentModule('show_fuchsmajor2') && $board['fuchsmajor2']) {
-    echo 'Fuchsmajor 2: ' .LibString::protectXSS(LibPerson::getNameString($board['fuchsmajor2'], 0)). '<br />';
+    echo 'Fuchsmajor 2: ' .LibString::protectXSS(LibPerson::getNameString(LibValue::id($board['fuchsmajor2']), 0)). '<br />';
 }
 
 if (LibGenericStorage::loadValueInCurrentModule('show_scriptor') && $board['scriptor']) {
-    echo 'Scriptor: ' .LibString::protectXSS(LibPerson::getNameString($board['scriptor'], 0)). '<br />';
+    echo 'Scriptor: ' .LibString::protectXSS(LibPerson::getNameString(LibValue::id($board['scriptor']), 0)). '<br />';
 }
 
 if (LibGenericStorage::loadValueInCurrentModule('show_quaestor') && $board['quaestor']) {
-    echo 'Quaestor: ' .LibString::protectXSS(LibPerson::getNameString($board['quaestor'], 0)). '<br />';
+    echo 'Quaestor: ' .LibString::protectXSS(LibPerson::getNameString(LibValue::id($board['quaestor']), 0)). '<br />';
 }
 
 echo '</p>';

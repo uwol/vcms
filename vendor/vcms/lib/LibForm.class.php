@@ -77,7 +77,7 @@ class LibForm
         }
     }
 
-    /** @param array<mixed>|null $classes */
+    /** @param array<string>|null $classes */
     public static function printClassesString(?array $classes): void
     {
         if (!empty($classes)) {
@@ -85,7 +85,7 @@ class LibForm
         }
     }
 
-    /** @param array<mixed>|null $accepts */
+    /** @param array<string>|null $accepts */
     public static function printAcceptString(?array $accepts): void
     {
         if (!empty($accepts)) {
@@ -93,10 +93,10 @@ class LibForm
         }
     }
 
-    /** @param array<mixed>|null $classes */
+    /** @param array<string>|null $classes */
     public static function printTextInput(?string $name, ?string $label, mixed $value, ?string $type = 'text', ?bool $disabled = false, ?bool $required = false, ?array $classes = []): void
     {
-        $value = LibString::protectXSS((string) $value);
+        $value = LibString::protectXSS(LibValue::string($value));
 
         echo '<div class="grid grid-cols-12 gap-x-6">';
         echo '<label for="' .$name. '" class="' .self::getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
@@ -130,16 +130,16 @@ class LibForm
     * HTML5 date field. The value is normalized to YYYY-MM-DD. Values that are not a
     * complete date (e.g. legacy data like 1985-00-00) are shown in a text field, so
     * that they remain visible and are not silently lost.
-    * @param array<mixed>|null $classes
+    * @param array<string>|null $classes
     */
     public static function printDateInput(?string $name, ?string $label, mixed $value, ?bool $disabled = false, ?bool $required = false, ?array $classes = [], ?string $min = '', ?string $max = ''): void
     {
         $type = 'date';
-        $htmlValue = LibTime::formatHtmlDateString($value);
+        $htmlValue = LibTime::formatHtmlDateString(LibValue::text($value));
 
-        if ($htmlValue == '' && trim((string) $value) != '') {
+        if ($htmlValue == '' && trim(LibValue::string($value)) != '') {
             $type = 'text';
-            $htmlValue = (string) $value;
+            $htmlValue = LibValue::string($value);
             $min = '';
             $max = '';
         }
@@ -150,16 +150,16 @@ class LibForm
     /**
     * HTML5 field for date and time. The value is normalized to YYYY-MM-DDTHH:MM,
     * fallback as in printDateInput.
-    * @param array<mixed>|null $classes
+    * @param array<string>|null $classes
     */
     public static function printDateTimeInput(?string $name, ?string $label, mixed $value, ?bool $disabled = false, ?bool $required = false, ?array $classes = [], ?string $min = '', ?string $max = ''): void
     {
         $type = 'datetime-local';
-        $htmlValue = LibTime::formatHtmlDateTimeString($value);
+        $htmlValue = LibTime::formatHtmlDateTimeString(LibValue::text($value));
 
-        if ($htmlValue == '' && trim((string) $value) != '') {
+        if ($htmlValue == '' && trim(LibValue::string($value)) != '') {
             $type = 'text';
-            $htmlValue = (string) $value;
+            $htmlValue = LibValue::string($value);
             $min = '';
             $max = '';
         }
@@ -167,10 +167,10 @@ class LibForm
         self::printDateTimeInputInternal($name, $label, $htmlValue, $type, $disabled, $required, $classes, $min, $max);
     }
 
-    /** @param array<mixed>|null $classes */
+    /** @param array<string>|null $classes */
     public static function printDateTimeInputInternal(?string $name, ?string $label, mixed $value, ?string $type, ?bool $disabled, ?bool $required, ?array $classes, ?string $min, ?string $max): void
     {
-        $value = LibString::protectXSS((string) $value);
+        $value = LibString::protectXSS(LibValue::string($value));
 
         echo '<div class="grid grid-cols-12 gap-x-6">';
         echo '<label for="' .$name. '" class="' .self::getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
@@ -190,10 +190,10 @@ class LibForm
         echo '</div>';
     }
 
-    /** @param array<mixed>|null $classes */
+    /** @param array<string>|null $classes */
     public static function printTextarea(?string $name, ?string $label, mixed $value, ?bool $disabled = false, ?bool $required = false, ?array $classes = []): void
     {
-        $value = LibString::protectXSS((string) $value);
+        $value = LibString::protectXSS(LibValue::string($value));
 
         echo '<div class="grid grid-cols-12 gap-x-6">';
         echo '<label for="' .$name. '" class="' .self::getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
@@ -213,8 +213,8 @@ class LibForm
     }
 
     /**
-     * @param array<mixed>|null $accepts
-     * @param array<mixed>|null $classes
+     * @param array<string>|null $accepts
+     * @param array<string>|null $classes
      */
     public static function printFileInput(?string $name, ?string $label, ?bool $disabled = false, ?bool $required = false, ?array $classes = [], ?array $accepts = []): void
     {
@@ -239,8 +239,8 @@ class LibForm
     }
 
     /**
-     * @param array<mixed>|null $accepts
-     * @param array<mixed>|null $classes
+     * @param array<string>|null $accepts
+     * @param array<string>|null $classes
      */
     public static function printFileUpload(?string $name, ?string $label, ?bool $disabled = false, ?bool $required = false, ?array $classes = [], ?array $accepts = []): void
     {
@@ -265,7 +265,7 @@ class LibForm
         echo '</div>';
     }
 
-    /** @param array<mixed>|null $classes */
+    /** @param array<string>|null $classes */
     public static function printStaticText(?string $label, mixed $value, ?bool $disabled = false, ?bool $required = false, ?array $classes = []): void
     {
         echo '<div class="grid grid-cols-12 gap-x-6">';
@@ -276,13 +276,13 @@ class LibForm
         self::printClassesString($classes);
 
         echo '">';
-        echo LibString::protectXSS((string) $value);
+        echo LibString::protectXSS(LibValue::string($value));
         echo '</p>';
         echo '</div>';
         echo '</div>';
     }
 
-    /** @param array<mixed>|null $classes */
+    /** @param array<string>|null $classes */
     public static function printSubmitButton(?string $label, ?array $classes = []): void
     {
         echo '<div class="grid grid-cols-12 gap-x-6">';
@@ -296,7 +296,7 @@ class LibForm
         echo '</div>';
     }
 
-    /** @param array<mixed>|null $classes */
+    /** @param array<string>|null $classes */
     public static function printSubmitButtonInline(?string $label, ?array $classes = []): void
     {
         echo '<button type="submit" class="ui-btn ui-btn-outline-secondary';
@@ -330,7 +330,7 @@ class LibForm
                 echo ' selected="selected"';
             }
 
-            echo '>' .LibString::protectXSS(LibPerson::formatNameString($row['anrede'], $row['titel'], $row['rang'], $row['vorname'], $row['praefix'], $row['name'], $row['suffix'], 7)). ' [' .LibString::protectXSS((string) $row['gruppe']). ']</option>';
+            echo '>' .LibString::protectXSS(LibPerson::formatNameString(LibValue::text($row['anrede']), LibValue::text($row['titel']), LibValue::text($row['rang']), LibValue::text($row['vorname']), LibValue::text($row['praefix']), LibValue::text($row['name']), LibValue::text($row['suffix']), 7)). ' [' .LibString::protectXSS((string) $row['gruppe']). ']</option>';
         }
 
         echo '</select></div>';
@@ -483,8 +483,7 @@ class LibForm
             $stmt2->bindValue(':region1', $row['id'], PDO::PARAM_INT);
             $stmt2->bindValue(':region2', $row['id'], PDO::PARAM_INT);
             $stmt2->execute();
-            $stmt2->bindColumn('number', $count);
-            $stmt2->fetch();
+            $count = LibDb::fetchValue($stmt2, 'number');
 
             echo '<option value="' .$row['id']. '"';
 

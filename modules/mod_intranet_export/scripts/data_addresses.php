@@ -19,6 +19,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 
 use vcms\LibAuth;
 use vcms\LibDb;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -57,8 +58,8 @@ if ($sql != '') {
     $table->addTableByStatement($stmt);
 
     if (isset($_GET['type']) && $_GET['type'] == 'csv') {
-        $table->writeContentAsCSV($_GET['dataType']. '.csv');
+        $table->writeContentAsCSV(LibValue::string($_GET['dataType']). '.csv');
     } else {
-        $table->writeContentAsHtmlTable($_GET['dataType']. '.html');
+        $table->writeContentAsHtmlTable(LibValue::string($_GET['dataType']). '.html');
     }
 }

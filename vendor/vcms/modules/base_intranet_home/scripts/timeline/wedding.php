@@ -21,6 +21,7 @@ use vcms\LibAuth;
 use vcms\LibDb;
 use vcms\LibPerson;
 use vcms\LibString;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -51,10 +52,10 @@ function addWeddingTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEv
     $stmt->execute();
 
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        $title = 'Trauung von ' .LibPerson::getNameString($row['id'], 0);
+        $title = 'Trauung von ' .LibPerson::getNameString(LibValue::id($row['id']), 0);
 
         $description = '<p>';
-        $description .= LibString::protectXSS(LibPerson::getNameString($row['id'], 0));
+        $description .= LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['id']), 0));
         $description .= ' ';
         $description .= '<i class="fa fa-circle-o" aria-hidden="true" style="margin-right:-0.2em"></i>';
         $description .= '<i class="fa fa-circle-o" aria-hidden="true" style="margin-left:-0.2em"></i>';
@@ -75,10 +76,10 @@ function addWeddingTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEv
         $timelineEvent = new LibWeddingTimelineEvent();
 
         $timelineEvent->setTitle($title);
-        $timelineEvent->setDatetime($row['heirat_datum']);
+        $timelineEvent->setDatetime(LibValue::text($row['heirat_datum']));
         $timelineEvent->setUrl($url);
         $timelineEvent->setDescription($description);
-        $timelineEvent->setReferencedPersonId($row['id']);
+        $timelineEvent->setReferencedPersonId(LibValue::id($row['id']));
 
         $timelineEventSet->addEvent($timelineEvent);
     }

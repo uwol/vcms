@@ -25,6 +25,7 @@ use vcms\LibMessages;
 use vcms\LibModuleHandler;
 use vcms\LibString;
 use vcms\LibTime;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -123,11 +124,11 @@ $array['text'] = $array['text'] ?? '';
 
 //images
 if (isset($_POST['formType']) && $_POST['formType'] == 'imageUpload') {
-    if ($_FILES['bilddatei']['tmp_name'] != '') {
-        LibImage::saveHomeImageByFilesArray($_REQUEST['id'] ?? '', 'bilddatei');
+    if ((LibValue::array($_FILES['bilddatei'] ?? null)['tmp_name'] ?? '') != '') {
+        LibImage::saveHomeImageByFilesArray(LibValue::id($_REQUEST['id'] ?? ''), 'bilddatei');
     }
 } elseif (isset($_POST['action']) && $_POST['action'] == 'imageDelete') {
-    LibImage::deleteHomeImage($_POST['id'] ?? '');
+    LibImage::deleteHomeImage(LibValue::id($_POST['id'] ?? ''));
 }
 
 
@@ -199,7 +200,7 @@ if ((isset($_REQUEST['id']) && $_REQUEST['id'] != '') || $array['id'] != '') {
         $array['id'] = $_REQUEST['id'];
     }
 
-    $posssibleImage = LibModuleHandler::getModuleDirectory(). '/custom/img/' .$array['id']. '.jpg';
+    $posssibleImage = LibModuleHandler::getModuleDirectory(). '/custom/img/' .LibValue::string($array['id']). '.jpg';
 
     if (is_file($posssibleImage)) {
         echo '<div class="block mx-auto">';
@@ -208,7 +209,7 @@ if ((isset($_REQUEST['id']) && $_REQUEST['id'] != '') || $array['id'] != '') {
         echo '<span class="delete-icon-box">';
         echo '<form method="post" action="index.php?pid=intranet_admin_announcement" class="inline">';
         echo '<input type="hidden" name="action" value="imageDelete" />';
-        echo '<input type="hidden" name="id" value="' .$array['id']. '" />';
+        echo '<input type="hidden" name="id" value="' .LibValue::string($array['id']). '" />';
         echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i></button>';
         echo '</form>';
         echo '</span>';
@@ -219,7 +220,7 @@ if ((isset($_REQUEST['id']) && $_REQUEST['id'] != '') || $array['id'] != '') {
     }
 
     //image upload form
-    echo '<form action="index.php?pid=intranet_admin_announcement&amp;id=' .$array['id']. '" method="post" enctype="multipart/form-data" class="text-center">';
+    echo '<form action="index.php?pid=intranet_admin_announcement&amp;id=' .LibValue::string($array['id']). '" method="post" enctype="multipart/form-data" class="text-center">';
     echo '<input type="hidden" name="formType" value="imageUpload" />';
     LibForm::printFileUpload('bilddatei', 'Bild hochladen', false, false, [], ['image/jpeg']);
     echo '</form>';

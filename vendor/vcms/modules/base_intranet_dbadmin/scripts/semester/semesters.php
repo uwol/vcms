@@ -23,6 +23,7 @@ use vcms\LibImage;
 use vcms\LibMessages;
 use vcms\LibPerson;
 use vcms\LibString;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -37,8 +38,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'delete') {
         $stmt = LibDb::prepare('SELECT internetwart FROM base_semester WHERE semester=:semester');
         $stmt->bindValue(':semester', $_POST['semester']);
         $stmt->execute();
-        $stmt->bindColumn('internetwart', $internetwart);
-        $stmt->fetch();
+        $internetwart = LibDb::fetchValue($stmt, 'internetwart');
 
         // Is no Internetwart given in the semester to be deleted?
         if ($internetwart == '' || $internetwart == 0) {
@@ -50,7 +50,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'delete') {
             LibMessages::addNotification('Datensatz gelöscht');
 
             // Delete semester cover
-            LibImage::deleteSemesterCover($_POST['semester']);
+            LibImage::deleteSemesterCover(LibValue::text($_POST['semester']));
         } else {
             LibMessages::addError('Das Semester kann nicht gelöscht werden, da es einen Internetwart-Eintrag enthält. Um das Semester zu löschen, muss erst von einem Internetwart der Internetwarteintrag aus dem Semester ausgetragen werden.');
         }
@@ -86,9 +86,9 @@ $stmt->execute();
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     echo '<tr>';
     echo '<td>' .$row['semester']. '</td>';
-    echo '<td>' .LibString::protectXSS(LibPerson::getNameString($row['senior'], 5)). '</td>';
-    echo '<td>' .LibString::protectXSS(LibPerson::getNameString($row['fuchsmajor'], 5)). '</td>';
-    echo '<td>' .LibString::protectXSS(LibPerson::getNameString($row['internetwart'], 5)). '</td>';
+    echo '<td>' .LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['senior']), 5)). '</td>';
+    echo '<td>' .LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['fuchsmajor']), 5)). '</td>';
+    echo '<td>' .LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['internetwart']), 5)). '</td>';
     echo '<td class="tool-column">';
     echo '<a href="index.php?pid=intranet_admin_semester&amp;semester=' .$row['semester']. '">';
     echo '<i class="fa fa-cog" aria-hidden="true"></i>';

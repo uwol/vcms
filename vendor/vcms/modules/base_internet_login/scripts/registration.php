@@ -25,6 +25,7 @@ use vcms\LibMail;
 use vcms\LibMessages;
 use vcms\LibString;
 use vcms\LibSystemConfig;
+use vcms\LibValue;
 
 if (!defined('VCMS')) {
     exit();
@@ -62,14 +63,14 @@ if (isset($_POST['registrationName']) || isset($_POST['registrationPhone']) ||
         $formError = true;
     }
 
-    if (!isset($_POST['registrationPassword1']) || trim($_POST['registrationPassword1']) == '') {
+    if (!isset($_POST['registrationPassword1']) || trim(LibValue::string($_POST['registrationPassword1'])) == '') {
         LibMessages::addError('Bitte geben Sie ein Passwort ein.');
         $formError = true;
     } elseif (!LibAuth::isValidPassword($_POST['registrationPassword1'])) {
         LibMessages::addError('Das Passwort ist nicht komplex genug. ' .LibAuth::getPasswordRequirements());
         $formError = true;
     } else {
-        if (!isset($_POST['registrationPassword2']) || trim($_POST['registrationPassword2']) == '') {
+        if (!isset($_POST['registrationPassword2']) || trim(LibValue::string($_POST['registrationPassword2'])) == '') {
             LibMessages::addError('Bitte geben Sie das Passwort ein zweites Mal ein.');
             $formError = true;
         } else {
@@ -88,24 +89,24 @@ if (isset($_POST['registrationName']) || isset($_POST['registrationPhone']) ||
 
 
 if ($formSent && !$formError) {
-    $password_hash = LibAuth::encryptPassword($_POST['registrationPassword1']);
+    $password_hash = LibAuth::encryptPassword(LibValue::string($_POST['registrationPassword1']));
 
     // The mail is plain text, therefore no HTML escaping
     $text = 'Auf ' .LibGlobal::getSiteUrl(). ' wurde folgende Registrierungsanfrage für das Intranet gestellt: ' . PHP_EOL;
     $text .= PHP_EOL;
-    $text .= 'Name: ' .$_POST['registrationName'] . PHP_EOL;
-    $text .= 'E-Mail-Adresse: ' .strtolower($_POST['registrationEmail']) . PHP_EOL;
-    $text .= 'Telefonnummer: ' .$_POST['registrationPhone'] . PHP_EOL;
-    $text .= 'Geburtsdatum: ' .$_POST['registrationBirthdate'] . PHP_EOL;
+    $text .= 'Name: ' .LibValue::string($_POST['registrationName']) . PHP_EOL;
+    $text .= 'E-Mail-Adresse: ' .strtolower(LibValue::string($_POST['registrationEmail'])) . PHP_EOL;
+    $text .= 'Telefonnummer: ' .LibValue::string($_POST['registrationPhone']) . PHP_EOL;
+    $text .= 'Geburtsdatum: ' .LibValue::string($_POST['registrationBirthdate']) . PHP_EOL;
     $text .= 'Passwort-Hash: ' .$password_hash. PHP_EOL;
     $text .= PHP_EOL;
     $text .= 'Die Freischaltung für das Intranet erfolgt, indem der Internetwart die Daten nach einer Plausibilitätsprüfung im Personenprofil speichert.' . PHP_EOL;
     $text .= 'Im Fall einer Freischaltung lautet die Antwortmail:' . PHP_EOL;
     $text .= PHP_EOL;
     $text .= PHP_EOL;
-    $text .= 'Lieber Bb ' .$_POST['registrationName']. ',' . PHP_EOL;
+    $text .= 'Lieber Bb ' .LibValue::string($_POST['registrationName']). ',' . PHP_EOL;
     $text .= PHP_EOL;
-    $text .= 'Du wurdest mit der E-Mail-Adresse ' .$_POST['registrationEmail']. ' für das Intranet freigeschaltet.' . PHP_EOL;
+    $text .= 'Du wurdest mit der E-Mail-Adresse ' .LibValue::string($_POST['registrationEmail']). ' für das Intranet freigeschaltet.' . PHP_EOL;
     $text .= PHP_EOL;
     $text .= 'MBuH,';
 
@@ -114,7 +115,7 @@ if ($formSent && !$formError) {
     $mail->addAddress(LibSystemConfig::get()->emailWebmaster);
     $mail->Subject = '[' .LibSystemConfig::get()->verbindungName. '] Intranet-Registrierung';
     $mail->Body = $text;
-    $mail->addReplyTo($_POST['registrationEmail']);
+    $mail->addReplyTo(LibValue::string($_POST['registrationEmail']));
 
     $mailsent = false;
 

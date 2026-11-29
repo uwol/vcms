@@ -22,7 +22,7 @@ namespace vcms\calendar;
 class LibYear
 {
     public int $number = 0;
-    /** @var array<mixed> */
+    /** @var array<int, \vcms\calendar\LibMonth> */
     public array $months = [];
 
     public function __construct(int $number, ?string $startDate, ?string $endDate)

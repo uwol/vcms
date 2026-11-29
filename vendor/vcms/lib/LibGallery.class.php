@@ -56,7 +56,7 @@ class LibGallery
                 $firstPictureId = $key;
             }
 
-            $accessString = self::parseAccessString($picture);
+            $accessString = self::parseAccessString(LibValue::text($picture));
 
             if ($accessString == 'M') {
                 $firstMainPictureId = $key;
@@ -72,7 +72,7 @@ class LibGallery
     }
 
     /**
-     * @return mixed[]
+     * @return array<int, string> The file names by picture number
      */
     public static function getPictures(int|string|null $eventId, int|string|null $level): array
     {
@@ -89,8 +89,10 @@ class LibGallery
 
         $pictures = [];
 
-        if (is_dir($path)) {
-            $files = array_diff(scandir($path), ['.', '..', 'thumbs']);
+        $entries = is_dir($path) ? scandir($path) : false;
+
+        if ($entries !== false) {
+            $files = array_diff($entries, ['.', '..', 'thumbs']);
 
             foreach ($files as $file) {
                 $extension = strtolower(pathinfo($file, PATHINFO_EXTENSION));
@@ -188,7 +190,7 @@ class LibGallery
         return $result;
     }
 
-    /** @param array<mixed>|null $officesArrayOfUser */
+    /** @param array<string>|null $officesArrayOfUser */
     public static function hasFotowartPrivilege(?array $officesArrayOfUser): bool
     {
         $privilegedOffices = ['fotowart', 'internetwart', 'datenpflegewart', 'senior', 'consenior',
@@ -212,7 +214,7 @@ class LibGallery
         }
 
         $filename = $pictures[$pictureId];
-        $currentAccessString = self::parseAccessString($filename);
+        $currentAccessString = self::parseAccessString(LibValue::text($filename));
 
         if ($currentAccessString != $accessString) {
             $notificationText = '';
@@ -234,7 +236,7 @@ class LibGallery
 
             LibMessages::addNotification($notificationText);
 
-            $publicityFilename = self::getPublicityFilename($filename, $accessString);
+            $publicityFilename = self::getPublicityFilename(LibValue::text($filename), $accessString);
             rename('custom/veranstaltungsfotos/' .$eventId. '/' .$filename, 'custom/veranstaltungsfotos/' .$eventId. '/' .$publicityFilename);
         }
     }
@@ -259,7 +261,7 @@ class LibGallery
         LibMessages::addNotification('Gebe Bilder aller Veranstaltungen bis ' .$semesterString. ' für das Intranet frei.');
 
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            self::setPublicityLevels($row['id'], $accessString);
+            self::setPublicityLevels(LibValue::id($row['id']), $accessString);
         }
     }
 
@@ -268,7 +270,7 @@ class LibGallery
         $pictures = self::getPictures($eventId, 0);
 
         foreach ($pictures as $key => $file) {
-            $accessString = self::parseAccessString($file);
+            $accessString = self::parseAccessString(LibValue::text($file));
 
             if ($accessString == 'M') {
                 self::setPublicityLevel($eventId, $key, 'E');

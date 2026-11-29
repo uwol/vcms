@@ -23,6 +23,7 @@ use vcms\LibModuleHandler;
 use vcms\LibRequest;
 use vcms\LibString;
 use vcms\LibTime;
+use vcms\LibValue;
 
 if (!defined('VCMS')) {
     exit();
@@ -31,8 +32,7 @@ if (!defined('VCMS')) {
 
 $stmtCount = LibDb::prepare('SELECT COUNT(*) AS number FROM base_veranstaltung WHERE intern = 0 AND datum > NOW()');
 $stmtCount->execute();
-$stmtCount->bindColumn('number', $numberOfNextEvents);
-$stmtCount->fetch();
+$numberOfNextEvents = LibDb::fetchValue($stmtCount, 'number');
 
 $semesterCoverAvailable = false;
 
@@ -87,9 +87,9 @@ if ($semesterCoverAvailable || $numberOfNextEvents > 0) {
 
             echo '<p class="social-buttons">';
 
-            LibEvent::printFacebookShareButton($row['id']);
-            LibEvent::printTwitterShareButton($row['id']);
-            LibEvent::printWhatsAppShareButton($row['id']);
+            LibEvent::printFacebookShareButton(LibValue::id($row['id']));
+            LibEvent::printTwitterShareButton(LibValue::id($row['id']));
+            LibEvent::printWhatsAppShareButton(LibValue::id($row['id']));
 
             echo '</p>';
 

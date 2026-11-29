@@ -20,10 +20,11 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 namespace vcms\menu;
 
 use vcms\LibSecurityManager;
+use vcms\LibValue;
 
 class LibMenuFolder extends LibMenuElement
 {
-    /** @var array<mixed> */
+    /** @var array<int, \vcms\menu\LibMenuElement> */
     public array $elements = [];
 
     public function __construct(?string $pid, ?string $name, int|string|null $position)
@@ -37,19 +38,19 @@ class LibMenuFolder extends LibMenuElement
         $this->id = substr(sha1($element->getId().$this->id), 0, 8);
     }
 
-    /** @param array<mixed> $elements */
+    /** @param array<int, \vcms\menu\LibMenuElement> $elements */
     public function addElements(array $elements): void
     {
         $this->elements = array_merge($this->elements, $elements);
     }
 
-    /** @param array<mixed> $menuElements */
+    /** @param array<int, \vcms\menu\LibMenuElement> $menuElements */
     public function setElements(array $menuElements): void
     {
         $this->elements = $menuElements;
     }
 
-    /** @return array<mixed> */
+    /** @return array<int, \vcms\menu\LibMenuElement> */
     public function getElements(): array
     {
         return $this->elements;
@@ -69,10 +70,13 @@ class LibMenuFolder extends LibMenuElement
             $type = $element->getType();
             $position = $element->getPosition();
 
-            if (!isset($result[$name])) {
-                $result[$name] = $element;
-            } elseif ($type == 2) {
-                $collidingElement = $result[$name];
+            // Elements are merged by name; a missing name is the key '', as PHP makes of null
+            $key = LibValue::string($name);
+
+            if (!isset($result[$key])) {
+                $result[$key] = $element;
+            } elseif ($type == 2 && $element instanceof LibMenuFolder && $result[$key] instanceof LibMenuFolder) {
+                $collidingElement = $result[$key];
                 $collidingElement->addElements($element->getElements());
                 $newPosition = min($collidingElement->getPosition(), $position);
                 $collidingElement->setPosition($newPosition);
@@ -119,13 +123,13 @@ class LibMenuFolder extends LibMenuElement
         for ($i = 0; $i < count($this->elements); $i++) {
             $element = $this->elements[$i];
 
-            if ($element->getType() == 2) {
+            if ($element->getType() == 2 && $element instanceof LibMenuFolder) {
                 $element->sortElementsByPosition();
             }
         }
     }
 
-    /** @param array<mixed>|null $offices */
+    /** @param array<string>|null $offices */
     public function reduceByAccessRestriction(?string $group, ?array $offices): void
     {
         //no foreach, as otherwise php4 does copy-by-value
@@ -133,7 +137,7 @@ class LibMenuFolder extends LibMenuElement
             $element = $this->elements[$i];
 
             //menu folder?
-            if ($element->getType() == 2) {
+            if ($element->getType() == 2 && $element instanceof LibMenuFolder) {
                 $element->reduceByAccessRestriction($group, $offices);
             }
         }
@@ -151,7 +155,7 @@ class LibMenuFolder extends LibMenuElement
                 $accessRestriction = $element->getAccessRestriction();
 
                 //restrict
-                if ($accessRestriction->isFulfilledBy($group, $offices)) {
+                if ($accessRestriction !== null && $accessRestriction->isFulfilledBy($group, $offices)) {
                     $elementsNew[] = $element;
                 }
             }
@@ -168,7 +172,7 @@ class LibMenuFolder extends LibMenuElement
             $element = $this->elements[$i];
 
             //a folder?
-            if ($element->getType() == 2) {
+            if ($element->getType() == 2 && $element instanceof LibMenuFolder) {
                 //without access restriction?
                 if (!$element->hasAccessRestriction()) {
                     //generate access restriction
@@ -184,8 +188,10 @@ class LibMenuFolder extends LibMenuElement
             $element = $this->elements[$i];
 
             //element with access restriction?
-            if ($element->hasAccessRestriction()) {
-                $accessRestrictions[] = $element->getAccessRestriction();
+            $elementAccessRestriction = $element->getAccessRestriction();
+
+            if ($element->hasAccessRestriction() && $elementAccessRestriction !== null) {
+                $accessRestrictions[] = $elementAccessRestriction;
             }
         }
 

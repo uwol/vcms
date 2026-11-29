@@ -24,6 +24,7 @@ use vcms\LibForm;
 use vcms\LibGenericStorage;
 use vcms\LibMessages;
 use vcms\LibTime;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -111,8 +112,15 @@ elseif ($action == 'update') {
     $eventRow = $stmt->fetch(PDO::FETCH_ASSOC);
 }
 
-if (LibEvent::hasBannedTitle($id)) {
+if (LibEvent::hasBannedTitle(LibValue::id($id))) {
     LibMessages::addError('Der Veranstaltungstitel ist nicht optimal.');
+}
+
+// An unknown id
+if (!is_array($eventRow)) {
+    echo '<h1>Veranstaltung</h1>';
+    echo '<p>Die Veranstaltung existiert nicht.</p>';
+    return;
 }
 
 /**
@@ -170,7 +178,7 @@ LibForm::printTextarea('beschreibung', 'Beschreibung', $eventRow['beschreibung']
 LibForm::printTextInput('status', 'Status (Maximal 2 Buchstaben, z. B. ho oder o)', $eventRow['status']);
 LibForm::printTextInput('ort', 'Ort', $eventRow['ort']);
 LibForm::printTextInput('fb_eventid', '<i class="fa fa-facebook-official" aria-hidden="true"></i> Event-Id', $eventRow['fb_eventid']);
-LibForm::printBoolSelectBox('intern', 'Intern', $eventRow['intern']);
+LibForm::printBoolSelectBox('intern', 'Intern', LibValue::id($eventRow['intern']));
 
 echo '<input type="hidden" name="form_complete" value="1" />';
 

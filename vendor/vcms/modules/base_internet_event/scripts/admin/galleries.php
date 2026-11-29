@@ -26,6 +26,7 @@ use vcms\LibMessages;
 use vcms\LibRequest;
 use vcms\LibString;
 use vcms\LibTime;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -41,7 +42,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'delete') {
             $pictures = LibGallery::getPictures($_POST['id'], 2);
 
             foreach ($pictures as $picture) {
-                LibImage::deleteEventPhoto($_POST['id'], $picture);
+                LibImage::deleteEventPhoto(LibValue::id($_POST['id']), LibValue::text($picture));
             }
 
             LibMessages::addNotification('Die Galerie wurde gelöscht.');
@@ -125,18 +126,18 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         echo '<td class="img-column">';
 
         //are there images?
-        if (LibGallery::hasPictures($row['id'], 2)) {
+        if (LibGallery::hasPictures(LibValue::id($row['id']), 2)) {
             echo '<div class="ui-card ui-card-img">';
             echo '<div class="img-frame">';
             echo '<a href="index.php?pid=event_admin_galerie&amp;id=' .$row['id']. '">';
             echo '<img ';
 
             //are there pooled images?
-            if (LibGallery::getPictures($row['id'], 2) > LibGallery::getPictures($row['id'], 1)) {
+            if (LibGallery::getPictures(LibValue::id($row['id']), 2) > LibGallery::getPictures(LibValue::id($row['id']), 1)) {
                 echo 'class="private"';
             }
 
-            echo ' src="api.php?iid=event_picture&amp;eventid=' .$row['id']. '&amp;id=' .LibGallery::getFirstVisiblePictureId($row['id'], 2). '" alt="Foto" />';
+            echo ' src="api.php?iid=event_picture&amp;eventid=' .$row['id']. '&amp;id=' .LibGallery::getFirstVisiblePictureId(LibValue::id($row['id']), 2). '" alt="Foto" />';
             echo '</a>';
             echo '</div>';
             echo '</div>';

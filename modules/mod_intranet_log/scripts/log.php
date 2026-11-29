@@ -21,6 +21,7 @@ use vcms\LibAuth;
 use vcms\LibDb;
 use vcms\LibPerson;
 use vcms\LibString;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -66,7 +67,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     }
 
     echo '</td>';
-    echo '<td>' .LibString::protectXSS(LibPerson::getNameString($row['mitglied'], $mode = 4)). '</td>';
+    echo '<td>' .LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['mitglied']), $mode = 4)). '</td>';
     echo '<td>' .LibString::protectXSS((string) $row['ipadresse']). '</td>';
     echo '</tr>';
 }

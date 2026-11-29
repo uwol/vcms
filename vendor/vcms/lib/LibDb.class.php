@@ -114,10 +114,10 @@ class LibDb
     }
 
     /**
-     * @param array<mixed> $fieldsArray
-     * @param array<mixed> $idArray
+     * @param array<string> $fieldsArray
+     * @param array<string, mixed> $idArray
      * @param array<mixed> $valueArray
-     * @return array<mixed>|false
+     * @return array<string, int|float|string|null>|false The row as stored, false for an unknown id
      */
     public static function updateRow(array $fieldsArray, array $valueArray, string $table, array $idArray): array|false
     {
@@ -178,10 +178,10 @@ class LibDb
     }
 
     /**
-     * @param array<mixed> $fieldsArray
-     * @param array<mixed> $idArray
+     * @param array<string> $fieldsArray
+     * @param array<string, mixed> $idArray
      * @param array<mixed> $valueArray
-     * @return array<mixed> The inserted row as stored
+     * @return array<string, int|float|string|null> The inserted row as stored
      */
     public static function insertRow(array $fieldsArray, array $valueArray, string $table, array $idArray): array
     {
@@ -261,6 +261,17 @@ class LibDb
         }
 
         return $row;
+    }
+
+    /*
+    * The value of a column of the next row, or null if there is none, as bindColumn() and fetch()
+    * give it, but typed
+    */
+    public static function fetchValue(PDOStatement $stmt, string $column): int|float|string|null
+    {
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return is_array($row) ? ($row[$column] ?? null) : null;
     }
 
     public static function determinePdoType(mixed $value): int

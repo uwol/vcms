@@ -22,28 +22,46 @@ namespace vcms;
 use DateTime;
 use DateTimeZone;
 
+/**
+ * A semester, e.g. WS20262027, as getSemestersInYear() computes it from the semester configuration
+ *
+ * @phpstan-type Semester array{name: string, prefix: string, overlapping: bool, startdate: string, startyear: string, enddate: string, endyear: string, months: list<int>}
+ */
 class LibTime
 {
-    /** @return array<mixed> */
+    /**
+     * The semester prefix of each month by the year from which it applies, from the optional
+     * semestersConfig of the installation
+     *
+     * @return array<int, array<int, string>>
+     */
     public static function getSemestersConfig(): array
     {
         //does the config contain a semester config?
         if (isset(LibSystemConfig::get()->semestersConfig) && is_array(LibSystemConfig::get()->semestersConfig)) {
             $lengthOk = true;
+            $semestersConfig = [];
 
-            foreach (LibSystemConfig::get()->semestersConfig as $year) {
-                foreach ($year as $month) {
-                    if (strlen($month) != 2) {
+            foreach (LibSystemConfig::get()->semestersConfig as $year => $months) {
+                if (!is_array($months)) {
+                    $lengthOk = false;
+                    continue;
+                }
+
+                foreach ($months as $monthIndex => $month) {
+                    if (strlen(LibValue::string($month)) != 2) {
                         $lengthOk = false;
                     }
+
+                    $semestersConfig[LibValue::int($year)][LibValue::int($monthIndex)] = LibValue::string($month);
                 }
             }
 
             if ($lengthOk) {
-                ksort(LibSystemConfig::get()->semestersConfig);
+                ksort($semestersConfig);
 
-                if (isset(LibSystemConfig::get()->semestersConfig[0])) {
-                    return LibSystemConfig::get()->semestersConfig;
+                if (isset($semestersConfig[0])) {
+                    return $semestersConfig;
                 }
             }
         }
@@ -53,7 +71,7 @@ class LibTime
 
     //--------------- prefix operations on years -----------------------------------
 
-    /** @return array<mixed> */
+    /** @return array<int, string> */
     public static function getSemesterPrefixesOfYear(int|string|null $year): array
     {
         $semesterPrefixesOfYear = [];
@@ -68,8 +86,8 @@ class LibTime
     }
 
     /**
-     * @param array<mixed> $semesterPrefixes
-     * @return array<mixed>
+     * @param array<int, string> $semesterPrefixes
+     * @return list<array{month: int, prefix: string}>
      */
     public static function findPrefixBlocks(array $semesterPrefixes): array
     {
@@ -94,7 +112,7 @@ class LibTime
 
     //------------- semester operations on years -----------------------------------------
 
-    /** @return array<mixed> */
+    /** @return array<string, Semester> */
     public static function getSemestersInYear(mixed $year): array
     {
         $semesters = [];
@@ -289,17 +307,19 @@ class LibTime
         $firstYearInSemestersConfig = $yearsInSemestersConfig[0];
 
         //first year ever?
-        if ($year == ((int) $firstYearInSemestersConfig) && count($semesters) > 0) {
-            $semesterKeys = array_keys($semesters);
-            $firstSemesterKey = $semesterKeys[0];
-            $semesters[$firstSemesterKey]['startdate'] = '0000-00-00';
-            $semesters[$firstSemesterKey]['startyear'] = '0000';
+        $firstSemesterKey = array_key_first($semesters);
+
+        if ($year == ((int) $firstYearInSemestersConfig) && $firstSemesterKey !== null) {
+            $firstSemester = $semesters[$firstSemesterKey];
+            $firstSemester['startdate'] = '0000-00-00';
+            $firstSemester['startyear'] = '0000';
+            $semesters[$firstSemesterKey] = $firstSemester;
         }
 
         return $semesters;
     }
 
-    /** @return array<mixed> */
+    /** @return array<string, Semester> */
     public static function getSemestersStartingInYear(int|string|null $year): array
     {
         $semestersStartingInYear = [];
@@ -313,7 +333,7 @@ class LibTime
         return $semestersStartingInYear;
     }
 
-    /** @return array<mixed> */
+    /** @return array<string, Semester> */
     public static function getSemestersEndingInYear(int|string|null $year): array
     {
         $semestersEndingInYear = [];
@@ -332,7 +352,7 @@ class LibTime
     /** @phpstan-assert-if-true string $semesterString */
     public static function isValidSemesterString(mixed $semesterString): bool
     {
-        $semesterString = (string) $semesterString;
+        $semesterString = LibValue::string($semesterString);
         $regexp = "/([a-zA-Z]+)([0-9]{4})([0-9]{4})?/";
         $matches = [];
 
@@ -349,10 +369,10 @@ class LibTime
         return false;
     }
 
-    /** @return array<mixed>|false */
+    /** @return Semester|false */
     public static function getSemesterFromSemesterString(mixed $semesterString): array|false
     {
-        $semesterString = (string) $semesterString;
+        $semesterString = LibValue::string($semesterString);
         $regexp = "/[a-zA-Z]+([0-9]{4})[0-9]*/";
         $matches = [];
 
@@ -369,7 +389,7 @@ class LibTime
         return false;
     }
 
-    /** @return array<mixed> */
+    /** @return list<int> */
     public static function getSemesterMonths(?string $semesterString): array
     {
         if (!self::isValidSemesterString($semesterString)) {
@@ -385,7 +405,7 @@ class LibTime
         return $semester['months'];
     }
 
-    /** @return array<mixed> */
+    /** @return array{string, string} The start and the end date, '' for an invalid semester */
     public static function getPeriod(?string $semesterString): array
     {
         if (!self::isValidSemesterString($semesterString)) {
@@ -401,14 +421,15 @@ class LibTime
         return [$semester['startdate'], $semester['enddate']];
     }
 
-    /** @return array<mixed>|null */
+    /** @return Semester|null */
     public static function getFollowingSemester(mixed $semester, int|bool|null $previous = 0): ?array
     {
+        // Callers check the result with is_array(), so that an empty array read on as a semester
         if (!is_array($semester)) {
-            return [];
+            return null;
         }
 
-        $year = $semester['startyear'];
+        $year = LibValue::int($semester['startyear'] ?? null);
 
         if ($previous == 0) {
             $semesters = array_merge(self::getSemestersInYear($year), self::getSemestersInYear($year + 1));
@@ -429,13 +450,13 @@ class LibTime
         return null;
     }
 
-    /** @return array<mixed>|null */
+    /** @return Semester|null */
     public static function getPreviousSemester(mixed $semester): ?array
     {
         return self::getFollowingSemester($semester, 1);
     }
 
-    /** @return array<mixed>|null */
+    /** @return Semester|null */
     public static function getSemesterAtDate(?string $date): ?array
     {
         $date = (string) $date;
@@ -576,7 +597,7 @@ class LibTime
         $semesters = [];
 
         for ($i = 0; $i < count($data); $i++) {
-            $semester = self::getSemesterNameAtDate($data[$i]);
+            $semester = self::getSemesterNameAtDate(LibValue::text($data[$i]));
 
             if ($semester != '') {
                 $semesters[] = $semester;
@@ -685,15 +706,15 @@ class LibTime
         $matches = [];
 
         //summer semester?
-        if (preg_match($ssRegexp, $semester['name'], $matches)) {
+        if (preg_match($ssRegexp, LibValue::string($semester['name']), $matches)) {
             return $ssAbbr.$space.$semester['startyear'];
         }
         //winter semester?
-        elseif (preg_match($wsRegexp, $semester['name'], $matches)) {
-            return $wsAbbr.$space.$semester['startyear'].$yearSeparator.substr($semester['endyear'], 2, 2);
+        elseif (preg_match($wsRegexp, LibValue::string($semester['name']), $matches)) {
+            return $wsAbbr.$space.$semester['startyear'].$yearSeparator.substr(LibValue::string($semester['endyear']), 2, 2);
         } else {
             if ($semester['overlapping']) {
-                return $semester['prefix'].$space.$semester['startyear'].$yearSeparator.substr($semester['endyear'], 2, 2);
+                return $semester['prefix'].$space.$semester['startyear'].$yearSeparator.substr(LibValue::string($semester['endyear']), 2, 2);
             } else {
                 return $semester['prefix'].$space.$semester['startyear'];
             }
@@ -862,7 +883,7 @@ class LibTime
 
     public static function assureMysqlDateTime(mixed $dateTime): string
     {
-        $dateTime = trim((string) $dateTime);
+        $dateTime = trim(LibValue::string($dateTime));
 
         $datePatternComplete					= "/([0-9]{1,2}).([0-9]{1,2}).([0-9]{4}) ([0-9]{1,2}):([0-9]{1,2}):([0-9]{1,2})/";
         $datePatternWithoutSeconds 				= "/([0-9]{1,2}).([0-9]{1,2}).([0-9]{4}) ([0-9]{1,2}):([0-9]{1,2})/";
@@ -899,7 +920,7 @@ class LibTime
 
     public static function assureMysqlDate(mixed $date): string
     {
-        $date = trim((string) $date);
+        $date = trim(LibValue::string($date));
         $datePattern = "/([0-9]{1,2}).([0-9]{1,2}).([0-9]{4})/";
         $regexpMysqlDate = "/([0-9]{4})-([0-9]{2})-([0-9]{2})/";
         $yearPattern = "/([0-9]{4})/";

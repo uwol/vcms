@@ -24,6 +24,7 @@ use vcms\LibPerson;
 use vcms\LibRequest;
 use vcms\LibString;
 use vcms\LibTime;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -41,7 +42,7 @@ if (isset($_POST["chargierCalendarChangeRegistrationState"]) && $_POST["chargier
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
     // event in future?
-    if (@date("Y-m-d H:i:s") <= $row["datum"]) {
+    if (is_array($row) && @date("Y-m-d H:i:s") <= $row["datum"]) {
         if ($_POST["chargierCalendarChangeRegistrationState"] == "register") {
             $stmt = LibDb::prepare("INSERT IGNORE INTO mod_chargierkalender_teilnahme (chargierveranstaltung, mitglied) VALUES (:chargierveranstaltung, :mitglied)");
             $stmt->bindValue(':chargierveranstaltung', $_POST['chargierveranstaltungid'], PDO::PARAM_INT);
@@ -89,11 +90,10 @@ function addChargiereventTimelineEvents(\vcms\timeline\LibTimelineEventSet $time
         $stmt2->bindValue(':mitglied', LibAuth::getId(), PDO::PARAM_INT);
         $stmt2->bindValue(':chargierveranstaltung', $row['id'], PDO::PARAM_INT);
         $stmt2->execute();
-        $stmt2->bindColumn('number', $isRegistered);
-        $stmt2->fetch();
+        $isRegistered = LibDb::fetchValue($stmt2, 'number');
 
         $title = 'Chargieren bei ';
-        $url = 'index.php?pid=intranet_chargierkalender&amp;semester=' .LibTime::getSemesterNameAtDate($row['datum']). '#t' .$row['id'];
+        $url = 'index.php?pid=intranet_chargierkalender&amp;semester=' .LibTime::getSemesterNameAtDate(LibValue::text($row['datum'])). '#t' .$row['id'];
         $form = '';
         $description = '';
 
@@ -138,7 +138,7 @@ function addChargiereventTimelineEvents(\vcms\timeline\LibTimelineEventSet $time
 
         while ($row3 = $stmt3->fetch(PDO::FETCH_ASSOC)) {
             $attendee = '<a href="index.php?pid=intranet_person&amp;id=' .$row3['mitglied']. '">';
-            $attendee .= LibString::protectXSS(LibPerson::getNameString($row3['mitglied'], 8));
+            $attendee .= LibString::protectXSS(LibPerson::getNameString(LibValue::id($row3['mitglied']), 8));
             $attendee .= '</a>';
 
             $attendees[] = $attendee;
@@ -150,7 +150,7 @@ function addChargiereventTimelineEvents(\vcms\timeline\LibTimelineEventSet $time
 
         $timelineEvent = new LibChargiereventTimelineEvent();
         $timelineEvent->setTitle($title);
-        $timelineEvent->setDatetime($row['datum']);
+        $timelineEvent->setDatetime(LibValue::text($row['datum']));
         $timelineEvent->setUrl($url);
         $timelineEvent->setDescription($description);
         $timelineEvent->setForm($form);

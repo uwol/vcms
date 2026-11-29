@@ -19,9 +19,11 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 
 namespace vcms\calendar;
 
+use vcms\LibValue;
+
 class LibCalendarEventSet
 {
-    /** @var array<mixed> */
+    /** @var array<string, list<object>> Events of modules by date; they are duck-typed, see addEvent() */
     public array $events = [];
 
     /*
@@ -39,9 +41,9 @@ class LibCalendarEventSet
 
         if ($startDate != '' && $startDate != '0000-00-00') {
             if ($endDate == '0000-00-00' || $endDate == '' || $endDate < $startDate) {
-                $this->events[$startDate][] = $event;
+                $this->events[LibValue::string($startDate)][] = $event;
             } else {
-                $datesIncludingBetweenDates = $this->getDatesIncludingBetweenDates($startDate, $endDate);
+                $datesIncludingBetweenDates = $this->getDatesIncludingBetweenDates(LibValue::text($startDate), LibValue::text($endDate));
 
                 foreach ($datesIncludingBetweenDates as $date) {
                     $this->events[$date][] = $event;
@@ -50,14 +52,14 @@ class LibCalendarEventSet
         }
     }
 
-    /** @return array<mixed> The events of the date, empty if there are none */
+    /** @return list<object> The events of the date, empty if there are none */
     public function getEventsOfDate(string $date): array
     {
         return $this->events[$date] ?? [];
     }
 
     /**
-     * @return mixed[]
+     * @return list<string>
      */
     public function getDatesIncludingBetweenDates(?string $startDate, ?string $endDate): array
     {

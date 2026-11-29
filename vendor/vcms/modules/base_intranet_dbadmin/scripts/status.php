@@ -42,8 +42,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'create') {
         $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM base_person WHERE status = :status');
         $stmt->bindValue(':status', $_POST['bezeichnung']);
         $stmt->execute();
-        $stmt->bindColumn('number', $count);
-        $stmt->fetch();
+        $count = LibDb::fetchValue($stmt, 'number');
 
         // Is this status still used in base_person?
         if ($count > 0) {

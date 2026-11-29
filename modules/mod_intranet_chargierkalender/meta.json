@@ -1,6 +1,6 @@
 {
 	"moduleName": "Chargierkalender",
-	"version": 3.18,
+	"version": 3.19,
 	"installScript": "install/install.php",
 	"updateScript": "install/update.php",
 	"pages": [

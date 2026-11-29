@@ -89,6 +89,16 @@ class LibMenuElement
         return $this->type;
     }
 
+    /**
+     * A copy of the element; the element classes return a copy of their own type
+     *
+     * @return LibMenuElement
+     */
+    public function copy()
+    {
+        return clone $this;
+    }
+
     /** @return \vcms\module\LibAccessRestriction|null */
     public function getAccessRestriction()
     {

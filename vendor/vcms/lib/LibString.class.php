@@ -23,14 +23,14 @@ class LibString
 {
     public static function xmlentities(mixed $string): string
     {
-        $string = (string) $string;
+        $string = LibValue::string($string);
 
         return str_replace(['&', '"', "'", '<', '>'], ['&amp;' , '&quot;', '&apos;' , '&lt;' , '&gt;'], $string);
     }
 
     public static function protectXSS(mixed $value): string
     {
-        return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        return htmlspecialchars(LibValue::string($value), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     }
 
     public static function randomAlphaNumericString(int|string|null $len, string $chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'): string
@@ -62,7 +62,7 @@ class LibString
 
     public static function isValidEmail(mixed $email): bool
     {
-        $email = (string) $email;
+        $email = LibValue::string($email);
 
         if ($email != '') {
             if (preg_match('/^([a-zA-Z0-9\.\_\-]+)@([a-zA-Z0-9\.\-]+\.[A-Za-z][A-Za-z]+)$/', $email)) {
@@ -79,7 +79,7 @@ class LibString
     */
     public static function assureHttpScheme(mixed $url): string
     {
-        $url = trim((string) $url);
+        $url = trim(LibValue::string($url));
 
         if ($url == '') {
             return '';
@@ -103,7 +103,7 @@ class LibString
 
     public static function isValidURL(mixed $string): bool
     {
-        $string = (string) $string;
+        $string = LibValue::string($string);
 
         $urlRegEx =
             "/^" .
@@ -131,7 +131,7 @@ class LibString
 
     public static function normalizeStreet(mixed $street): string
     {
-        $street = (string) $street;
+        $street = LibValue::string($street);
 
         $street = str_replace('str.', 'str', $street);
         $street = str_replace('straße', 'str', $street);

@@ -27,6 +27,7 @@ use vcms\LibModuleHandler;
 use vcms\LibPerson;
 use vcms\LibString;
 use vcms\LibTime;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -60,6 +61,14 @@ $stmt->bindValue(':id', $id, PDO::PARAM_INT);
 $stmt->execute();
 $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
+if (!is_array($row)) {
+    echo '<h1>Mitglied</h1>';
+    echo LibMessages::getErrorBoxText();
+    echo LibMessages::getNotificationBoxText();
+    echo '<p>Das Mitglied existiert nicht.</p>';
+    return;
+}
+
 
 /*
 * actions
@@ -74,37 +83,37 @@ if ($ownprofile) {
 
         if ($leibMember == $id) {
             LibMessages::addError('Das Mitglied darf nicht von sich selbst der Leibbursch sein.');
-        } elseif (LibPerson::createsLeibCycle($id, $leibMember)) {
+        } elseif (LibPerson::createsLeibCycle($id, LibValue::id($leibMember))) {
             LibMessages::addError('Der Leibbursch darf nicht von Dir abstammen.');
         } else {
             $stmt = LibDb::prepare('UPDATE base_person SET anrede=:anrede, titel=:titel, rang=:rang, zusatz1=:zusatz1, strasse1=:strasse1, ort1=:ort1, plz1=:plz1, land1=:land1,
 				telefon1=:telefon1, zusatz2=:zusatz2, strasse2=:strasse2, ort2=:ort2, plz2=:plz2, land2=:land2,telefon2=:telefon2, mobiltelefon=:mobiltelefon,
 				email=:email, skype=:skype, webseite=:webseite, spitzname=:spitzname, beruf=:beruf, leibmitglied=:leibmitglied, region1=:region1, region2=:region2, vita=:vita WHERE id=:id');
-            $stmt->bindValue(':anrede', trim($_POST['anrede'] ?? ''));
-            $stmt->bindValue(':titel', trim($_POST['titel'] ?? ''));
-            $stmt->bindValue(':rang', trim($_POST['rang'] ?? ''));
-            $stmt->bindValue(':zusatz1', trim($_POST['zusatz1'] ?? ''));
-            $stmt->bindValue(':strasse1', trim($_POST['strasse1'] ?? ''));
-            $stmt->bindValue(':ort1', trim($_POST['ort1'] ?? ''));
-            $stmt->bindValue(':plz1', trim($_POST['plz1'] ?? ''));
-            $stmt->bindValue(':land1', trim($_POST['land1'] ?? ''));
-            $stmt->bindValue(':telefon1', trim($_POST['telefon1'] ?? ''));
-            $stmt->bindValue(':zusatz2', trim($_POST['zusatz2'] ?? ''));
-            $stmt->bindValue(':strasse2', trim($_POST['strasse2'] ?? ''));
-            $stmt->bindValue(':ort2', trim($_POST['ort2'] ?? ''));
-            $stmt->bindValue(':plz2', trim($_POST['plz2'] ?? ''));
-            $stmt->bindValue(':land2', trim($_POST['land2'] ?? ''));
-            $stmt->bindValue(':telefon2', trim($_POST['telefon2'] ?? ''));
-            $stmt->bindValue(':mobiltelefon', trim($_POST['mobiltelefon'] ?? ''));
-            $stmt->bindValue(':email', strtolower(trim($_POST['email'] ?? '')));
-            $stmt->bindValue(':skype', trim($_POST['skype'] ?? ''));
-            $stmt->bindValue(':webseite', trim($_POST['webseite'] ?? ''));
-            $stmt->bindValue(':spitzname', trim($_POST['spitzname'] ?? ''));
-            $stmt->bindValue(':beruf', trim($_POST['beruf'] ?? ''));
+            $stmt->bindValue(':anrede', trim(LibValue::string($_POST['anrede'] ?? '')));
+            $stmt->bindValue(':titel', trim(LibValue::string($_POST['titel'] ?? '')));
+            $stmt->bindValue(':rang', trim(LibValue::string($_POST['rang'] ?? '')));
+            $stmt->bindValue(':zusatz1', trim(LibValue::string($_POST['zusatz1'] ?? '')));
+            $stmt->bindValue(':strasse1', trim(LibValue::string($_POST['strasse1'] ?? '')));
+            $stmt->bindValue(':ort1', trim(LibValue::string($_POST['ort1'] ?? '')));
+            $stmt->bindValue(':plz1', trim(LibValue::string($_POST['plz1'] ?? '')));
+            $stmt->bindValue(':land1', trim(LibValue::string($_POST['land1'] ?? '')));
+            $stmt->bindValue(':telefon1', trim(LibValue::string($_POST['telefon1'] ?? '')));
+            $stmt->bindValue(':zusatz2', trim(LibValue::string($_POST['zusatz2'] ?? '')));
+            $stmt->bindValue(':strasse2', trim(LibValue::string($_POST['strasse2'] ?? '')));
+            $stmt->bindValue(':ort2', trim(LibValue::string($_POST['ort2'] ?? '')));
+            $stmt->bindValue(':plz2', trim(LibValue::string($_POST['plz2'] ?? '')));
+            $stmt->bindValue(':land2', trim(LibValue::string($_POST['land2'] ?? '')));
+            $stmt->bindValue(':telefon2', trim(LibValue::string($_POST['telefon2'] ?? '')));
+            $stmt->bindValue(':mobiltelefon', trim(LibValue::string($_POST['mobiltelefon'] ?? '')));
+            $stmt->bindValue(':email', strtolower(trim(LibValue::string($_POST['email'] ?? ''))));
+            $stmt->bindValue(':skype', trim(LibValue::string($_POST['skype'] ?? '')));
+            $stmt->bindValue(':webseite', trim(LibValue::string($_POST['webseite'] ?? '')));
+            $stmt->bindValue(':spitzname', trim(LibValue::string($_POST['spitzname'] ?? '')));
+            $stmt->bindValue(':beruf', trim(LibValue::string($_POST['beruf'] ?? '')));
             $stmt->bindValue(':leibmitglied', $leibMember, PDO::PARAM_INT);
             $stmt->bindValue(':region1', $_POST['region1'] ?? '', PDO::PARAM_INT);
             $stmt->bindValue(':region2', $_POST['region2'] ?? '', PDO::PARAM_INT);
-            $stmt->bindValue(':vita', trim($_POST['vita'] ?? ''));
+            $stmt->bindValue(':vita', trim(LibValue::string($_POST['vita'] ?? '')));
             $stmt->bindValue(':id', LibAuth::getId(), PDO::PARAM_INT);
             $stmt->execute();
         }
@@ -155,7 +164,9 @@ if ($ownprofile) {
             $stmt->execute();
         }
     } elseif (isset($_POST['formType']) && $_POST['formType'] == 'photoDataUpload') {
-        if (isset($_FILES['bilddatei']['tmp_name']) && $_FILES['bilddatei']['tmp_name'] != '') {
+        $uploadedFile = LibValue::array($_FILES['bilddatei'] ?? null);
+
+        if (isset($uploadedFile['tmp_name']) && $uploadedFile['tmp_name'] != '') {
             LibImage::savePersonPhotoByFilesArray(LibAuth::getId(), 'bilddatei');
         }
     } elseif (isset($_POST['formType']) && $_POST['formType'] == 'personPassword') {
@@ -165,7 +176,7 @@ if ($ownprofile) {
 
         if (!LibAuth::checkPasswordForPerson(LibAuth::getId(), $oldPassword)) {
             LibMessages::addError('Das alte Passwort ist nicht korrekt.');
-        } elseif (trim($newPassword1) == '') {
+        } elseif (trim(LibValue::string($newPassword1)) == '') {
             LibMessages::addError('Es wurde kein neues Passwort angegeben.');
         } elseif ($newPassword2 != $newPassword1) {
             LibMessages::addError('Das neue Passwort und die Passwortwiederholung stimmen nicht überein.');
@@ -208,7 +219,7 @@ echo '</script>';
 
 
 echo '<h1>';
-echo LibString::protectXSS(LibPerson::formatNameString($row['anrede'], $row['titel'], $row['rang'], $row['vorname'], $row['praefix'], $row['name'], $row['suffix'], 0));
+echo LibString::protectXSS(LibPerson::formatNameString(LibValue::text($row['anrede']), LibValue::text($row['titel']), LibValue::text($row['rang']), LibValue::text($row['vorname']), LibValue::text($row['praefix']), LibValue::text($row['name']), LibValue::text($row['suffix']), 0));
 echo ' ';
 echo LibString::protectXSS((string) LibPerson::getChargenString($id));
 echo '</h1>';
@@ -284,10 +295,8 @@ if ($ownprofile) {
     echo '<fieldset>';
     echo '<input type="hidden" name="formType" value="personData" />';
 
-    $stmt = LibDb::prepare('SELECT * FROM base_person WHERE id=:id');
-    $stmt->bindValue(':id', LibAuth::getId(), PDO::PARAM_INT);
-    $stmt->execute();
-    $row2 = $stmt->fetch(PDO::FETCH_ASSOC);
+    // The own profile, so the row loaded above after the actions
+    $row2 = $row;
 
     LibForm::printTextInput('anrede', 'Anrede', $row2['anrede']);
     LibForm::printTextInput('titel', 'Titel', $row2['titel']);
@@ -300,7 +309,7 @@ if ($ownprofile) {
     LibForm::printTextInput('beruf', 'Beruf', $row2['beruf']);
 
     if ($row['gruppe'] != 'C' && $row['gruppe'] != 'G' && $row['gruppe'] != 'W' && $row['gruppe'] != 'Y') {
-        LibForm::printMembersDropDownBox('leibmitglied', 'Leibbursch', $row2['leibmitglied'], true);
+        LibForm::printMembersDropDownBox('leibmitglied', 'Leibbursch', LibValue::id($row2['leibmitglied']), true);
     }
 
     echo '<hr />';
@@ -330,26 +339,24 @@ if ($ownprofile) {
 
     echo '<hr />';
 
-    LibForm::printRegionDropDownBox('region1', 'Region 1', $row['region1']);
-    LibForm::printRegionDropDownBox('region2', 'Region 2', $row['region2']);
+    LibForm::printRegionDropDownBox('region1', 'Region 1', LibValue::id($row['region1']));
+    LibForm::printRegionDropDownBox('region2', 'Region 2', LibValue::id($row['region2']));
 
     if (LibModuleHandler::moduleIsAvailable("mod_intranet_rundbrief")) {
         $stmt = LibDb::prepare("SELECT empfaenger FROM mod_rundbrief_empfaenger WHERE id=:id");
         $stmt->bindValue(':id', LibAuth::getId(), PDO::PARAM_INT);
         $stmt->execute();
-        $stmt->bindColumn('empfaenger', $recipient);
-        $stmt->fetch();
+        $recipient = LibDb::fetchValue($stmt, 'empfaenger');
 
-        LibForm::printBoolSelectBox('empfaenger', 'Rundbriefe erhalten', $recipient);
+        LibForm::printBoolSelectBox('empfaenger', 'Rundbriefe erhalten', LibValue::id($recipient));
 
         if ($row['gruppe'] == 'P' || $row['gruppe'] == 'G' || $row['gruppe'] == 'W') {
             $stmt = LibDb::prepare("SELECT interessiert FROM mod_rundbrief_empfaenger WHERE id=:id");
             $stmt->bindValue(':id', LibAuth::getId(), PDO::PARAM_INT);
             $stmt->execute();
-            $stmt->bindColumn('interessiert', $interested);
-            $stmt->fetch();
+            $interested = LibDb::fetchValue($stmt, 'interessiert');
 
-            LibForm::printBoolSelectBox('interessiert', 'Rundbriefe aus Aktivenleben erhalten', $interested);
+            LibForm::printBoolSelectBox('interessiert', 'Rundbriefe aus Aktivenleben erhalten', LibValue::id($interested));
         }
     }
 
@@ -357,8 +364,7 @@ if ($ownprofile) {
         $stmt = LibDb::prepare("SELECT anzahlzipfel FROM mod_zipfelranking_anzahl WHERE id=:id");
         $stmt->bindValue(':id', LibAuth::getId(), PDO::PARAM_INT);
         $stmt->execute();
-        $stmt->bindColumn('anzahlzipfel', $zipfelCount);
-        $stmt->fetch();
+        $zipfelCount = LibDb::fetchValue($stmt, 'anzahlzipfel');
 
         LibForm::printTextInput('anzahlzipfel', 'Zipfelanzahl', $zipfelCount);
     }
@@ -381,8 +387,7 @@ if ($ownprofile) {
 $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person AS bs, base_person AS bv WHERE bs.id=:id AND bs.leibmitglied = bv.id");
 $stmt->bindValue(':id', $id, PDO::PARAM_INT);
 $stmt->execute();
-$stmt->bindColumn('number', $count);
-$stmt->fetch();
+$count = LibDb::fetchValue($stmt, 'number');
 
 if ($count > 0) {
     echo '<section class="flex flex-col gap-4">';
@@ -401,8 +406,7 @@ if ($count > 0) {
 $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person AS bs WHERE bs.leibmitglied = :leibmitglied");
 $stmt->bindValue(':leibmitglied', $id, PDO::PARAM_INT);
 $stmt->execute();
-$stmt->bindColumn('number', $count);
-$stmt->fetch();
+$count = LibDb::fetchValue($stmt, 'number');
 
 if ($count > 0) {
     echo '<section class="flex flex-col gap-4">';
@@ -422,8 +426,7 @@ $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person AS confuchs, 
 $stmt->bindValue(':id', $id, PDO::PARAM_INT);
 $stmt->bindValue(':id2', $id, PDO::PARAM_INT);
 $stmt->execute();
-$stmt->bindColumn('number', $count);
-$stmt->fetch();
+$count = LibDb::fetchValue($stmt, 'number');
 
 if ($count > 0) {
     echo '<section class="flex flex-col gap-4">';
@@ -458,8 +461,7 @@ $stmt->bindValue(':vopxx', $id, PDO::PARAM_INT);
 $stmt->bindValue(':vopxxx', $id, PDO::PARAM_INT);
 $stmt->bindValue(':vopxxxx', $id, PDO::PARAM_INT);
 $stmt->execute();
-$stmt->bindColumn('number', $count);
-$stmt->fetch();
+$count = LibDb::fetchValue($stmt, 'number');
 
 
 if ($count > 0) {
@@ -498,7 +500,7 @@ SELECT vopxxxx.id, vopxxxx.anrede, vopxxxx.titel, vopxxxx.rang, vopxxxx.vorname,
 }
 
 
-/** @param array<string, mixed> $row */
+/** @param array<string, int|float|string|null> $row */
 function printPersonSignature(array $row, ?bool $ownprofile): void
 {
     echo '<div class="block mx-auto person-signature-box">';
@@ -513,10 +515,10 @@ function printPersonSignature(array $row, ?bool $ownprofile): void
         echo '</span>';
     }
 
-    echo LibPerson::getImage($row['id'], 'lg');
+    echo LibPerson::getImage(LibValue::id($row['id']), 'lg');
     echo '</div>';
 
-    echo LibPerson::getIntranetActivityBox($row['id']);
+    echo LibPerson::getIntranetActivityBox(LibValue::id($row['id']));
     echo '</div>';
 
     if ($ownprofile) {
@@ -528,7 +530,7 @@ function printPersonSignature(array $row, ?bool $ownprofile): void
     }
 }
 
-/** @param array<string, mixed> $row */
+/** @param array<string, int|float|string|null> $row */
 function printPersonData(array $row): void
 {
     echo '<div>';
@@ -580,8 +582,7 @@ function printPersonData(array $row): void
         $stmt = LibDb::prepare('SELECT beschreibung FROM base_gruppe WHERE bezeichnung=:bezeichnung');
         $stmt->bindValue(':bezeichnung', $row['gruppe']);
         $stmt->execute();
-        $stmt->bindColumn('beschreibung', $description);
-        $stmt->fetch();
+        $description = LibDb::fetchValue($stmt, 'beschreibung');
 
         echo LibString::protectXSS((string) $description);
 
@@ -594,26 +595,26 @@ function printPersonData(array $row): void
 
     if ($row['heirat_partner'] != '' && $row['heirat_partner'] != 0) {
         echo '<div>';
-        echo 'Ehepartner <a href="index.php?pid=intranet_person&amp;id=' .(int) $row['heirat_partner']. '">' .LibString::protectXSS(LibPerson::getNameString($row['heirat_partner'], 5)). '</a>';
+        echo 'Ehepartner <a href="index.php?pid=intranet_person&amp;id=' .(int) $row['heirat_partner']. '">' .LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['heirat_partner']), 5)). '</a>';
         echo '</div>';
     }
 
     if ($row['datum_geburtstag'] != '') {
         echo '<div><i class="fa fa-birthday-cake fa-fw" aria-hidden="true"></i> ';
-        echo LibTime::formatDateString($row['datum_geburtstag']);
+        echo LibTime::formatDateString(LibValue::text($row['datum_geburtstag']));
         echo '</div>';
     }
 
     if ($row['tod_datum'] != '') {
         echo '<div><i class="fa fa-fw">&dagger;</i> ';
-        echo LibTime::formatDateString($row['tod_datum']);
+        echo LibTime::formatDateString(LibValue::text($row['tod_datum']));
         echo '</div>';
     }
 
     echo '</div>';
 }
 
-/** @param array<string, mixed> $row */
+/** @param array<string, int|float|string|null> $row */
 function printPrimaryAddress(array $row): void
 {
     /*
@@ -645,7 +646,7 @@ function printPrimaryAddress(array $row): void
         }
 
         if ($row['datum_adresse1_stand'] != '') {
-            echo '<div>Stand ' .LibTime::formatDateString($row['datum_adresse1_stand']). '</div>';
+            echo '<div>Stand ' .LibTime::formatDateString(LibValue::text($row['datum_adresse1_stand'])). '</div>';
         }
 
         echo '</address>';
@@ -653,7 +654,7 @@ function printPrimaryAddress(array $row): void
     }
 }
 
-/** @param array<string, mixed> $row */
+/** @param array<string, int|float|string|null> $row */
 function printSecondaryAddress(array $row): void
 {
     /*
@@ -685,7 +686,7 @@ function printSecondaryAddress(array $row): void
         }
 
         if ($row['datum_adresse2_stand'] != '') {
-            echo '<div>Stand ' .LibTime::formatDateString($row['datum_adresse2_stand']). '</div>';
+            echo '<div>Stand ' .LibTime::formatDateString(LibValue::text($row['datum_adresse2_stand'])). '</div>';
         }
 
         echo '</address>';
@@ -693,7 +694,7 @@ function printSecondaryAddress(array $row): void
     }
 }
 
-/** @param array<string, mixed> $row */
+/** @param array<string, int|float|string|null> $row */
 function printCommunication(array $row): void
 {
     /*
@@ -749,7 +750,7 @@ function printCommunication(array $row): void
     }
 }
 
-/** @param array<string, mixed> $row */
+/** @param array<string, int|float|string|null> $row */
 function printAssociationDetails(array $row): void
 {
     /*
@@ -760,23 +761,23 @@ function printAssociationDetails(array $row): void
         echo '<div>';
 
         if ($row['semester_reception'] != '') {
-            echo '<div>Reception ' .LibTime::getSemesterString($row['semester_reception']). '</div>';
+            echo '<div>Reception ' .LibTime::getSemesterString(LibValue::text($row['semester_reception'])). '</div>';
         }
 
         if ($row['semester_promotion'] != '') {
-            echo '<div>Promotion ' .LibTime::getSemesterString($row['semester_promotion']). '</div>';
+            echo '<div>Promotion ' .LibTime::getSemesterString(LibValue::text($row['semester_promotion'])). '</div>';
         }
 
         if ($row['semester_philistrierung'] != '') {
-            echo '<div>Philistrierung ' .LibTime::getSemesterString($row['semester_philistrierung']). '</div>';
+            echo '<div>Philistrierung ' .LibTime::getSemesterString(LibValue::text($row['semester_philistrierung'])). '</div>';
         }
 
         if ($row['semester_aufnahme'] != '') {
-            echo '<div>Aufnahme ' .LibTime::getSemesterString($row['semester_aufnahme']). '</div>';
+            echo '<div>Aufnahme ' .LibTime::getSemesterString(LibValue::text($row['semester_aufnahme'])). '</div>';
         }
 
         if ($row['semester_fusion'] != '') {
-            echo '<div>Fusion ' .LibTime::getSemesterString($row['semester_fusion']). '</div>';
+            echo '<div>Fusion ' .LibTime::getSemesterString(LibValue::text($row['semester_fusion'])). '</div>';
         }
 
         echo '</div>';
@@ -822,8 +823,7 @@ function printAssociationDetails(array $row): void
         $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM mod_chargierkalender_teilnahme WHERE mitglied = :mitglied');
         $stmt->bindValue(':mitglied', $row['id'], PDO::PARAM_INT);
         $stmt->execute();
-        $stmt->bindColumn('number', $chargierCount);
-        $stmt->fetch();
+        $chargierCount = LibDb::fetchValue($stmt, 'number');
 
         if ($chargierCount > 0) {
             echo '<p>';
@@ -848,7 +848,7 @@ function printAssociationDetails(array $row): void
                     $chargierEventStr .= LibString::protectXSS($rowEvent['beschreibung']);
                 }
 
-                $chargierEventStr .= ' (<time datetime="' .LibTime::formatUtcString($rowEvent['datum']). '">' .LibTime::formatYearString($rowEvent['datum']). '</time>)';
+                $chargierEventStr .= ' (<time datetime="' .LibTime::formatUtcString(LibValue::text($rowEvent['datum'])). '">' .LibTime::formatYearString(LibValue::text($rowEvent['datum'])). '</time>)';
 
                 $chargierEvents[] = $chargierEventStr;
             }
@@ -859,12 +859,12 @@ function printAssociationDetails(array $row): void
     }
 }
 
-/** @param array<string, mixed> $row */
+/** @param array<string, int|float|string|null> $row */
 function printVita(array $row): void
 {
     echo '<article>';
 
-    $vita = trim((string) $row['vita']);
+    $vita = trim(LibValue::string($row['vita']));
 
     if ($vita != '') {
         echo nl2br(LibString::protectXSS($vita));

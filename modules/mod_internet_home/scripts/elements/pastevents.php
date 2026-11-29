@@ -19,6 +19,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 
 use vcms\LibDb;
 use vcms\LibGallery;
+use vcms\LibValue;
 
 if (!defined('VCMS')) {
     exit();
@@ -34,7 +35,7 @@ $i = 0;
 $eventIds = [];
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-    $pictureId = LibGallery::getMainPictureId($row['id']);
+    $pictureId = LibGallery::getMainPictureId(LibValue::id($row['id']));
 
     if ($pictureId > -1) {
         $eventIds[] = $row['id'];
@@ -56,7 +57,11 @@ if (count($eventIds) > 0) {
         $stmt->execute();
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        $pictureId = LibGallery::getMainPictureId($eventId);
+        if (!is_array($row)) {
+            continue;
+        }
+
+        $pictureId = LibGallery::getMainPictureId(LibValue::id($eventId));
 
         echo '<div class="col-span-12 lg:col-span-4 sm:col-span-6">';
 

@@ -23,6 +23,7 @@ use vcms\LibGenericStorage;
 use vcms\LibGlobal;
 use vcms\LibPerson;
 use vcms\LibString;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -53,14 +54,14 @@ function addDeceasedTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineE
     $stmt->execute();
 
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        $title = 'Todesfall ' .LibPerson::getNameString($row['id'], 0);
+        $title = 'Todesfall ' .LibPerson::getNameString(LibValue::id($row['id']), 0);
 
         $age = false;
         $description = '<p>';
 
         if ($row['datum_geburtstag'] != '' && $row['datum_geburtstag'] != '0000-00-00') {
-            $dateObjectBirthday = new DateTime($row['datum_geburtstag']);
-            $dateObjectDeceased = new DateTime($row['tod_datum']);
+            $dateObjectBirthday = new DateTime(LibValue::string($row['datum_geburtstag']));
+            $dateObjectDeceased = new DateTime(LibValue::string($row['tod_datum']));
             $diff = $dateObjectDeceased->diff($dateObjectBirthday);
             $age = $diff->y;
         }
@@ -79,10 +80,10 @@ function addDeceasedTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineE
         $timelineEvent = new LibDeceasedTimelineEvent();
 
         $timelineEvent->setTitle($title);
-        $timelineEvent->setDatetime($row['tod_datum']);
+        $timelineEvent->setDatetime(LibValue::text($row['tod_datum']));
         $timelineEvent->setUrl($url);
         $timelineEvent->setDescription($description);
-        $timelineEvent->setReferencedPersonId($row['id']);
+        $timelineEvent->setReferencedPersonId(LibValue::id($row['id']));
 
         $timelineEventSet->addEvent($timelineEvent);
     }

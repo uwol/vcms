@@ -40,7 +40,7 @@ class LibSecurityManager
             'wirtschaftskassenwart', 'wichswart',
             'vop', 'vvop', 'vopxx', 'vopxxx', 'vopxxxx'];
 
-    /** @return array<mixed> */
+    /** @return list<string> */
     public static function getPossibleOffices(): array
     {
         return self::POSSIBLE_OFFICES;
@@ -71,7 +71,7 @@ class LibSecurityManager
         return $accessRestriction !== null && $accessRestriction->isFulfilledBy(LibAuth::getGroup(), LibAuth::getOffices());
     }
 
-    /** @param array<mixed> $accessRestrictions */
+    /** @param list<\vcms\module\LibAccessRestriction> $accessRestrictions */
     public static function generateAggregatedAccessRestriction(array $accessRestrictions): \vcms\module\LibAccessRestriction
     {
         $includedGroups = [];
@@ -103,13 +103,13 @@ class LibSecurityManager
                     //first iteration
                     if ($freshGroups) {
                         //add all groups
-                        $includedGroups = $accessRestriction->getGroups();
+                        $includedGroups = $accessRestriction->getGroups() ?? [];
                         $freshGroups = false;
                     } else {
                         //remove all groups not contained in the restriction
                         $includedGroups = array_unique(array_merge(
                             $includedGroups,
-                            $accessRestriction->getGroups()
+                            $accessRestriction->getGroups() ?? []
                         ));
                     }
                 }
@@ -132,13 +132,13 @@ class LibSecurityManager
                     //if first iteration
                     if ($freshOffices) {
                         //add all functions
-                        $includedOffices = $accessRestriction->getOffices();
+                        $includedOffices = $accessRestriction->getOffices() ?? [];
                         $freshOffices = false;
                     } else {
                         //remove all functions not contained in the restriction
                         $includedOffices = array_unique(array_merge(
                             $includedOffices,
-                            $accessRestriction->getOffices()
+                            $accessRestriction->getOffices() ?? []
                         ));
                     }
                 }

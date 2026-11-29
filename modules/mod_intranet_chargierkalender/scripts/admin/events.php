@@ -24,6 +24,7 @@ use vcms\LibMessages;
 use vcms\LibRequest;
 use vcms\LibString;
 use vcms\LibTime;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -99,7 +100,7 @@ $stmt->execute();
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     echo '<tr>';
     echo '<td>' .$row['id']. '</td>';
-    echo '<td>' .LibString::protectXSS(LibAssociation::getAssociationNameString($row['verein'])). '</td>';
+    echo '<td>' .LibString::protectXSS(LibAssociation::getAssociationNameString(LibValue::id($row['verein']))). '</td>';
     echo '<td>' .LibString::protectXSS((string) $row['beschreibung']). '</td>';
     echo '<td>' .$row['datum']. '</td>';
     echo '<td class="tool-column">';

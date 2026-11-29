@@ -21,14 +21,17 @@ namespace vcms;
 
 use PDO;
 
+/**
+ * @phpstan-type Cell bool|int|float|string|null
+ */
 class LibTable
 {
-    /** @var array<mixed> */
+    /** @var array<int|string, Cell> */
     public array $header = [];
-    /** @var array<mixed> */
+    /** @var array<int, mixed> Rows of cells; the property is public, so the writers check every row */
     public array $tableRows = [];
 
-    /** @param array<mixed> $header */
+    /** @param array<int|string, Cell> $header */
     public function addHeader(array $header): void
     {
         $this->header = $header;
@@ -45,13 +48,13 @@ class LibTable
         }
     }
 
-    /** @param array<mixed> $array */
+    /** @param array<int|string, Cell> $array */
     public function addRowByArray(array $array): void
     {
         $this->tableRows[count($this->tableRows)] = $array;
     }
 
-    /** @param array<string, mixed> $row */
+    /** @param array<string, Cell> $row */
     public function addRow(array $row): void
     {
         $this->tableRows[count($this->tableRows)] = $row;
@@ -86,6 +89,7 @@ class LibTable
 
         //rows
         foreach ($this->tableRows as $rowKey => $row) {
+            // The property is public, so a row may be anything else
             if (is_array($row) && count($row) > 0) {
                 echo '<tr>'.$br;
 
@@ -120,12 +124,21 @@ class LibTable
 
             //rows
             foreach ($this->tableRows as $rowKey => $row) {
+                // The property is public, so a row may be anything else
                 if (is_array($row) && count($row) > 0) {
-                    fputcsv($fp, array_values($row));
+                    fputcsv($fp, array_map([self::class, 'toCell'], array_values($row)));
                 }
             }
 
             fclose($fp);
         }
+    }
+
+    /*
+    * A cell for fputcsv(), which accepts scalars and null only
+    */
+    private static function toCell(mixed $value): bool|int|float|string|null
+    {
+        return is_scalar($value) || $value === null ? $value : LibValue::string($value);
     }
 }

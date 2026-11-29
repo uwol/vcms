@@ -36,8 +36,7 @@ if (in_array('internetwart', LibAuth::getOffices()) || in_array('datenpflegewart
     $stmt->bindValue(':days', $numberOfLoginErrorDaysThreshold, PDO::PARAM_INT);
     $stmt->bindValue(':errors', $numberOfLoginErrorsThreshold, PDO::PARAM_INT);
     $stmt->execute();
-    $stmt->bindColumn('numberOfLoginErrors', $count);
-    $stmt->fetch();
+    $count = LibDb::fetchValue($stmt, 'numberOfLoginErrors');
 
     if ($count > 0) {
         $logText = 'Personen mit erfolglosen Intranet-Anmeldungen in den letzten ' .$numberOfLoginErrorDaysThreshold. ' Tagen: ';

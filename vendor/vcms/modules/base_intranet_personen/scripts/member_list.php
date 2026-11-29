@@ -22,6 +22,7 @@ use vcms\LibDb;
 use vcms\LibGenericStorage;
 use vcms\LibMessages;
 use vcms\LibSystemConfig;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -60,6 +61,8 @@ if (isset($_POST['searchterm']) && $_POST['searchterm'] != '') {
     echo '<section class="flex flex-col gap-4">';
     echo '<h2>Gefundene Personen</h2>';
 
+    $searchPattern = '%' .LibValue::string($_POST['searchterm']). '%';
+
     $stmt = LibDb::prepare('SELECT * FROM base_person WHERE gruppe != "X" AND gruppe != "T" AND gruppe != "C" AND (
 		anrede LIKE :anrede OR titel LIKE :titel OR rang LIKE :rang OR name LIKE :name OR vorname LIKE :vorname OR
 		zusatz1 LIKE :zusatz1 OR strasse1 LIKE :strasse1 OR ort1 LIKE :ort1 OR plz1 LIKE :plz1 OR land1 LIKE :land1 OR
@@ -69,35 +72,35 @@ if (isset($_POST['searchterm']) && $_POST['searchterm'] != '') {
 		semester_reception LIKE :semester_reception OR semester_promotion LIKE :semester_promotion OR
 		semester_philistrierung LIKE :semester_philistrierung OR semester_aufnahme LIKE :semester_aufnahme OR
 		semester_fusion LIKE :semester_fusion OR spitzname LIKE :spitzname) ORDER BY name, vorname');
-    $stmt->bindValue(':anrede', '%'.$_POST['searchterm'].'%');
-    $stmt->bindValue(':titel', '%'.$_POST['searchterm'].'%');
-    $stmt->bindValue(':rang', '%'.$_POST['searchterm'].'%');
-    $stmt->bindValue(':name', '%'.$_POST['searchterm'].'%');
-    $stmt->bindValue(':vorname', '%'.$_POST['searchterm'].'%');
-    $stmt->bindValue(':zusatz1', '%'.$_POST['searchterm'].'%');
-    $stmt->bindValue(':strasse1', '%'.$_POST['searchterm'].'%');
-    $stmt->bindValue(':ort1', '%'.$_POST['searchterm'].'%');
-    $stmt->bindValue(':plz1', '%'.$_POST['searchterm'].'%');
-    $stmt->bindValue(':land1', '%'.$_POST['searchterm'].'%');
-    $stmt->bindValue(':zusatz2', '%'.$_POST['searchterm'].'%');
-    $stmt->bindValue(':strasse2', '%'.$_POST['searchterm'].'%');
-    $stmt->bindValue(':ort2', '%'.$_POST['searchterm'].'%');
-    $stmt->bindValue(':plz2', '%'.$_POST['searchterm'].'%');
-    $stmt->bindValue(':land2', '%'.$_POST['searchterm'].'%');
-    $stmt->bindValue(':telefon1', '%'.$_POST['searchterm'].'%');
-    $stmt->bindValue(':telefon2', '%'.$_POST['searchterm'].'%');
-    $stmt->bindValue(':mobiltelefon', '%'.$_POST['searchterm'].'%');
-    $stmt->bindValue(':email', '%'.$_POST['searchterm'].'%');
-    $stmt->bindValue(':webseite', '%'.$_POST['searchterm'].'%');
-    $stmt->bindValue(':status', '%'.$_POST['searchterm'].'%');
-    $stmt->bindValue(':beruf', '%'.$_POST['searchterm'].'%');
-    $stmt->bindValue(':vita', '%'.$_POST['searchterm'].'%');
-    $stmt->bindValue(':semester_reception', '%'.$_POST['searchterm'].'%');
-    $stmt->bindValue(':semester_promotion', '%'.$_POST['searchterm'].'%');
-    $stmt->bindValue(':semester_philistrierung', '%'.$_POST['searchterm'].'%');
-    $stmt->bindValue(':semester_aufnahme', '%'.$_POST['searchterm'].'%');
-    $stmt->bindValue(':semester_fusion', '%'.$_POST['searchterm'].'%');
-    $stmt->bindValue(':spitzname', '%'.$_POST['searchterm'].'%');
+    $stmt->bindValue(':anrede', $searchPattern);
+    $stmt->bindValue(':titel', $searchPattern);
+    $stmt->bindValue(':rang', $searchPattern);
+    $stmt->bindValue(':name', $searchPattern);
+    $stmt->bindValue(':vorname', $searchPattern);
+    $stmt->bindValue(':zusatz1', $searchPattern);
+    $stmt->bindValue(':strasse1', $searchPattern);
+    $stmt->bindValue(':ort1', $searchPattern);
+    $stmt->bindValue(':plz1', $searchPattern);
+    $stmt->bindValue(':land1', $searchPattern);
+    $stmt->bindValue(':zusatz2', $searchPattern);
+    $stmt->bindValue(':strasse2', $searchPattern);
+    $stmt->bindValue(':ort2', $searchPattern);
+    $stmt->bindValue(':plz2', $searchPattern);
+    $stmt->bindValue(':land2', $searchPattern);
+    $stmt->bindValue(':telefon1', $searchPattern);
+    $stmt->bindValue(':telefon2', $searchPattern);
+    $stmt->bindValue(':mobiltelefon', $searchPattern);
+    $stmt->bindValue(':email', $searchPattern);
+    $stmt->bindValue(':webseite', $searchPattern);
+    $stmt->bindValue(':status', $searchPattern);
+    $stmt->bindValue(':beruf', $searchPattern);
+    $stmt->bindValue(':vita', $searchPattern);
+    $stmt->bindValue(':semester_reception', $searchPattern);
+    $stmt->bindValue(':semester_promotion', $searchPattern);
+    $stmt->bindValue(':semester_philistrierung', $searchPattern);
+    $stmt->bindValue(':semester_aufnahme', $searchPattern);
+    $stmt->bindValue(':semester_fusion', $searchPattern);
+    $stmt->bindValue(':spitzname', $searchPattern);
 
     printPersons($stmt);
     echo '</section>';
@@ -107,8 +110,7 @@ else {
     //without group
     $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM base_person WHERE gruppe = "" OR gruppe IS NULL');
     $stmt->execute();
-    $stmt->bindColumn('number', $count);
-    $stmt->fetch();
+    $count = LibDb::fetchValue($stmt, 'number');
 
     if ($count > 0) {
         echo '<section class="flex flex-col gap-4">';
@@ -123,8 +125,7 @@ else {
     // Foxes
     $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person WHERE gruppe = 'F'");
     $stmt->execute();
-    $stmt->bindColumn('number', $count);
-    $stmt->fetch();
+    $count = LibDb::fetchValue($stmt, 'number');
 
     if ($count > 0) {
         echo '<section class="flex flex-col gap-4">';
@@ -138,8 +139,7 @@ else {
     // Brothers
     $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person WHERE gruppe = 'B'");
     $stmt->execute();
-    $stmt->bindColumn('number', $count);
-    $stmt->fetch();
+    $count = LibDb::fetchValue($stmt, 'number');
 
     if ($count > 0) {
         echo '<section class="flex flex-col gap-4">';
@@ -148,8 +148,7 @@ else {
         // Active brothers
         $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person WHERE gruppe = 'B' AND (status IS NULL OR (status NOT LIKE '%ex loco%' AND status NOT LIKE '%Inaktiv%'))");
         $stmt->execute();
-        $stmt->bindColumn('number', $countActive);
-        $stmt->fetch();
+        $countActive = LibDb::fetchValue($stmt, 'number');
 
         if ($countActive > 0) {
             $stmt = LibDb::prepare("SELECT * FROM base_person WHERE gruppe = 'B' AND (status IS NULL OR (status NOT LIKE '%ex loco%' AND status NOT LIKE '%Inaktiv%')) ORDER BY name");
@@ -159,8 +158,7 @@ else {
         // Inactive brothers
         $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person WHERE gruppe = 'B' AND (status LIKE '%ex loco%' OR status LIKE '%Inaktiv%')");
         $stmt->execute();
-        $stmt->bindColumn('number', $countInactiveExLoco);
-        $stmt->fetch();
+        $countInactiveExLoco = LibDb::fetchValue($stmt, 'number');
 
         if ($countInactiveExLoco > 0) {
             $stmt = LibDb::prepare("SELECT * FROM base_person WHERE gruppe = 'B' AND (status LIKE '%ex loco%' OR status LIKE '%Inaktiv%') ORDER BY name");
@@ -172,8 +170,7 @@ else {
     // Alumni
     $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person WHERE gruppe = 'P'");
     $stmt->execute();
-    $stmt->bindColumn('number', $count);
-    $stmt->fetch();
+    $count = LibDb::fetchValue($stmt, 'number');
 
     if ($count > 0) {
         echo '<section class="flex flex-col gap-4">';
@@ -188,8 +185,7 @@ else {
         // Association friends
         $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person WHERE gruppe = 'Y'");
         $stmt->execute();
-        $stmt->bindColumn('number', $count);
-        $stmt->fetch();
+        $count = LibDb::fetchValue($stmt, 'number');
 
         if ($count > 0) {
             echo '<section class="flex flex-col gap-4">';

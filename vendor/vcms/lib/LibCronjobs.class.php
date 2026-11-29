@@ -82,8 +82,7 @@ class LibCronjobs
     {
         $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM sys_log_intranet WHERE aktion = 10 AND DATEDIFF(NOW(), datum) < 1');
         $stmt->execute();
-        $stmt->bindColumn('number', $numberOfCronJobExecutionsToday);
-        $stmt->fetch();
+        $numberOfCronJobExecutionsToday = LibDb::fetchValue($stmt, 'number');
 
         if ($numberOfCronJobExecutionsToday == 0) {
             LibDb::query('INSERT INTO sys_log_intranet (aktion, datum) VALUES (10, NOW())');
@@ -111,13 +110,13 @@ class LibCronjobs
         }
     }
 
-    /** @return array<mixed> */
+    /** @return list<string> */
     public static function getDirectoriesToCreate(): array
     {
         return self::DIRECTORIES_TO_CREATE;
     }
 
-    /** @return array<mixed> */
+    /** @return list<string> */
     public static function getDirectoriesWithHtaccessFile(): array
     {
         return self::DIRECTORIES_WITH_HTACCESS_FILE;
@@ -398,10 +397,11 @@ class LibCronjobs
     public static function getCurrentSiteUrl(): string
     {
         $result = (@$_SERVER['HTTPS'] == 'on') ? 'https://' : 'http://';
-        $result .= $_SERVER['SERVER_NAME'];
+        $result .= LibValue::string($_SERVER['SERVER_NAME'] ?? '');
+        $port = LibValue::string($_SERVER['SERVER_PORT'] ?? '');
 
-        if ($_SERVER['SERVER_PORT'] != '80' && $_SERVER['SERVER_PORT'] != '443') {
-            $result .= ':' .$_SERVER['SERVER_PORT'];
+        if ($port != '80' && $port != '443') {
+            $result .= ':' .$port;
         }
 
         return $result;

@@ -21,6 +21,7 @@ use vcms\LibAuth;
 use vcms\LibDb;
 use vcms\LibPerson;
 use vcms\LibString;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -51,19 +52,19 @@ function addReservationTimelineEvents(\vcms\timeline\LibTimelineEventSet $timeli
     $stmt->execute();
 
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        $title = 'Reservierung durch ' .LibPerson::getNameString($row['person'], 0);
+        $title = 'Reservierung durch ' .LibPerson::getNameString(LibValue::id($row['person']), 0);
         $url = 'index.php?pid=intranet_reservations#' .$row['id'];
 
         $timelineEvent = new LibReservationTimelineEvent();
 
         $timelineEvent->setTitle($title);
-        $timelineEvent->setDatetime($row['datum']);
+        $timelineEvent->setDatetime(LibValue::text($row['datum']));
 
         if (trim((string) $row['beschreibung']) != '') {
             $timelineEvent->setDescription('<p>' .LibString::protectXSS((string) $row['beschreibung']). '</p>');
         }
 
-        $timelineEvent->setAuthorId($row['person']);
+        $timelineEvent->setAuthorId(LibValue::id($row['person']));
         $timelineEvent->setUrl($url);
 
         $timelineEvent->hideAuthorSignature();

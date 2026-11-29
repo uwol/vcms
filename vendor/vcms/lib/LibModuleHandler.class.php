@@ -24,15 +24,15 @@ class LibModuleHandler
     private const MOD_MODULES_RELATIVE_PATH = 'modules';
     private const BASE_MODULES_RELATIVE_PATH = 'vendor/vcms/modules';
 
-    /** @var array<mixed> */
+    /** @var array<int|string, \vcms\module\LibModule> */
     private static array $modules = [];
-    /** @var array<mixed> */
+    /** @var array<int|string, \vcms\module\LibPage> */
     private static array $pages = [];
-    /** @var array<mixed> */
+    /** @var array<int|string, \vcms\module\LibInclude> */
     private static array $includes = [];
-    /** @var array<mixed> */
+    /** @var array<int|string, \vcms\module\LibModule> */
     private static array $pidToModulePointer = [];
-    /** @var array<mixed> */
+    /** @var array<int|string, \vcms\module\LibModule> */
     private static array $iidToModulePointer = [];
 
     private static ?\vcms\menu\LibMenu $menuInternet = null;
@@ -40,23 +40,35 @@ class LibModuleHandler
     private static ?\vcms\menu\LibMenu $menuAdministration = null;
 
     /**
-     * @return mixed[]
+     * @return list<string>
      */
     public static function getModModuleFiles(): array
     {
         $modModulesAbsolutePath = LibFilesystem::getAbsolutePath(self::MOD_MODULES_RELATIVE_PATH);
-        $result = array_diff(scandir($modModulesAbsolutePath), ['.', '..']);
+        $entries = scandir($modModulesAbsolutePath);
+
+        if ($entries === false) {
+            return [];
+        }
+
+        $result = array_values(array_diff($entries, ['.', '..']));
         sort($result);
         return $result;
     }
 
     /**
-     * @return mixed[]
+     * @return list<string>
      */
     public static function getBaseModuleFiles(): array
     {
         $baseModulesAbsolutePath = LibFilesystem::getAbsolutePath(self::BASE_MODULES_RELATIVE_PATH);
-        $result = array_diff(scandir($baseModulesAbsolutePath), ['.', '..']);
+        $entries = scandir($baseModulesAbsolutePath);
+
+        if ($entries === false) {
+            return [];
+        }
+
+        $result = array_values(array_diff($entries, ['.', '..']));
         sort($result);
         return $result;
     }
@@ -121,14 +133,14 @@ class LibModuleHandler
         $result = true;
 
         foreach ($module->pages as $page) {
-            // does the page have a restriction?
-            if ($page->hasAccessRestriction()) {
-                $accessRestriction = $page->getAccessRestriction();
+            $accessRestriction = $page->getAccessRestriction();
 
-                //does the page have a function restriction?
+            // Does the page have a restriction?
+            if ($accessRestriction !== null) {
+                // Does the page have an office restriction?
                 if ($accessRestriction->hasOfficesRestriction()) {
                     $impossibleOffices = array_diff(
-                        $accessRestriction->getOffices(),
+                        $accessRestriction->getOffices() ?? [],
                         LibSecurityManager::getPossibleOffices()
                     );
 
@@ -141,14 +153,14 @@ class LibModuleHandler
         }
 
         foreach ($module->includes as $include) {
-            //does the include have a restriction?
-            if ($include->hasAccessRestriction()) {
-                $accessRestriction = $include->getAccessRestriction();
+            $accessRestriction = $include->getAccessRestriction();
 
-                // does the include haven a function restriction?
+            // Does the include have a restriction?
+            if ($accessRestriction !== null) {
+                // Does the include have an office restriction?
                 if ($accessRestriction->hasOfficesRestriction()) {
                     $impossibleOffices = array_diff(
-                        $accessRestriction->getOffices(),
+                        $accessRestriction->getOffices() ?? [],
                         LibSecurityManager::getPossibleOffices()
                     );
 
@@ -160,16 +172,15 @@ class LibModuleHandler
             }
         }
 
-        foreach ($module->pages as $page) {
-            //check for colliding pid
-            if (array_key_exists($page->getPid(), self::$pidToModulePointer)) {
+        // Colliding pids and iids; the arrays are keyed by them
+        foreach (array_keys($module->pages) as $pid) {
+            if (array_key_exists($pid, self::$pidToModulePointer)) {
                 $result = false;
             }
         }
 
-        foreach ($module->includes as $include) {
-            //check for colliding iid
-            if (array_key_exists($include->getIid(), self::$iidToModulePointer)) {
+        foreach (array_keys($module->includes) as $iid) {
+            if (array_key_exists($iid, self::$iidToModulePointer)) {
                 $result = false;
             }
         }
@@ -208,20 +219,14 @@ class LibModuleHandler
             $include->setDirectory($moduleRelativePath .'/'. $include->getDirectory());
         }
 
-        foreach ($module->pages as $page) {
-            self::$pages[$page->getPid()] = $page;
+        foreach ($module->pages as $pid => $page) {
+            self::$pages[$pid] = $page;
+            self::$pidToModulePointer[$pid] = $module;
         }
 
-        foreach ($module->includes as $include) {
-            self::$includes[$include->getIid()] = $include;
-        }
-
-        foreach ($module->pages as $page) {
-            self::$pidToModulePointer[$page->getPid()] = $module;
-        }
-
-        foreach ($module->includes as $include) {
-            self::$iidToModulePointer[$include->getIid()] = $module;
+        foreach ($module->includes as $iid => $include) {
+            self::$includes[$iid] = $include;
+            self::$iidToModulePointer[$iid] = $module;
         }
 
         foreach ($module->menuElementsInternet as $menuElement) {
@@ -240,7 +245,7 @@ class LibModuleHandler
         }
     }
 
-    /** @param array<mixed> $pages */
+    /** @param array<int|string, \vcms\module\LibPage> $pages */
     public static function menuElementHasValidPid(\vcms\menu\LibMenuElement $menuElement, array $pages): bool
     {
         if ($menuElement->getPid() != '' && ($menuElement->getType() == 1 || $menuElement->getType() == 2)) {
@@ -258,7 +263,7 @@ class LibModuleHandler
         return $pidPresent;
     }
 
-    /** @param array<mixed> $pages */
+    /** @param array<int|string, \vcms\module\LibPage> $pages */
     public static function menuElementAddAccessRestriction(\vcms\menu\LibMenuElement $menuElement, array $pages): void
     {
         //for all menu entries except external links
@@ -421,19 +426,19 @@ class LibModuleHandler
         return self::isKnownId($moduleId, self::$modules);
     }
 
-    /** @return array<mixed> */
+    /** @return array<int|string, \vcms\module\LibModule> */
     public static function getModules(): array
     {
         return self::$modules;
     }
 
-    /** @return array<mixed> */
+    /** @return array<int|string, \vcms\module\LibPage> */
     public static function getPages(): array
     {
         return self::$pages;
     }
 
-    /** @return array<mixed> */
+    /** @return array<int|string, \vcms\module\LibInclude> */
     public static function getIncludes(): array
     {
         return self::$includes;

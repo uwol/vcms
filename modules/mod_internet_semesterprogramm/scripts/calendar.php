@@ -25,6 +25,7 @@ use vcms\LibMessages;
 use vcms\LibRequest;
 use vcms\LibString;
 use vcms\LibTime;
+use vcms\LibValue;
 
 if (!defined('VCMS')) {
     exit();
@@ -69,7 +70,7 @@ echo '</div>';
 echo '<div>';
 
 $period = LibTime::getPeriod(LibRequest::getSemester());
-$calendar = new \vcms\calendar\LibCalendar($period[0], $period[1]);
+$calendar = new \vcms\calendar\LibCalendar(LibValue::text($period[0]), LibValue::text($period[1]));
 $intern = LibAuth::isLoggedin() ? 1 : 0;
 
 $stmt = LibDb::prepare("SELECT * FROM base_veranstaltung WHERE intern <= :intern AND ((DATEDIFF(datum, :startdatum1) >= 0 AND DATEDIFF(datum, :startdatum2) <= 0) OR (DATEDIFF(datum_ende, :enddatum1) >= 0 AND DATEDIFF(datum_ende, :enddatum2) <= 0)) ORDER BY datum");
@@ -84,23 +85,23 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     $level = LibAuth::isLoggedin() ? 1 : 0;
 
     //build event
-    $event = new \vcms\calendar\LibCalendarEvent($row['datum']);
-    $event->setId($row['id']);
-    $event->setLocation($row['ort']);
-    $event->setSummary($row['titel']);
+    $event = new \vcms\calendar\LibCalendarEvent(LibValue::text($row['datum']));
+    $event->setId(LibValue::id($row['id']));
+    $event->setLocation(LibValue::text($row['ort']));
+    $event->setSummary(LibValue::text($row['titel']));
     $event->setLinkUrl('index.php?pid=event&amp;id=' .$row['id']);
-    $event->setStatus($row['status']);
+    $event->setStatus(LibValue::text($row['status']));
 
     if (substr((string) $row['datum'], 11, 8) == "00:00:00") {
         $event->isAllDay(true);
     }
 
     if ($row['datum_ende'] != '' && $row['datum_ende'] != '0000-00-00 00:00:00') {
-        $event->setEndDateTime($row['datum_ende']);
+        $event->setEndDateTime(LibValue::text($row['datum_ende']));
     }
 
     $description = "";
-    $pictureId = LibGallery::getMainPictureId($row['id']);
+    $pictureId = LibGallery::getMainPictureId(LibValue::id($row['id']));
 
     if ($pictureId > -1) {
         $event->setImageUrl('api.php?iid=event_picture&amp;eventid=' .$row['id']. '&amp;id=' .$pictureId);
@@ -110,8 +111,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     $stmt2->bindValue(':person', LibAuth::getId(), PDO::PARAM_INT);
     $stmt2->bindValue(':veranstaltung', $row['id'], PDO::PARAM_INT);
     $stmt2->execute();
-    $stmt2->bindColumn('number', $count);
-    $stmt2->fetch();
+    $count = LibDb::fetchValue($stmt2, 'number');
 
     if (LibAuth::isloggedin() == true && $count > 0) {
         $event->isAttended(true);

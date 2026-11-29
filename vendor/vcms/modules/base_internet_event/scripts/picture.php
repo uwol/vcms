@@ -22,11 +22,11 @@ use vcms\LibGallery;
 use vcms\LibModuleHandler;
 use vcms\LibSecurityManager;
 use vcms\LibString;
+use vcms\LibValue;
 
 if (!defined('VCMS')) {
     http_response_code(500);
-} elseif (!isset($_GET['eventid']) || !LibString::isDigits($_GET['eventid'])
-        || !isset($_GET['id']) || !LibString::isDigits($_GET['id'])) {
+} elseif (!LibString::isDigits($eventId = $_GET['eventid'] ?? null) || !LibString::isDigits($pictureId = $_GET['id'] ?? null)) {
     http_response_code(404);
 } else {
     $level = 0;
@@ -41,15 +41,15 @@ if (!defined('VCMS')) {
         }
     }
 
-    if (!LibGallery::hasPictures($_GET['eventid'], $level)) {
+    if (!LibGallery::hasPictures($eventId, $level)) {
         http_response_code(404);
     } else {
-        $pictures = LibGallery::getPictures($_GET['eventid'], $level);
+        $pictures = LibGallery::getPictures($eventId, $level);
 
-        if (!isset($pictures[$_GET['id']]) || $pictures[$_GET['id']] == '') {
+        if (!isset($pictures[$pictureId]) || $pictures[$pictureId] == '') {
             http_response_code(404);
         } else {
-            $path = 'custom/veranstaltungsfotos/' .$_GET['eventid']. '/' .$pictures[$_GET['id']];
+            $path = 'custom/veranstaltungsfotos/' .$eventId. '/' .$pictures[$pictureId];
 
             if (!is_file($path)) {
                 http_response_code(404);
@@ -65,7 +65,7 @@ if (!defined('VCMS')) {
                     header('Last-Modified: ' .gmdate('D, d M Y H:i:s T', $lastModified));
                 }
 
-                if (isset($_SERVER['HTTP_IF_MODIFIED_SINCE']) && $lastModified !== false && $lastModified < strtotime($_SERVER['HTTP_IF_MODIFIED_SINCE'])) {
+                if (isset($_SERVER['HTTP_IF_MODIFIED_SINCE']) && $lastModified !== false && $lastModified < strtotime(LibValue::string($_SERVER['HTTP_IF_MODIFIED_SINCE']))) {
                     http_response_code(304);
                 } else {
                     readfile($path);

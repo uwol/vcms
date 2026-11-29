@@ -1,6 +1,6 @@
 {
 	"moduleName": "Export",
-	"version": 4.05,
+	"version": 4.06,
 	"pages": [
 		{
 			"pid": "intranet_admin_export",

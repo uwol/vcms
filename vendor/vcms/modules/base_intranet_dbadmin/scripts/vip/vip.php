@@ -21,6 +21,7 @@ use vcms\LibAuth;
 use vcms\LibDb;
 use vcms\LibForm;
 use vcms\LibMessages;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -65,7 +66,7 @@ elseif ($action == 'insert') {
     }
 
     $array = LibDb::insertRow($fields, $_REQUEST, 'base_vip', ['id' => '']);
-    updateAddressAsOf('base_vip', 'datum_adresse1_stand', $array['id']);
+    updateAddressAsOf('base_vip', 'datum_adresse1_stand', LibValue::id($array['id']));
 }
 // Existing data is being modified
 elseif ($action == 'update') {
@@ -78,9 +79,14 @@ elseif ($action == 'update') {
     $stmt->execute();
     $array = $stmt->fetch(PDO::FETCH_ASSOC);
 
+    // The record may have been deleted in the meantime
+    if (!is_array($array)) {
+        die('Der Datensatz existiert nicht.');
+    }
+
     // Detect address changes and record them in the as-of field
     if ($_REQUEST['strasse1'] != $array['strasse1'] || $_REQUEST['ort1'] != $array['ort1'] || $_REQUEST['plz1'] != $array['plz1']) {
-        updateAddressAsOf('base_vip', 'datum_adresse1_stand', $array['id']);
+        updateAddressAsOf('base_vip', 'datum_adresse1_stand', LibValue::id($array['id']));
     }
 
     $array = LibDb::updateRow($fields, $_REQUEST, 'base_vip', ['id' => $id]);
@@ -91,6 +97,13 @@ elseif ($action == 'update') {
     $array = $stmt->fetch(PDO::FETCH_ASSOC);
 }
 
+
+// An unknown id
+if (!is_array($array)) {
+    echo '<h1>Vip</h1>';
+    echo '<p>Der Datensatz existiert nicht.</p>';
+    return;
+}
 
 /**
 *

@@ -28,12 +28,12 @@ class LibGenericStorage
     */
 
     //load
-    public static function loadValue(?string $moduleId, ?string $attributeName): mixed
+    public static function loadValue(?string $moduleId, ?string $attributeName): int|float|string|null
     {
         return self::loadArrayValue($moduleId, $attributeName, 0);
     }
 
-    public static function loadValueInCurrentModule(?string $attributeName): mixed
+    public static function loadValueInCurrentModule(?string $attributeName): int|float|string|null
     {
         return self::loadArrayValue(self::getCurrentModuleId(), $attributeName, 0);
     }
@@ -65,7 +65,7 @@ class LibGenericStorage
      */
     //list
     /**
-     * @return non-empty-array<non-empty-array<mixed>>[]
+     * @return array<string, array<string, array<int, int|float|string|null>>>
      */
     public static function listAllArrayValues(): array
     {
@@ -73,11 +73,13 @@ class LibGenericStorage
 
         $array = [];
 
-        foreach ($result as $row) {
-            $array[$row['moduleid']][$row['array_name']][$row['position']] = $row['value'];
+        while ($row = $result->fetch(PDO::FETCH_ASSOC)) {
+            $moduleId = LibValue::string($row['moduleid']);
+            $arrayName = LibValue::string($row['array_name']);
+            $array[$moduleId][$arrayName][LibValue::int($row['position'])] = $row['value'];
 
-            ksort($array[$row['moduleid']][$row['array_name']]);
-            ksort($array[$row['moduleid']]);
+            ksort($array[$moduleId][$arrayName]);
+            ksort($array[$moduleId]);
         }
 
         ksort($array);
@@ -91,8 +93,7 @@ class LibGenericStorage
         $stmt->bindValue(':moduleid', $moduleId);
         $stmt->bindValue(':array_name', $arrayName);
         $stmt->execute();
-        $stmt->bindColumn('number', $count);
-        $stmt->fetch();
+        $count = LibDb::fetchValue($stmt, 'number');
 
         if ($count > 0) {
             return true;
@@ -107,26 +108,25 @@ class LibGenericStorage
     }
 
     //load
-    public static function loadArrayValue(?string $moduleId, ?string $arrayName, int|string|null $position): mixed
+    public static function loadArrayValue(?string $moduleId, ?string $arrayName, int|string|null $position): int|float|string|null
     {
         $stmt = LibDb::prepare('SELECT value FROM sys_genericstorage WHERE moduleid=:moduleid AND array_name=:array_name AND position=:position');
         $stmt->bindValue(':moduleid', $moduleId);
         $stmt->bindValue(':array_name', $arrayName);
         $stmt->bindValue(':position', $position, PDO::PARAM_INT);
         $stmt->execute();
-        $stmt->bindColumn('value', $value);
-        $stmt->fetch();
+        $value = LibDb::fetchValue($stmt, 'value');
 
         return $value;
     }
 
-    public static function loadArrayValueInCurrentModule(?string $arrayName, int|string|null $position): mixed
+    public static function loadArrayValueInCurrentModule(?string $arrayName, int|string|null $position): int|float|string|null
     {
         return self::loadArrayValue(self::getCurrentModuleId(), $arrayName, $position);
     }
 
     /**
-     * @return mixed[]
+     * @return array<int, int|float|string|null>
      */
     public static function loadArray(?string $moduleId, ?string $arrayName): array
     {
@@ -138,7 +138,7 @@ class LibGenericStorage
         $array = [];
 
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            $array[$row['position']] = $row['value'];
+            $array[LibValue::int($row['position'])] = $row['value'];
         }
 
         ksort($array);
@@ -146,14 +146,14 @@ class LibGenericStorage
         return $array;
     }
 
-    /** @return array<mixed> */
+    /** @return array<int, int|float|string|null> */
     public static function loadArrayInCurrentModule(?string $arrayName): array
     {
         return self::loadArray(self::getCurrentModuleId(), $arrayName);
     }
 
     /**
-     * @return non-empty-array<mixed>[]
+     * @return array<string, array<int, int|float|string|null>>
      */
     public static function loadArraysOfModule(?string $moduleId): array
     {
@@ -164,7 +164,7 @@ class LibGenericStorage
         $moduleArrays = [];
 
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            $moduleArrays[$row['array_name']][$row['position']] = $row['value'];
+            $moduleArrays[LibValue::string($row['array_name'])][LibValue::int($row['position'])] = $row['value'];
         }
 
         ksort($moduleArrays);
@@ -172,7 +172,7 @@ class LibGenericStorage
         return $moduleArrays;
     }
 
-    /** @return array<mixed> */
+    /** @return array<string, array<int, int|float|string|null>> */
     public static function loadArraysOfModuleInCurrentModule(): array
     {
         return self::loadArraysOfModule(self::getCurrentModuleId());
@@ -186,8 +186,7 @@ class LibGenericStorage
         $stmt->bindValue(':array_name', $arrayName);
         $stmt->bindValue(':position', $position, PDO::PARAM_INT);
         $stmt->execute();
-        $stmt->bindColumn('number', $count);
-        $stmt->fetch();
+        $count = LibDb::fetchValue($stmt, 'number');
 
         if ($count > 0) {
             $stmt = LibDb::prepare('UPDATE sys_genericstorage SET value = :value WHERE moduleid=:moduleid AND array_name=:array_name AND position=:position');

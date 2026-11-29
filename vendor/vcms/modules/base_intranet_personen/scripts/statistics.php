@@ -22,6 +22,7 @@ use vcms\LibDb;
 use vcms\LibMessages;
 use vcms\LibString;
 use vcms\LibTime;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -41,7 +42,7 @@ $stmt = LibDb::prepare("SELECT semester FROM base_semester ORDER BY SUBSTRING(se
 $stmt->execute();
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-    $tArray[$row['semester']] = [];
+    $tArray[LibValue::string($row['semester'])] = [];
 }
 
 
@@ -49,27 +50,29 @@ $stmt = LibDb::prepare("SELECT id, vorname, praefix, name, status, gruppe, semes
 $stmt->execute();
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-    if (isset($row['semester_reception']) && isset($tArray[$row['semester_reception']])) {
+    $semesterReception = LibValue::string($row['semester_reception']);
+    $personId = LibValue::id($row['id']) ?? '';
+
+    if (isset($row['semester_reception']) && isset($tArray[$semesterReception])) {
         $firstNameArray = explode(" ", (string) $row['vorname']);
         $firstName = $firstNameArray[0];
 
         $stmt2 = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person, base_semester WHERE id = :id AND (base_semester.senior = base_person.id OR base_semester.consenior = base_person.id OR base_semester.fuchsmajor = base_person.id OR base_semester.fuchsmajor2 = base_person.id OR base_semester.scriptor = base_person.id OR base_semester.quaestor = base_person.id OR base_semester.jubelsenior = base_person.id OR base_semester.vop = base_person.id OR base_semester.vvop = base_person.id OR base_semester.vopxx = base_person.id OR base_semester.vopxxx = base_person.id OR base_semester.vopxxxx = base_person.id)");
         $stmt2->bindValue(':id', $row['id'], PDO::PARAM_INT);
         $stmt2->execute();
-        $stmt2->bindColumn('number', $countChargen);
-        $stmt2->fetch();
+        $countChargen = LibDb::fetchValue($stmt2, 'number');
 
-        $tArray[$row['semester_reception']][$row['id']]['gruppe'] = $row['gruppe'];
-        $tArray[$row['semester_reception']][$row['id']]['status'] = $row['status'];
+        $tArray[$semesterReception][$personId]['gruppe'] = $row['gruppe'];
+        $tArray[$semesterReception][$personId]['status'] = $row['status'];
 
         if ($row['age'] > 0 && $row['age'] < 200) {
-            $tArray[$row['semester_reception']][$row['id']]['alter'] = $row['age'];
+            $tArray[$semesterReception][$personId]['alter'] = $row['age'];
         }
 
-        $tArray[$row['semester_reception']][$row['id']]['vorname'] = trim($firstName);
-        $tArray[$row['semester_reception']][$row['id']]['name'] = $row['name'];
-        $tArray[$row['semester_reception']][$row['id']]['praefix'] = $row['praefix'];
-        $tArray[$row['semester_reception']][$row['id']]['anzahlChargen'] = $countChargen;
+        $tArray[$semesterReception][$personId]['vorname'] = trim($firstName);
+        $tArray[$semesterReception][$personId]['name'] = $row['name'];
+        $tArray[$semesterReception][$personId]['praefix'] = $row['praefix'];
+        $tArray[$semesterReception][$personId]['anzahlChargen'] = $countChargen;
     }
 }
 
@@ -104,8 +107,7 @@ echo '<div class="grid grid-cols-12 gap-x-6 gap-y-4">';
 
 $stmt = LibDb::prepare("SELECT COUNT(id) AS number FROM base_person WHERE gruppe='F' OR gruppe='B'");
 $stmt->execute();
-$stmt->bindColumn('number', $aktive);
-$stmt->fetch();
+$aktive = LibDb::fetchValue($stmt, 'number');
 
 echo '<div class="col-span-12 sm:col-span-4">';
 echo '<p>';
@@ -116,8 +118,7 @@ echo '</div>';
 
 $stmt = LibDb::prepare("SELECT COUNT(id) AS number FROM base_person WHERE (gruppe='F' OR gruppe='B') AND (status IS NULL OR status NOT LIKE '%ex loco%')");
 $stmt->execute();
-$stmt->bindColumn('number', $inLoco);
-$stmt->fetch();
+$inLoco = LibDb::fetchValue($stmt, 'number');
 
 echo '<div class="col-span-12 sm:col-span-4">';
 echo '<p>';
@@ -128,8 +129,7 @@ echo '</div>';
 
 $stmt = LibDb::prepare("SELECT COUNT(id) AS number FROM base_person WHERE (gruppe='F' OR gruppe='B') AND (status LIKE '%ex loco%' OR status LIKE '%Inaktiv%')");
 $stmt->execute();
-$stmt->bindColumn('number', $inaktive);
-$stmt->fetch();
+$inaktive = LibDb::fetchValue($stmt, 'number');
 
 echo '<div class="col-span-12 sm:col-span-4">';
 echo '<p>';
@@ -253,7 +253,7 @@ echo '</section>';
 
 
 /**
- * @return int[]
+ * @return array<int, int> The number of persons by age
  */
 function fetchAges(?string $group): array
 {
@@ -264,11 +264,13 @@ function fetchAges(?string $group): array
     $ageArray = [];
 
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        if (!isset($ageArray[$row['age']])) {
-            $ageArray[$row['age']] = 0;
+        $age = LibValue::int($row['age']);
+
+        if (!isset($ageArray[$age])) {
+            $ageArray[$age] = 0;
         }
 
-        $ageArray[$row['age']] = $ageArray[$row['age']] + 1;
+        $ageArray[$age] = $ageArray[$age] + 1;
     }
 
     return $ageArray;
@@ -276,7 +278,7 @@ function fetchAges(?string $group): array
 
 /**
  * @return float[]|int[]
-* @param array<mixed> $ageArray
+* @param array<int, int> $ageArray
  */
 function calculateAgeClasses(array $ageArray, int $classWidth): array
 {

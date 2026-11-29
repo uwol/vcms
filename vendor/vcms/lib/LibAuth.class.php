@@ -32,9 +32,9 @@ class LibAuth
     private static ?string $lastName = null;
 
     private static ?string $group = null;
-    /** @var array<mixed> */
+    /** @var list<string> */
     private static array $offices = [];
-    /** @var array<mixed> */
+    /** @var list<int|float|string|null> */
     private static array $possibleGroups = [];
 
     private static bool $isLoggedIn = false;
@@ -44,8 +44,8 @@ class LibAuth
     */
     public static function login(mixed $email, mixed $password): bool
     {
-        $email = trim(strtolower((string) $email));
-        $password = trim((string) $password);
+        $email = trim(strtolower(LibValue::string($email)));
+        $password = trim(LibValue::string($password));
 
         self::reset();
         self::$possibleGroups = self::loadPossibleGroups();
@@ -94,17 +94,15 @@ class LibAuth
         $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM sys_log_intranet WHERE mitglied=:mitglied AND aktion=2 AND DATEDIFF(NOW(), datum) = 0');
         $stmt->bindValue(':mitglied', $row['id'], PDO::PARAM_INT);
         $stmt->execute();
-        $stmt->bindColumn('number', $numberOfMistakenLoginsToday);
-        $stmt->fetch();
+        $numberOfMistakenLoginsToday = LibDb::fetchValue($stmt, 'number');
 
         if ($numberOfMistakenLoginsToday > 0) {
             $stmt = LibDb::prepare('SELECT datum FROM sys_log_intranet WHERE mitglied=:mitglied AND aktion=2 AND DATEDIFF(NOW(), datum) = 0 ORDER BY datum DESC LIMIT 0,1');
             $stmt->bindValue(':mitglied', $row['id'], PDO::PARAM_INT);
             $stmt->execute();
-            $stmt->bindColumn('datum', $lastMistakenLoginToday);
-            $stmt->fetch();
+            $lastMistakenLoginToday = LibDb::fetchValue($stmt, 'datum');
 
-            $nextPossibleLoginTimeStamp = strtotime((string) $lastMistakenLoginToday) + pow(2, $numberOfMistakenLoginsToday);
+            $nextPossibleLoginTimeStamp = strtotime((string) $lastMistakenLoginToday) + pow(2, LibValue::number($numberOfMistakenLoginsToday));
             $secondsToNextPossibleLogin = $nextPossibleLoginTimeStamp - time();
 
             if ($secondsToNextPossibleLogin > 0) {
@@ -191,7 +189,7 @@ class LibAuth
      * Groups whose members may log in; deceased and former members are excluded
      */
     /**
-     * @return mixed[]
+     * @return list<int|float|string|null>
      */
     private static function loadPossibleGroups(): array
     {
@@ -223,21 +221,21 @@ class LibAuth
             return false;
         }
 
-        self::$id = $row['id'];
-        self::$salutation = $row['anrede'];
-        self::$title = $row['titel'];
-        self::$prefix = $row['praefix'];
-        self::$firstName = $row['vorname'];
-        self::$suffix = $row['suffix'];
-        self::$lastName = $row['name'];
-        self::$group = $row['gruppe'];
-        self::$offices = self::loadOffices($row['id']);
+        self::$id = LibValue::id($row['id']);
+        self::$salutation = LibValue::text($row['anrede']);
+        self::$title = LibValue::text($row['titel']);
+        self::$prefix = LibValue::text($row['praefix']);
+        self::$firstName = LibValue::text($row['vorname']);
+        self::$suffix = LibValue::text($row['suffix']);
+        self::$lastName = LibValue::text($row['name']);
+        self::$group = LibValue::text($row['gruppe']);
+        self::$offices = self::loadOffices(LibValue::id($row['id']));
 
         self::$isLoggedIn = true;
         return true;
     }
 
-    /** @return array<mixed> */
+    /** @return list<string> */
     private static function loadOffices(int|string|null $personId): array
     {
         $offices = [];
@@ -274,7 +272,7 @@ class LibAuth
         $internetwartBySemester = [];
 
         while ($semesterRow = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            $internetwartBySemester[$semesterRow['semester']] = $semesterRow['internetwart'];
+            $internetwartBySemester[LibValue::string($semesterRow['semester'])] = $semesterRow['internetwart'];
         }
 
         foreach ($previousSemesters as $semester) {
@@ -294,7 +292,9 @@ class LibAuth
     public static function encryptPassword(string $password): string
     {
         $phpassHasher = new \phpass\PasswordHash(12, false);
-        return $phpassHasher->HashPassword($password);
+
+        // phpass declares no types; HashPassword() returns a string, '*' on failure
+        return LibValue::string($phpassHasher->HashPassword($password));
     }
 
     public static function savePassword(int|string|null $personId, mixed $newPassword, ?bool $quiet = false, ?bool $checkIsValidPassword = true): bool
@@ -305,7 +305,7 @@ class LibAuth
         }
 
         //2. validation of password
-        $newPassword = trim((string) $newPassword);
+        $newPassword = trim(LibValue::string($newPassword));
 
         //a. empty password
         if ($newPassword == '') {
@@ -345,13 +345,13 @@ class LibAuth
 
     public static function checkPassword(mixed $password, mixed $storedHash): bool
     {
-        $password = trim((string) $password);
-        $storedHash = trim((string) $storedHash);
+        $password = trim(LibValue::string($password));
+        $storedHash = trim(LibValue::string($storedHash));
 
         // check by BCrypt
         if ($password != '' && $storedHash != '') {
             $phpassHasher = new \phpass\PasswordHash(12, false);
-            return $phpassHasher->CheckPassword($password, $storedHash);
+            return $phpassHasher->CheckPassword($password, $storedHash) === true;
         }
 
         return false;
@@ -378,7 +378,7 @@ class LibAuth
     public static function isValidPassword(mixed $password): int|false
     {
         // Min 1 digit, min 1 lowercase letter, min 1 uppercase letter, no space, min 10 characters
-        return preg_match("/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?!.*\s).{10,}$/", trim((string) $password));
+        return preg_match("/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?!.*\s).{10,}$/", trim(LibValue::string($password)));
     }
 
     public static function getPasswordRequirements(): string
@@ -428,7 +428,7 @@ class LibAuth
         return self::$group;
     }
 
-    /** @return array<mixed> */
+    /** @return list<string> */
     public static function getOffices(): array
     {
         return self::$offices;

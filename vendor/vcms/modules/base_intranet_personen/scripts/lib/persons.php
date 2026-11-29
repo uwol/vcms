@@ -20,6 +20,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 use vcms\LibAuth;
 use vcms\LibPerson;
 use vcms\LibString;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -38,12 +39,12 @@ function printPersons(\PDOStatement $stmt): void
         echo '<div class="persons-grid-element">';
 
         echo '<div>';
-        echo LibPerson::getSignature($row['id']);
+        echo LibPerson::getSignature(LibValue::id($row['id']));
         echo '</div>';
 
         echo '<div class="persons-grid-description">';
-        echo '<b>' .LibString::protectXSS(LibPerson::formatNameString($row['anrede'], $row['titel'], $row['rang'], $row['vorname'], $row['praefix'], $row['name'], $row['suffix'], 0)). '</b><br />';
-        echo LibString::protectXSS((string) LibPerson::getChargenString($row['id'])). ' ' .LibPerson::getAssociationsString($row['id']);
+        echo '<b>' .LibString::protectXSS(LibPerson::formatNameString(LibValue::text($row['anrede']), LibValue::text($row['titel']), LibValue::text($row['rang']), LibValue::text($row['vorname']), LibValue::text($row['praefix']), LibValue::text($row['name']), LibValue::text($row['suffix']), 0)). '</b><br />';
+        echo LibString::protectXSS((string) LibPerson::getChargenString(LibValue::id($row['id']))). ' ' .LibPerson::getAssociationsString(LibValue::id($row['id']));
 
         if ($row['tod_datum'] != '' && $row['tod_datum'] != '0000-00-00') {
             echo '<br />';

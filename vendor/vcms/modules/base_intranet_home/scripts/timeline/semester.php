@@ -23,6 +23,7 @@ use vcms\LibPerson;
 use vcms\LibRequest;
 use vcms\LibString;
 use vcms\LibTime;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -52,7 +53,12 @@ function addSemesterTimelineEvent(\vcms\timeline\LibTimelineEventSet $timelineEv
 
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    $title = LibTime::getSemesterString($row['semester']);
+    // A semester without a record has no offices to show
+    if (!is_array($row)) {
+        return;
+    }
+
+    $title = LibTime::getSemesterString(LibValue::text($row['semester']));
     $url = 'index.php?pid=semesterprogramm&amp;semester=' .$row['semester'];
     $description = '';
 
@@ -60,7 +66,7 @@ function addSemesterTimelineEvent(\vcms\timeline\LibTimelineEventSet $timelineEv
     /**
     * semester cover
     */
-    $semesterCover = LibTime::getSemesterCoverString($row['semester']);
+    $semesterCover = LibTime::getSemesterCoverString(LibValue::text($row['semester']));
 
     if ($semesterCover != '') {
         $description .= '<div class="grid grid-cols-12 gap-x-6">';
@@ -83,7 +89,7 @@ function addSemesterTimelineEvent(\vcms\timeline\LibTimelineEventSet $timelineEv
         $description .= '<div class="col-span-6 sm:col-span-12">';
 
         $description .= '<a href="index.php?pid=intranet_person&amp;id=' .$row['senior']. '">';
-        $description .= LibPerson::getSignature($row['senior']);
+        $description .= LibPerson::getSignature(LibValue::id($row['senior']));
         $description .= '</a>';
 
         $description .= '</div>';
@@ -92,7 +98,7 @@ function addSemesterTimelineEvent(\vcms\timeline\LibTimelineEventSet $timelineEv
         $description .= '<p>';
         $description .= 'Senior<br/>';
         $description .= '<a href="index.php?pid=intranet_person&amp;id=' .$row['senior']. '">';
-        $description .= LibString::protectXSS(LibPerson::getNameString($row['senior'], 0));
+        $description .= LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['senior']), 0));
         $description .= '</a>';
         $description .= '</p>';
 
@@ -108,7 +114,7 @@ function addSemesterTimelineEvent(\vcms\timeline\LibTimelineEventSet $timelineEv
         $description .= '<div class="col-span-6 sm:col-span-12">';
 
         $description .= '<a href="index.php?pid=intranet_person&amp;id=' .$row['consenior']. '">';
-        $description .= LibPerson::getSignature($row['consenior']);
+        $description .= LibPerson::getSignature(LibValue::id($row['consenior']));
         $description .= '</a>';
 
         $description .= '</div>';
@@ -117,7 +123,7 @@ function addSemesterTimelineEvent(\vcms\timeline\LibTimelineEventSet $timelineEv
         $description .= '<p>';
         $description .= 'Consenior<br/>';
         $description .= '<a href="index.php?pid=intranet_person&amp;id=' .$row['consenior']. '">';
-        $description .= LibString::protectXSS(LibPerson::getNameString($row['consenior'], 0));
+        $description .= LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['consenior']), 0));
         $description .= '</a>';
         $description .= '</p>';
 
@@ -133,7 +139,7 @@ function addSemesterTimelineEvent(\vcms\timeline\LibTimelineEventSet $timelineEv
         $description .= '<div class="col-span-6 sm:col-span-12">';
 
         $description .= '<a href="index.php?pid=intranet_person&amp;id=' .$row['fuchsmajor']. '">';
-        $description .= LibPerson::getSignature($row['fuchsmajor']);
+        $description .= LibPerson::getSignature(LibValue::id($row['fuchsmajor']));
         $description .= '</a>';
 
         $description .= '</div>';
@@ -142,7 +148,7 @@ function addSemesterTimelineEvent(\vcms\timeline\LibTimelineEventSet $timelineEv
         $description .= '<p>';
         $description .= 'Fuchsmajor<br/>';
         $description .= '<a href="index.php?pid=intranet_person&amp;id=' .$row['fuchsmajor']. '">';
-        $description .= LibString::protectXSS(LibPerson::getNameString($row['fuchsmajor'], 0));
+        $description .= LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['fuchsmajor']), 0));
         $description .= '</a>';
         $description .= '</p>';
 
@@ -158,7 +164,7 @@ function addSemesterTimelineEvent(\vcms\timeline\LibTimelineEventSet $timelineEv
         $description .= '<div class="col-span-6 sm:col-span-12">';
 
         $description .= '<a href="index.php?pid=intranet_person&amp;id=' .$row['scriptor']. '">';
-        $description .= LibPerson::getSignature($row['scriptor']);
+        $description .= LibPerson::getSignature(LibValue::id($row['scriptor']));
         $description .= '</a>';
 
         $description .= '</div>';
@@ -167,7 +173,7 @@ function addSemesterTimelineEvent(\vcms\timeline\LibTimelineEventSet $timelineEv
         $description .= '<p>';
         $description .= 'Scriptor<br/>';
         $description .= '<a href="index.php?pid=intranet_person&amp;id=' .$row['scriptor']. '">';
-        $description .= LibString::protectXSS(LibPerson::getNameString($row['scriptor'], 0));
+        $description .= LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['scriptor']), 0));
         $description .= '</a>';
         $description .= '</p>';
 
@@ -183,7 +189,7 @@ function addSemesterTimelineEvent(\vcms\timeline\LibTimelineEventSet $timelineEv
         $description .= '<div class="col-span-6 sm:col-span-12">';
 
         $description .= '<a href="index.php?pid=intranet_person&amp;id=' .$row['quaestor']. '">';
-        $description .= LibPerson::getSignature($row['quaestor']);
+        $description .= LibPerson::getSignature(LibValue::id($row['quaestor']));
         $description .= '</a>';
 
         $description .= '</div>';
@@ -192,7 +198,7 @@ function addSemesterTimelineEvent(\vcms\timeline\LibTimelineEventSet $timelineEv
         $description .= '<p>';
         $description .= 'Quaestor<br/>';
         $description .= '<a href="index.php?pid=intranet_person&amp;id=' .$row['quaestor']. '">';
-        $description .= LibString::protectXSS(LibPerson::getNameString($row['quaestor'], 0));
+        $description .= LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['quaestor']), 0));
         $description .= '</a>';
         $description .= '</p>';
 
@@ -211,8 +217,8 @@ function addSemesterTimelineEvent(\vcms\timeline\LibTimelineEventSet $timelineEv
     $description .= '<div class="grid grid-cols-12 gap-6">';
     $description .= '<div class="col-span-12 md:col-span-6 flex flex-col gap-6">';
 
-    $description .= getOffice('Jubelsenior', $row['jubelsenior']);
-    $description .= getOffice('Fuchsmajor 2', $row['fuchsmajor2']);
+    $description .= getOffice('Jubelsenior', LibValue::id($row['jubelsenior']));
+    $description .= getOffice('Fuchsmajor 2', LibValue::id($row['fuchsmajor2']));
 
     /**
     * Receptions
@@ -262,51 +268,51 @@ function addSemesterTimelineEvent(\vcms\timeline\LibTimelineEventSet $timelineEv
     /**
     * other functions
     */
-    $description .= getOffice('VOP', $row['vop']);
-    $description .= getOffice('VVOP', $row['vvop']);
-    $description .= getOffice('VOPxx', $row['vopxx']);
-    $description .= getOffice('VOPxxx', $row['vopxxx']);
-    $description .= getOffice('VOPxxxx', $row['vopxxxx']);
+    $description .= getOffice('VOP', LibValue::id($row['vop']));
+    $description .= getOffice('VVOP', LibValue::id($row['vvop']));
+    $description .= getOffice('VOPxx', LibValue::id($row['vopxx']));
+    $description .= getOffice('VOPxxx', LibValue::id($row['vopxxx']));
+    $description .= getOffice('VOPxxxx', LibValue::id($row['vopxxxx']));
 
-    $description .= getOffice('Senior Altherrenvorstand', $row['ahv_senior']);
-    $description .= getOffice('Consenior Altherrenvorstand', $row['ahv_consenior']);
-    $description .= getOffice('Keilbeauftragter', $row['ahv_keilbeauftragter']);
-    $description .= getOffice('Scriptor Altherrenvorstand', $row['ahv_scriptor']);
-    $description .= getOffice('Quaestor Altherrenvorstand', $row['ahv_quaestor']);
-    $description .= getOffice('Beisitzer 1 Altherrenvorstand', $row['ahv_beisitzer1']);
-    $description .= getOffice('Beisitzer 2 Altherrenvorstand', $row['ahv_beisitzer2']);
+    $description .= getOffice('Senior Altherrenvorstand', LibValue::id($row['ahv_senior']));
+    $description .= getOffice('Consenior Altherrenvorstand', LibValue::id($row['ahv_consenior']));
+    $description .= getOffice('Keilbeauftragter', LibValue::id($row['ahv_keilbeauftragter']));
+    $description .= getOffice('Scriptor Altherrenvorstand', LibValue::id($row['ahv_scriptor']));
+    $description .= getOffice('Quaestor Altherrenvorstand', LibValue::id($row['ahv_quaestor']));
+    $description .= getOffice('Beisitzer 1 Altherrenvorstand', LibValue::id($row['ahv_beisitzer1']));
+    $description .= getOffice('Beisitzer 2 Altherrenvorstand', LibValue::id($row['ahv_beisitzer2']));
 
-    $description .= getOffice('Vorsitzender Hausverein', $row['hv_vorsitzender']);
-    $description .= getOffice('Kassierer Hausverein', $row['hv_kassierer']);
-    $description .= getOffice('Beisitzender 1 Hausverein', $row['hv_beisitzer1']);
-    $description .= getOffice('Beisitzender 2 Hausverein', $row['hv_beisitzer2']);
+    $description .= getOffice('Vorsitzender Hausverein', LibValue::id($row['hv_vorsitzender']));
+    $description .= getOffice('Kassierer Hausverein', LibValue::id($row['hv_kassierer']));
+    $description .= getOffice('Beisitzender 1 Hausverein', LibValue::id($row['hv_beisitzer1']));
+    $description .= getOffice('Beisitzender 2 Hausverein', LibValue::id($row['hv_beisitzer2']));
 
     $description .= '</div>';
     $description .= '<div class="col-span-12 md:col-span-6 flex flex-col gap-6">';
 
-    $description .= getOffice('Ausflugswart', $row['ausflugswart']);
-    $description .= getOffice('Bierwart', $row['bierwart']);
-    $description .= getOffice('Bootshauswart', $row['bootshauswart']);
-    $description .= getOffice('Couleurartikelwart', $row['couleurartikelwart']);
-    $description .= getOffice('Datenpflegewart', $row['datenpflegewart']);
-    $description .= getOffice('Fechtwart', $row['fechtwart']);
-    $description .= getOffice('Fotowart', $row['fotowart']);
-    $description .= getOffice('Hauswart', $row['hauswart']);
-    $description .= getOffice('Hüttenwart', $row['huettenwart']);
-    $description .= getOffice('Internetwart', $row['internetwart']);
-    $description .= getOffice('Kühlschrankwart', $row['kuehlschrankwart']);
-    $description .= getOffice('Musikwart', $row['musikwart']);
-    $description .= getOffice('Redaktionswart', $row['redaktionswart']);
-    $description .= getOffice('Sportwart', $row['sportwart']);
-    $description .= getOffice('Stammtischwart', $row['stammtischwart']);
-    $description .= getOffice('Technikwart', $row['technikwart']);
-    $description .= getOffice('Thekenwart', $row['thekenwart']);
-    $description .= getOffice('Wichswart', $row['wichswart']);
-    $description .= getOffice('Wirtschaftskassenwart', $row['wirtschaftskassenwart']);
+    $description .= getOffice('Ausflugswart', LibValue::id($row['ausflugswart']));
+    $description .= getOffice('Bierwart', LibValue::id($row['bierwart']));
+    $description .= getOffice('Bootshauswart', LibValue::id($row['bootshauswart']));
+    $description .= getOffice('Couleurartikelwart', LibValue::id($row['couleurartikelwart']));
+    $description .= getOffice('Datenpflegewart', LibValue::id($row['datenpflegewart']));
+    $description .= getOffice('Fechtwart', LibValue::id($row['fechtwart']));
+    $description .= getOffice('Fotowart', LibValue::id($row['fotowart']));
+    $description .= getOffice('Hauswart', LibValue::id($row['hauswart']));
+    $description .= getOffice('Hüttenwart', LibValue::id($row['huettenwart']));
+    $description .= getOffice('Internetwart', LibValue::id($row['internetwart']));
+    $description .= getOffice('Kühlschrankwart', LibValue::id($row['kuehlschrankwart']));
+    $description .= getOffice('Musikwart', LibValue::id($row['musikwart']));
+    $description .= getOffice('Redaktionswart', LibValue::id($row['redaktionswart']));
+    $description .= getOffice('Sportwart', LibValue::id($row['sportwart']));
+    $description .= getOffice('Stammtischwart', LibValue::id($row['stammtischwart']));
+    $description .= getOffice('Technikwart', LibValue::id($row['technikwart']));
+    $description .= getOffice('Thekenwart', LibValue::id($row['thekenwart']));
+    $description .= getOffice('Wichswart', LibValue::id($row['wichswart']));
+    $description .= getOffice('Wirtschaftskassenwart', LibValue::id($row['wirtschaftskassenwart']));
 
-    $description .= getOffice('Archivar', $row['archivar']);
-    $description .= getOffice('Dachverbandsberichterstatter', $row['dachverbandsberichterstatter']);
-    $description .= getOffice('Ferienordner', $row['ferienordner']);
+    $description .= getOffice('Archivar', LibValue::id($row['archivar']));
+    $description .= getOffice('Dachverbandsberichterstatter', LibValue::id($row['dachverbandsberichterstatter']));
+    $description .= getOffice('Ferienordner', LibValue::id($row['ferienordner']));
 
     $description .= '</div>';
     $description .= '</div>';
@@ -315,7 +321,7 @@ function addSemesterTimelineEvent(\vcms\timeline\LibTimelineEventSet $timelineEv
     $timelineEvent = new LibSemesterTimelineEvent();
 
     $timelineEvent->setTitle($title);
-    $timelineEvent->setDatetime($period[0]);
+    $timelineEvent->setDatetime(LibValue::text($period[0]));
     $timelineEvent->setDescription($description);
     $timelineEvent->setUrl($url);
 
@@ -329,7 +335,7 @@ function getAssociationGroup(\PDOStatement $stmt, ?string $title): string
     $stmt->execute();
 
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        $nameStrings[] = '<a href="index.php?pid=intranet_person&amp;id=' .$row['id']. '">' .LibString::protectXSS(LibPerson::getNameString($row['id'], 0)). '</a>';
+        $nameStrings[] = '<a href="index.php?pid=intranet_person&amp;id=' .$row['id']. '">' .LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['id']), 0)). '</a>';
     }
 
     $retstr = '';

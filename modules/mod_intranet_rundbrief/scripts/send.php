@@ -25,6 +25,7 @@ use vcms\LibMessages;
 use vcms\LibPerson;
 use vcms\LibString;
 use vcms\LibSystemConfig;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -36,8 +37,7 @@ echo '<h1>Versand der Nachricht</h1>';
 $stmt = LibDb::prepare('SELECT email FROM base_person WHERE id=:id');
 $stmt->bindValue(':id', LibAuth::getId(), PDO::PARAM_INT);
 $stmt->execute();
-$stmt->bindColumn('email', $email);
-$stmt->fetch();
+$email = LibDb::fetchValue($stmt, 'email');
 
 
 if (!isset($_POST['message']) || $_POST['message'] == '' || !isset($_POST['subject'])) {
@@ -88,8 +88,7 @@ if (!isset($_POST['message']) || $_POST['message'] == '' || !isset($_POST['subje
         $stmt = LibDb::prepare('SELECT bezeichnung FROM base_region WHERE id=:id');
         $stmt->bindValue(':id', $_POST['region'], PDO::PARAM_INT);
         $stmt->execute();
-        $stmt->bindColumn('bezeichnung', $region);
-        $stmt->fetch();
+        $region = LibDb::fetchValue($stmt, 'bezeichnung');
 
         if ($region != '') {
             $subjectRegionsString = '[' .$region. '] ';
@@ -99,7 +98,7 @@ if (!isset($_POST['message']) || $_POST['message'] == '' || !isset($_POST['subje
     /*
     * build subject
     */
-    $subject = '[' .LibSystemConfig::get()->verbindungName. '] ' .$subjectGroupsString . $subjectRegionsString . $_POST['subject'];
+    $subject = '[' .LibSystemConfig::get()->verbindungName. '] ' .$subjectGroupsString . $subjectRegionsString . LibValue::string($_POST['subject']);
 
     /*
     * start output
@@ -177,7 +176,7 @@ if (!isset($_POST['message']) || $_POST['message'] == '' || !isset($_POST['subje
 
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         $recipientsArray[$i][0] = $row['email'];
-        $recipientsArray[$i][1] = LibPerson::formatNameString($row['anrede'], $row['titel'], $row['rang'], $row['vorname'], $row['praefix'], $row['name'], $row['suffix'], 0);
+        $recipientsArray[$i][1] = LibPerson::formatNameString(LibValue::text($row['anrede']), LibValue::text($row['titel']), LibValue::text($row['rang']), LibValue::text($row['vorname']), LibValue::text($row['praefix']), LibValue::text($row['name']), LibValue::text($row['suffix']), 0);
         $i++;
     }
 
@@ -193,7 +192,7 @@ if (!isset($_POST['message']) || $_POST['message'] == '' || !isset($_POST['subje
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
             if ($row['email'] != '') {
                 $recipientsArray[$i][0] = $row['email'];
-                $recipientsArray[$i][1] = LibPerson::formatNameString($row['anrede'], $row['titel'], $row['rang'], $row['vorname'], $row['praefix'], $row['name'], $row['suffix'], 0);
+                $recipientsArray[$i][1] = LibPerson::formatNameString(LibValue::text($row['anrede']), LibValue::text($row['titel']), LibValue::text($row['rang']), LibValue::text($row['vorname']), LibValue::text($row['praefix']), LibValue::text($row['name']), LibValue::text($row['suffix']), 0);
                 $i++;
             }
         }
@@ -203,9 +202,11 @@ if (!isset($_POST['message']) || $_POST['message'] == '' || !isset($_POST['subje
     $attachementFile = '';
     $attachementName = '';
 
-    if (isset($_FILES['anhang']) && isset($_FILES['anhang']['tmp_name']) && isset($_FILES['anhang']['name'])) {
-        $attachementFile = $_FILES['anhang']['tmp_name'];
-        $attachementName = $_FILES['anhang']['name'];
+    $attachement = LibValue::array($_FILES['anhang'] ?? null);
+
+    if (isset($attachement['tmp_name']) && isset($attachement['name'])) {
+        $attachementFile = LibValue::string($attachement['tmp_name']);
+        $attachementName = LibValue::string($attachement['name']);
     }
 
     $recipientsPerMail = 15;
@@ -234,8 +235,8 @@ if (!isset($_POST['message']) || $_POST['message'] == '' || !isset($_POST['subje
         sendMail(
             LibPerson::formatNameString(LibAuth::getSalutation(), LibAuth::getTitle(), '', LibAuth::getFirstName(), LibAuth::getPrefix(), LibAuth::getLastName(), LibAuth::getSuffix(), 4),
             $subject,
-            $email,
-            $_POST['message'],
+            LibValue::text($email),
+            LibValue::text($_POST['message']),
             $subRecipientsArray,
             $attachementFile,
             $attachementName
@@ -247,7 +248,7 @@ echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();
 
 
-/** @param array<mixed> $recipientsArray */
+/** @param array<int, array{0: int|float|string|null, 1: string}> $recipientsArray */
 function sendMail(?string $fromName, ?string $subject, ?string $replyEmail, ?string $message, array $recipientsArray, ?string $attachementFile, ?string $attachementName): void
 {
     $mail = LibMail::createPHPMailer($fromName);
@@ -263,7 +264,7 @@ function sendMail(?string $fromName, ?string $subject, ?string $replyEmail, ?str
     }
 
     foreach ($recipientsArray as $recipient) {
-        $mail->addBCC($recipient[0]);
+        $mail->addBCC(LibValue::string($recipient[0]));
     }
 
     if ($attachementFile !== null && is_file($attachementFile)) {
@@ -275,12 +276,9 @@ function sendMail(?string $fromName, ?string $subject, ?string $replyEmail, ?str
     }
 }
 
-function isOnBoard(mixed $offices): bool
+/** @param list<string> $offices */
+function isOnBoard(array $offices): bool
 {
-    if (!is_array($offices)) {
-        return false;
-    }
-
     $boardOffices = ['senior', 'consenior', 'fuchsmajor', 'fuchsmajor2', 'scriptor', 'quaestor', 'jubelsenior', 'ahv_senior', 'ahv_consenior', 'ahv_keilbeauftragter', 'ahv_scriptor', 'ahv_quaestor'];
     $boardOfficesOfPerson = array_intersect($offices, $boardOffices);
 

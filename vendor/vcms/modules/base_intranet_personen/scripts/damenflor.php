@@ -35,8 +35,7 @@ echo LibMessages::getNotificationBoxText();
 
 $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person WHERE gruppe = 'C'");
 $stmt->execute();
-$stmt->bindColumn('number', $count);
-$stmt->fetch();
+$count = LibDb::fetchValue($stmt, 'number');
 
 if ($count > 0) {
     echo '<section class="flex flex-col gap-4">';
@@ -50,8 +49,7 @@ if ($count > 0) {
 
 $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person WHERE gruppe = 'G' OR gruppe = 'W'");
 $stmt->execute();
-$stmt->bindColumn('number', $count);
-$stmt->fetch();
+$count = LibDb::fetchValue($stmt, 'number');
 
 if ($count > 0) {
     echo '<section class="flex flex-col gap-4">';

@@ -23,6 +23,7 @@ use vcms\LibGallery;
 use vcms\LibImage;
 use vcms\LibMessages;
 use vcms\LibString;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -37,21 +38,24 @@ if (!isset($_REQUEST['id']) || !LibString::isDigits($_REQUEST['id'])) {
 // Validated above
 $id = $_REQUEST['id'];
 
+// The number of the picture an action refers to, checked with LibString::isDigits() before use
+$pictureNumber = $_POST['bildnr'] ?? null;
+
 
 if (LibGallery::hasFotowartPrivilege(LibAuth::getOffices())) {
     //delete image
     if (isset($_POST['action']) && $_POST['action'] == 'deletePhoto') {
-        if (isset($_POST['bildnr']) && LibString::isDigits($_POST['bildnr'])) {
+        if (LibString::isDigits($pictureNumber)) {
             $pictures = LibGallery::getPictures($id, 2);
 
-            if (isset($pictures[$_POST['bildnr']])) {
-                LibImage::deleteEventPhoto($id, $pictures[$_POST['bildnr']]);
+            if (isset($pictures[$pictureNumber])) {
+                LibImage::deleteEventPhoto($id, LibValue::text($pictures[$pictureNumber]));
             }
         }
     }
     //rotate image
     elseif (isset($_POST['action']) && ($_POST['action'] == 'rotatePhotoRight' || $_POST['action'] == 'rotatePhotoLeft')) {
-        if (isset($_POST['bildnr']) && LibString::isDigits($_POST['bildnr'])) {
+        if (LibString::isDigits($pictureNumber)) {
             //rotation direction
             if ($_POST['action'] == 'rotatePhotoLeft') {
                 $degree = 270;
@@ -61,34 +65,34 @@ if (LibGallery::hasFotowartPrivilege(LibAuth::getOffices())) {
 
             $pictures = LibGallery::getPictures($id, 2);
 
-            if (isset($pictures[$_POST['bildnr']])) {
+            if (isset($pictures[$pictureNumber])) {
                 //rotate
-                LibImage::rotateImage('custom/veranstaltungsfotos/' .$id. '/' .$pictures[$_POST['bildnr']], $degree);
+                LibImage::rotateImage('custom/veranstaltungsfotos/' .$id. '/' .$pictures[$pictureNumber], $degree);
             }
         }
     }
     //set as main image
     elseif (isset($_POST['action']) && $_POST['action'] == 'main') {
-        if (isset($_POST['bildnr']) && LibString::isDigits($_POST['bildnr'])) {
-            LibGallery::setPublicityLevel($id, $_POST['bildnr'], 'M');
+        if (LibString::isDigits($pictureNumber)) {
+            LibGallery::setPublicityLevel($id, $pictureNumber, 'M');
         }
     }
     //publish image in internet
     elseif (isset($_POST['action']) && $_POST['action'] == 'public') {
-        if (isset($_POST['bildnr']) && LibString::isDigits($_POST['bildnr'])) {
-            LibGallery::setPublicityLevel($id, $_POST['bildnr'], 'E');
+        if (LibString::isDigits($pictureNumber)) {
+            LibGallery::setPublicityLevel($id, $pictureNumber, 'E');
         }
     }
     //publish image in intranet
     elseif (isset($_POST['action']) && $_POST['action'] == 'intranet') {
-        if (isset($_POST['bildnr']) && LibString::isDigits($_POST['bildnr'])) {
-            LibGallery::setPublicityLevel($id, $_POST['bildnr'], 'I');
+        if (LibString::isDigits($pictureNumber)) {
+            LibGallery::setPublicityLevel($id, $pictureNumber, 'I');
         }
     }
     //put image back in pool
     elseif (isset($_POST['action']) && $_POST['action'] == 'pool') {
-        if (isset($_POST['bildnr']) && LibString::isDigits($_POST['bildnr'])) {
-            LibGallery::setPublicityLevel($id, $_POST['bildnr'], 'P');
+        if (LibString::isDigits($pictureNumber)) {
+            LibGallery::setPublicityLevel($id, $pictureNumber, 'P');
         }
     }
     //publish all images in internet
@@ -269,7 +273,7 @@ if (is_dir('custom/veranstaltungsfotos/' .$id)) {
         echo '<div class="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3 flex flex-col gap-2">';
         echo '<div class="ui-card ui-card-img reveal">';
 
-        $visibility = LibGallery::getPublicityLevel($picture);
+        $visibility = LibGallery::getPublicityLevel(LibValue::text($picture));
         $visibilityClass = '';
 
         if ($visibility == 0) {

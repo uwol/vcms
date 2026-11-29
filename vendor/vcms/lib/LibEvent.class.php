@@ -40,7 +40,7 @@ class LibEvent
             return LibSystemConfig::get()->verbindungName;
         }
 
-        $result = LibSystemConfig::get()->verbindungName. ' - ' .$row['titel']. ' am ' .LibTime::formatDateString($row['datum']);
+        $result = LibSystemConfig::get()->verbindungName. ' - ' .$row['titel']. ' am ' .LibTime::formatDateString(LibValue::text($row['datum']));
         return $result;
     }
 
@@ -70,10 +70,7 @@ class LibEvent
         $stmt = LibDb::prepare('SELECT id, datum, titel FROM base_veranstaltung WHERE id=:id');
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
-        $stmt->bindColumn('titel', $title);
-        $stmt->fetch();
-
-        return $title;
+        return LibValue::text(LibDb::fetchValue($stmt, 'titel'));
     }
 
     public static function hasBannedTitle(int|string|null $id): bool
@@ -92,7 +89,9 @@ class LibEvent
         return $result;
     }
 
-    /** @param array<string, mixed>|false|null $row */
+    /**
+     * @param array<string, int|float|string|null>|false|null $row
+     */
     public static function isFacebookEvent(array|false|null $row): bool
     {
         $facebookAppid = LibGenericStorage::loadValue('base_core', 'facebook_appid');
@@ -134,7 +133,7 @@ class LibEvent
     }
 
     /**
-     * @param array<string, mixed> $row
+     * @param array<string, int|float|string|null> $row
      * @return array<mixed>
      */
     public static function getEventSchema(array $row): array
@@ -144,16 +143,16 @@ class LibEvent
         $result['@context'] = 'http://schema.org';
         $result['@type'] = 'SocialEvent';
         $result['name'] = $row['titel'];
-        $result['url'] = self::getEventUrl($row['id']);
+        $result['url'] = self::getEventUrl(LibValue::id($row['id']));
 
         if ($row['beschreibung'] != '') {
             $result['description'] = $row['beschreibung'];
         }
 
-        $result['startDate'] = LibTime::formatUtcString($row['datum']);
+        $result['startDate'] = LibTime::formatUtcString(LibValue::text($row['datum']));
 
         if ($row['datum_ende'] != '') {
-            $result['endDate'] = LibTime::formatUtcString($row['datum_ende']);
+            $result['endDate'] = LibTime::formatUtcString(LibValue::text($row['datum_ende']));
         }
 
         $address = [];

@@ -19,6 +19,8 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 
 namespace vcms\filesystem;
 
+use vcms\LibValue;
+
 class FolderElement
 {
     /** @var ?string */
@@ -59,7 +61,7 @@ class FolderElement
         return sha1($this->getFileSystemPath());
     }
 
-    /** @return array<mixed> */
+    /** @return array{readgroups: list<string>, name: string} */
     public function getFileMetaInfos(?string $fileSystemFileName)
     {
         $retArray = [];
@@ -101,7 +103,7 @@ class FolderElement
     public function getMetaFileSystemName(?string $name, ?array $groupArray)
     {
         // Group codes are single letters; anything else could inject path segments
-        $validGroups = array_filter(array_map('strval', $groupArray ?? []), function ($group) {
+        $validGroups = array_filter(array_map([LibValue::class, 'string'], $groupArray ?? []), function ($group) {
             return preg_match('/^[A-Z]$/', $group) === 1;
         });
 

@@ -21,6 +21,7 @@ use vcms\LibDb;
 use vcms\LibFilesystem;
 use vcms\LibGenericStorage;
 use vcms\LibMessages;
+use vcms\LibValue;
 
 // An engine before 15.12 includes this script while it still has its old classes loaded and
 // without VCMS; the new engine runs it again on its first request
@@ -341,6 +342,10 @@ if (!function_exists('vcmsMigrateLegacyLibraryGlobals')) {
             $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directoryAbsolutePath, FilesystemIterator::SKIP_DOTS));
 
             foreach ($iterator as $file) {
+                if (!$file instanceof SplFileInfo) {
+                    continue;
+                }
+
                 $fileRelativePath = $directoryRelativePath. '/' .substr($file->getPathname(), strlen($directoryAbsolutePath) + 1);
 
                 if (!$file->isFile() || !in_array(strtolower($file->getExtension()), ['php', 'html', 'htm'])
@@ -421,7 +426,7 @@ if (!function_exists('vcmsMigrateLegacyLibraryGlobals')) {
 
         // Global statements and explicit connects
         $code = vcmsReplacePatternCallback('/^([ \t]*)global\s+([^;]*);[ \t]*\r?\n/m', function ($match) use ($libraryVariable): string {
-            $variables = array_filter(array_map('trim', explode(',', $match[2])), function ($variable) use ($libraryVariable): bool {
+            $variables = array_filter(array_map('trim', explode(',', LibValue::string($match[2]))), function ($variable) use ($libraryVariable): bool {
                 return !preg_match('/^' .$libraryVariable. '$/', $variable);
             });
 
@@ -471,6 +476,7 @@ if (!function_exists('vcmsMigrateLegacyLibraryGlobals')) {
         return $subject === null ? null : preg_replace($pattern, $replacement, $subject);
     }
 
+    /** @param callable(array<int|string, string>): string $callback */
     function vcmsReplacePatternCallback(string $pattern, callable $callback, ?string $subject): ?string
     {
         return $subject === null ? null : preg_replace_callback($pattern, $callback, $subject);

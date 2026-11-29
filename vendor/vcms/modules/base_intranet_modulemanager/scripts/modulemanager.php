@@ -25,6 +25,7 @@ use vcms\LibMessages;
 use vcms\LibModuleHandler;
 use vcms\LibRepositoryClient;
 use vcms\LibString;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -43,9 +44,9 @@ if (isset($_POST['action'])) {
         $module = $_POST['module'];
 
         if ($_POST['action'] == 'installModule' && $module != '') {
-            LibRepositoryClient::installModule($module);
+            LibRepositoryClient::installModule(LibValue::text($module));
         } elseif ($_POST['action'] == 'uninstallModule' && $module != '') {
-            LibRepositoryClient::uninstallModule($module);
+            LibRepositoryClient::uninstallModule(LibValue::text($module));
         }
     }
 
@@ -84,7 +85,7 @@ if (isset($_POST['action'])) {
     $modules = LibRepositoryClient::getModuleVersions();
 
     $actualEngineVersion = (float) LibGlobal::VERSION;
-    $newEngineVersion = (float) ($modules['engine'] ?? 0);
+    $newEngineVersion = (float) LibValue::number($modules['engine'] ?? 0);
 
     $engineIsOld = false;
 
@@ -149,7 +150,7 @@ if (isset($_POST['action'])) {
         echo '<td>';
 
         if ($value != '') {
-            echo LibString::protectXSS((string) $value);
+            echo LibString::protectXSS(LibValue::string($value));
         } else {
             echo 'nicht im Repository';
         }
@@ -183,7 +184,7 @@ if (isset($_POST['action'])) {
             if (LibModuleHandler::moduleIsAvailable($key)) {
                 $module = LibModuleHandler::getModuleByModuleid($key);
                 $actualVersion = (float) $module?->getVersion();
-                $newVersion = (float) $value;
+                $newVersion = (float) LibValue::number($value);
 
                 if (!$engineIsOld && $newVersion > $actualVersion) {
                     echo '<form method="post" action="index.php?pid=modules" class="inline" onsubmit="return confirm(\'Willst Du das Modul wirklich aktualisieren?\')">';
@@ -205,7 +206,7 @@ if (isset($_POST['action'])) {
             if (!$engineIsOld && LibModuleHandler::moduleIsAvailable($key)) {
                 $module = LibModuleHandler::getModuleByModuleid($key);
                 $actualVersion = (float) $module?->getVersion();
-                $newVersion = (float) $value;
+                $newVersion = (float) LibValue::number($value);
 
                 echo '<form method="post" action="index.php?pid=modules" class="inline" onsubmit="return confirm(\'Willst Du das Modul wirklich deinstallieren?\')">';
                 echo '<input type="hidden" name="action" value="uninstallModule" />';

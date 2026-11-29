@@ -19,9 +19,11 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 
 namespace vcms\timeline;
 
+use vcms\LibValue;
+
 class LibTimelineEventSet
 {
-    /** @var array<mixed> */
+    /** @var list<\vcms\timeline\LibTimelineEvent> */
     public array $events = [];
 
     public function addEvent(\vcms\timeline\LibTimelineEvent $event): void
@@ -32,11 +34,11 @@ class LibTimelineEventSet
     public function sortEvents(): void
     {
         usort($this->events, function ($a, $b): int {
-            return strcmp($b->datetime, $a->datetime);
+            return strcmp(LibValue::string($b->datetime), LibValue::string($a->datetime));
         });
     }
 
-    /** @return array<mixed> */
+    /** @return list<\vcms\timeline\LibTimelineEvent> */
     public function getEvents(): array
     {
         return $this->events;

@@ -20,6 +20,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 use vcms\LibAuth;
 use vcms\LibDb;
 use vcms\LibTime;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -39,8 +40,8 @@ $table = new vcms\LibTable();
 $table->addHeader(['datum_geburtstag', 'alter', 'anrede', 'rang', 'titel', 'vorname', 'praefix', 'name', 'suffix', 'zusatz1', 'strasse1', 'ort1', 'plz1', 'land1', 'telefon1', 'email', 'status', 'gruppe']);
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-    $year = LibTime::formatYearString($row['datum_geburtstag']);
-    $significantAge = LibTime::checkSignificantBirthdayYear($year, $_GET['jahr']);
+    $year = LibTime::formatYearString(LibValue::text($row['datum_geburtstag']));
+    $significantAge = LibTime::checkSignificantBirthdayYear($year, LibValue::id($_GET['jahr']));
 
     if ($significantAge) {
         $table->addRowByArray([$row['datum_geburtstag'], $significantAge, $row['anrede'], $row['rang'], $row['titel'], $row['vorname'], $row['praefix'], $row['name'], $row['suffix'], $row['zusatz1'], $row['strasse1'], $row['ort1'], $row['plz1'], $row['land1'], $row['telefon1'], $row['email'], $row['status'], $row['gruppe']]);
@@ -48,7 +49,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
 }
 
 if (isset($_GET['type']) && $_GET['type'] == 'csv') {
-    $table->writeContentAsCSV('rundegeburtstage' .$_GET['jahr']. '.csv');
+    $table->writeContentAsCSV('rundegeburtstage' .LibValue::string($_GET['jahr']). '.csv');
 } else {
-    $table->writeContentAsHtmlTable('rundegeburtstage' .$_GET['jahr']. '.html');
+    $table->writeContentAsHtmlTable('rundegeburtstage' .LibValue::string($_GET['jahr']). '.html');
 }

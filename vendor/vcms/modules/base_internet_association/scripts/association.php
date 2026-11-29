@@ -23,6 +23,7 @@ use vcms\LibDb;
 use vcms\LibMessages;
 use vcms\LibPerson;
 use vcms\LibString;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -35,7 +36,13 @@ if (isset($_GET['id'])) {
     $stmt->execute();
     $associationRow = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    echo '<h1>' .LibString::protectXSS(LibAssociation::getAssociationNameString($associationRow['id'])). '</h1>';
+    if (!is_array($associationRow)) {
+        echo '<h1>Verein</h1>';
+        echo '<p>Der Verein existiert nicht.</p>';
+        return;
+    }
+
+    echo '<h1>' .LibString::protectXSS(LibAssociation::getAssociationNameString(LibValue::id($associationRow['id']))). '</h1>';
 
     echo LibMessages::getErrorBoxText();
     echo LibMessages::getNotificationBoxText();
@@ -84,18 +91,18 @@ if (isset($_GET['id'])) {
     if ($associationRow['farbe1']) {
         echo '<div>';
         echo '<div style="width:50px">';
-        echo '<div style="height:10px;background-color:' .LibAssociation::getColor($associationRow['farbe1']). '"></div>';
+        echo '<div style="height:10px;background-color:' .LibAssociation::getColor(LibValue::text($associationRow['farbe1'])). '"></div>';
 
         if ($associationRow['farbe2']) {
-            echo '<div style="height:10px;background-color:' .LibAssociation::getColor($associationRow['farbe2']). '"></div>';
+            echo '<div style="height:10px;background-color:' .LibAssociation::getColor(LibValue::text($associationRow['farbe2'])). '"></div>';
         }
 
         if ($associationRow['farbe3']) {
-            echo '<div style="height:10px;background-color:' .LibAssociation::getColor($associationRow['farbe3']). '"></div>';
+            echo '<div style="height:10px;background-color:' .LibAssociation::getColor(LibValue::text($associationRow['farbe3'])). '"></div>';
         }
 
         if ($associationRow['farbe4']) {
-            echo '<div style="height:10px;background-color:' .LibAssociation::getColor($associationRow['farbe4']). '"></div>';
+            echo '<div style="height:10px;background-color:' .LibAssociation::getColor(LibValue::text($associationRow['farbe4'])). '"></div>';
         }
 
         echo '</div>';
@@ -110,7 +117,7 @@ if (isset($_GET['id'])) {
 
     if ($associationRow['datum_gruendung']) {
         echo 'Gründung ';
-        echo LibAssociation::getFoundationString($associationRow['datum_gruendung']);
+        echo LibAssociation::getFoundationString(LibValue::text($associationRow['datum_gruendung']));
         echo '<br />';
     }
 
@@ -147,24 +154,24 @@ if (isset($_GET['id'])) {
     if ($associationRow['mutterverein']) {
         echo 'Mutter: ';
         echo '<a href="index.php?pid=verein&amp;id=' .$associationRow['mutterverein']. '">';
-        echo LibString::protectXSS(LibAssociation::getAssociationNameString($associationRow['mutterverein'])). '</a>';
+        echo LibString::protectXSS(LibAssociation::getAssociationNameString(LibValue::id($associationRow['mutterverein']))). '</a>';
         echo '<br />';
     }
 
     if ($associationRow['fusioniertin']) {
         echo 'Fusioniert in: ';
         echo '<a href="index.php?pid=verein&amp;id=' .$associationRow['fusioniertin']. '">';
-        echo LibString::protectXSS(LibAssociation::getAssociationNameString($associationRow['fusioniertin'])). '</a>';
+        echo LibString::protectXSS(LibAssociation::getAssociationNameString(LibValue::id($associationRow['fusioniertin']))). '</a>';
         echo '<br />';
     }
 
-    $daughtersString = LibAssociation::getDaughtersString($associationRow['id'], 'verein');
+    $daughtersString = LibAssociation::getDaughtersString(LibValue::id($associationRow['id']), 'verein');
 
     if ($daughtersString) {
         echo 'Töchter: ' .$daughtersString. '<br />';
     }
 
-    $mergedString = LibAssociation::getMergedString($associationRow['id'], 'verein');
+    $mergedString = LibAssociation::getMergedString(LibValue::id($associationRow['id']), 'verein');
 
     if ($mergedString) {
         echo 'Fusioniert aus: ' .$mergedString. '<br />';
@@ -287,8 +294,7 @@ if (isset($_GET['id'])) {
     $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM base_verein_mitgliedschaft, base_person WHERE base_verein_mitgliedschaft.verein = :verein AND base_verein_mitgliedschaft.mitglied = base_person.id');
     $stmt->bindValue(':verein', $associationRow['id'], PDO::PARAM_INT);
     $stmt->execute();
-    $stmt->bindColumn('number', $count);
-    $stmt->fetch();
+    $count = LibDb::fetchValue($stmt, 'number');
 
     if ($count > 0) {
         echo '<section class="flex flex-col gap-4">';
@@ -306,11 +312,11 @@ if (isset($_GET['id'])) {
             echo '<div class="persons-grid-element">';
 
             echo '<div>';
-            echo LibPerson::getSignature($row['mitglied']);
+            echo LibPerson::getSignature(LibValue::id($row['mitglied']));
             echo '</div>';
 
             echo '<div class="persons-grid-description">';
-            echo LibString::protectXSS(LibPerson::getNameString($row['mitglied'], 0));
+            echo LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['mitglied']), 0));
 
             if ($row['ehrenmitglied'] == 1) {
                 echo '<p>Ehrenmitglied</p>';

@@ -21,14 +21,14 @@ namespace vcms\module;
 
 class LibAccessRestriction
 {
-    /** @var array<mixed>|null */
+    /** @var array<string>|null */
     public ?array $groups = null;
-    /** @var array<mixed>|null */
+    /** @var array<string>|null */
     public ?array $offices = null;
 
     /**
-     * @param array<mixed>|null $groups
-     * @param array<mixed>|null $offices
+     * @param array<string>|null $groups
+     * @param array<string>|null $offices
      */
     public function __construct(?array $groups, ?array $offices)
     {
@@ -36,13 +36,13 @@ class LibAccessRestriction
         $this->offices = $offices;
     }
 
-    /** @return array<mixed>|null */
+    /** @return array<string>|null */
     public function getGroups(): ?array
     {
         return $this->groups;
     }
 
-    /** @return array<mixed>|null */
+    /** @return array<string>|null */
     public function getOffices(): ?array
     {
         return $this->offices;

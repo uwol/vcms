@@ -22,6 +22,7 @@ use vcms\LibDb;
 use vcms\LibForm;
 use vcms\LibMessages;
 use vcms\LibTime;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -92,6 +93,12 @@ else {
 
 echo '<h1>Chargierveranstaltung</h1>';
 
+// An unknown id
+if (!is_array($array)) {
+    echo '<p>Die Chargierveranstaltung existiert nicht.</p>';
+    return;
+}
+
 echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();
 
@@ -125,7 +132,7 @@ echo '<input type="hidden" name="id" value="' .$array['id']. '" />';
 
 LibForm::printTextInput('id', 'Id', $array['id'], 'text', true);
 LibForm::printDateTimeInput('datum', 'Datum und Uhrzeit (00:00 = ganztägig)', $array['datum']);
-LibForm::printAssociationsDropDownBox("verein", "Verein", $array['verein'], true, false);
+LibForm::printAssociationsDropDownBox("verein", "Verein", LibValue::id($array['verein']), true, false);
 LibForm::printTextInput('beschreibung', 'Beschreibung', $array['beschreibung']);
 
 echo '<input type="hidden" name="form_complete" value="1" />';
