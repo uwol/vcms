@@ -40,9 +40,17 @@ class LibHttp
     * Sends a file with Last-Modified and answers a conditional request for an unchanged file with
     * 304 and no body. If-Modified-Since carries the Last-Modified value sent before, so a file
     * whose modification time is not later than it is unchanged.
+    *
+    * The session is closed first: PHP locks it for the whole request, so that the pictures of a
+    * gallery would otherwise be sent one after another instead of in parallel. $_SESSION stays
+    * readable, but changes after this call are not stored.
     */
     public static function sendFile(string $path, string $contentType, string $cacheControl): void
     {
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
+
         $lastModified = filemtime($path);
         $modifiedSince = strtotime(LibValue::string($_SERVER['HTTP_IF_MODIFIED_SINCE'] ?? ''));
 
