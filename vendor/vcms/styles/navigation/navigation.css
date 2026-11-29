@@ -12,6 +12,9 @@
 .ui-navbar {
 	@apply fixed inset-x-0 top-0 z-1030 flex items-center bg-white py-2 shadow-md transition-all duration-300;
 
+	/* The navbar is the same on every page, so a view transition keeps it instead of fading it */
+	view-transition-name: navbar;
+
 	/*
 	* Below md the navbar grows downwards with the opened menus, so a menu that is taller
 	* than the viewport would be unreachable. The cap is placed on the navbar and not on
