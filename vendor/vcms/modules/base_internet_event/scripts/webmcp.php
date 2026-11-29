@@ -83,7 +83,7 @@ $event = [
     'location' => LibValue::string($row['ort']),
     'status' => LibEvent::getStatusString(LibValue::text($row['status'])),
     'semester' => $semester,
-    'semesterName' => str_replace("\xc2\xa0", ' ', LibTime::getSemesterString($semester)),
+    'semesterName' => LibWebMcp::getSemesterName($semester),
     'url' => LibEvent::getEventUrl(LibValue::id($row['id'])),
     'imageUrl' => $pictureId > -1 ? LibGlobal::getSiteUrl() . '/api.php?iid=event_picture&eventid=' . $row['id'] . '&id=' . $pictureId : '',
 ];

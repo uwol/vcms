@@ -129,6 +129,15 @@ class LibWebMcp
         }
     }
 
+    /*
+    * The display name of a semester, e.g. WS 2026/27, with a normal space instead of the
+    * non-breaking space of the HTML output
+    */
+    public static function getSemesterName(?string $semester): string
+    {
+        return str_replace("\xc2\xa0", ' ', LibTime::getSemesterString($semester));
+    }
+
     public static function isAllDay(?string $dateTime): bool
     {
         return substr((string) $dateTime, 11, 8) == '00:00:00' || strlen((string) $dateTime) == 10;

@@ -39,7 +39,7 @@ if (LibWebMcp::isDefinitionRequest()) {
         'get_semester_programme',
         'Semesterprogramm',
         'Liefert die öffentlichen Veranstaltungen eines Semesters mit Datum, Uhrzeit, Ort, Status und Link. '
-        . 'Ohne Parameter das aktuelle Semester (' . LibTime::getSemesterString($current) . '). '
+        . 'Ohne Parameter das aktuelle Semester (' . LibWebMcp::getSemesterName($current) . '). '
         . 'Die Antwort nennt auch die Kennungen des vorherigen und des folgenden Semesters zum Weiterblättern. '
         . 'Details und Beschreibung einer Veranstaltung liefert get_event.',
         ['semester' => [
@@ -96,7 +96,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
 
 LibWebMcp::printResult([
     'semester' => $semester,
-    'name' => str_replace("\xc2\xa0", ' ', LibTime::getSemesterString($semester)),
+    'name' => LibWebMcp::getSemesterName($semester),
     'startDate' => $startDate,
     'endDate' => $endDate,
     'previousSemester' => LibTime::getPreviousSemesterNameOfSemester($semester),
@@ -127,7 +127,7 @@ function getSemesterParameterDescription(): string
 
     foreach ($semesters as $semester) {
         $months = LibTime::getMonth((int) substr($semester['startdate'], 5, 2)) . ' bis ' . LibTime::getMonth((int) substr($semester['enddate'], 5, 2));
-        $examples[] = $semester['name'] . ' = ' . str_replace("\xc2\xa0", ' ', LibTime::getSemesterString($semester['name'])) . ' (' . $months . ')';
+        $examples[] = $semester['name'] . ' = ' . LibWebMcp::getSemesterName($semester['name']) . ' (' . $months . ')';
     }
 
     $description = 'Semester-Kennung: zwei Buchstaben als Kürzel, dann das Startjahr mit vier Ziffern; '

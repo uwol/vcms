@@ -1,6 +1,6 @@
 {
 	"moduleName": "Semesterprogramm",
-	"version": 3.78,
+	"version": 3.79,
 	"pages": [
 		{
 			"pid": "semesterprogramm",
@@ -13,11 +13,6 @@
 		{
 			"iid": "semesterprogramm_icalendar",
 			"file": "icalendar.php",
-			"directory": "scripts"
-		},
-		{
-			"iid": "webmcp_semester_programme",
-			"file": "webmcp.php",
 			"directory": "scripts"
 		}
 	],
