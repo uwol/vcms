@@ -24,12 +24,9 @@ use vcms\LibSecurityManager;
 use vcms\LibString;
 use vcms\LibValue;
 
-$eventId = $_GET['eventid'] ?? null;
-$pictureId = $_GET['id'] ?? null;
-
 if (!defined('VCMS')) {
     http_response_code(500);
-} elseif (!LibString::isDigits($eventId) || !LibString::isDigits($pictureId)) {
+} elseif (!LibString::isDigits($eventId = $_GET['eventid'] ?? null) || !LibString::isDigits($pictureId = $_GET['id'] ?? null)) {
     http_response_code(404);
 } else {
     $level = 0;

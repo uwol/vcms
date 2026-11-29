@@ -177,9 +177,10 @@ class LibModuleParser
         $offices = isset($accessRestrictionJson['aemter']) ? $accessRestrictionJson['aemter'] : null;
         $groups = isset($accessRestrictionJson['gruppen']) ? $accessRestrictionJson['gruppen'] : null;
 
+        // An absent list stays null, as LibAccessRestriction::getGroups() and getOffices() returned it
         $accessRestriction = new \vcms\module\LibAccessRestriction(
-            array_map([LibValue::class, 'string'], LibValue::array($groups)),
-            array_map([LibValue::class, 'string'], LibValue::array($offices))
+            $groups === null ? null : array_map([LibValue::class, 'string'], LibValue::array($groups)),
+            $offices === null ? null : array_map([LibValue::class, 'string'], LibValue::array($offices))
         );
         return $accessRestriction;
     }
