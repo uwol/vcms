@@ -221,7 +221,7 @@ vcmsMakeDateColumnNullable('base_veranstaltung', 'datum', 'datetime');
 vcmsMakeDateColumnNullable('sys_log_intranet', 'datum', 'datetime');
 
 /*
-* Engine 15.28: single-use tokens for the password reset link, attempts for the delay of login and
+* Engine 15.29: single-use tokens for the password reset link, attempts for the delay of login and
 * password reset
 */
 LibDb::query('CREATE TABLE IF NOT EXISTS sys_auth_token (

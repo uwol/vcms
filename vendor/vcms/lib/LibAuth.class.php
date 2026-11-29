@@ -397,7 +397,7 @@ class LibAuth
             return true;
         }
 
-        // Before engine 15.28, login trimmed the password, so older hashes may be of the trimmed one
+        // Before engine 15.29, login trimmed the password, so older hashes may be of the trimmed one
         $trimmed = trim($password);
         return $trimmed !== $password && $trimmed !== '' && $hasher->CheckPassword($trimmed, $hash) === true;
     }
