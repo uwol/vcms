@@ -67,7 +67,7 @@ if (count($ids) > 0) {
         echo '<div class="ui-card ui-card-img">';
         echo '<div class="img-frame">';
         echo '<a href="index.php?pid=event&amp;id=' . $id . '" class="event-box">';
-        echo '<img src="api.php?iid=event_picture&amp;eventid=' . $id . '&amp;id=' . $pictureId . '" alt="" />';
+        echo '<img loading="lazy" decoding="async" src="api.php?iid=event_picture&amp;eventid=' . $id . '&amp;id=' . $pictureId . '" alt="" />';
         echo '<div class="event-box-caption">';
         echo '<div class="event-box-caption-content">';
         echo '<div class="event-name text-faded">';

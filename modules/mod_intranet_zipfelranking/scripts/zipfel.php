@@ -54,7 +54,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     echo '<div class="hidden sm:block col-span-12 sm:col-span-8">';
 
     for ($j = 0; $j < $row['anzahlzipfel'] && $j < 50; $j++) {
-        echo '<img src="' . LibModuleHandler::getModuleDirectory() . '/custom/img/zipfel.png" class="zipfel" style="height:80px" />';
+        echo '<img loading="lazy" decoding="async" src="' . LibModuleHandler::getModuleDirectory() . '/custom/img/zipfel.png" class="zipfel" style="height:80px" />';
     }
 
     echo '</div>';

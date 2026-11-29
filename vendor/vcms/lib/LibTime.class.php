@@ -664,7 +664,7 @@ class LibTime
         $file = self::determineSemesterCover($semester);
 
         if ($file != '') {
-            return '<img src="custom/semestercover/' . $file . '" class="max-w-full h-auto block mx-auto" alt="Semestercover" />';
+            return '<img loading="lazy" decoding="async" src="custom/semestercover/' . $file . '" class="max-w-full h-auto block mx-auto" alt="Semestercover" />';
         }
 
         return null;

@@ -18,9 +18,9 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
 use vcms\LibAuth;
+use vcms\LibHttp;
 use vcms\LibPerson;
 use vcms\LibString;
-use vcms\LibValue;
 
 if (!defined('VCMS')) {
     http_response_code(500);
@@ -34,21 +34,7 @@ if (!defined('VCMS')) {
     if (!is_file($path)) {
         http_response_code(404);
     } else {
-        $lastModified = filemtime($path);
-
-        header('Content-type: image/jpeg');
-        header('Content-transfer-encoding: binary');
-        header('Content-length: ' . filesize($path));
-
-        header('Pragma: private');
-        if ($lastModified !== false) {
-            header('Last-Modified: ' . gmdate('D, d M Y H:i:s T', $lastModified));
-        }
-
-        if (isset($_SERVER['HTTP_IF_MODIFIED_SINCE']) && $lastModified !== false && $lastModified < strtotime(LibValue::string($_SERVER['HTTP_IF_MODIFIED_SINCE']))) {
-            http_response_code(304);
-        } else {
-            readfile($path);
-        }
+        // Revalidated on every use, so that a new photo shows at once; unchanged ones cost a 304
+        LibHttp::sendFile($path, 'image/jpeg', 'private, no-cache');
     }
 }

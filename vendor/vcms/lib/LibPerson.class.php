@@ -173,7 +173,7 @@ class LibPerson
         * height of person-img-xs. Images keep their aspect ratio without it anyway.
         */
         if (self::hasImageFile($id)) {
-            $html .= '<img src="api.php?iid=base_intranet_personenbild&amp;id=' . $id . '" class="max-w-full hvr-glow ' . $class . '" alt=""/>';
+            $html .= '<img loading="lazy" decoding="async" src="api.php?iid=base_intranet_personenbild&amp;id=' . $id . '" class="max-w-full hvr-glow ' . $class . '" alt=""/>';
         } else {
             $html .= '<div class="max-w-full hvr-glow person-img-dummy ' . $class . '"></div>';
         }

@@ -278,7 +278,7 @@ if (isset($_GET['id'])) {
     }
 
     foreach ($images as $alt => $path) {
-        echo '<img src="' . $path . '" alt="' . $alt . '" class="max-w-full h-auto block mx-auto" />';
+        echo '<img loading="lazy" decoding="async" src="' . $path . '" alt="' . $alt . '" class="max-w-full h-auto block mx-auto" />';
     }
 
     echo '</div>';

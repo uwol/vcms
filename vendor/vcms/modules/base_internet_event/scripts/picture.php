@@ -19,10 +19,10 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 
 use vcms\LibAuth;
 use vcms\LibGallery;
+use vcms\LibHttp;
 use vcms\LibModuleHandler;
 use vcms\LibSecurityManager;
 use vcms\LibString;
-use vcms\LibValue;
 
 if (!defined('VCMS')) {
     http_response_code(500);
@@ -54,22 +54,8 @@ if (!defined('VCMS')) {
             if (!is_file($path)) {
                 http_response_code(404);
             } else {
-                $lastModified = filemtime($path);
-
-                header('Content-type: image/jpeg');
-                header('Content-transfer-encoding: binary');
-                header('Content-length: ' . filesize($path));
-
-                header('Pragma: private');
-                if ($lastModified !== false) {
-                    header('Last-Modified: ' . gmdate('D, d M Y H:i:s T', $lastModified));
-                }
-
-                if (isset($_SERVER['HTTP_IF_MODIFIED_SINCE']) && $lastModified !== false && $lastModified < strtotime(LibValue::string($_SERVER['HTTP_IF_MODIFIED_SINCE']))) {
-                    http_response_code(304);
-                } else {
-                    readfile($path);
-                }
+                // Kept by the browser for an hour; a picture unpublished meanwhile stays visible there until then
+                LibHttp::sendFile($path, 'image/jpeg', 'private, max-age=3600');
             }
         }
     }

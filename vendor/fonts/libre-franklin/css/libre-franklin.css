@@ -1,39 +1,24 @@
 /* libre-franklin-regular - latin */
 @font-face {
+  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
   font-family: 'Libre Franklin';
   font-style: normal;
   font-weight: 400;
-  src: url('../fonts/libre-franklin-v2-latin-regular.eot'); /* IE9 Compat Modes */
-  src: local('Libre Franklin'), local('LibreFranklin-Regular'),
-       url('../fonts/libre-franklin-v2-latin-regular.eot?#iefix') format('embedded-opentype'), /* IE6-IE8 */
-       url('../fonts/libre-franklin-v2-latin-regular.woff2') format('woff2'), /* Super Modern Browsers */
-       url('../fonts/libre-franklin-v2-latin-regular.woff') format('woff'), /* Modern Browsers */
-       url('../fonts/libre-franklin-v2-latin-regular.ttf') format('truetype'), /* Safari, Android, iOS */
-       url('../fonts/libre-franklin-v2-latin-regular.svg#LibreFranklin') format('svg'); /* Legacy iOS */
+  src: url('../fonts/libre-franklin-v2-latin-regular.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
 }
 /* libre-franklin-500 - latin */
 @font-face {
+  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
   font-family: 'Libre Franklin';
   font-style: normal;
   font-weight: 500;
-  src: url('../fonts/libre-franklin-v2-latin-500.eot'); /* IE9 Compat Modes */
-  src: local('Libre Franklin Medium'), local('LibreFranklin-Medium'),
-       url('../fonts/libre-franklin-v2-latin-500.eot?#iefix') format('embedded-opentype'), /* IE6-IE8 */
-       url('../fonts/libre-franklin-v2-latin-500.woff2') format('woff2'), /* Super Modern Browsers */
-       url('../fonts/libre-franklin-v2-latin-500.woff') format('woff'), /* Modern Browsers */
-       url('../fonts/libre-franklin-v2-latin-500.ttf') format('truetype'), /* Safari, Android, iOS */
-       url('../fonts/libre-franklin-v2-latin-500.svg#LibreFranklin') format('svg'); /* Legacy iOS */
+  src: url('../fonts/libre-franklin-v2-latin-500.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
 }
 /* libre-franklin-600 - latin */
 @font-face {
+  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
   font-family: 'Libre Franklin';
   font-style: normal;
   font-weight: 600;
-  src: url('../fonts/libre-franklin-v2-latin-600.eot'); /* IE9 Compat Modes */
-  src: local('Libre Franklin SemiBold'), local('LibreFranklin-SemiBold'),
-       url('../fonts/libre-franklin-v2-latin-600.eot?#iefix') format('embedded-opentype'), /* IE6-IE8 */
-       url('../fonts/libre-franklin-v2-latin-600.woff2') format('woff2'), /* Super Modern Browsers */
-       url('../fonts/libre-franklin-v2-latin-600.woff') format('woff'), /* Modern Browsers */
-       url('../fonts/libre-franklin-v2-latin-600.ttf') format('truetype'), /* Safari, Android, iOS */
-       url('../fonts/libre-franklin-v2-latin-600.svg#LibreFranklin') format('svg'); /* Legacy iOS */
+  src: url('../fonts/libre-franklin-v2-latin-600.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
 }

@@ -192,7 +192,7 @@ if ((isset($_REQUEST['id']) && $_REQUEST['id'] != '') || $array['id'] != '') {
         echo '</form>';
         echo '</span>';
 
-        echo '<img src="' . $image . '" class="max-w-full h-auto block mx-auto" alt="Veranstaltungsbild" />';
+        echo '<img loading="lazy" decoding="async" src="' . $image . '" class="max-w-full h-auto block mx-auto" alt="Veranstaltungsbild" />';
         echo '</div>';
         echo '</div>';
     }

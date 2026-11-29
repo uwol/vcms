@@ -178,7 +178,7 @@ echo '</div>';
 echo '<aside class="col-span-12 sm:col-span-6">';
 echo '<div class="ui-card reveal">';
 echo '<div class="ui-card ui-card-img">';
-echo '<img src="' . LibModuleHandler::getModuleDirectory() . '/custom/img/haus.jpg" alt="" class="max-w-full h-auto block mx-auto reveal" />';
+echo '<img loading="lazy" decoding="async" src="' . LibModuleHandler::getModuleDirectory() . '/custom/img/haus.jpg" alt="" class="max-w-full h-auto block mx-auto reveal" />';
 echo '</div>';
 echo '</div>';
 echo '</aside>';
