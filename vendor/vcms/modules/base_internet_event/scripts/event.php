@@ -301,7 +301,7 @@ function printGallery(int|string|null $id, array $pictures): void
         echo '<div class="ui-card ui-card-img reveal">';
         echo '<div class="img-frame">';
         echo '<a href="api.php?iid=event_picture&amp;eventid=' . $id . '&amp;id=' . $key . '">';
-        echo '<img src="api.php?iid=event_picture&amp;eventid=' . $id . '&amp;id=' . $key . '" alt="" />';
+        echo '<img loading="lazy" decoding="async" src="api.php?iid=event_picture&amp;eventid=' . $id . '&amp;id=' . $key . '" alt="" />';
         echo '</a>';
         echo '</div>';
         echo '</div>';

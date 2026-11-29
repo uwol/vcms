@@ -10,15 +10,22 @@ use vcms\LibString;
 use vcms\LibSystemConfig;
 use vcms\LibWebMcp;
 
+/*
+* Values of LibConfig are plain text; older configuration files may still hold HTML entities, which
+* are decoded first so that they are not escaped twice
+*/
+$escapeConfigValue = static fn(?string $value): string => LibString::protectXSS(html_entity_decode((string) $value, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+
 echo '<!DOCTYPE html>' . PHP_EOL;
 echo '<html lang="de">' . PHP_EOL;
 echo '  <head prefix="og: http://ogp.me/ns# fb: http://ogp.me/ns/fb# business: http://ogp.me/ns/business#">' . PHP_EOL;
 echo '    <meta charset="utf-8" />' . PHP_EOL;
-echo '    <meta http-equiv="X-UA-Compatible" content="IE=edge" />' . PHP_EOL;
-echo '    <meta name="viewport" content="width=device-width,initial-scale=1,shrink-to-fit=no"/>' . PHP_EOL;
+echo '    <meta name="viewport" content="width=device-width,initial-scale=1"/>' . PHP_EOL;
 echo '    <title>' . LibString::protectXSS(LibGlobal::getPageTitle()) . '</title>' . PHP_EOL;
-echo '    <meta name="description" content="' . LibSystemConfig::get()->seiteBeschreibung . '" />' . PHP_EOL;
-echo '    <meta name="keywords" content="' . LibSystemConfig::get()->seiteKeywords . '" />' . PHP_EOL;
+echo '    <meta name="description" content="' . $escapeConfigValue(LibSystemConfig::get()->seiteBeschreibung) . '" />' . PHP_EOL;
+
+// The regular weight is needed for the first text; preloading it avoids a late swap of the font
+echo '    <link rel="preload" href="vendor/fonts/libre-franklin/fonts/libre-franklin-v2-latin-regular.woff2" as="font" type="font/woff2" crossorigin />' . PHP_EOL;
 echo '    <link rel="stylesheet" href="' . LibString::addCacheVersion('vendor/fonts/libre-franklin/css/libre-franklin.css') . '" />' . PHP_EOL;
 echo '    <link rel="stylesheet" href="' . LibString::addCacheVersion('vendor/vcms/styles/vcms.css') . '" />' . PHP_EOL;
 
@@ -31,8 +38,10 @@ echo '    <style>' . PHP_EOL;
 echo '      @import url("' . LibString::addCacheVersion('custom/styles/screen.css') . '") layer(components);' . PHP_EOL;
 echo '    </style>' . PHP_EOL;
 echo '    <link rel="canonical" href="' . LibString::protectXSS(LibGlobal::getPageCanonicalUrl()) . '"/>' . PHP_EOL;
-echo '    <script src="' . LibString::addCacheVersion('vendor/vcms/styles/gallery/modal.js') . '"></script>' . PHP_EOL;
-echo '    <script src="' . LibString::addCacheVersion('vendor/vcms/styles/screen.js') . '"></script>' . PHP_EOL;
+
+// Deferred, so that they do not block rendering; both initialize once the document is parsed
+echo '    <script src="' . LibString::addCacheVersion('vendor/vcms/styles/gallery/modal.js') . '" defer></script>' . PHP_EOL;
+echo '    <script src="' . LibString::addCacheVersion('vendor/vcms/styles/screen.js') . '" defer></script>' . PHP_EOL;
 
 // The WebMCP tools are only requested by browsers that provide a model context
 $webMcpIncludeIds = LibWebMcp::getIncludeIds();
@@ -63,15 +72,22 @@ echo '    <meta property="og:type" content="business.business"/>' . PHP_EOL;
 echo '    <meta property="og:url" content="' . LibString::protectXSS(LibGlobal::getPageOgUrl()) . '"/>' . PHP_EOL;
 echo '    <meta property="og:title" content="' . LibString::protectXSS(LibGlobal::getPageTitle()) . '"/>' . PHP_EOL;
 echo '    <meta property="og:image" content="' . LibString::protectXSS(LibGlobal::getPageOgImageUrl()) . '"/>' . PHP_EOL;
-echo '    <meta property="og:image:type" content="image/jpeg" />' . PHP_EOL;
-echo '    <meta property="og:image:height" content="265"/>' . PHP_EOL;
-echo '    <meta property="og:image:width" content="265"/>' . PHP_EOL;
+
+// Type and size of the image as it is, as installations replace it with their own
+$ogImageSize = is_file('custom/styles/og_image.jpg') ? getimagesize('custom/styles/og_image.jpg') : false;
+
+if ($ogImageSize !== false) {
+    echo '    <meta property="og:image:type" content="' . LibString::protectXSS($ogImageSize['mime']) . '" />' . PHP_EOL;
+    echo '    <meta property="og:image:width" content="' . $ogImageSize[0] . '"/>' . PHP_EOL;
+    echo '    <meta property="og:image:height" content="' . $ogImageSize[1] . '"/>' . PHP_EOL;
+}
+
 echo '    <meta property="og:site_name" content="' . LibString::protectXSS(LibGlobal::getSiteUrlAuthority()) . '"/>' . PHP_EOL;
-echo '    <meta property="og:description" content="' . LibSystemConfig::get()->seiteBeschreibung . '"/>' . PHP_EOL;
-echo '    <meta property="business:contact_data:street_address" content="' . LibSystemConfig::get()->verbindungStrasse . '"/>' . PHP_EOL;
-echo '    <meta property="business:contact_data:locality" content="' . LibSystemConfig::get()->verbindungOrt . '"/>' . PHP_EOL;
-echo '    <meta property="business:contact_data:postal_code" content="' . LibSystemConfig::get()->verbindungPlz . '"/>' . PHP_EOL;
-echo '    <meta property="business:contact_data:country_name" content="' . LibSystemConfig::get()->verbindungLand . '"/>' . PHP_EOL;
+echo '    <meta property="og:description" content="' . $escapeConfigValue(LibSystemConfig::get()->seiteBeschreibung) . '"/>' . PHP_EOL;
+echo '    <meta property="business:contact_data:street_address" content="' . $escapeConfigValue(LibSystemConfig::get()->verbindungStrasse) . '"/>' . PHP_EOL;
+echo '    <meta property="business:contact_data:locality" content="' . $escapeConfigValue(LibSystemConfig::get()->verbindungOrt) . '"/>' . PHP_EOL;
+echo '    <meta property="business:contact_data:postal_code" content="' . $escapeConfigValue(LibSystemConfig::get()->verbindungPlz) . '"/>' . PHP_EOL;
+echo '    <meta property="business:contact_data:country_name" content="' . $escapeConfigValue(LibSystemConfig::get()->verbindungLand) . '"/>' . PHP_EOL;
 echo '  </head>' . PHP_EOL;
 echo '  <body>' . PHP_EOL;
 

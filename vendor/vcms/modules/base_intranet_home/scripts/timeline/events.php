@@ -91,7 +91,7 @@ function addEventTimelineEvents(\vcms\timeline\LibTimelineEventSet $timeline, ar
             $description .= '<div class="ui-card ui-card-img">';
             $description .= '<div class="img-frame">';
             $description .= '<a href="index.php?pid=event&amp;id=' . $row['id'] . '">';
-            $description .= '<img src="api.php?iid=event_picture&amp;eventid=' . $row['id'] . '&amp;id=' . LibGallery::getFirstVisiblePictureId(LibValue::id($row['id']), 1) . '" alt="" />';
+            $description .= '<img loading="lazy" decoding="async" src="api.php?iid=event_picture&amp;eventid=' . $row['id'] . '&amp;id=' . LibGallery::getFirstVisiblePictureId(LibValue::id($row['id']), 1) . '" alt="" />';
             $description .= '</a>';
             $description .= '</div>';
             $description .= '</div>';

@@ -98,7 +98,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
 
     if (is_file($image)) {
         echo '<a href="index.php?pid=intranet_admin_announcement&amp;id=' . $row['id'] . '">';
-        echo '<img src="' . $image . '" class="max-w-full h-auto block mx-auto" alt="" />';
+        echo '<img loading="lazy" decoding="async" src="' . $image . '" class="max-w-full h-auto block mx-auto" alt="" />';
         echo '</a>';
     }
 

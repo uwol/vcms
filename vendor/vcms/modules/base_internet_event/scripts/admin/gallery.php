@@ -247,7 +247,7 @@ if (is_dir('custom/veranstaltungsfotos/' . $id)) {
         echo '<div class="ui-card ui-card-img reveal">';
         echo '<div class="img-frame">';
         echo '<a href="api.php?iid=event_picture&amp;eventid=' . $id . '&amp;id=' . $mainPictureId . '">';
-        echo '<img src="api.php?iid=event_picture&amp;eventid=' . $id . '&amp;id=' . $mainPictureId . '">';
+        echo '<img loading="lazy" decoding="async" src="api.php?iid=event_picture&amp;eventid=' . $id . '&amp;id=' . $mainPictureId . '">';
         echo '</a>';
         echo '</div>';
         echo '</div>';
@@ -276,7 +276,7 @@ if (is_dir('custom/veranstaltungsfotos/' . $id)) {
 
         echo '<div class="img-frame">';
         echo '<a href="api.php?iid=event_picture&amp;eventid=' . $id . '&amp;id=' . $key . '">';
-        echo '<img src="api.php?iid=event_picture&amp;eventid=' . $id . '&amp;id=' . $key . '" class="' . $class . '">';
+        echo '<img loading="lazy" decoding="async" src="api.php?iid=event_picture&amp;eventid=' . $id . '&amp;id=' . $key . '" class="' . $class . '">';
         echo '</a>';
         echo '</div>';
 

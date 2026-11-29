@@ -122,7 +122,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
             echo '<div class="ui-card ui-card-img">';
             echo '<div class="img-frame">';
             echo '<a href="index.php?pid=event_admin_galerie&amp;id=' . $row['id'] . '">';
-            echo '<img ';
+            echo '<img loading="lazy" decoding="async" ';
 
             // Mark the gallery if some images are still in the pool
             if (LibGallery::getPictures(LibValue::id($row['id']), 2) > LibGallery::getPictures(LibValue::id($row['id']), 1)) {

@@ -116,8 +116,5 @@
 				}
 			]
 		}
-	],
-	"headerStrings": [
-		"<script src='vendor/chart/Chart.min.js'></script>"
 	]
 }

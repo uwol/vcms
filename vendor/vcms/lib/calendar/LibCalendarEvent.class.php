@@ -159,7 +159,7 @@ class LibCalendarEvent
         if ($this->imageUrl != '') {
             $retstr .= '<div class="ui-card ui-card-img">';
             $retstr .= '<div class="img-frame">';
-            $retstr .= '<img src="' . $this->imageUrl . '" alt="Foto" />';
+            $retstr .= '<img loading="lazy" decoding="async" src="' . $this->imageUrl . '" alt="Foto" />';
             $retstr .= '</div>';
             $retstr .= '</div>';
         }

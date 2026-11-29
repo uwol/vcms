@@ -211,6 +211,8 @@ if (empty($ageClassesAhAh)) {
     echo '<p>Bei den alten Herren sind keine Geburtstage hinterlegt.</p>';
 } else {
     echo '<canvas id="age_structure" style="width:100%;height:300px"></canvas>' . PHP_EOL;
+    // Loaded only here instead of on every page of the module, before the script that draws the chart
+    echo '<script src="' . LibString::addCacheVersion('vendor/chart/Chart.min.js') . '"></script>' . PHP_EOL;
     echo '<script>' . PHP_EOL;
     echo 'var ageStructureContext = document.getElementById(\'age_structure\').getContext(\'2d\');' . PHP_EOL;
     echo 'var ahahLabels = [' . implode(', ', array_keys($ageClassesAhAh)) . '];' . PHP_EOL;
