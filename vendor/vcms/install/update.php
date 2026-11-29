@@ -29,6 +29,42 @@ if (!defined('VCMS')) {
     return;
 }
 
+if (!function_exists('vcmsRenameModuleManifests')) {
+    /**
+     * Engine 15.23 renamed the module manifest from meta.json to module.json. Renames it in the
+     * modules of the installation, which keep their files across engine updates; the base modules
+     * come with the engine. Runs before the database updates, so that a failing statement cannot
+     * leave the modules without a manifest. Can be run any number of times.
+     */
+    function vcmsRenameModuleManifests(): void
+    {
+        $modulesAbsolutePath = LibFilesystem::getAbsolutePath('modules');
+        $entries = is_dir($modulesAbsolutePath) ? scandir($modulesAbsolutePath) : false;
+
+        if ($entries === false) {
+            return;
+        }
+
+        foreach (array_diff($entries, ['.', '..']) as $entry) {
+            $oldFile = $modulesAbsolutePath . '/' . $entry . '/meta.json';
+            $newFile = $modulesAbsolutePath . '/' . $entry . '/module.json';
+
+            if (is_file($oldFile) && !file_exists($newFile)) {
+                if (@rename($oldFile, $newFile)) {
+                    LibMessages::addNotification('Manifest von Modul ' . $entry . ' in module.json umbenannt');
+                } else {
+                    LibMessages::addError('Das Manifest ' . $oldFile . ' konnte nicht in module.json umbenannt werden. Das Modul ist bis dahin deaktiviert.');
+                }
+            }
+        }
+    }
+}
+
+/*
+* Engine 15.23: module.json instead of meta.json
+*/
+vcmsRenameModuleManifests();
+
 if (!function_exists('getColumns')) {
     /**
      * @return mixed[]
