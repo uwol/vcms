@@ -316,31 +316,79 @@ class LibAssociation
         }
     }
 
+    /**
+     * The id under which other schema.org nodes, such as the organizer of an event, reference
+     * the association.
+     */
+    public static function getAssociationSchemaId(): string
+    {
+        return LibGlobal::getSiteUrl() . '/#organization';
+    }
+
+    /** @return array<string, string> */
+    public static function getAddressSchema(): array
+    {
+        $result = [];
+        $result['@type'] = 'PostalAddress';
+
+        $fields = [
+            'streetAddress' => LibSystemConfig::get()->verbindungStrasse,
+            'postalCode' => LibSystemConfig::get()->verbindungPlz,
+            'addressLocality' => LibSystemConfig::get()->verbindungOrt,
+            'addressCountry' => LibSystemConfig::get()->verbindungLand,
+        ];
+
+        foreach ($fields as $key => $value) {
+            if ((string) $value != '') {
+                $result[$key] = (string) $value;
+            }
+        }
+
+        return $result;
+    }
+
     /** @return array<mixed> */
     public static function getAssociationSchema(): array
     {
         $result = [];
 
-        $result['@context'] = 'http://schema.org';
+        $result['@context'] = 'https://schema.org';
         $result['@type'] = 'Organization';
+        $result['@id'] = self::getAssociationSchemaId();
         $result['name'] = LibSystemConfig::get()->verbindungName;
-        $result['url'] = LibGlobal::getSiteUrl();
-        $result['email'] = LibSystemConfig::get()->emailInfo;
-        $result['telephone'] = LibSystemConfig::get()->verbindungTelefon;
+        $result['url'] = LibGlobal::getSiteUrl() . '/';
+
+        // The description is echoed into the meta tags unescaped and may therefore contain entities
+        $description = html_entity_decode(strip_tags((string) LibSystemConfig::get()->seiteBeschreibung), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        if ($description != '') {
+            $result['description'] = $description;
+        }
+
+        if ((string) LibSystemConfig::get()->emailInfo != '') {
+            $result['email'] = LibSystemConfig::get()->emailInfo;
+        }
+
+        if ((string) LibSystemConfig::get()->verbindungTelefon != '') {
+            $result['telephone'] = LibSystemConfig::get()->verbindungTelefon;
+        }
+
+        $result['logo'] = LibGlobal::getPageOgImageUrl();
         $result['image'] = LibGlobal::getPageOgImageUrl();
+        $result['address'] = self::getAddressSchema();
 
-        $address = [];
-        $address['@type'] = 'PostalAddress';
-        $address['streetAddress'] = LibSystemConfig::get()->verbindungStrasse;
-        $address['postalCode'] = LibSystemConfig::get()->verbindungPlz;
-        $address['addressLocality'] = LibSystemConfig::get()->verbindungOrt;
-        $address['addressCountry'] = LibSystemConfig::get()->verbindungLand;
-        $result['address'] = $address;
+        $sameAs = [];
 
-        $wikipediaUrl = LibGenericStorage::loadValue('mod_internet_home', 'wikipedia_url');
+        foreach (['wikipedia_url', 'facebook_url', 'instagram_url', 'twitter_url'] as $key) {
+            $url = LibString::assureHttpScheme(LibGenericStorage::loadValue('mod_internet_home', $key));
 
-        if ($wikipediaUrl != '') {
-            $result['sameAs'] = $wikipediaUrl;
+            if ($url != '') {
+                $sameAs[] = $url;
+            }
+        }
+
+        if (count($sameAs) > 0) {
+            $result['sameAs'] = $sameAs;
         }
 
         return $result;
