@@ -24,6 +24,7 @@ use vcms\LibGlobal;
 use vcms\LibMail;
 use vcms\LibMessages;
 use vcms\LibPasskey;
+use vcms\LibPerson;
 use vcms\LibString;
 use vcms\LibSystemConfig;
 use vcms\LibThrottle;
@@ -68,12 +69,20 @@ if (isset($_POST['action']) && $_POST['action'] == 'link') {
                 $id = LibValue::id($row['id']) ?? 0;
                 $link = LibGlobal::getSiteUrl() . '/index.php?pid=login&token=' . LibAuth::createToken($id, 'login', $lifetime);
 
+                $firstName = trim(LibPerson::getNameString($id, 3));
+
                 // The mail is plain text, therefore no HTML escaping
                 $text
-                    = 'Auf ' . LibGlobal::getSiteUrl() . ' wurde für das Konto ' . LibValue::string($row['email']) . ' ein Anmeldelink angefordert.' . PHP_EOL . PHP_EOL
-                    . 'Über den folgenden Link meldest Du Dich innerhalb von ' . ($lifetime / 60) . ' Minuten im Intranet an. Der Link kann nur einmal verwendet werden.' . PHP_EOL . PHP_EOL
-                    . $link . PHP_EOL . PHP_EOL
-                    . 'Falls Du keinen Anmeldelink angefordert hast, kannst Du diese E-Mail ignorieren.';
+                    = ($firstName != '' ? 'Hallo ' . $firstName . ',' : 'Hallo,') . PHP_EOL . PHP_EOL
+                    . 'auf ' . LibGlobal::getSiteUrl() . ' wurde für Dein Konto ' . LibValue::string($row['email']) . ' ein Anmeldelink angefordert.' . PHP_EOL . PHP_EOL
+                    . 'Über den folgenden Link meldest Du Dich im Intranet an. Er ist bis ' . date('H:i', time() + $lifetime) . ' Uhr gültig und kann nur einmal verwendet werden.' . PHP_EOL . PHP_EOL
+                    . $link . PHP_EOL . PHP_EOL;
+
+                if (LibPasskey::isAvailable()) {
+                    $text .= 'Schneller geht es mit einem Passkey: Leg ihn nach der Anmeldung unter "Mein Profil" an, dann schlägt Dein Browser ihn auf der Login-Seite vor und Du meldest Dich per Fingerabdruck, Gesichtserkennung oder Geräte-PIN an.' . PHP_EOL . PHP_EOL;
+                }
+
+                $text .= 'Falls Du keinen Anmeldelink angefordert hast, kannst Du diese E-Mail ignorieren.';
 
                 $mail = LibMail::createPHPMailer();
 
