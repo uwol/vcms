@@ -28,12 +28,9 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
-
 if (isset($_POST['action']) && $_POST['action'] == 'delete') {
     if (isset($_POST['id']) && $_POST['id'] != '') {
-        // Check for usage of the association in other tables.
-        // Delete those entries first, since InnoDB is not used and therefore no CASCADE ALL applies.
+        // The tables are MyISAM without foreign keys, so the references are deleted or released first
 
         // Delete association memberships
         $stmt = LibDb::prepare('DELETE FROM base_verein_mitgliedschaft WHERE verein=:verein');
@@ -49,7 +46,6 @@ if (isset($_POST['action']) && $_POST['action'] == 'delete') {
         $stmt->bindValue(':fusioniertin', $_POST['id'], PDO::PARAM_INT);
         $stmt->execute();
 
-        // Delete the association from the database
         $stmt = LibDb::prepare('DELETE FROM base_verein WHERE id=:id');
         $stmt->bindValue(':id', $_POST['id'], PDO::PARAM_INT);
         $stmt->execute();
@@ -65,19 +61,17 @@ echo '<h1>Vereine</h1>';
 echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();
 
-
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
 echo '<div class="flex flex-wrap justify-start gap-2">';
 echo '<form method="post" action="index.php?pid=intranet_admin_associations" onsubmit="return confirm(\'Willst den Import wirklich durchführen?\')">';
 echo '<input type="hidden" name="action" value="import" />';
-echo '<button type="submit" class="ui-btn ui-btn-outline-secondary"><i class="fa fa-cloud-download" aria-hidden="true"></i> KV-Vereine von ' .LibGlobal::MK_HOSTNAME. ' importieren</button>';
+echo '<button type="submit" class="ui-btn ui-btn-outline-secondary"><i class="fa fa-cloud-download" aria-hidden="true"></i> KV-Vereine von ' . LibGlobal::MK_HOSTNAME . ' importieren</button>';
 echo '</form>';
 echo '<a href="index.php?pid=intranet_admin_association&amp;action=blank" class="ui-btn ui-btn-outline-secondary">Einen neuen Verein anlegen</a>';
 echo '</div>';
 echo '</div>';
 echo '</div>';
-
 
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
@@ -92,12 +86,12 @@ $stmt->execute();
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     echo '<tr>';
-    echo '<td>' .$row['id']. '</td>';
-    echo '<td>' .LibString::protectXSS($row['name']). '</td>';
-    echo '<td>' .LibString::protectXSS($row['dachverband']). '</td>';
-    echo '<td>' .LibString::protectXSS($row['ort1']). '</td>';
+    echo '<td>' . $row['id'] . '</td>';
+    echo '<td>' . LibString::protectXSS($row['name']) . '</td>';
+    echo '<td>' . LibString::protectXSS($row['dachverband']) . '</td>';
+    echo '<td>' . LibString::protectXSS($row['ort1']) . '</td>';
     echo '<td class="tool-column">';
-    echo '<a href="index.php?pid=intranet_admin_association&amp;id=' .$row['id']. '">';
+    echo '<a href="index.php?pid=intranet_admin_association&amp;id=' . $row['id'] . '">';
     echo '<i class="fa fa-cog" aria-hidden="true"></i>';
     echo '</a>';
     echo '</td>';

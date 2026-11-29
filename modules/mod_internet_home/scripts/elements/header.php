@@ -21,7 +21,6 @@ if (!defined('VCMS')) {
     exit();
 }
 
-
 echo '<header>';
 echo '<div class="header-content">';
 echo '<div class="header-content-inner flex flex-col items-center gap-4">';

@@ -33,9 +33,8 @@ if (!defined('VCMS')) {
     exit();
 }
 
-
 /*
-* action
+* Actions
 */
 if (!LibGenericStorage::attributeExistsInCurrentModule('show_senior')) {
     LibGenericStorage::saveValueInCurrentModule('show_senior', 0);
@@ -73,7 +72,6 @@ if (!LibGenericStorage::attributeExistsInCurrentModule('show_haftungshinweis')) 
     LibGenericStorage::saveValueInCurrentModule('show_haftungshinweis', 0);
 }
 
-
 $mailsent = false;
 
 if (LibGenericStorage::loadValueInCurrentModule('show_form')) {
@@ -92,7 +90,7 @@ if (LibGenericStorage::loadValueInCurrentModule('show_form')) {
         }
 
         if (!$invalidEmail && !$emptyMessage) {
-            $message = LibValue::string($_POST['name']). ' mit der Telefonnummer ' .LibValue::string($_POST['phone']). ' und der E-Mail-Adresse ' .LibValue::string($_POST['email']). ' hat über das Kontaktformular folgende Nachricht geschrieben:' . PHP_EOL;
+            $message = LibValue::string($_POST['name']) . ' mit der Telefonnummer ' . LibValue::string($_POST['phone']) . ' und der E-Mail-Adresse ' . LibValue::string($_POST['email']) . ' hat über das Kontaktformular folgende Nachricht geschrieben:' . PHP_EOL;
             $message .= PHP_EOL;
             $message .= LibValue::string($_POST['message']);
 
@@ -100,7 +98,7 @@ if (LibGenericStorage::loadValueInCurrentModule('show_form')) {
 
             $mail->addAddress(LibSystemConfig::get()->emailInfo);
             // The mail is plain text, therefore no HTML escaping
-            $mail->Subject = 'E-Mail von ' .LibValue::string($_POST['name']). ' über ' . LibGlobal::getSiteUrl();
+            $mail->Subject = 'E-Mail von ' . LibValue::string($_POST['name']) . ' über ' . LibGlobal::getSiteUrl();
             $mail->Body = $message;
             $mail->addReplyTo(LibValue::string($_POST['email']));
 
@@ -115,14 +113,13 @@ if (LibGenericStorage::loadValueInCurrentModule('show_form')) {
 }
 
 /*
-* output
+* Output
 */
 $schema = LibAssociation::getAssociationSchema();
 
 echo '<script type="application/ld+json">';
 echo json_encode($schema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
 echo '</script>';
-
 
 echo '<h1>Kontakt und Impressum</h1>';
 
@@ -133,18 +130,18 @@ echo '<div class="grid grid-cols-12 gap-6">';
 echo '<div class="col-span-12 sm:col-span-6">';
 echo '<section class="address-box flex flex-col gap-6">';
 
-echo '<p>' .LibSystemConfig::get()->verbindungName. '</p>';
+echo '<p>' . LibSystemConfig::get()->verbindungName . '</p>';
 echo '<address class="contact-address">';
 
 if (LibSystemConfig::get()->verbindungZusatz != '') {
-    echo '<span>' .LibSystemConfig::get()->verbindungZusatz. '</span><br />';
+    echo '<span>' . LibSystemConfig::get()->verbindungZusatz . '</span><br />';
 }
 
-echo '<span>' .LibSystemConfig::get()->verbindungStrasse. '</span><br />';
-echo '<span>' .LibSystemConfig::get()->verbindungPlz. '</span> <span>' .LibSystemConfig::get()->verbindungOrt. '</span><br />';
-echo '<span>' .LibSystemConfig::get()->verbindungLand. '</span><br />';
-echo '<i class="fa fa-phone fa-fw" aria-hidden="true"></i> <span>' .LibSystemConfig::get()->verbindungTelefon. '</span><br />';
-echo '<i class="fa fa-envelope-o fa-fw" aria-hidden="true"></i> <span>' .LibSystemConfig::get()->emailInfo. '</span><br />';
+echo '<span>' . LibSystemConfig::get()->verbindungStrasse . '</span><br />';
+echo '<span>' . LibSystemConfig::get()->verbindungPlz . '</span> <span>' . LibSystemConfig::get()->verbindungOrt . '</span><br />';
+echo '<span>' . LibSystemConfig::get()->verbindungLand . '</span><br />';
+echo '<i class="fa fa-phone fa-fw" aria-hidden="true"></i> <span>' . LibSystemConfig::get()->verbindungTelefon . '</span><br />';
+echo '<i class="fa fa-envelope-o fa-fw" aria-hidden="true"></i> <span>' . LibSystemConfig::get()->emailInfo . '</span><br />';
 echo '</address>';
 
 echo '<p class="contact-vorstand">';
@@ -152,31 +149,31 @@ echo '<p class="contact-vorstand">';
 $board = LibAssociation::getContactableActiveBoardIds();
 
 if (LibGenericStorage::loadValueInCurrentModule('show_senior') && $board['senior']) {
-    echo 'Senior: ' .LibString::protectXSS(LibPerson::getNameString(LibValue::id($board['senior']), 0)). '<br />';
+    echo 'Senior: ' . LibString::protectXSS(LibPerson::getNameString(LibValue::id($board['senior']), 0)) . '<br />';
 }
 
 if (LibGenericStorage::loadValueInCurrentModule('show_jubelsenior') && $board['jubelsenior']) {
-    echo 'Jubelsenior: ' .LibString::protectXSS(LibPerson::getNameString(LibValue::id($board['jubelsenior']), 0)). '<br />';
+    echo 'Jubelsenior: ' . LibString::protectXSS(LibPerson::getNameString(LibValue::id($board['jubelsenior']), 0)) . '<br />';
 }
 
 if (LibGenericStorage::loadValueInCurrentModule('show_consenior') && $board['consenior']) {
-    echo 'Consenior: ' .LibString::protectXSS(LibPerson::getNameString(LibValue::id($board['consenior']), 0)). '<br />';
+    echo 'Consenior: ' . LibString::protectXSS(LibPerson::getNameString(LibValue::id($board['consenior']), 0)) . '<br />';
 }
 
 if (LibGenericStorage::loadValueInCurrentModule('show_fuchsmajor') && $board['fuchsmajor']) {
-    echo 'Fuchsmajor: ' .LibString::protectXSS(LibPerson::getNameString(LibValue::id($board['fuchsmajor']), 0)). '<br />';
+    echo 'Fuchsmajor: ' . LibString::protectXSS(LibPerson::getNameString(LibValue::id($board['fuchsmajor']), 0)) . '<br />';
 }
 
 if (LibGenericStorage::loadValueInCurrentModule('show_fuchsmajor2') && $board['fuchsmajor2']) {
-    echo 'Fuchsmajor 2: ' .LibString::protectXSS(LibPerson::getNameString(LibValue::id($board['fuchsmajor2']), 0)). '<br />';
+    echo 'Fuchsmajor 2: ' . LibString::protectXSS(LibPerson::getNameString(LibValue::id($board['fuchsmajor2']), 0)) . '<br />';
 }
 
 if (LibGenericStorage::loadValueInCurrentModule('show_scriptor') && $board['scriptor']) {
-    echo 'Scriptor: ' .LibString::protectXSS(LibPerson::getNameString(LibValue::id($board['scriptor']), 0)). '<br />';
+    echo 'Scriptor: ' . LibString::protectXSS(LibPerson::getNameString(LibValue::id($board['scriptor']), 0)) . '<br />';
 }
 
 if (LibGenericStorage::loadValueInCurrentModule('show_quaestor') && $board['quaestor']) {
-    echo 'Quaestor: ' .LibString::protectXSS(LibPerson::getNameString(LibValue::id($board['quaestor']), 0)). '<br />';
+    echo 'Quaestor: ' . LibString::protectXSS(LibPerson::getNameString(LibValue::id($board['quaestor']), 0)) . '<br />';
 }
 
 echo '</p>';
@@ -186,7 +183,7 @@ echo '</div>';
 echo '<aside class="col-span-12 sm:col-span-6">';
 echo '<div class="ui-card reveal">';
 echo '<div class="ui-card ui-card-img">';
-echo '<img src="' .LibModuleHandler::getModuleDirectory(). '/custom/img/haus.jpg" alt="" class="max-w-full h-auto block mx-auto reveal" />';
+echo '<img src="' . LibModuleHandler::getModuleDirectory() . '/custom/img/haus.jpg" alt="" class="max-w-full h-auto block mx-auto reveal" />';
 echo '</div>';
 echo '</div>';
 echo '</aside>';
@@ -253,5 +250,5 @@ if (LibGenericStorage::loadValueInCurrentModule('show_haftungshinweis')) {
 
 echo '<section class="cms-box flex flex-col gap-4">';
 echo '<h2>VCMS</h2>';
-echo '<p>Content Management System: <a href="http://www.' .LibGlobal::VCMS_HOSTNAME. '">VCMS</a> (GNU General Public License)</p>';
+echo '<p>Content Management System: <a href="http://www.' . LibGlobal::VCMS_HOSTNAME . '">VCMS</a> (GNU General Public License)</p>';
 echo '</section>';

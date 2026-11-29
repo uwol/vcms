@@ -40,7 +40,7 @@ class LibMenuElement
         $this->position = $position;
         $this->type = $type;
         $this->pid = $pid;
-        $this->id = substr(sha1($name.$position.$type.$pid), 0, 8);
+        $this->id = substr(sha1($name . $position . $type . $pid), 0, 8);
     }
 
     /** @return void */

@@ -27,7 +27,6 @@ use vcms\LibTime;
 require_once('custom/systemconfig.php');
 require_once('vendor/vcms/initialize.php');
 
-
 ?><!DOCTYPE html>
 <html lang="de">
 	<head>
@@ -42,28 +41,28 @@ require_once('vendor/vcms/initialize.php');
 <?php
 
 /*
-* check configuration
+* Check the configuration
 */
 if (LibSystemConfig::get()->mysqlServer == '') {
     echo '<p class="ui-alert ui-alert-danger">Warnung: In der Konfiguration ist kein MySQL-Server angegeben.</p>';
 } else {
-    echo '<p class="ui-alert ui-alert-success">OK: In der Konfiguration ist ein MySQL-Server angegeben: ' .LibSystemConfig::get()->mysqlServer. '</p>';
+    echo '<p class="ui-alert ui-alert-success">OK: In der Konfiguration ist ein MySQL-Server angegeben: ' . LibSystemConfig::get()->mysqlServer . '</p>';
 }
 
 if (LibSystemConfig::get()->mysqlPort != '') {
-    echo '<p style="color:green">OK: In der Konfiguration ist ein MySQL-Port angegeben: ' .LibSystemConfig::get()->mysqlPort. '</p>';
+    echo '<p style="color:green">OK: In der Konfiguration ist ein MySQL-Port angegeben: ' . LibSystemConfig::get()->mysqlPort . '</p>';
 }
 
 if (LibSystemConfig::get()->mysqlDb == '') {
     echo '<p class="ui-alert ui-alert-danger">Warnung: In der Konfiguration ist keine MySQL-Datenbank angegeben.</p>';
 } else {
-    echo '<p class="ui-alert ui-alert-success">OK: In der Konfiguration ist eine MySQL-Datenbank angegeben: ' .LibSystemConfig::get()->mysqlDb. '</p>';
+    echo '<p class="ui-alert ui-alert-success">OK: In der Konfiguration ist eine MySQL-Datenbank angegeben: ' . LibSystemConfig::get()->mysqlDb . '</p>';
 }
 
 if (LibSystemConfig::get()->mysqlUser == '') {
     echo '<p class="ui-alert ui-alert-danger">Warnung: In der Konfiguration ist kein MySQL-User angegeben.</p>';
 } else {
-    echo '<p class="ui-alert ui-alert-success">OK: In der Konfiguration ist ein MySQL-User angegeben: ' .LibSystemConfig::get()->mysqlUser. '</p>';
+    echo '<p class="ui-alert ui-alert-success">OK: In der Konfiguration ist ein MySQL-User angegeben: ' . LibSystemConfig::get()->mysqlUser . '</p>';
 }
 
 if (LibSystemConfig::get()->mysqlPass == '') {
@@ -72,10 +71,6 @@ if (LibSystemConfig::get()->mysqlPass == '') {
     echo '<p class="ui-alert ui-alert-success">OK: In der Konfiguration ist ein MySQL-Passwort angegeben.</p>';
 }
 
-
-/*
-* actions
-*/
 /*
 * Runs an install script. A failed statement throws a PDOException, which ends the script but not
 * the installation, so that the remaining scripts still run. The scripts use CREATE TABLE IF NOT EXISTS
@@ -86,13 +81,13 @@ function runInstallScript(string $scriptPath): void
     try {
         include($scriptPath);
     } catch (PDOException $e) {
-        echo '<p class="ui-alert ui-alert-danger">Fehler in ' .LibString::protectXSS($scriptPath). ': ' .LibString::protectXSS($e->getMessage()). '</p>';
+        echo '<p class="ui-alert ui-alert-danger">Fehler in ' . LibString::protectXSS($scriptPath) . ': ' . LibString::protectXSS($e->getMessage()) . '</p>';
     }
 }
 
 if (isset($_REQUEST['action'])) {
     /*
-    * install all modules
+    * Install the engine and all modules
     */
     if ($_REQUEST['action'] == 'install') {
         echo '<p class="ui-alert ui-alert-info">Der Installer für die Engine wird gestartet.</p>';
@@ -100,15 +95,15 @@ if (isset($_REQUEST['action'])) {
 
         foreach (LibModuleHandler::getModules() as $module) {
             if ($module->getInstallScript() != '') {
-                echo '<p class="ui-alert ui-alert-info">Der Installer ' .$module->getPath().'/'.$module->getInstallScript(). ' wird gestartet.</p>';
-                runInstallScript($module->getPath().'/'.$module->getInstallScript());
+                echo '<p class="ui-alert ui-alert-info">Der Installer ' . $module->getPath() . '/' . $module->getInstallScript() . ' wird gestartet.</p>';
+                runInstallScript($module->getPath() . '/' . $module->getInstallScript());
             }
         }
 
         echo '<p class="ui-alert ui-alert-info">Falls keine Fehlermeldung erschienen ist, sollte die Installation durchgeführt worden sein.</p>';
     }
     /*
-    * generate an internetwart
+    * Create an Internetwart
     */ elseif ($_REQUEST['action'] == 'internetwart') {
         // Without the former PDO warning mode a failed statement throws, e.g. before the installation
         try {
@@ -124,7 +119,7 @@ if (isset($_REQUEST['action'])) {
 
                         // The groups that may not log in, as in LibAuth::loadPossibleGroups()
                         if (is_array($person) && in_array($person['gruppe'], ['T', 'X', 'V'])) {
-                            echo '<p class="ui-alert ui-alert-danger">Das Mitglied mit dieser E-Mail-Adresse ist in der Gruppe ' .LibString::protectXSS($person['gruppe']). ' und kann sich nicht anmelden. Es wurde nichts geändert.</p>';
+                            echo '<p class="ui-alert ui-alert-danger">Das Mitglied mit dieser E-Mail-Adresse ist in der Gruppe ' . LibString::protectXSS($person['gruppe']) . ' und kann sich nicht anmelden. Es wurde nichts geändert.</p>';
                         } else {
                             if (is_array($person)) {
                                 echo '<p class="ui-alert ui-alert-info">Ein Mitglied mit dieser E-Mail-Adresse existiert bereits und erhält das neue Passwort.</p>';
@@ -175,14 +170,11 @@ if (isset($_REQUEST['action'])) {
                 echo '<p class="ui-alert ui-alert-danger">E-Mail-Adresse oder Passwort wurden nicht angegeben.</p>';
             }
         } catch (PDOException $e) {
-            echo '<p class="ui-alert ui-alert-danger">Fehler: ' .LibString::protectXSS($e->getMessage()). ' Wurde die Gesamtinstallation in Schritt 1 ausgeführt?</p>';
+            echo '<p class="ui-alert ui-alert-danger">Fehler: ' . LibString::protectXSS($e->getMessage()) . ' Wurde die Gesamtinstallation in Schritt 1 ausgeführt?</p>';
         }
     }
 }
 
-/*
-* output
-*/
 ?>
 				<section class="flex flex-col gap-4">
 				<h2>Schritt 1: Installation des Gesamtsystems</h2>

@@ -35,7 +35,7 @@ class LibMenuFolder extends LibMenuElement
     public function addElement(\vcms\menu\LibMenuElement $element): void
     {
         $this->elements[] = $element;
-        $this->id = substr(sha1($element->getId().$this->id), 0, 8);
+        $this->id = substr(sha1($element->getId() . $this->id), 0, 8);
     }
 
     /** @param array<int, \vcms\menu\LibMenuElement> $elements */
@@ -108,18 +108,16 @@ class LibMenuFolder extends LibMenuElement
 
             $elementsNew[] = $temp[$minPosition];
 
-            //clean up
             unset($temp[$minPosition]);
             $minPosition = -1;
             $minPositionValue = -1;
 
-            //build temp array for correct indices
+            // Reindex, as the loop above addresses the elements by index
             $temp = array_values($temp);
         }
 
         $this->elements = $elementsNew;
 
-        //no foreach, as otherwise php4 does copy-by-value
         for ($i = 0; $i < count($this->elements); $i++) {
             $element = $this->elements[$i];
 
@@ -132,11 +130,9 @@ class LibMenuFolder extends LibMenuElement
     /** @param array<string>|null $offices */
     public function reduceByAccessRestriction(?string $group, ?array $offices): void
     {
-        //no foreach, as otherwise php4 does copy-by-value
         for ($i = 0; $i < count($this->elements); $i++) {
             $element = $this->elements[$i];
 
-            //menu folder?
             if ($element->getType() == 2 && $element instanceof LibMenuFolder) {
                 $element->reduceByAccessRestriction($group, $offices);
             }
@@ -144,17 +140,14 @@ class LibMenuFolder extends LibMenuElement
 
         $elementsNew = [];
 
-        //no foreach, as otherwise php4 does copy-by-value
         for ($i = 0; $i < count($this->elements); $i++) {
             $element = $this->elements[$i];
 
-            //menu entry?
             if (!$element->hasAccessRestriction()) {
                 $elementsNew[] = $element;
             } else {
                 $restriction = $element->getAccessRestriction();
 
-                //restrict
                 if ($restriction !== null && $restriction->isFulfilledBy($group, $offices)) {
                     $elementsNew[] = $element;
                 }
@@ -166,28 +159,22 @@ class LibMenuFolder extends LibMenuElement
 
     public function applyMinAccessRestriction(): void
     {
-        //no foreach, as otherwise php4 does copy-by-value
-        //apply min access restriction recursively
+        // Derive the restrictions of the subfolders first
         for ($i = 0; $i < count($this->elements); $i++) {
             $element = $this->elements[$i];
 
-            //a folder?
             if ($element->getType() == 2 && $element instanceof LibMenuFolder) {
-                //without access restriction?
+                // A subfolder with a restriction of its own keeps it
                 if (!$element->hasAccessRestriction()) {
-                    //generate access restriction
                     $element->applyMinAccessRestriction();
                 }
             }
         }
 
         $accessRestrictions = [];
-        //no foreach, as otherwise php4 does copy-by-value
-        //collect access restrictions of a folder
         for ($i = 0; $i < count($this->elements); $i++) {
             $element = $this->elements[$i];
 
-            //element with access restriction?
             $elementAccessRestriction = $element->getAccessRestriction();
 
             if ($element->hasAccessRestriction() && $elementAccessRestriction !== null) {
@@ -195,18 +182,17 @@ class LibMenuFolder extends LibMenuElement
             }
         }
 
-        //aggregate access restrictions
+        // Restrict the folder to the union of the restrictions of its elements
         $accessRestriction = LibSecurityManager::generateAggregatedAccessRestriction($accessRestrictions);
 
-        if ($accessRestriction->hasGroupsRestriction() ||
-            $accessRestriction->hasOfficesRestriction()) {
+        if ($accessRestriction->hasGroupsRestriction()
+            || $accessRestriction->hasOfficesRestriction()) {
             $this->accessRestriction = $accessRestriction;
         }
     }
 
     public function setAccessRestrictionOfMenuElement(?string $mid, ?\vcms\module\LibAccessRestriction $restriction): void
     {
-        //no foreach, as otherwise php4 does copy-by-value
         for ($i = 0; $i < count($this->elements); $i++) {
             $element = $this->elements[$i];
 
@@ -223,7 +209,6 @@ class LibMenuFolder extends LibMenuElement
         $folder->type = $this->type;
         $folder->accessRestriction = $this->accessRestriction;
 
-        //no foreach, as otherwise php4 does copy-by-value
         for ($i = 0; $i < count($this->elements); $i++) {
             $element = $this->elements[$i];
             $folder->elements[] = $element->copy();

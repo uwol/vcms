@@ -28,19 +28,15 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
-
 if (isset($_POST['action']) && $_POST['action'] == 'delete') {
     if (isset($_POST['id']) && $_POST['id'] != '') {
-        // Check for usage of the event in other tables
-        // Delete those entries first
+        // The tables are MyISAM without foreign keys, so the references are deleted first
 
         // Delete event registrations
         $stmt = LibDb::prepare('DELETE FROM base_veranstaltung_teilnahme WHERE veranstaltung=:veranstaltung');
         $stmt->bindValue(':veranstaltung', $_POST['id'], PDO::PARAM_INT);
         $stmt->execute();
 
-        // Delete the event from the database
         $stmt = LibDb::prepare('DELETE FROM base_veranstaltung WHERE id=:id');
         $stmt->bindValue(':id', $_POST['id'], PDO::PARAM_INT);
         $stmt->execute();
@@ -54,7 +50,6 @@ echo '<h1>Veranstaltungen</h1>';
 echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();
 
-
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
 echo '<div class="flex flex-wrap justify-start gap-2">';
@@ -62,7 +57,6 @@ echo '<a href="index.php?pid=intranet_admin_event&amp;action=blank" class="ui-bt
 echo '</div>';
 echo '</div>';
 echo '</div>';
-
 
 // Semester selection
 $stmt = LibDb::prepare("SELECT DATE_FORMAT(datum,'%Y-%m-01') AS datum FROM base_veranstaltung WHERE datum IS NOT NULL GROUP BY datum ORDER BY datum DESC");
@@ -75,7 +69,6 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
 }
 
 echo LibTime::getSemesterMenu(LibTime::getSemestersFromDates($data), LibRequest::getSemester());
-
 
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
@@ -95,10 +88,10 @@ $stmt->execute();
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     echo '<tr>';
-    echo '<td>' .$row['id']. '</td>';
-    echo '<td>' .$row['datum']. '</td>';
-    echo '<td>' .LibString::protectXSS($row['titel']). '</td>';
-    echo '<td>' .LibString::protectXSS((string) $row['status']). '</td>';
+    echo '<td>' . $row['id'] . '</td>';
+    echo '<td>' . $row['datum'] . '</td>';
+    echo '<td>' . LibString::protectXSS($row['titel']) . '</td>';
+    echo '<td>' . LibString::protectXSS((string) $row['status']) . '</td>';
     echo '<td class="tool-column">';
 
     if ($row['intern']) {
@@ -107,7 +100,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
 
     echo '</td>';
     echo '<td class="tool-column">';
-    echo '<a href="index.php?pid=intranet_admin_event&amp;id=' .$row['id']. '">';
+    echo '<a href="index.php?pid=intranet_admin_event&amp;id=' . $row['id'] . '">';
     echo '<i class="fa fa-cog" aria-hidden="true"></i>';
     echo '</a>';
     echo '</td>';

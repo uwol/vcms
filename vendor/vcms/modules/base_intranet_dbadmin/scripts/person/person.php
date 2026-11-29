@@ -30,8 +30,6 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
-
 $id = '';
 if (isset($_REQUEST['id'])) {
     $id = $_REQUEST['id'];
@@ -44,7 +42,7 @@ if (isset($_REQUEST['action'])) {
 
 $person = [];
 $person['id'] = '';
-// Specify the fields of the person table -> metadata
+// The columns edited by the form
 $fields = [
     'anrede', 'titel', 'rang', 'vorname', 'praefix', 'name', 'suffix', 'geburtsname',
     'zusatz1', 'strasse1', 'ort1', 'plz1', 'land1',
@@ -67,17 +65,10 @@ if ($isAdmin && !$isInternetwart && $id != '' && isInternetwartPerson(LibValue::
 }
 
 if ($isAdmin) {
-    // Then also edit the sensitive fields. Email and birthday identify the account
+    // Admins also edit the sensitive fields. E-mail and birthday identify the account
     // in login and password reset, so they are as sensitive as the password hash.
     $fields = array_merge($fields, ['email', 'datum_geburtstag', 'gruppe', 'password_hash']);
 }
-
-/**
-*
-* Perform different actions on the database, depending on the context
-* defined by action
-*
-*/
 
 // New person, empty record
 if ($action == 'blank') {
@@ -96,13 +87,13 @@ if ($action == 'blank') {
     $person['datum_gruppe_stand'] = '';
     $person['password_hash'] = '';
 }
-// Data was entered with blank, now being saved: INSERT
+// Save the form opened with blank as a new record
 elseif ($action == 'insert') {
     if (!isset($_POST['complete']) || !$_POST['complete']) {
         die('Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.');
     }
 
-    // Is the editor not an Internetwart?
+    // Only an Internetwart or a Datenpflegewart may create persons
     if (!in_array('internetwart', LibAuth::getOffices()) && !in_array('datenpflegewart', LibAuth::getOffices())) {
         die('Diese Aktion darf nur von einem Internetwart ausgeführt werden.');
     }
@@ -122,13 +113,12 @@ elseif ($action == 'insert') {
     // If a spouse is given, this member must also be set as spouse in that person's record
     updateCorrespondingSpouse(LibValue::id($_REQUEST['heirat_partner']), LibValue::id($person['id']));
 }
-// Existing member data is being modified: UPDATE
+// Existing data is being modified
 elseif ($action == 'update') {
     if (!isset($_POST['complete']) || !$_POST['complete']) {
         die('Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.');
     }
 
-    // Fetch current data
     $stmt = LibDb::prepare('SELECT * FROM base_person WHERE id=:id');
     $stmt->bindValue(':id', $id, PDO::PARAM_INT);
     $stmt->execute();
@@ -152,7 +142,7 @@ elseif ($action == 'update') {
         updateGroupAsOf(LibValue::id($person['id']));
     }
 
-    //if a spouse is given, this member must also be set as spouse in that person's record
+    // If a spouse is given, this member must also be set as spouse in that person's record
     if ($_REQUEST['heirat_partner'] != $person['heirat_partner']) {
         updateCorrespondingSpouse(LibValue::id($_REQUEST['heirat_partner']), LibValue::id($person['id']));
     }
@@ -185,8 +175,7 @@ if (!is_array($person)) {
     return;
 }
 
-// Perform image upload
-// Was a file uploaded?
+// Upload or delete the photo
 if (isset($_POST['form']) && $_POST['form'] == 'photo') {
     // Was a file uploaded?
     if ((LibValue::array($_FILES['image'] ?? null)['tmp_name'] ?? '') != '') {
@@ -200,13 +189,6 @@ if (isset($_POST['form']) && $_POST['form'] == 'photo') {
     }
 }
 
-
-/**
-*
-* Introductory text
-*
-*/
-
 echo '<h1>Person</h1>';
 
 echo LibMessages::getErrorBoxText();
@@ -215,16 +197,11 @@ echo LibMessages::getNotificationBoxText();
 echo '<p>Hier können sämtliche Daten einer Person bearbeitet werden. Die Gruppe (Fuchs, Bursch etc.), die E-Mail-Adresse und das Geburtsdatum können nur von einem Internetwart geändert werden, da sie der Zugangskontrolle und der Anmeldung im VCMS dienen.</p>';
 echo '<hr />';
 
-/**
-*
-* Deletion option
-*
-*/
 if (in_array('internetwart', LibAuth::getOffices()) || in_array('datenpflegewart', LibAuth::getOffices())) {
     if ($person['id'] != '') {
         echo '<form method="post" action="index.php?pid=intranet_admin_persons" onsubmit="return confirm(\'Willst Du den Datensatz wirklich löschen?\')">';
         echo '<input type="hidden" name="action" value="delete" />';
-        echo '<input type="hidden" name="id" value="' .$person['id']. '" />';
+        echo '<input type="hidden" name="id" value="' . $person['id'] . '" />';
         echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i> Datensatz löschen</button>';
         echo '</form>';
     }
@@ -232,13 +209,6 @@ if (in_array('internetwart', LibAuth::getOffices()) || in_array('datenpflegewart
 
 echo '<div class="grid grid-cols-12 gap-6">';
 echo '<div class="col-span-12 sm:col-span-9">';
-
-
-/**
-*
-* Start form output
-*
-*/
 
 if ($action == 'blank') {
     $extraActionParam = '&amp;action=insert';
@@ -248,10 +218,10 @@ if ($action == 'blank') {
 
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
-echo '<form action="index.php?pid=intranet_admin_person' .$extraActionParam. '" method="post">';
+echo '<form action="index.php?pid=intranet_admin_person' . $extraActionParam . '" method="post">';
 echo '<fieldset>';
 echo '<input type="hidden" name="form" value="data" />';
-echo '<input type="hidden" name="id" value="' .$person['id']. '" />';
+echo '<input type="hidden" name="id" value="' . $person['id'] . '" />';
 
 LibForm::printTextInput('id', 'Id', $person['id'], 'text', true);
 LibForm::printTextInput('anrede', 'Anrede', $person['anrede']);
@@ -308,10 +278,8 @@ LibForm::printTextInput('spitzname', 'Spitzname', $person['spitzname']);
 
 LibForm::printMembersDropDownBox('leibmitglied', 'Leibmitglied', LibValue::id($person['leibmitglied']));
 
-// Send letter
 LibForm::printBoolSelectBox('anschreiben_zusenden', 'Anschreiben zusenden', LibValue::id($person['anschreiben_zusenden']));
 
-// Send donation receipt
 LibForm::printBoolSelectBox('spendenquittung_zusenden', 'Spendenquittung zusenden', LibValue::id($person['spendenquittung_zusenden']));
 
 LibForm::printTextInput('bemerkung', 'Bemerkung', $person['bemerkung']);
@@ -343,7 +311,7 @@ if ($person['id'] != '') {
     echo '<span class="delete-icon-box">';
     echo '<form method="post" action="index.php?pid=intranet_admin_person" class="inline" onsubmit="return confirm(\'Willst Du das Foto wirklich löschen?\')">';
     echo '<input type="hidden" name="action" value="photoDelete" />';
-    echo '<input type="hidden" name="id" value="' .$person['id']. '" />';
+    echo '<input type="hidden" name="id" value="' . $person['id'] . '" />';
     echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i></button>';
     echo '</form>';
     echo '</span>';
@@ -352,8 +320,7 @@ if ($person['id'] != '') {
     echo '</div>';
     echo '</div>';
 
-    //image upload form
-    echo '<form action="index.php?pid=intranet_admin_person&amp;id='. $person['id'] .'" method="post" enctype="multipart/form-data" class="text-center">';
+    echo '<form action="index.php?pid=intranet_admin_person&amp;id=' . $person['id'] . '" method="post" enctype="multipart/form-data" class="text-center">';
     echo '<input type="hidden" name="form" value="photo" />';
     LibForm::printFileUpload('image', 'Foto (4x3) hochladen', false, false, [], ['image/jpeg']);
     echo '</form>';
@@ -381,7 +348,7 @@ function updateGroupAsOf(int|string|null $id): void
 
 function updateAddressAsOf(?string $table, ?string $field, int|string|null $id): void
 {
-    $stmt = LibDb::prepare('UPDATE '.$table.' SET ' .$field. '=NOW() WHERE id=:id');
+    $stmt = LibDb::prepare('UPDATE ' . $table . ' SET ' . $field . '=NOW() WHERE id=:id');
     $stmt->bindValue(':id', $id, PDO::PARAM_INT);
     $stmt->execute();
 }

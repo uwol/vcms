@@ -26,10 +26,9 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
 require('lib/persons.php');
 
-echo '<h1>' .LibSystemConfig::get()->verbindungName. ' - Die Verstorbenen</h1>';
+echo '<h1>' . LibSystemConfig::get()->verbindungName . ' - Die Verstorbenen</h1>';
 
 echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();

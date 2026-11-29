@@ -31,17 +31,12 @@ if (!defined('VCMS')) {
     exit();
 }
 
-
-/*
-* actions
-*/
-
 $formSent = false;
 $formError = false;
 
-if (isset($_POST['name']) || isset($_POST['phone']) ||
-    isset($_POST['email']) || isset($_POST['birthdate']) ||
-    isset($_POST['password1']) || isset($_POST['password2'])) {
+if (isset($_POST['name']) || isset($_POST['phone'])
+    || isset($_POST['email']) || isset($_POST['birthdate'])
+    || isset($_POST['password1']) || isset($_POST['password2'])) {
 
     $formSent = true;
 
@@ -67,7 +62,7 @@ if (isset($_POST['name']) || isset($_POST['phone']) ||
         LibMessages::addError('Bitte geben Sie ein Passwort ein.');
         $formError = true;
     } elseif (!LibAuth::isValidPassword($_POST['password1'])) {
-        LibMessages::addError('Das Passwort ist nicht komplex genug. ' .LibAuth::getPasswordRequirements());
+        LibMessages::addError('Das Passwort ist nicht komplex genug. ' . LibAuth::getPasswordRequirements());
         $formError = true;
     } else {
         if (!isset($_POST['password2']) || trim(LibValue::string($_POST['password2'])) == '') {
@@ -82,38 +77,32 @@ if (isset($_POST['name']) || isset($_POST['phone']) ||
     }
 }
 
-
-/*
-* output
-*/
-
-
 if ($formSent && !$formError) {
     $hash = LibAuth::encryptPassword(LibValue::string($_POST['password1']));
 
     // The mail is plain text, therefore no HTML escaping
-    $text = 'Auf ' .LibGlobal::getSiteUrl(). ' wurde folgende Registrierungsanfrage für das Intranet gestellt: ' . PHP_EOL;
+    $text = 'Auf ' . LibGlobal::getSiteUrl() . ' wurde folgende Registrierungsanfrage für das Intranet gestellt: ' . PHP_EOL;
     $text .= PHP_EOL;
-    $text .= 'Name: ' .LibValue::string($_POST['name']) . PHP_EOL;
-    $text .= 'E-Mail-Adresse: ' .strtolower(LibValue::string($_POST['email'])) . PHP_EOL;
-    $text .= 'Telefonnummer: ' .LibValue::string($_POST['phone']) . PHP_EOL;
-    $text .= 'Geburtsdatum: ' .LibValue::string($_POST['birthdate']) . PHP_EOL;
-    $text .= 'Passwort-Hash: ' .$hash. PHP_EOL;
+    $text .= 'Name: ' . LibValue::string($_POST['name']) . PHP_EOL;
+    $text .= 'E-Mail-Adresse: ' . strtolower(LibValue::string($_POST['email'])) . PHP_EOL;
+    $text .= 'Telefonnummer: ' . LibValue::string($_POST['phone']) . PHP_EOL;
+    $text .= 'Geburtsdatum: ' . LibValue::string($_POST['birthdate']) . PHP_EOL;
+    $text .= 'Passwort-Hash: ' . $hash . PHP_EOL;
     $text .= PHP_EOL;
     $text .= 'Die Freischaltung für das Intranet erfolgt, indem der Internetwart die Daten nach einer Plausibilitätsprüfung im Personenprofil speichert.' . PHP_EOL;
     $text .= 'Im Fall einer Freischaltung lautet die Antwortmail:' . PHP_EOL;
     $text .= PHP_EOL;
     $text .= PHP_EOL;
-    $text .= 'Lieber Bb ' .LibValue::string($_POST['name']). ',' . PHP_EOL;
+    $text .= 'Lieber Bb ' . LibValue::string($_POST['name']) . ',' . PHP_EOL;
     $text .= PHP_EOL;
-    $text .= 'Du wurdest mit der E-Mail-Adresse ' .LibValue::string($_POST['email']). ' für das Intranet freigeschaltet.' . PHP_EOL;
+    $text .= 'Du wurdest mit der E-Mail-Adresse ' . LibValue::string($_POST['email']) . ' für das Intranet freigeschaltet.' . PHP_EOL;
     $text .= PHP_EOL;
     $text .= 'MBuH,';
 
     $mail = LibMail::createPHPMailer();
 
     $mail->addAddress(LibSystemConfig::get()->emailWebmaster);
-    $mail->Subject = '[' .LibSystemConfig::get()->verbindungName. '] Intranet-Registrierung';
+    $mail->Subject = '[' . LibSystemConfig::get()->verbindungName . '] Intranet-Registrierung';
     $mail->Body = $text;
     $mail->addReplyTo(LibValue::string($_POST['email']));
 
@@ -138,7 +127,7 @@ if ($formSent && !$formError) {
         echo LibMessages::getErrorBoxText();
         echo LibMessages::getNotificationBoxText();
 
-        echo '<p>Die Nachricht konnte nicht verschickt werden. Bitte schreiben Sie direkt an die E-Mail-Adresse ' .LibSystemConfig::get()->emailWebmaster. '</p>';
+        echo '<p>Die Nachricht konnte nicht verschickt werden. Bitte schreiben Sie direkt an die E-Mail-Adresse ' . LibSystemConfig::get()->emailWebmaster . '</p>';
     }
 } else {
     echo '<h1>Registrierung</h1>';
@@ -148,7 +137,7 @@ if ($formSent && !$formError) {
 
     echo '<div class="flex flex-col gap-4">';
     echo '<p>Mit diesem Formular kann man sich für das Intranet registrieren. Nachdem der Intranetwart den Zugang freigeschaltet hat, wird an die E-Mail-Adresse eine Benachrichtigung geschickt. Das Passwort wird automatisch verschlüsselt, bevor es an den Internetwart weitergeleitet wird.</p>';
-    echo '<p>' .LibAuth::getPasswordRequirements(). '</p>';
+    echo '<p>' . LibAuth::getPasswordRequirements() . '</p>';
     echo '</div>';
 
     $name = '';
@@ -177,13 +166,13 @@ if ($formSent && !$formError) {
         $sslProxyUrl = LibGenericStorage::loadValueInCurrentModule('ssl_proxy_url');
 
         if ($sslProxyUrl != '') {
-            $prefix = 'https://' .$sslProxyUrl. '/' .LibGlobal::getSiteUrlAuthority(). '/';
+            $prefix = 'https://' . $sslProxyUrl . '/' . LibGlobal::getSiteUrlAuthority() . '/';
         }
     }
 
     echo '<div class="ui-card">';
     echo '<div class="ui-card-body">';
-    echo '<form method="post" action="' .LibString::protectXSS($prefix). 'index.php?pid=registration">';
+    echo '<form method="post" action="' . LibString::protectXSS($prefix) . 'index.php?pid=registration">';
     echo '<fieldset>';
 
     LibForm::printTextInput('name', 'Vorname und Nachname', $name, 'text', false, true);

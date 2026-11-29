@@ -31,14 +31,12 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
 echo '<h1>Versand der Nachricht</h1>';
 
 $stmt = LibDb::prepare('SELECT email FROM base_person WHERE id=:id');
 $stmt->bindValue(':id', LibAuth::getId(), PDO::PARAM_INT);
 $stmt->execute();
 $email = LibDb::fetchValue($stmt, 'email');
-
 
 if (!isset($_POST['message']) || $_POST['message'] == '' || !isset($_POST['subject'])) {
     LibMessages::addError('Es wurde kein Nachrichtentext eingegeben.');
@@ -81,7 +79,7 @@ if (!isset($_POST['message']) || $_POST['message'] == '' || !isset($_POST['subje
         LibMessages::addError('Es wurde keine Adressatengruppe ausgewählt.');
     }
 
-    $subjectGroupsString = '[' .implode(', ', $subjectGroups). '] ';
+    $subjectGroupsString = '[' . implode(', ', $subjectGroups) . '] ';
     $subjectRegionsString = '';
 
     if (isset($_POST['region']) && $_POST['region'] != '' && $_POST['region'] != 'NULL') {
@@ -91,23 +89,17 @@ if (!isset($_POST['message']) || $_POST['message'] == '' || !isset($_POST['subje
         $region = LibDb::fetchValue($stmt, 'bezeichnung');
 
         if ($region != '') {
-            $subjectRegionsString = '[' .$region. '] ';
+            $subjectRegionsString = '[' . $region . '] ';
         }
     }
 
-    /*
-    * build subject
-    */
-    $subject = '[' .LibSystemConfig::get()->verbindungName. '] ' .$subjectGroupsString . $subjectRegionsString . LibValue::string($_POST['subject']);
+    $subject = '[' . LibSystemConfig::get()->verbindungName . '] ' . $subjectGroupsString . $subjectRegionsString . LibValue::string($_POST['subject']);
+
+    echo '<p>' . LibString::protectXss($subject) . '</p>';
+    echo '<p>' . nl2br(LibString::protectXss($_POST['message'])) . '</p>';
 
     /*
-    * start output
-    */
-    echo '<p>' .LibString::protectXss($subject). '</p>';
-    echo '<p>' .nl2br(LibString::protectXss($_POST['message'])). '</p>';
-
-    /*
-    * build and send mail
+    * Collect the recipients and send the mails
     */
     $sqlGroups = [];
 
@@ -143,20 +135,17 @@ if (!isset($_POST['message']) || $_POST['message'] == '' || !isset($_POST['subje
         $sqlGroups[] = "(gruppe='G' OR gruppe='W')";
     }
 
-    $sqlGroupsString = ' AND ('.implode(' OR ', $sqlGroups).') ';
+    $sqlGroupsString = ' AND (' . implode(' OR ', $sqlGroups) . ') ';
 
-    //evaluate regional restrictions
     $regionString = '';
 
     if (isset($_POST['region']) && $_POST['region'] != '' && $_POST['region'] != 'NULL') {
-        $regionString = " AND (region1=:region OR region2=:region) ";
+        $regionString = ' AND (region1=:region OR region2=:region) ';
     }
 
-    //build array of receivers
     $recipients = [];
 
-    //add receivers
-    $sql = "SELECT anrede, titel, rang, vorname, praefix, name, suffix, email FROM base_person, mod_rundbrief_empfaenger WHERE base_person.id = mod_rundbrief_empfaenger.id AND email != '' AND email IS NOT NULL AND empfaenger=1 ".$regionString.$sqlGroupsString ." AND gruppe != 'X' AND gruppe != 'T' AND gruppe != 'V' ORDER BY name";
+    $sql = "SELECT anrede, titel, rang, vorname, praefix, name, suffix, email FROM base_person, mod_rundbrief_empfaenger WHERE base_person.id = mod_rundbrief_empfaenger.id AND email != '' AND email IS NOT NULL AND empfaenger=1 " . $regionString . $sqlGroupsString . " AND gruppe != 'X' AND gruppe != 'T' AND gruppe != 'V' ORDER BY name";
     $stmt = LibDb::prepare($sql);
 
     if ($regionString != '') {
@@ -167,7 +156,7 @@ if (!isset($_POST['message']) || $_POST['message'] == '' || !isset($_POST['subje
         $street = LibString::normalizeStreet(LibSystemConfig::get()->verbindungStrasse);
 
         $stmt->bindValue(':plz', LibSystemConfig::get()->verbindungPlz);
-        $stmt->bindValue(':street', '%' .$street. '%');
+        $stmt->bindValue(':street', '%' . $street . '%');
     }
 
     $stmt->execute();
@@ -180,7 +169,7 @@ if (!isset($_POST['message']) || $_POST['message'] == '' || !isset($_POST['subje
         $i++;
     }
 
-    //add Fuchsmajor
+    // Copy the Fuchsmajores on mails to the Füchse unless the Burschen receive them anyway
     if (isset($_POST['fuchsia']) && $_POST['fuchsia'] == 'on' && (!isset($_POST['burschen']) || $_POST['burschen'] != 'on')) {
         $board = LibAssociation::getContactableActiveBoardIds();
 
@@ -198,7 +187,6 @@ if (!isset($_POST['message']) || $_POST['message'] == '' || !isset($_POST['subje
         }
     }
 
-    // Attachment
     $file = '';
     $filename = '';
 
@@ -217,7 +205,7 @@ if (!isset($_POST['message']) || $_POST['message'] == '' || !isset($_POST['subje
         $batch = array_slice($recipients, $j * $recipientsPerMail, $recipientsPerMail);
 
         echo '<hr />';
-        echo '<p>Sende E-Mail ' .$number;
+        echo '<p>Sende E-Mail ' . $number;
 
         if (is_file($file)) {
             echo ' mit Anhang';
@@ -227,7 +215,7 @@ if (!isset($_POST['message']) || $_POST['message'] == '' || !isset($_POST['subje
         echo '<p>';
 
         foreach ($batch as $recipient) {
-            echo LibString::protectXSS($recipient[1]). ' &lt;' .LibString::protectXSS($recipient[0]). '&gt;<br />';
+            echo LibString::protectXSS($recipient[1]) . ' &lt;' . LibString::protectXSS($recipient[0]) . '&gt;<br />';
         }
 
         echo '</p>';
@@ -239,14 +227,13 @@ if (!isset($_POST['message']) || $_POST['message'] == '' || !isset($_POST['subje
             LibValue::text($_POST['message']),
             $batch,
             $file,
-            $filename
+            $filename,
         );
     }
 }
 
 echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();
-
 
 /** @param array<int, array{0: int|float|string|null, 1: string}> $recipients */
 function sendMail(?string $fromName, ?string $subject, ?string $replyEmail, ?string $message, array $recipients, ?string $file, ?string $filename): void
@@ -259,7 +246,7 @@ function sendMail(?string $fromName, ?string $subject, ?string $replyEmail, ?str
     $mail->Body = stripslashes((string) $message);
 
     if (!isOnBoard(LibAuth::getOffices())) {
-        // low priority
+        // Lowest priority for mails from members outside the board
         $mail->Priority = 5;
     }
 
@@ -272,7 +259,7 @@ function sendMail(?string $fromName, ?string $subject, ?string $replyEmail, ?str
     }
 
     if (!$mail->send()) {
-        echo '<p>Fehler beim Versand: ' .LibString::protectXSS($mail->ErrorInfo). '</p>';
+        echo '<p>Fehler beim Versand: ' . LibString::protectXSS($mail->ErrorInfo) . '</p>';
     }
 }
 

@@ -32,11 +32,6 @@ if (!defined('VCMS')) {
     exit();
 }
 
-
-/*
-* actions
-*/
-
 $id = '';
 
 if (isset($_REQUEST['id'])) {
@@ -46,7 +41,6 @@ if (isset($_REQUEST['id'])) {
 if ($id == '') {
     exit;
 }
-
 
 $stmt = LibDb::prepare('SELECT * FROM base_veranstaltung WHERE id=:id');
 $stmt->bindValue(':id', $id);
@@ -59,13 +53,12 @@ if (!is_array($row)) {
     return;
 }
 
-
 if ($row['intern'] && !LibAuth::isLoggedIn()) {
     echo '<p>Für diese Veranstaltung ist eine <a href="index.php?pid=login">Anmeldung im Intranet</a> nötig.</p>';
 } else {
     if (LibAuth::isLoggedIn()) {
         if (isset($_POST['registration']) && $_POST['registration'] != '') {
-            // event in future?
+            // Registrations can only be changed for future events
             if (date('Y-m-d H:i:s') < $row['datum']) {
                 if ($_POST['registration'] == 'register') {
                     $stmt = LibDb::prepare('INSERT IGNORE INTO base_veranstaltung_teilnahme (veranstaltung, person) VALUES (:veranstaltung, :person)');
@@ -82,10 +75,6 @@ if ($row['intern'] && !LibAuth::isLoggedIn()) {
         }
     }
 
-
-    /*
-    * output
-    */
     $semester = LibTime::getSemesterNameAtDate(LibValue::text($row['datum']));
     $pictures = getPictures(LibValue::id($row['id']));
     $hasPictures = count($pictures) > 0;
@@ -95,7 +84,7 @@ if ($row['intern'] && !LibAuth::isLoggedIn()) {
     echo json_encode($schema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
     echo '</script>';
 
-    echo '<h1>' .LibString::protectXSS($row['titel']). '</h1>';
+    echo '<h1>' . LibString::protectXSS($row['titel']) . '</h1>';
 
     echo LibMessages::getErrorBoxText();
     echo LibMessages::getNotificationBoxText();
@@ -108,14 +97,13 @@ if ($row['intern'] && !LibAuth::isLoggedIn()) {
 
         if ($cover) {
             $class = 'event-semestercover-box pb-4 pt-4';
-            $style = "background-image: url('custom/semestercover/" .$cover. "')";
+            $style = "background-image: url('custom/semestercover/" . $cover . "')";
         }
     }
 
     echo '<div class="event">';
-    echo '<div class="grid grid-cols-12 gap-6 ' .$class. '" style="' .$style. '">';
+    echo '<div class="grid grid-cols-12 gap-6 ' . $class . '" style="' . $style . '">';
 
-    // date and time panel
     echo '<div class="col-span-12 sm:col-span-4 lg:col-span-3">';
     echo '<div class="ui-card reveal">';
     echo '<div class="ui-card-body">';
@@ -129,14 +117,14 @@ if ($row['intern'] && !LibAuth::isLoggedIn()) {
 
     if ($row['ort'] != '') {
         echo '<address>';
-        echo '<i class="fa fa-fw fa-map-marker" aria-hidden="true"></i> ' .LibString::protectXSS($row['ort']);
+        echo '<i class="fa fa-fw fa-map-marker" aria-hidden="true"></i> ' . LibString::protectXSS($row['ort']);
         echo '</address>';
     }
 
     $status = LibEvent::getStatusString(LibValue::text($row['status']));
 
     if ($status) {
-        echo '<div><i class="fa fa-fw fa-info" aria-hidden="true"></i> ' .LibString::protectXSS($status). '</div>';
+        echo '<div><i class="fa fa-fw fa-info" aria-hidden="true"></i> ' . LibString::protectXSS($status) . '</div>';
     }
 
     printRegistrationStatus($row);
@@ -149,7 +137,6 @@ if ($row['intern'] && !LibAuth::isLoggedIn()) {
     echo '</div>';
     echo '</div>';
 
-    // description
     $description = printMotto($row);
     $description .= printDescription($row);
     $description .= printRegistrations($row);
@@ -200,9 +187,6 @@ if ($row['intern'] && !LibAuth::isLoggedIn()) {
 /** @param array<string, int|float|string|null> $row */
 function printEventDetailDateTime(array $row): void
 {
-    /*
-    * date and time
-    */
     echo '<div class="text-center">';
     echo '<h3>';
 
@@ -214,12 +198,12 @@ function printEventDetailDateTime(array $row): void
     echo LibTime::formatYearString(LibValue::text($row['datum']));
     echo '</h3>';
 
-    echo '<h1><time datetime="' .LibTime::formatUtcString(LibValue::text($row['datum'])). '">' .LibTime::formatDayString(LibValue::text($row['datum'])). '.</time></h1>';
+    echo '<h1><time datetime="' . LibTime::formatUtcString(LibValue::text($row['datum'])) . '">' . LibTime::formatDayString(LibValue::text($row['datum'])) . '.</time></h1>';
 
     $time = LibTime::formatTimeString(LibValue::text($row['datum']));
 
     if ($time != '') {
-        echo '<h3>' .$time. '</h3>';
+        echo '<h3>' . $time . '</h3>';
     }
 
     echo '</div>';
@@ -245,14 +229,14 @@ function printSocialButtons(array $row): void
 function printRegistrationStatus(array $row): void
 {
     if (LibAuth::isLoggedin()) {
-        $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_veranstaltung_teilnahme WHERE person=:person AND veranstaltung=:veranstaltung");
+        $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM base_veranstaltung_teilnahme WHERE person=:person AND veranstaltung=:veranstaltung');
         $stmt->bindValue(':person', LibAuth::getId(), PDO::PARAM_INT);
-        $stmt->bindValue(':veranstaltung', $row["id"], PDO::PARAM_INT);
+        $stmt->bindValue(':veranstaltung', $row['id'], PDO::PARAM_INT);
         $stmt->execute();
         $isRegistered = LibDb::fetchValue($stmt, 'number');
 
         if (date('Y-m-d H:i:s') < $row['datum']) {
-            echo '<form action="index.php?pid=event&amp;id=' .$row['id']. '" method="post" class="flex flex-wrap items-center gap-2">';
+            echo '<form action="index.php?pid=event&amp;id=' . $row['id'] . '" method="post" class="flex flex-wrap items-center gap-2">';
 
             if ($isRegistered) {
                 echo '<input type="hidden" name="registration" value="unregister" />';
@@ -276,7 +260,7 @@ function printRegistrationStatus(array $row): void
 /** @param array<string, int|float|string|null> $row */
 function printFacebookEvent(array $row): void
 {
-    echo '<div class="facebookEventPlugin" data-eventid="' .$row['id']. '"></div>';
+    echo '<div class="facebookEventPlugin" data-eventid="' . $row['id'] . '"></div>';
 }
 
 /** @param array<string, int|float|string|null> $row */
@@ -285,7 +269,7 @@ function printDescription(array $row): ?string
     $description = LibValue::string($row['beschreibung']);
 
     if (trim($description)) {
-        return '<p>' .nl2br(LibString::protectXSS($description)). '</p>';
+        return '<p>' . nl2br(LibString::protectXSS($description)) . '</p>';
     }
 
     return null;
@@ -297,7 +281,7 @@ function printMotto(array $row): ?string
     $motto = LibValue::string($row['spruch']);
 
     if (trim($motto)) {
-        return '<p>' .nl2br(LibString::protectXSS($motto)). '</p>';
+        return '<p>' . nl2br(LibString::protectXSS($motto)) . '</p>';
     }
 
     return null;
@@ -316,12 +300,12 @@ function printRegistrations(array $row): string
         $registrations = [];
 
         while ($registration = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            $registrations[] = '<span><a href="index.php?pid=intranet_person&amp;id=' .$registration['person']. '">' .LibString::protectXSS(LibPerson::getNameString(LibValue::id($registration['person']), 0)). '</a></span>';
+            $registrations[] = '<span><a href="index.php?pid=intranet_person&amp;id=' . $registration['person'] . '">' . LibString::protectXSS(LibPerson::getNameString(LibValue::id($registration['person']), 0)) . '</a></span>';
         }
 
         // No empty paragraph without registrations, it would add a margin below the description
         if (count($registrations) > 0) {
-            $result .= '<p>' .implode(', ', $registrations). '</p>';
+            $result .= '<p>' . implode(', ', $registrations) . '</p>';
         }
     }
 
@@ -337,8 +321,8 @@ function printGallery(int|string|null $id, array $pictures): void
         echo '<div class="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">';
         echo '<div class="ui-card ui-card-img reveal">';
         echo '<div class="img-frame">';
-        echo '<a href="api.php?iid=event_picture&amp;eventid=' .$id. '&amp;id=' .$key. '">';
-        echo '<img src="api.php?iid=event_picture&amp;eventid=' .$id. '&amp;id=' .$key. '" alt="" />';
+        echo '<a href="api.php?iid=event_picture&amp;eventid=' . $id . '&amp;id=' . $key . '">';
+        echo '<img src="api.php?iid=event_picture&amp;eventid=' . $id . '&amp;id=' . $key . '" alt="" />';
         echo '</a>';
         echo '</div>';
         echo '</div>';

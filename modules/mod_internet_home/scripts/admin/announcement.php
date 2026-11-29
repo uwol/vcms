@@ -31,7 +31,6 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
 // The id only ever selects an integer row id. Blank anything else out up front,
 // in both superglobals read below, so that no non-numeric value can reach an SQL
 // binding, a file path or the HTML output.
@@ -43,7 +42,6 @@ if (isset($_POST['id']) && !LibString::isDigits($_POST['id'])) {
     $_POST['id'] = '';
 }
 
-
 $action = '';
 
 if (isset($_REQUEST['action'])) {
@@ -52,19 +50,16 @@ if (isset($_REQUEST['action'])) {
 
 $array = [];
 $array['id'] = '';
-//fields
 $fields = ['startdatum', 'verfallsdatum', 'text'];
 
 /*
-* actions
+* Actions
 */
 
-//new event, so there is no record to load; the fallback below fills the form
+// New announcement, so there is no record to load; the fallback below fills the form
 if ($action == 'blank') {
     $array = [];
-}
-//blank data to be saved
-elseif ($action == 'insert') {
+} elseif ($action == 'insert') {
     if (!isset($_POST['complete']) || !$_POST['complete']) {
         die('Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.');
     }
@@ -79,9 +74,7 @@ elseif ($action == 'insert') {
     $values['verfallsdatum'] = LibTime::assureMysqlDateTime($values['verfallsdatum'] ?? '');
     $array = LibDb::insertRow($fields, $values, 'mod_internethome_nachricht', ['id' => '']);
     LibMessages::addNotification('Die Ankündigung wurde gespeichert.');
-}
-//modification
-elseif ($action == 'update') {
+} elseif ($action == 'update') {
     if (!isset($_POST['complete']) || !$_POST['complete']) {
         die('Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.');
     }
@@ -102,9 +95,7 @@ elseif ($action == 'update') {
     } else {
         LibMessages::addError('Die Ankündigung wurde nicht gespeichert, da die angegebene Id unbekannt ist.');
     }
-}
-// select
-else {
+} else {
     $stmt = LibDb::prepare('SELECT * FROM mod_internethome_nachricht WHERE id=:id');
     $stmt->bindValue(':id', $_REQUEST['id'] ?? '', PDO::PARAM_INT);
     $stmt->execute();
@@ -117,12 +108,11 @@ if (!is_array($array)) {
     $array = [];
 }
 
-$array['id'] = $array['id'] ?? '';
-$array['startdatum'] = $array['startdatum'] ?? date('Y-m-d H:i:s');
-$array['verfallsdatum'] = $array['verfallsdatum'] ?? '';
-$array['text'] = $array['text'] ?? '';
+$array['id'] ??= '';
+$array['startdatum'] ??= date('Y-m-d H:i:s');
+$array['verfallsdatum'] ??= '';
+$array['text'] ??= '';
 
-//images
 if (isset($_POST['form']) && $_POST['form'] == 'image') {
     if ((LibValue::array($_FILES['image'] ?? null)['tmp_name'] ?? '') != '') {
         LibImage::saveHomeImageByFilesArray(LibValue::id($_REQUEST['id'] ?? ''), 'image');
@@ -131,10 +121,8 @@ if (isset($_POST['form']) && $_POST['form'] == 'image') {
     LibImage::deleteHomeImage(LibValue::id($_POST['id'] ?? ''));
 }
 
-
-
 /*
-* output
+* Output
 */
 
 echo '<h1>Ankündigung</h1>';
@@ -144,26 +132,17 @@ echo LibMessages::getNotificationBoxText();
 
 echo '<p>Hier können die Daten einer Ankündigung für die Startseite bearbeitet werden. Start- und Verfallsdatum müssen so gewählt werden, dass sich der Zeitraum ergibt, in dem die Ankündigung angezeigt werden soll.</p>';
 
-
-/*
-* deletion
-*/
 if ($array['id'] != '') {
     echo '<form method="post" action="index.php?pid=intranet_admin_announcements" onsubmit="return confirm(\'Willst Du den Datensatz wirklich löschen?\')">';
     echo '<input type="hidden" name="action" value="delete" />';
-    echo '<input type="hidden" name="id" value="' .$array['id']. '" />';
+    echo '<input type="hidden" name="id" value="' . $array['id'] . '" />';
     echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i> Datensatz löschen</button>';
     echo '</form>';
 }
 
-
 echo '<div class="grid grid-cols-12 gap-6">';
 echo '<div class="col-span-12 sm:col-span-9">';
 
-
-/*
-* form
-*/
 if ($action == 'blank') {
     $extraActionParam = '&amp;action=insert';
 } else {
@@ -172,11 +151,11 @@ if ($action == 'blank') {
 
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
-echo '<form action="index.php?pid=intranet_admin_announcement' .$extraActionParam. '" method="post">';
+echo '<form action="index.php?pid=intranet_admin_announcement' . $extraActionParam . '" method="post">';
 echo '<fieldset>';
 
 echo '<input type="hidden" name="form" value="data" />';
-echo '<input type="hidden" name="id" value="' .$array['id']. '" />';
+echo '<input type="hidden" name="id" value="' . $array['id'] . '" />';
 
 LibForm::printTextInput('id', 'Id', $array['id'], 'text', true);
 LibForm::printDateTimeInput('startdatum', 'Anzeigen ab', $array['startdatum']);
@@ -200,7 +179,7 @@ if ((isset($_REQUEST['id']) && $_REQUEST['id'] != '') || $array['id'] != '') {
         $array['id'] = $_REQUEST['id'];
     }
 
-    $image = LibModuleHandler::getModuleDirectory(). '/custom/img/' .LibValue::string($array['id']). '.jpg';
+    $image = LibModuleHandler::getModuleDirectory() . '/custom/img/' . LibValue::string($array['id']) . '.jpg';
 
     if (is_file($image)) {
         echo '<div class="block mx-auto">';
@@ -209,18 +188,17 @@ if ((isset($_REQUEST['id']) && $_REQUEST['id'] != '') || $array['id'] != '') {
         echo '<span class="delete-icon-box">';
         echo '<form method="post" action="index.php?pid=intranet_admin_announcement" class="inline">';
         echo '<input type="hidden" name="action" value="imageDelete" />';
-        echo '<input type="hidden" name="id" value="' .LibValue::string($array['id']). '" />';
+        echo '<input type="hidden" name="id" value="' . LibValue::string($array['id']) . '" />';
         echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i></button>';
         echo '</form>';
         echo '</span>';
 
-        echo '<img src="' .$image. '" class="max-w-full h-auto block mx-auto" alt="Veranstaltungsbild" />';
+        echo '<img src="' . $image . '" class="max-w-full h-auto block mx-auto" alt="Veranstaltungsbild" />';
         echo '</div>';
         echo '</div>';
     }
 
-    //image upload form
-    echo '<form action="index.php?pid=intranet_admin_announcement&amp;id=' .LibValue::string($array['id']). '" method="post" enctype="multipart/form-data" class="text-center">';
+    echo '<form action="index.php?pid=intranet_admin_announcement&amp;id=' . LibValue::string($array['id']) . '" method="post" enctype="multipart/form-data" class="text-center">';
     echo '<input type="hidden" name="form" value="image" />';
     LibForm::printFileUpload('image', 'Bild hochladen', false, false, [], ['image/jpeg']);
     echo '</form>';

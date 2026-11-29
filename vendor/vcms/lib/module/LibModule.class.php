@@ -64,7 +64,7 @@ class LibModule
         ?string $updateScript,
         ?array $menuElementsInternet,
         ?array $menuElementsIntranet,
-        ?array $menuElementsAdministration
+        ?array $menuElementsAdministration,
     ) {
         if ($id == '') {
             LibMessages::addError('Fehlende Module-Id');

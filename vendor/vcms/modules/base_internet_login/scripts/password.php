@@ -32,9 +32,8 @@ if (!defined('VCMS')) {
     exit();
 }
 
-
-if (isset($_POST['email']) && $_POST['email'] != '' &&
-        isset($_POST['birthdate']) && $_POST['birthdate'] != '') {
+if (isset($_POST['email']) && $_POST['email'] != ''
+        && isset($_POST['birthdate']) && $_POST['birthdate'] != '') {
 
     if (!LibString::isValidEmail($_POST['email'])) {
         LibMessages::addError('Die angegebene Adresse ist keine E-Mail-Adresse.');
@@ -45,35 +44,32 @@ if (isset($_POST['email']) && $_POST['email'] != '' &&
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if (!is_array($row) || !LibString::isDigits($row['id'])) {
-            //burn CPU-cycles
+            // Hash anyway, so that the response time does not reveal whether the account exists
             LibAuth::encryptPassword('dummyPassword');
         } elseif ($row['datum_geburtstag'] == '' || $row['datum_geburtstag'] == '0000-00-00') {
-            //no birthday stored, password reset is not allowed
-            //burn CPU-cycles
+            // No birthday stored, password reset is not allowed
+            // Hash anyway, see above
             LibAuth::encryptPassword('dummyPassword');
         } elseif ($row['datum_geburtstag'] != LibTime::assureMysqlDate($_POST['birthdate'])) {
-            //burn CPU-cycles
+            // Hash anyway, see above
             LibAuth::encryptPassword('dummyPassword');
         } else {
-            //generate new password
             $password = LibString::randomAlphaNumericString(20);
 
             while (!LibAuth::isValidPassword($password)) {
                 $password = LibString::randomAlphaNumericString(20);
             }
 
-            //save new password
             LibAuth::savePassword($row['id'], $password, true);
 
-            //send reset password
-            $text =
-                'Auf ' .LibGlobal::getSiteUrl(). ' wurde ein neues Passwort für den Benutzer ' .$row['email']. ' erzeugt. ' .PHP_EOL.PHP_EOL.
-                'Das neue Passwort lautet ' .$password. ' und kann im Intranet geändert werden.';
+            $text
+                = 'Auf ' . LibGlobal::getSiteUrl() . ' wurde ein neues Passwort für den Benutzer ' . $row['email'] . ' erzeugt. ' . PHP_EOL . PHP_EOL
+                . 'Das neue Passwort lautet ' . $password . ' und kann im Intranet geändert werden.';
 
             $mail = LibMail::createPHPMailer();
 
             $mail->addAddress(LibValue::string($row['email']));
-            $mail->Subject = '[' .LibSystemConfig::get()->verbindungName. '] Passwortänderung';
+            $mail->Subject = '[' . LibSystemConfig::get()->verbindungName . '] Passwortänderung';
             $mail->Body = $text;
             $mail->addReplyTo(LibSystemConfig::get()->emailWebmaster);
 

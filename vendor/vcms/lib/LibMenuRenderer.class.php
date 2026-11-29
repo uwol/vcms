@@ -42,7 +42,7 @@ class LibMenuRenderer
         * set with utilities, because utilities would override the affix-top state in
         * navigation.css and navigation_transparent.css.
         */
-        echo '    <nav id="nav" class="ui-navbar ' .$class. '">' . PHP_EOL;
+        echo '    <nav id="nav" class="ui-navbar ' . $class . '">' . PHP_EOL;
         echo '      <div class="ui-container">' . PHP_EOL;
         echo '        <div id="logo"></div>' . PHP_EOL;
         $this->printNavbarCollapsed();
@@ -57,8 +57,8 @@ class LibMenuRenderer
         $brand = LibGenericStorage::loadValue('base_core', 'brand');
         $brandXs = LibGenericStorage::loadValue('base_core', 'brand_xs');
 
-        echo '          <a href="index.php" class="ui-navbar-brand hidden md:block">' .LibString::protectXSS((string) $brand). '</a>' . PHP_EOL;
-        echo '          <a href="index.php" class="ui-navbar-brand md:hidden">' .LibString::protectXSS((string) $brandXs). '</a>' . PHP_EOL;
+        echo '          <a href="index.php" class="ui-navbar-brand hidden md:block">' . LibString::protectXSS((string) $brand) . '</a>' . PHP_EOL;
+        echo '          <a href="index.php" class="ui-navbar-brand md:hidden">' . LibString::protectXSS((string) $brandXs) . '</a>' . PHP_EOL;
         echo '          <button type="button" class="ui-navbar-toggler" data-ui-toggle="collapse" data-ui-target="#navbar-internet,#navbar-intranet" aria-controls="navbar-internet navbar-intranet" aria-expanded="false" aria-label="Navigation">' . PHP_EOL;
         echo $this->defaultIndent . '<span class="ui-navbar-toggler-icon"></span>' . PHP_EOL;
         echo '          </button>' . PHP_EOL;
@@ -83,7 +83,7 @@ class LibMenuRenderer
             $this->printNavbarLevel($folder, 0, $pid);
 
             if (LibAuth::isLoggedin() && LibPerson::hasImageFile(LibAuth::getId())) {
-                echo '            <li class="hidden lg:block ps-1">' .LibPerson::getImage(LibAuth::getId(), 'xs'). '</li>' . PHP_EOL;
+                echo '            <li class="hidden lg:block ps-1">' . LibPerson::getImage(LibAuth::getId(), 'xs') . '</li>' . PHP_EOL;
             }
 
             echo '          </ul>' . PHP_EOL;
@@ -108,34 +108,31 @@ class LibMenuRenderer
 
     public function printNavbarLevel(\vcms\menu\LibMenuFolder $folder, int $depth, ?string $pid): void
     {
-        //for all menu elements
         foreach ($folder->getElements() as $element) {
-            //internal link?
+            // Internal link
             if ($element->getType() == 1) {
-                $this->printLinkTag($element, $depth, $pid, 'index.php?pid=' .$element->getPid());
+                $this->printLinkTag($element, $depth, $pid, 'index.php?pid=' . $element->getPid());
 
                 echo LibString::protectXSS($element->getName());
                 echo '</a></li>' . PHP_EOL;
             }
-            //folder?
+            // Folder
             elseif ($element->getType() == 2) {
                 echo $this->indent($depth) . $this->defaultIndent . '<li class="ui-dropdown">' . PHP_EOL;
                 echo $this->indent($depth) . $this->defaultIndent . '  <a class="ui-nav-link ui-dropdown-toggle" href="index.php?';
 
-                //does the folder have an associated page?
                 if ($element->getPid() != '') {
-                    echo 'pid='.LibString::protectXSS($element->getPid());
+                    echo 'pid=' . LibString::protectXSS($element->getPid());
                 }
-                //else show current page
+                // A folder without a page of its own links to the current page
                 else {
-                    echo 'pid='.LibString::protectXSS($pid);
+                    echo 'pid=' . LibString::protectXSS($pid);
                 }
 
                 echo '" data-ui-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">';
                 echo LibString::protectXSS($element->getName());
                 echo '</a>' . PHP_EOL;
 
-                //menu folder with elements?
                 if ($element instanceof \vcms\menu\LibMenuFolder && $element->hasElements()) {
                     echo $this->indent($depth) . $this->defaultIndent . '  <ul class="ui-dropdown-menu">' . PHP_EOL;
                     $this->printNavbarLevel($element, $depth + 1, $pid);
@@ -144,7 +141,7 @@ class LibMenuRenderer
 
                 echo $this->indent($depth) . $this->defaultIndent . '</li>' . PHP_EOL;
             }
-            //external link?
+            // External link
             elseif ($element->getType() == 3) {
                 // A stored value without an http(s) prefix gets one prepended, so
                 // that it can never be rendered as a javascript: link: such a value
@@ -160,7 +157,7 @@ class LibMenuRenderer
             // Login / logout
             elseif ($element->getType() == 4) {
                 if (!LibAuth::isLoggedin()) {
-                    $this->printLinkTag($element, $depth, $pid, 'index.php?pid=' .$element->getPid());
+                    $this->printLinkTag($element, $depth, $pid, 'index.php?pid=' . $element->getPid());
 
                     echo LibString::protectXSS($element->getName());
                     echo '</a></li>' . PHP_EOL;
@@ -171,7 +168,7 @@ class LibMenuRenderer
                     echo $this->indent($depth) . $this->defaultIndent . '<li>' . PHP_EOL;
                     echo $this->indent($depth) . $this->defaultIndent . '  <form method="post" action="index.php">';
                     echo '<input type="hidden" name="logout" value="1" />';
-                    echo '<button type="submit" class="' .$class. ' text-left">';
+                    echo '<button type="submit" class="' . $class . ' text-left">';
                     echo LibString::protectXSS($element instanceof \vcms\menu\LibMenuEntryLogin ? $element->getNameLogout() : $element->getName());
                     echo '</button></form></li>' . PHP_EOL;
                 }
@@ -193,7 +190,7 @@ class LibMenuRenderer
         }
 
         echo $this->indent($depth) . $this->defaultIndent . '<li>' . PHP_EOL;
-        echo $this->indent($depth) . $this->defaultIndent . '  <a href="' .LibString::protectXSS((string) $url). '" class="' .$class. '">';
+        echo $this->indent($depth) . $this->defaultIndent . '  <a href="' . LibString::protectXSS((string) $url) . '" class="' . $class . '">';
     }
 
     public function getNavbarClass(): string

@@ -26,7 +26,6 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
 function printPersons(\PDOStatement $stmt): void
 {
     $stmt->execute();
@@ -43,8 +42,8 @@ function printPersons(\PDOStatement $stmt): void
         echo '</div>';
 
         echo '<div class="persons-grid-description">';
-        echo '<b>' .LibString::protectXSS(LibPerson::formatNameString(LibValue::text($row['anrede']), LibValue::text($row['titel']), LibValue::text($row['rang']), LibValue::text($row['vorname']), LibValue::text($row['praefix']), LibValue::text($row['name']), LibValue::text($row['suffix']), 0)). '</b><br />';
-        echo LibString::protectXSS((string) LibPerson::getChargenString(LibValue::id($row['id']))). ' ' .LibPerson::getAssociationsString(LibValue::id($row['id']));
+        echo '<b>' . LibString::protectXSS(LibPerson::formatNameString(LibValue::text($row['anrede']), LibValue::text($row['titel']), LibValue::text($row['rang']), LibValue::text($row['vorname']), LibValue::text($row['praefix']), LibValue::text($row['name']), LibValue::text($row['suffix']), 0)) . '</b><br />';
+        echo LibString::protectXSS((string) LibPerson::getChargenString(LibValue::id($row['id']))) . ' ' . LibPerson::getAssociationsString(LibValue::id($row['id']));
 
         if ($row['tod_datum'] != '' && $row['tod_datum'] != '0000-00-00') {
             echo '<br />';
@@ -53,9 +52,9 @@ function printPersons(\PDOStatement $stmt): void
                 echo substr((string) $row['datum_geburtstag'], 0, 4);
             }
 
-            echo ' - ' .substr((string) $row['tod_datum'], 0, 4);
+            echo ' - ' . substr((string) $row['tod_datum'], 0, 4);
         } elseif ($row['ort1'] != '') {
-            echo '<br />' .LibString::protectXSS($row['ort1']);
+            echo '<br />' . LibString::protectXSS($row['ort1']);
         }
 
         echo '</div>';

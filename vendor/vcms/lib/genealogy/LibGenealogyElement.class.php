@@ -103,7 +103,7 @@ class LibGenealogyElement
             $retstr .= '&#124;-';
         }
 
-        $retstr .= '<a href="index.php?pid=intranet_person&amp;id=' .$this->id. '">';
+        $retstr .= '<a href="index.php?pid=intranet_person&amp;id=' . $this->id . '">';
         $retstr .= '<span style="';
 
         if ($this->id == $this->memberId) {
@@ -125,13 +125,13 @@ class LibGenealogyElement
         $retstr .= '">';
 
         if ($this->title != '') {
-            $retstr .= LibString::protectXSS((string) $this->title). ' ';
+            $retstr .= LibString::protectXSS((string) $this->title) . ' ';
         }
 
-        $retstr .= LibString::protectXSS((string) $this->firstName). ' '
-            .LibString::protectXSS((string) $this->prefix). ' '
-            .LibString::protectXSS((string) $this->lastName). ' '
-            .LibString::protectXSS((string) $this->suffix);
+        $retstr .= LibString::protectXSS((string) $this->firstName) . ' '
+            . LibString::protectXSS((string) $this->prefix) . ' '
+            . LibString::protectXSS((string) $this->lastName) . ' '
+            . LibString::protectXSS((string) $this->suffix);
 
         $retstr .= '</span>';
         $retstr .= '</a>';

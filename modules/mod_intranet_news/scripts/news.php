@@ -30,7 +30,6 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
 $lastInsertId = '';
 
 if (isset($_POST['category']) && isset($_POST['betroffenesmitglied']) && isset($_POST['text']) && trim(LibValue::string($_POST['text'])) != '') {
@@ -59,7 +58,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'delete' && isset($_POST['id'
     $stmt->execute();
     $news = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    //can the news be deleted?
+    // The Internetwart and the Datenpflegewart may delete any post, authors their own for a week
     if ((in_array('internetwart', LibAuth::getOffices()) || in_array('datenpflegewart', LibAuth::getOffices()))
         || (is_array($news) && $news['autor'] == LibAuth::getId() && $news['datediff'] < 7)) {
 
@@ -71,16 +70,14 @@ if (isset($_POST['action']) && $_POST['action'] == 'delete' && isset($_POST['id'
     }
 }
 
-
 /*
-* output
+* Output
 */
 
-echo '<h1>Neuigkeiten im ' .LibTime::getSemesterString(LibRequest::getSemester()). '</h1>';
+echo '<h1>Neuigkeiten im ' . LibTime::getSemesterString(LibRequest::getSemester()) . '</h1>';
 
 echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();
-
 
 echo '<div class="grid grid-cols-12 gap-6">';
 echo '<div class="col-span-12 md:col-span-6 max-md:empty:hidden">';
@@ -110,7 +107,6 @@ echo '</div>';
 echo '</div>';
 echo '</div>';
 
-
 $period = LibTime::getPeriod(LibRequest::getSemester());
 
 $stmt = LibDb::prepare('SELECT mod_news_news.eingabedatum, mod_news_news.id, mod_news_kategorie.bezeichnung, mod_news_news.text, mod_news_news.betroffenesmitglied, mod_news_news.autor, DATEDIFF(NOW(), mod_news_news.eingabedatum) AS datediff FROM mod_news_news LEFT JOIN mod_news_kategorie ON mod_news_news.kategorieid = mod_news_kategorie.id WHERE DATEDIFF(mod_news_news.eingabedatum, :semesterstart) >= 0 AND DATEDIFF(mod_news_news.eingabedatum, :semesterende) <= 0 ORDER BY eingabedatum DESC');
@@ -121,7 +117,6 @@ $stmt->execute();
 $lastSetMonth = '';
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-    //month name
     $date = (string) $row['eingabedatum'];
 
     // Each month is a section of its own
@@ -131,11 +126,11 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         }
 
         echo '<section class="flex flex-col gap-4">';
-        echo '<h2>' .LibTime::getMonth(LibTime::formatMonthString($date)). ' ' .substr($date, 0, 4). '</h2>';
+        echo '<h2>' . LibTime::getMonth(LibTime::formatMonthString($date)) . ' ' . substr($date, 0, 4) . '</h2>';
         $lastSetMonth = substr($date, 0, 7);
     }
 
-    echo '<div id="' .$row['id']. '" class="ui-card' .LibString::getLastInsertId($lastInsertId, LibValue::id($row['id'])). '">';
+    echo '<div id="' . $row['id'] . '" class="ui-card' . LibString::getLastInsertId($lastInsertId, LibValue::id($row['id'])) . '">';
     echo '<div class="ui-card-header">';
     echo '<h3 class="ui-card-title inline">';
     echo LibTime::formatDateString(LibValue::text($row['eingabedatum']));
@@ -147,8 +142,8 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
             || ($row['autor'] == LibAuth::getId() && $row['datediff'] < 7)) {
         echo ' <form method="post" action="index.php?pid=intranet_news" class="inline" onsubmit="return confirm(\'Willst Du den Beitrag wirklich löschen?\')">';
         echo '<input type="hidden" name="action" value="delete" />';
-        echo '<input type="hidden" name="semester" value="' .LibRequest::getSemester(). '" />';
-        echo '<input type="hidden" name="id" value="' .$row['id']. '" />';
+        echo '<input type="hidden" name="semester" value="' . LibRequest::getSemester() . '" />';
+        echo '<input type="hidden" name="id" value="' . $row['id'] . '" />';
         echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-fw fa-trash" aria-hidden="true"></i></button>';
         echo '</form>';
     }

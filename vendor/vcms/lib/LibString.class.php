@@ -74,9 +74,9 @@ class LibString
     }
 
     /**
-    * Ensures that a stored URL has an http(s) scheme. This way a database value
-    * cannot become a javascript: link that escaping would not catch.
-    */
+     * Ensures that a stored URL has an http(s) scheme. This way a database value
+     * cannot become a javascript: link that escaping would not catch.
+     */
     public static function assureHttpScheme(mixed $url): string
     {
         $url = trim(LibValue::string($url));
@@ -86,16 +86,16 @@ class LibString
         }
 
         if (substr($url, 0, 7) != 'http://' && substr($url, 0, 8) != 'https://') {
-            $url = 'http://' .$url;
+            $url = 'http://' . $url;
         }
 
         return $url;
     }
 
     /**
-    * Appends the engine version to a local asset URL, so that the browser
-    * invalidates its cache whenever the engine is updated.
-    */
+     * Appends the engine version to a local asset URL, so that the browser
+     * invalidates its cache whenever the engine is updated.
+     */
     public static function addCacheVersion(string $src): string
     {
         return $src . '?v=' . LibGlobal::VERSION;
@@ -105,13 +105,13 @@ class LibString
     {
         $string = LibValue::string($string);
 
-        $pattern =
-            "/^" .
-            "http:\/\/" .           // http-protocol
-            "([0-9a-zA-Z-]+\.)+" .  // hostname and subdomains
-            "[a-zA-Z]{1,4}" .       // toplevel domain
-            "(\/.*)*" .             // anything with a leading / as rest of path
-            "$/";
+        $pattern
+            = '/^'
+            . "http:\/\/"           // HTTP scheme
+            . "([0-9a-zA-Z-]+\.)+"  // Host name and subdomains
+            . '[a-zA-Z]{1,4}'       // Top-level domain
+            . "(\/.*)*"             // Optional path starting with /
+            . '$/';
 
         if (preg_match($pattern, $string)) {
             return true;

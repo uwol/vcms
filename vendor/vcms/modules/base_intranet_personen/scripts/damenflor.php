@@ -25,7 +25,6 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
 require('lib/persons.php');
 
 echo '<h1>Der Damenflor</h1>';
@@ -39,13 +38,12 @@ $count = LibDb::fetchValue($stmt, 'number');
 
 if ($count > 0) {
     echo '<section class="flex flex-col gap-4">';
-    echo '<h2>Die Couleurdamen (' .$count. ')</h2>';
+    echo '<h2>Die Couleurdamen (' . $count . ')</h2>';
 
     $stmt = LibDb::prepare("SELECT * FROM base_person WHERE gruppe = 'C' ORDER BY name");
     printPersons($stmt);
     echo '</section>';
 }
-
 
 $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person WHERE gruppe = 'G' OR gruppe = 'W'");
 $stmt->execute();
@@ -53,7 +51,7 @@ $count = LibDb::fetchValue($stmt, 'number');
 
 if ($count > 0) {
     echo '<section class="flex flex-col gap-4">';
-    echo '<h2>Die Gattinnen (' .$count. ')</h2>';
+    echo '<h2>Die Gattinnen (' . $count . ')</h2>';
 
     $stmt = LibDb::prepare("SELECT * FROM base_person WHERE gruppe = 'G' OR gruppe = 'W' ORDER BY name");
     printPersons($stmt);

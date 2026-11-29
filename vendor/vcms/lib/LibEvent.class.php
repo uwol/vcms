@@ -25,7 +25,7 @@ class LibEvent
 {
     public static function getEventUrl(int|string|null $id): string
     {
-        return LibGlobal::getSiteUrl(). '/index.php?pid=event&id=' .$id;
+        return LibGlobal::getSiteUrl() . '/index.php?pid=event&id=' . $id;
     }
 
     public static function getShareTitle(int|string|null $id): string
@@ -40,7 +40,7 @@ class LibEvent
             return LibSystemConfig::get()->verbindungName;
         }
 
-        $result = LibSystemConfig::get()->verbindungName. ' - ' .$row['titel']. ' am ' .LibTime::formatDateString(LibValue::text($row['datum']));
+        $result = LibSystemConfig::get()->verbindungName . ' - ' . $row['titel'] . ' am ' . LibTime::formatDateString(LibValue::text($row['datum']));
         return $result;
     }
 
@@ -107,7 +107,7 @@ class LibEvent
         $url = self::getEventUrl($id);
         $title = self::getShareTitle($id);
 
-        echo '<a href="http://www.facebook.com/share.php?u=' .rawurlencode($url). '&amp;title=' .rawurlencode($title). '" rel="nofollow">';
+        echo '<a href="http://www.facebook.com/share.php?u=' . rawurlencode($url) . '&amp;title=' . rawurlencode($title) . '" rel="nofollow">';
         echo '<i class="fa fa-facebook-official fa-lg hvr-pop" aria-hidden="true"></i>';
         echo '</a> ';
     }
@@ -117,7 +117,7 @@ class LibEvent
         $url = self::getEventUrl($id);
         $title = self::getShareTitle($id);
 
-        echo '<a href="http://twitter.com/share?url=' .rawurlencode($url). '&amp;text=' .rawurlencode($title). '" rel="nofollow">';
+        echo '<a href="http://twitter.com/share?url=' . rawurlencode($url) . '&amp;text=' . rawurlencode($title) . '" rel="nofollow">';
         echo '<i class="fa fa-twitter-square fa-lg hvr-pop" aria-hidden="true"></i>';
         echo '</a> ';
     }
@@ -127,7 +127,7 @@ class LibEvent
         $url = self::getEventUrl($id);
         $title = self::getShareTitle($id);
 
-        echo '<a href="whatsapp://send?text=' .rawurlencode($title. ' ' .$url). '" rel="nofollow">';
+        echo '<a href="whatsapp://send?text=' . rawurlencode($title . ' ' . $url) . '" rel="nofollow">';
         echo '<i class="fa fa-whatsapp fa-lg hvr-pop" aria-hidden="true"></i>';
         echo '</a> ';
     }

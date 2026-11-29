@@ -24,7 +24,6 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
 $semester = LibTime::getSemesterName();
 
 for ($i = 0; $i < 50; $i++) {

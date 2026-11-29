@@ -30,12 +30,11 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
-// synchronize tables
-LibDb::query("INSERT INTO mod_rundbrief_empfaenger (id, empfaenger) SELECT id, 1 FROM base_person WHERE (SELECT COUNT(*) FROM mod_rundbrief_empfaenger WHERE id=base_person.id) = 0");
+// Give every person a recipient record, so that new members receive circular mails by default
+LibDb::query('INSERT INTO mod_rundbrief_empfaenger (id, empfaenger) SELECT id, 1 FROM base_person WHERE (SELECT COUNT(*) FROM mod_rundbrief_empfaenger WHERE id=base_person.id) = 0');
 
 /*
-* receiver counters
+* Count the recipients per group
 */
 $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person, mod_rundbrief_empfaenger WHERE base_person.id = mod_rundbrief_empfaenger.id AND email != '' AND email IS NOT NULL AND empfaenger=1 AND gruppe='F'");
 $stmt->execute();
@@ -49,7 +48,7 @@ $street = LibString::normalizeStreet(LibSystemConfig::get()->verbindungStrasse);
 
 $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person, mod_rundbrief_empfaenger WHERE base_person.id = mod_rundbrief_empfaenger.id AND email != '' AND email IS NOT NULL AND empfaenger=1 AND (gruppe='F' OR gruppe='B') AND plz1=:plz AND strasse1 LIKE :street");
 $stmt->bindValue(':plz', LibSystemConfig::get()->verbindungPlz);
-$stmt->bindValue(':street', '%' .$street. '%');
+$stmt->bindValue(':street', '%' . $street . '%');
 $stmt->execute();
 $countResidents = LibDb::fetchValue($stmt, 'number');
 
@@ -73,21 +72,18 @@ $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person, mod_rundbrie
 $stmt->execute();
 $countParticularlyInterestedGattinnen = LibDb::fetchValue($stmt, 'number');
 
-
 /*
-* configuration
+* Default configuration
 */
 
 if (!LibGenericStorage::attributeExistsInCurrentModule('preselect_int_ahah')) {
     LibGenericStorage::saveValueInCurrentModule('preselect_int_ahah', 1);
 }
 
-
 echo '<h1>Rundbrief an Mitglieder verschicken</h1>';
 
 echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();
-
 
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
@@ -99,11 +95,11 @@ echo '<label class="ui-col-form-label col-span-12 sm:col-span-3">Adressaten</lab
 echo '<div class="col-span-12 sm:col-span-4 flex flex-col gap-0.5">';
 
 echo '<div class="ui-form-check"><input class="ui-form-check-input" type="checkbox" name="fuchsia" checked="checked"><label class="ui-form-check-label">';
-echo $countFuechse. ' Füchse &amp; Fuchsmajor';
+echo $countFuechse . ' Füchse &amp; Fuchsmajor';
 echo '</label></div>';
 
 echo '<div class="ui-form-check"><input class="ui-form-check-input" type="checkbox" name="burschen" checked="checked"><label class="ui-form-check-label">';
-echo $countBurschen. ' Burschen';
+echo $countBurschen . ' Burschen';
 echo '</label></div>';
 
 $ahahInterestedChecked = '';
@@ -112,48 +108,48 @@ if (LibGenericStorage::loadValueInCurrentModule('preselect_int_ahah') == 1) {
     $ahahInterestedChecked = 'checked="checked"';
 }
 
-echo '<div class="ui-form-check"><input class="ui-form-check-input" type="checkbox" name="ahah_interested" ' .$ahahInterestedChecked. '><label class="ui-form-check-label">';
-echo $countParticularlyInterestedAhah. ' besonders interessierte alte Herren';
+echo '<div class="ui-form-check"><input class="ui-form-check-input" type="checkbox" name="ahah_interested" ' . $ahahInterestedChecked . '><label class="ui-form-check-label">';
+echo $countParticularlyInterestedAhah . ' besonders interessierte alte Herren';
 echo '</label></div>';
 
 echo '<div class="ui-form-check"><input class="ui-form-check-input" type="checkbox" name="ahah"><label class="ui-form-check-label">';
-echo $countAhah. ' alte Herren';
+echo $countAhah . ' alte Herren';
 echo '</label></div>';
 
 echo '</div>';
 echo '<div class="col-span-12 sm:col-span-4 flex flex-col gap-0.5">';
 
 echo '<div class="ui-form-check"><input class="ui-form-check-input" type="checkbox" name="residents"><label class="ui-form-check-label">';
-echo $countResidents. ' Hausbewohner';
+echo $countResidents . ' Hausbewohner';
 echo '</label></div>';
 
 echo '<div class="ui-form-check"><input class="ui-form-check-input" type="checkbox" name="couleurdamen"><label class="ui-form-check-label">';
-echo $countCouleurdamen. ' Couleurdamen';
+echo $countCouleurdamen . ' Couleurdamen';
 echo '</label></div>';
 
 echo '<div class="ui-form-check"><input class="ui-form-check-input" type="checkbox" name="gattinnen_interested"><label class="ui-form-check-label">';
-echo $countParticularlyInterestedGattinnen. ' besonders interessierte Gattinnen';
+echo $countParticularlyInterestedGattinnen . ' besonders interessierte Gattinnen';
 echo '</label></div>';
 
 echo '<div class="ui-form-check"><input class="ui-form-check-input" type="checkbox" name="gattinnen"><label class="ui-form-check-label">';
-echo $countGattinnen. ' Gattinnen';
+echo $countGattinnen . ' Gattinnen';
 echo '</label></div>';
 
 echo '</div></div>';
 
-LibForm::printRegionDropDownBox("region", "Nach Region", "");
+LibForm::printRegionDropDownBox('region', 'Nach Region', '');
 
 echo '<hr />';
 
 $name = LibPerson::formatNameString(LibAuth::getSalutation(), LibAuth::getTitle(), '', LibAuth::getFirstName(), LibAuth::getPrefix(), LibAuth::getLastName(), LibAuth::getSuffix(), 4);
 
-$stmt = LibDb::prepare("SELECT email FROM base_person WHERE id=:id");
+$stmt = LibDb::prepare('SELECT email FROM base_person WHERE id=:id');
 $stmt->bindValue(':id', LibAuth::getId(), PDO::PARAM_INT);
 $stmt->execute();
 $email = LibDb::fetchValue($stmt, 'email');
 
 // printStaticText escapes itself, therefore the special characters are passed through unescaped
-$sender = $name. ' <' .$email. '>';
+$sender = $name . ' <' . $email . '>';
 
 LibForm::printStaticText('Absender', $sender);
 LibForm::printTextInput('subject', 'Betreff', '');

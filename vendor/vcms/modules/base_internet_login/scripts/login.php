@@ -27,15 +27,13 @@ if (!defined('VCMS')) {
     exit();
 }
 
-
 /*
-* configuration
+* Create the configuration values with their defaults
 */
 
 if (!LibGenericStorage::attributeExistsInCurrentModule('ssl_proxy_url')) {
     LibGenericStorage::saveValueInCurrentModule('ssl_proxy_url', '');
 }
-
 
 echo '<h1>Intranet-Login</h1>';
 
@@ -54,7 +52,7 @@ if (LibGlobal::getSiteUrlAuthority() != '') {
 
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
-echo '<form action="' .LibString::protectXSS($prefix). 'index.php?pid=intranet_home" method="post">';
+echo '<form action="' . LibString::protectXSS($prefix) . 'index.php?pid=intranet_home" method="post">';
 echo '<fieldset>';
 
 LibForm::printTextInput('intranet_login_email', 'E-Mail-Adresse', '', 'email', false, true);

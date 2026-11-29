@@ -25,7 +25,6 @@ if (!defined('VCMS')) {
     exit();
 }
 
-
 $stmt = LibDb::prepare('SELECT id FROM base_veranstaltung WHERE intern = 0 AND DATEDIFF(NOW(), datum) < 365 ORDER BY datum DESC');
 $stmt->execute();
 
@@ -67,8 +66,8 @@ if (count($ids) > 0) {
 
         echo '<div class="ui-card ui-card-img">';
         echo '<div class="img-frame">';
-        echo '<a href="index.php?pid=event&amp;id=' .$id. '" class="event-box">';
-        echo '<img src="api.php?iid=event_picture&amp;eventid=' .$id. '&amp;id=' .$pictureId . '" alt="" />';
+        echo '<a href="index.php?pid=event&amp;id=' . $id . '" class="event-box">';
+        echo '<img src="api.php?iid=event_picture&amp;eventid=' . $id . '&amp;id=' . $pictureId . '" alt="" />';
         echo '<div class="event-box-caption">';
         echo '<div class="event-box-caption-content">';
         echo '<div class="event-name text-faded">';

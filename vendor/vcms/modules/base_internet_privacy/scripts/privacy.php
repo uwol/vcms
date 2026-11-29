@@ -26,7 +26,6 @@ if (!defined('VCMS')) {
     exit();
 }
 
-
 if (!LibGenericStorage::attributeExistsInCurrentModule('datenschutzbeauftragter')) {
     LibGenericStorage::saveValueInCurrentModule('datenschutzbeauftragter', '');
 }
@@ -54,10 +53,10 @@ if ($email == '') {
 
 <p>Verantwortlicher:
 <?php
-echo LibSystemConfig::get()->verbindungName .', '. LibSystemConfig::get()->verbindungStrasse .', '. LibSystemConfig::get()->verbindungPlz .' '. LibSystemConfig::get()->verbindungOrt;
+echo LibSystemConfig::get()->verbindungName . ', ' . LibSystemConfig::get()->verbindungStrasse . ', ' . LibSystemConfig::get()->verbindungPlz . ' ' . LibSystemConfig::get()->verbindungOrt;
 
 if (LibSystemConfig::get()->verbindungLand) {
-    echo ', '. LibSystemConfig::get()->verbindungLand;
+    echo ', ' . LibSystemConfig::get()->verbindungLand;
 }
 ?>
 </p>
@@ -65,7 +64,7 @@ if (LibSystemConfig::get()->verbindungLand) {
 <p>Datenschutzbeauftragter:
 <?php
 if ($datenschutzbeauftragter != '') {
-    echo LibString::protectXSS((string) $datenschutzbeauftragter) .', ';
+    echo LibString::protectXSS((string) $datenschutzbeauftragter) . ', ';
 }
 
 echo LibString::protectXSS((string) $email); ?>

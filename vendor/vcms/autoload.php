@@ -18,31 +18,24 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
 /*
-* set up PSR-4-compliant autoloading
+* Set up PSR-4-compliant autoloading
 */
 spl_autoload_register(function ($class): void {
-    // project-specific namespace prefix
     $prefix = 'vcms\\';
 
-    // base directory for the namespace prefix
-    $directory = __DIR__  . '/lib/';
+    $directory = __DIR__ . '/lib/';
 
-    // does the class use the namespace prefix?
     $len = strlen($prefix);
     if (strncmp($prefix, $class, $len) !== 0) {
-        // no, move to the next registered autoloader
+        // Leave classes of other namespaces to the next registered autoloader
         return;
     }
 
-    // get the relative class name
     $relativeClass = substr($class, $len);
 
-    // replace the namespace prefix with the base directory, replace namespace
-    // separators with directory separators in the relative class name, append
-    // with .php
+    // Maps vcms\foo\LibBar to lib/foo/LibBar.class.php
     $file = $directory . str_replace('\\', '/', $relativeClass) . '.class.php';
 
-    // if the file exists, require it
     if (file_exists($file)) {
         require $file;
     }

@@ -30,7 +30,6 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
 $order = 0;
 
 if (isset($_POST['order'])) {
@@ -39,12 +38,12 @@ if (isset($_POST['order'])) {
 
 if (isset($_POST['action']) && $_POST['action'] == 'delete') {
     if (isset($_POST['id']) && $_POST['id'] != '') {
-        // Is the editor not an Internetwart?
+        // Only an Internetwart or a Datenpflegewart may delete persons
         if (!in_array('internetwart', LibAuth::getOffices()) && !in_array('datenpflegewart', LibAuth::getOffices())) {
             die('Diese Aktion darf nur von einem Internetwart ausgeführt werden.');
         }
 
-        // Internetwart edge case: he may never be deleted so that there is always an admin in the system
+        // A person who was Internetwart in any semester is never deleted, so that an admin always remains
         $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM base_semester WHERE internetwart=:internetwart');
         $stmt->bindValue(':internetwart', $_POST['id'], PDO::PARAM_INT);
         $stmt->execute();
@@ -53,8 +52,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'delete') {
         if ($count > 0) {
             LibMessages::addError('Die Person kann nicht gelöscht werden, weil sie ein Internetwart in mindestens einem Semester ist. Internetwarte können nicht gelöscht werden, weil sie die Administratoren sind und im Extremfall somit kein Administrator im System existiert. Falls diese Person gelöscht werden soll, so muss sie erst manuell von einem Internetwart in allen Semestern aus den Internetwartsposten entfernt werden.');
         } else {
-            // Check for usage of the person in other tables
-            // Delete those entries first or release them from the member
+            // The tables are MyISAM without foreign keys, so the references are deleted or released first
 
             // Delete event registrations
             $stmt = LibDb::prepare('DELETE FROM base_veranstaltung_teilnahme WHERE person=:id');
@@ -68,7 +66,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'delete') {
 
             // Delete semester offices
             foreach (LibSecurityManager::getPossibleOffices() as $office) {
-                $stmt = LibDb::prepare('UPDATE base_semester SET '.$office.' = NULL WHERE '.$office.'=:id');
+                $stmt = LibDb::prepare('UPDATE base_semester SET ' . $office . ' = NULL WHERE ' . $office . '=:id');
                 $stmt->bindValue(':id', $_POST['id'], PDO::PARAM_INT);
                 $stmt->execute();
             }
@@ -83,14 +81,12 @@ if (isset($_POST['action']) && $_POST['action'] == 'delete') {
             $stmt->bindValue(':id', $_POST['id'], PDO::PARAM_INT);
             $stmt->execute();
 
-            // Delete the member from the database
             $stmt = LibDb::prepare('DELETE FROM base_person WHERE id=:id');
             $stmt->bindValue(':id', $_POST['id'], PDO::PARAM_INT);
             $stmt->execute();
 
             LibMessages::addNotification('Datensatz gelöscht');
 
-            // Delete the photo file
             LibImage::deletePersonPhoto(LibValue::id($_POST['id']));
         }
     }
@@ -172,7 +168,6 @@ echo '</form>';
 echo '</div>';
 echo '</div>';
 
-
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
 
@@ -181,21 +176,21 @@ echo '<thead>';
 echo '<tr><th>Id</th><th>Präfix</th><th>Name</th><th>Suffix</th><th>Vorname</th><th>Gruppe</th><th>Status</th><th>Reception</th><th></th></tr>';
 echo '</thead>';
 
-$stmt = LibDb::prepare('SELECT * FROM base_person ORDER BY ' .$order);
+$stmt = LibDb::prepare('SELECT * FROM base_person ORDER BY ' . $order);
 $stmt->execute();
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     echo '<tr>';
-    echo '<td>' .$row['id']. '</td>';
-    echo '<td>' .LibString::protectXSS($row['praefix']). '</td>';
-    echo '<td>' .LibString::protectXSS($row['name']). '</td>';
-    echo '<td>' .LibString::protectXSS($row['suffix']). '</td>';
-    echo '<td>' .LibString::protectXSS($row['vorname']). '</td>';
-    echo '<td>' .LibString::protectXSS($row['gruppe']). '</td>';
-    echo '<td>' .LibString::protectXSS($row['status']). '</td>';
-    echo '<td>' .LibString::protectXSS((string) $row['semester_reception']). '</td>';
+    echo '<td>' . $row['id'] . '</td>';
+    echo '<td>' . LibString::protectXSS($row['praefix']) . '</td>';
+    echo '<td>' . LibString::protectXSS($row['name']) . '</td>';
+    echo '<td>' . LibString::protectXSS($row['suffix']) . '</td>';
+    echo '<td>' . LibString::protectXSS($row['vorname']) . '</td>';
+    echo '<td>' . LibString::protectXSS($row['gruppe']) . '</td>';
+    echo '<td>' . LibString::protectXSS($row['status']) . '</td>';
+    echo '<td>' . LibString::protectXSS((string) $row['semester_reception']) . '</td>';
     echo '<td class="tool-column">';
-    echo '<a href="index.php?pid=intranet_admin_person&amp;id=' .$row['id']. '">';
+    echo '<a href="index.php?pid=intranet_admin_person&amp;id=' . $row['id'] . '">';
     echo '<i class="fa fa-cog" aria-hidden="true"></i>';
     echo '</a>';
     echo '</td>';

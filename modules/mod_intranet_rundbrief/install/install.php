@@ -25,7 +25,6 @@ if (!defined('VCMS')) {
     return;
 }
 
-
 echo 'Erstelle Tabelle mod_rundbrief_empfaenger<br />';
 
 $sql = "CREATE TABLE IF NOT EXISTS mod_rundbrief_empfaenger (

@@ -29,7 +29,6 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
 echo '<h1>Zipfelranking</h1>';
 
 echo LibMessages::getErrorBoxText();
@@ -48,14 +47,14 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     echo '</div>';
 
     echo '<div class="col-span-6 sm:col-span-2">';
-    echo '<b>' .LibString::protectXSS(LibPerson::formatNameString(LibValue::text($row['anrede']), LibValue::text($row['titel']), LibValue::text($row['rang']), LibValue::text($row['vorname']), LibValue::text($row['praefix']), LibValue::text($row['name']), LibValue::text($row['suffix']), 5)). '</b>';
-    echo '<p>' .$row['anzahlzipfel']. ' Zipfel</p>';
+    echo '<b>' . LibString::protectXSS(LibPerson::formatNameString(LibValue::text($row['anrede']), LibValue::text($row['titel']), LibValue::text($row['rang']), LibValue::text($row['vorname']), LibValue::text($row['praefix']), LibValue::text($row['name']), LibValue::text($row['suffix']), 5)) . '</b>';
+    echo '<p>' . $row['anzahlzipfel'] . ' Zipfel</p>';
     echo '</div>';
 
     echo '<div class="hidden sm:block col-span-12 sm:col-span-8">';
 
     for ($j = 0; $j < $row['anzahlzipfel'] && $j < 50; $j++) {
-        echo '<img src="' .LibModuleHandler::getModuleDirectory(). '/custom/img/zipfel.png" class="zipfel" style="height:80px" />';
+        echo '<img src="' . LibModuleHandler::getModuleDirectory() . '/custom/img/zipfel.png" class="zipfel" style="height:80px" />';
     }
 
     echo '</div>';

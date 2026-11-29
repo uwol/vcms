@@ -23,34 +23,30 @@ if (!defined('VCMS')) {
     exit();
 }
 
-
 echo 'Erstelle Tabelle base_gruppe<br />';
-$sql = "CREATE TABLE IF NOT EXISTS base_gruppe (
+$sql = 'CREATE TABLE IF NOT EXISTS base_gruppe (
   bezeichnung char(1),
   beschreibung varchar(255),
   PRIMARY KEY (bezeichnung)
-) ENGINE=MYISAM DEFAULT CHARSET=utf8;";
+) ENGINE=MYISAM DEFAULT CHARSET=utf8;';
 LibDb::query($sql);
 
-
 echo 'Erstelle Tabelle base_status<br />';
-$sql = "CREATE TABLE IF NOT EXISTS base_status (
+$sql = 'CREATE TABLE IF NOT EXISTS base_status (
   bezeichnung varchar(255),
   beschreibung varchar(255),
   PRIMARY KEY (bezeichnung)
-) ENGINE=MYISAM DEFAULT CHARSET=utf8;";
+) ENGINE=MYISAM DEFAULT CHARSET=utf8;';
 LibDb::query($sql);
 
-
 echo 'Erstelle Tabelle base_region<br />';
-$sql = "CREATE TABLE IF NOT EXISTS base_region (
+$sql = 'CREATE TABLE IF NOT EXISTS base_region (
   id int(11) NOT NULL auto_increment,
   bezeichnung varchar(255),
   PRIMARY KEY (id),
   UNIQUE KEY bezeichnung (bezeichnung)
-) ENGINE=MYISAM DEFAULT CHARSET=utf8;";
+) ENGINE=MYISAM DEFAULT CHARSET=utf8;';
 LibDb::query($sql);
-
 
 echo 'Erstelle Tabelle base_person<br />';
 $sql = "CREATE TABLE IF NOT EXISTS base_person (
@@ -113,9 +109,8 @@ $sql = "CREATE TABLE IF NOT EXISTS base_person (
 ) ENGINE=MYISAM DEFAULT CHARSET=utf8;";
 LibDb::query($sql);
 
-
 echo 'Erstelle Tabelle base_semester<br />';
-$sql = "CREATE TABLE IF NOT EXISTS base_semester (
+$sql = 'CREATE TABLE IF NOT EXISTS base_semester (
   semester varchar(10),
   senior int(11),
   sen_dech tinyint(1),
@@ -170,12 +165,11 @@ $sql = "CREATE TABLE IF NOT EXISTS base_semester (
   vopxxx int(11),
   vopxxxx int(11),
   PRIMARY KEY (semester)
-) ENGINE=MYISAM DEFAULT CHARSET=utf8;";
+) ENGINE=MYISAM DEFAULT CHARSET=utf8;';
 LibDb::query($sql);
 
-
 echo 'Erstelle Tabelle base_veranstaltung<br />';
-$sql = "CREATE TABLE IF NOT EXISTS base_veranstaltung (
+$sql = 'CREATE TABLE IF NOT EXISTS base_veranstaltung (
   id int(11) NOT NULL auto_increment,
   datum datetime,
   datum_ende datetime,
@@ -188,9 +182,8 @@ $sql = "CREATE TABLE IF NOT EXISTS base_veranstaltung (
   intern tinyint(1) NOT NULL default 0,
   PRIMARY KEY (id),
   KEY datum (datum)
-) ENGINE=MYISAM DEFAULT CHARSET=utf8;";
+) ENGINE=MYISAM DEFAULT CHARSET=utf8;';
 LibDb::query($sql);
-
 
 echo 'Erstelle Tabelle base_verein<br />';
 $sql = "CREATE TABLE IF NOT EXISTS base_verein (
@@ -229,9 +222,8 @@ $sql = "CREATE TABLE IF NOT EXISTS base_verein (
 ) ENGINE=MYISAM DEFAULT CHARSET=utf8;";
 LibDb::query($sql);
 
-
 echo 'Erstelle Tabelle base_vip<br />';
-$sql = "CREATE TABLE IF NOT EXISTS base_vip (
+$sql = 'CREATE TABLE IF NOT EXISTS base_vip (
   id int(11) NOT NULL auto_increment,
   praefix varchar(255),
   name varchar(255),
@@ -251,9 +243,8 @@ $sql = "CREATE TABLE IF NOT EXISTS base_vip (
   grund varchar(255),
   bemerkung varchar(255),
   PRIMARY KEY (id)
-) ENGINE=MYISAM DEFAULT CHARSET=utf8;";
+) ENGINE=MYISAM DEFAULT CHARSET=utf8;';
 LibDb::query($sql);
-
 
 echo 'Erstelle Tabelle base_verein_mitgliedschaft<br />';
 $sql = "CREATE TABLE IF NOT EXISTS base_verein_mitgliedschaft (
@@ -267,7 +258,6 @@ $sql = "CREATE TABLE IF NOT EXISTS base_verein_mitgliedschaft (
 ) ENGINE=MYISAM DEFAULT CHARSET=utf8;";
 LibDb::query($sql);
 
-
 echo 'Erstelle Tabelle base_veranstaltung_teilnahme<br />';
 $sql = "CREATE TABLE IF NOT EXISTS base_veranstaltung_teilnahme (
   veranstaltung int(11) NOT NULL default '0',
@@ -276,7 +266,6 @@ $sql = "CREATE TABLE IF NOT EXISTS base_veranstaltung_teilnahme (
   KEY person (person)
 ) ENGINE=MYISAM DEFAULT CHARSET=utf8;";
 LibDb::query($sql);
-
 
 echo 'Erstelle Tabelle sys_genericstorage<br />';
 $sql = "CREATE TABLE IF NOT EXISTS sys_genericstorage (
@@ -287,7 +276,6 @@ $sql = "CREATE TABLE IF NOT EXISTS sys_genericstorage (
   PRIMARY KEY (moduleid, array_name, position)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;";
 LibDb::query($sql);
-
 
 echo 'Erstelle Tabelle sys_log_intranet<br />';
 $sql = "CREATE TABLE IF NOT EXISTS sys_log_intranet (
@@ -304,7 +292,6 @@ $sql = "CREATE TABLE IF NOT EXISTS sys_log_intranet (
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;";
 LibDb::query($sql);
 
-
 echo 'Speichere Standarddatensätze<br />';
 
 $sql = "INSERT IGNORE INTO base_gruppe (bezeichnung, beschreibung) VALUES ('F', 'Fuchs'),
@@ -319,7 +306,6 @@ $sql = "INSERT IGNORE INTO base_gruppe (bezeichnung, beschreibung) VALUES ('F', 
 ('X', 'Ausgetreten');";
 LibDb::query($sql);
 
-
 $sql = "INSERT IGNORE INTO base_status (bezeichnung, beschreibung) VALUES ('A-Phil', 'A-Philister'),
 ('B-Phil', 'B-Philister'),
 ('Ehrenmitglied', 'Ehrenmitglied'),
@@ -330,11 +316,9 @@ $sql = "INSERT IGNORE INTO base_status (bezeichnung, beschreibung) VALUES ('A-Ph
 ('VG', 'Verkehrsgast');";
 LibDb::query($sql);
 
-
 // Fresh installations already store unencoded data; the migration in LibCronjobs is not needed
 $sql = "INSERT IGNORE INTO sys_genericstorage (moduleid, array_name, position, value) VALUES ('base_core', 'legacy_entities_decoded', 0, '1');";
 LibDb::query($sql);
-
 
 echo 'Speichere Demo-Datensätze<br />';
 

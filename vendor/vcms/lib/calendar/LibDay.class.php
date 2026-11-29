@@ -25,7 +25,7 @@ class LibDay
 {
     public \vcms\calendar\LibMonth $month;
     public int $number = 0;
-    public int|string|null $type = null; //0 - sunday ... 6 - saturday
+    public int|string|null $type = null; // Day of the week, 0 for Sunday to 6 for Saturday
 
     public function __construct(\vcms\calendar\LibMonth $month, int $number)
     {
@@ -72,7 +72,7 @@ class LibDay
         $yearNumber = $year->getNumber();
         $monthNumber = str_pad((string) $this->month->getNumber(), 2, '0', STR_PAD_LEFT);
         $dayNumber = str_pad((string) $this->number, 2, '0', STR_PAD_LEFT);
-        return $yearNumber.'-'.$monthNumber.'-'.$dayNumber;
+        return $yearNumber . '-' . $monthNumber . '-' . $dayNumber;
     }
 
     /** @return list<object> */
@@ -104,17 +104,15 @@ class LibDay
 
     public function toString(\vcms\calendar\LibCalendarEventSet $eventSet): string
     {
-        //print events of day
         $hasEvents = $this->hasEvents($eventSet);
         $events = $this->getEvents($eventSet);
 
         $todayClass = $this->isToday() ? ' today' : '';
         $hiddenClass = $hasEvents ? '' : ' hidden sm:block';
 
-        //header
         $retstr = '';
-        $retstr .= '<div class="calendar-cell calendar-day reveal' .$todayClass.$hiddenClass. '">';
-        $retstr .= '<div>' .$this->number. '</div>';
+        $retstr .= '<div class="calendar-cell calendar-day reveal' . $todayClass . $hiddenClass . '">';
+        $retstr .= '<div>' . $this->number . '</div>';
 
         if ($hasEvents) {
             // The events are objects of the modules, see LibCalendarEventSet::addEvent()
@@ -125,8 +123,7 @@ class LibDay
             }
         }
 
-        //footer
-        $retstr .= '</div>'.PHP_EOL;
+        $retstr .= '</div>' . PHP_EOL;
         return $retstr;
     }
 }

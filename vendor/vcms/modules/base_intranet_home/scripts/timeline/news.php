@@ -27,7 +27,6 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
 class LibNewsTimelineEvent extends \vcms\timeline\LibTimelineEvent
 {
     public function getBadgeClass(): string
@@ -41,7 +40,6 @@ class LibNewsTimelineEvent extends \vcms\timeline\LibTimelineEvent
     }
 }
 
-
 /** @param array<mixed> $period */
 function addNewsTimelineEvents(\vcms\timeline\LibTimelineEventSet $timeline, array $period): void
 {
@@ -51,13 +49,13 @@ function addNewsTimelineEvents(\vcms\timeline\LibTimelineEventSet $timeline, arr
     $stmt->execute();
 
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        $url = 'index.php?pid=intranet_news&amp;semester=' .LibTime::getSemesterNameAtDate(LibValue::text($row['eingabedatum'])). '#' .$row['id'];
+        $url = 'index.php?pid=intranet_news&amp;semester=' . LibTime::getSemesterNameAtDate(LibValue::text($row['eingabedatum'])) . '#' . $row['id'];
 
         $event = new LibNewsTimelineEvent();
 
         $event->setTitle(LibValue::text($row['bezeichnung']));
         $event->setDatetime(LibValue::text($row['eingabedatum']));
-        $event->setDescription('<p>' .nl2br(LibString::protectXSS((string) $row['text'])). '</p>');
+        $event->setDescription('<p>' . nl2br(LibString::protectXSS((string) $row['text'])) . '</p>');
         $event->setAuthorId(LibValue::id($row['autor']));
         $event->setReferencedPersonId(LibValue::id($row['betroffenesmitglied']));
         $event->setUrl($url);

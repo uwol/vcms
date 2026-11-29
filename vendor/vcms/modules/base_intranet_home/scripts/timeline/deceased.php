@@ -29,7 +29,6 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
 class LibDeceasedTimelineEvent extends \vcms\timeline\LibTimelineEvent
 {
     public function getBadgeClass(): string
@@ -43,7 +42,6 @@ class LibDeceasedTimelineEvent extends \vcms\timeline\LibTimelineEvent
     }
 }
 
-
 /** @param array<mixed> $period */
 function addDeceasedTimelineEvents(\vcms\timeline\LibTimelineEventSet $timeline, array $period): void
 {
@@ -54,7 +52,7 @@ function addDeceasedTimelineEvents(\vcms\timeline\LibTimelineEventSet $timeline,
     $stmt->execute();
 
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        $title = 'Todesfall ' .LibPerson::getNameString(LibValue::id($row['id']), 0);
+        $title = 'Todesfall ' . LibPerson::getNameString(LibValue::id($row['id']), 0);
 
         $age = false;
         $description = '<p>';
@@ -67,15 +65,15 @@ function addDeceasedTimelineEvents(\vcms\timeline\LibTimelineEventSet $timeline,
         }
 
         if ($age) {
-            $description .= 'Verstorben mit ' .$age. ' Jahren ';
+            $description .= 'Verstorben mit ' . $age . ' Jahren ';
         }
 
-        $description .= '<a href="webcal://' .LibGlobal::getSiteUrlAuthority(). '/api.php?iid=intranet_kalender_todestage&amp;user=' .LibString::protectXSS((string) LibGenericStorage::loadValueInCurrentModule('icalendar_username')). '&amp;pass=' .LibString::protectXSS((string) LibGenericStorage::loadValueInCurrentModule('icalendar_password')). '">';
+        $description .= '<a href="webcal://' . LibGlobal::getSiteUrlAuthority() . '/api.php?iid=intranet_kalender_todestage&amp;user=' . LibString::protectXSS((string) LibGenericStorage::loadValueInCurrentModule('icalendar_username')) . '&amp;pass=' . LibString::protectXSS((string) LibGenericStorage::loadValueInCurrentModule('icalendar_password')) . '">';
         $description .= '<i class="fa fa-calendar" aria-hidden="true"></i>';
         $description .= '</a>';
         $description .= '</p>';
 
-        $url = 'index.php?pid=intranet_person&amp;id=' .$row['id'];
+        $url = 'index.php?pid=intranet_person&amp;id=' . $row['id'];
 
         $event = new LibDeceasedTimelineEvent();
 

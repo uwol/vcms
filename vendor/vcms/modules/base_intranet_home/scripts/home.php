@@ -31,7 +31,6 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
 if (!LibGenericStorage::attributeExistsInCurrentModule('icalendar_username') || !LibGenericStorage::attributeExistsInCurrentModule('icalendar_password')) {
     LibGenericStorage::saveValueInCurrentModule('icalendar_username', LibString::randomAlphaNumericString(40));
     LibGenericStorage::saveValueInCurrentModule('icalendar_password', LibString::randomAlphaNumericString(40));
@@ -45,7 +44,6 @@ if (!LibGenericStorage::attributeExistsInCurrentModule('show_chargierevents')) {
     LibGenericStorage::saveValueInCurrentModule('show_chargierevents', '1');
 }
 
-
 echo '<h1>Intranet-Portal</h1>';
 
 require_once('check/log.php');
@@ -54,11 +52,10 @@ require_once('check/system.php');
 echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();
 
-
 // -----------------------------------------------------------------------
 
 /*
-* semester menu
+* Semester menu
 */
 
 $stmt = LibDb::prepare('SELECT * FROM base_semester ORDER BY SUBSTRING(semester, 3) DESC');
@@ -75,11 +72,10 @@ echo LibTime::getSemesterMenu($semesters, LibRequest::getSemester());
 $period = LibTime::getPeriod(LibRequest::getSemester());
 $limit = 7;
 
-
 // -----------------------------------------------------------------------
 
 /*
-* timeline
+* Timeline
 */
 
 $timeline = new \vcms\timeline\LibTimelineEventSet();
@@ -118,7 +114,6 @@ $timeline->sortEvents();
 
 require_once('timeline/semester.php');
 addSemesterTimelineEvent($timeline, $period);
-
 
 // -----------------------------------------------------------------------
 

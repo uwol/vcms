@@ -25,7 +25,6 @@ if (!defined('VCMS')) {
     return;
 }
 
-
 echo 'Erstelle Tabelle mod_reservierung_reservierung<br />';
 
 $sql = "CREATE TABLE IF NOT EXISTS mod_reservierung_reservierung (
@@ -36,7 +35,6 @@ $sql = "CREATE TABLE IF NOT EXISTS mod_reservierung_reservierung (
 	PRIMARY KEY  (id)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;";
 LibDb::query($sql);
-
 
 echo 'Speichere Demo-Datensätze<br />';
 

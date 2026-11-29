@@ -25,8 +25,7 @@ if (!defined('VCMS')) {
     exit();
 }
 
-
-$stmt = LibDb::prepare("SELECT * FROM mod_internethome_nachricht WHERE startdatum < NOW() AND (verfallsdatum > NOW() || verfallsdatum IS NULL) ORDER BY startdatum DESC LIMIT 0,2");
+$stmt = LibDb::prepare('SELECT * FROM mod_internethome_nachricht WHERE startdatum < NOW() AND (verfallsdatum > NOW() || verfallsdatum IS NULL) ORDER BY startdatum DESC LIMIT 0,2');
 $stmt->execute();
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
@@ -36,15 +35,15 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     echo '<div class="col-span-12 lg:col-span-8 lg:col-start-3">';
     echo '<div class="ui-card ui-card-img">';
 
-    $image = LibModuleHandler::getModuleDirectory(). '/custom/img/' .$row['id']. '.jpg';
+    $image = LibModuleHandler::getModuleDirectory() . '/custom/img/' . $row['id'] . '.jpg';
     $imageExists = is_file($image);
 
     if ($imageExists) {
-        echo '<img src="' .$image. '" class="max-w-full h-auto block mx-auto reveal" alt="" />';
+        echo '<img src="' . $image . '" class="max-w-full h-auto block mx-auto reveal" alt="" />';
     }
 
     echo '<div class="ui-card-body">';
-    echo '<p>' .nl2br(LibString::protectXSS(trim((string) $row['text']))). '</p>';
+    echo '<p>' . nl2br(LibString::protectXSS(trim((string) $row['text']))) . '</p>';
     echo '</div>';
 
     echo '</div>';

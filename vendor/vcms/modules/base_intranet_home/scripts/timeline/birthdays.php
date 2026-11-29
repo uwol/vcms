@@ -30,7 +30,6 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
 class LibBirthdayTimelineEvent extends \vcms\timeline\LibTimelineEvent
 {
     public function getBadgeClass(): string
@@ -43,7 +42,6 @@ class LibBirthdayTimelineEvent extends \vcms\timeline\LibTimelineEvent
         return '<i class="fa fa-birthday-cake" aria-hidden="true"></i>';
     }
 }
-
 
 /** @param array<mixed> $period */
 function addBirthdayTimelineEvents(\vcms\timeline\LibTimelineEventSet $timeline, array $period): void
@@ -75,7 +73,7 @@ function addBirthdayTimelineEventsOfYear(\vcms\timeline\LibTimelineEventSet $tim
 
         if ($age) {
             $dateObject = new DateTime(LibValue::string($row['datum_geburtstag']));
-            $dateObject->add(new DateInterval('P' .$age. 'Y'));
+            $dateObject->add(new DateInterval('P' . $age . 'Y'));
             $date = $dateObject->format('Y-m-d');
 
             if ($period[0] <= $date && $date <= $period[1] && $date <= date('Y-m-d')) {
@@ -88,16 +86,16 @@ function addBirthdayTimelineEventsOfYear(\vcms\timeline\LibTimelineEventSet $tim
 /** @param array<string, int|float|string|null> $row */
 function addBirthdayTimelineEvent(\vcms\timeline\LibTimelineEventSet $timeline, array $row, ?string $date, int|string|null $age): void
 {
-    $title = $age. '. Geburtstag von ' .LibPerson::getNameString(LibValue::id($row['id']), 0);
+    $title = $age . '. Geburtstag von ' . LibPerson::getNameString(LibValue::id($row['id']), 0);
 
     $description = '<p>';
     $description .= '<i class="fa fa-calendar" aria-hidden="true"></i> ';
-    $description .= '<a href="webcal://' .LibGlobal::getSiteUrlAuthority(). '/api.php?iid=intranet_kalender_geburtstageaktivitas&amp;user=' .LibString::protectXSS((string) LibGenericStorage::loadValueInCurrentModule('icalendar_username')). '&amp;pass='. LibString::protectXSS((string) LibGenericStorage::loadValueInCurrentModule('icalendar_password')). '">';
+    $description .= '<a href="webcal://' . LibGlobal::getSiteUrlAuthority() . '/api.php?iid=intranet_kalender_geburtstageaktivitas&amp;user=' . LibString::protectXSS((string) LibGenericStorage::loadValueInCurrentModule('icalendar_username')) . '&amp;pass=' . LibString::protectXSS((string) LibGenericStorage::loadValueInCurrentModule('icalendar_password')) . '">';
     $description .= 'Geburtstage abonnieren';
     $description .= '</a>';
     $description .= '</p>';
 
-    $url = 'index.php?pid=intranet_person&amp;id=' .$row['id'];
+    $url = 'index.php?pid=intranet_person&amp;id=' . $row['id'];
 
     $event = new LibBirthdayTimelineEvent();
 

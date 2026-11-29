@@ -26,7 +26,6 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
 echo '<h1>Stammbaum</h1>';
 
 echo LibMessages::getErrorBoxText();
@@ -40,5 +39,5 @@ if (isset($_GET['mitgliedid']) && LibString::isDigits($_GET['mitgliedid'])) {
     $genealogy = new \vcms\genealogy\LibGenealogy($root, 0, LibValue::id($_GET['mitgliedid']));
 
     // The tree is inline content with line breaks, a flex item of its own
-    echo '<div>' .$genealogy->getString(). '</div>';
+    echo '<div>' . $genealogy->getString() . '</div>';
 }

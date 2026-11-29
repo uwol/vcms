@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 #
-# Checks VCMS' own PHP code: syntax check via `php -l`, code style via PHP-CS-Fixer. Also checks
-# that the compiled stylesheet vendor/vcms/styles/vcms.css is up to date.
-# Exits non-zero if any file has a syntax error, deviates from the code style or vcms.css is
-# outdated.
+# Checks VCMS' own PHP code: syntax check via `php -l`, rules of AGENTS.md (GPL header, no debug
+# output, no rand()/mt_rand()) and code style via PHP-CS-Fixer. Also checks that the compiled
+# stylesheet vendor/vcms/styles/vcms.css is up to date.
+# Exits non-zero if any file has a syntax error, breaks one of these rules, deviates from the code
+# style or vcms.css is outdated.
 #
 # Requires: brew install php-cs-fixer tailwindcss
 
@@ -45,6 +46,35 @@ if [ "$status" -ne 0 ]; then
 fi
 
 echo 'No syntax errors detected.'
+echo
+echo '==> rules of AGENTS.md'
+
+# The GPL header; custom/systemconfig.php belongs to the installation, header.php starts with HTML
+while IFS= read -r file; do
+    case "$file" in
+        custom/systemconfig.php|vendor/vcms/layout/header.php) continue ;;
+    esac
+
+    if ! head -n 5 "$file" | grep -q 'This file is part of VCMS\.'; then
+        echo "$file: GPL header missing" >&2
+        status=1
+    fi
+done <<< "$files"
+
+# Debug output and the non-cryptographic random functions
+forbidden='\b(var_dump|print_r|var_export|debug_zval_dump|rand|mt_rand|srand|mt_srand)[[:space:]]*\(|console\.(log|debug)[[:space:]]*\('
+
+if matches="$(xargs grep -nE "$forbidden" <<< "$files")"; then
+    echo "$matches" >&2
+    echo 'Debug output or rand()/mt_rand() found; remove it or use random_int().' >&2
+    status=1
+fi
+
+if [ "$status" -ne 0 ]; then
+    exit "$status"
+fi
+
+echo 'No violations detected.'
 echo
 echo '==> php-cs-fixer'
 

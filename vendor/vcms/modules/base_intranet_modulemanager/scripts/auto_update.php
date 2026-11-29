@@ -26,8 +26,6 @@ if (!defined('VCMS')) {
     exit();
 }
 
-
-
 if (LibGenericStorage::loadValue('base_core', 'auto_update')) {
     $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM sys_log_intranet WHERE aktion = 20 AND DATEDIFF(NOW(), datum) < 1');
     $stmt->execute();

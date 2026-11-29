@@ -29,10 +29,6 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
-/**
-* perform deletion
-*/
 if (isset($_POST['action']) && $_POST['action'] == 'delete') {
     if (isset($_POST['semester']) && $_POST['semester'] != '') {
         $stmt = LibDb::prepare('SELECT internetwart FROM base_semester WHERE semester=:semester');
@@ -40,16 +36,14 @@ if (isset($_POST['action']) && $_POST['action'] == 'delete') {
         $stmt->execute();
         $internetwart = LibDb::fetchValue($stmt, 'internetwart');
 
-        // Is no Internetwart given in the semester to be deleted?
+        // A semester with an Internetwart is kept, so that an admin always remains
         if ($internetwart == '' || $internetwart == 0) {
-            // Delete from the database
             $stmt = LibDb::prepare('DELETE FROM base_semester WHERE semester=:semester');
             $stmt->bindValue(':semester', $_POST['semester']);
             $stmt->execute();
 
             LibMessages::addNotification('Datensatz gelöscht');
 
-            // Delete semester cover
             LibImage::deleteSemesterCover(LibValue::text($_POST['semester']));
         } else {
             LibMessages::addError('Das Semester kann nicht gelöscht werden, da es einen Internetwart-Eintrag enthält. Um das Semester zu löschen, muss erst von einem Internetwart der Internetwarteintrag aus dem Semester ausgetragen werden.');
@@ -62,7 +56,6 @@ echo '<h1>Semester</h1>';
 echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();
 
-
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
 echo '<div class="flex flex-wrap justify-start gap-2">';
@@ -70,7 +63,6 @@ echo '<a href="index.php?pid=intranet_admin_semester&amp;action=blank" class="ui
 echo '</div>';
 echo '</div>';
 echo '</div>';
-
 
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
@@ -85,12 +77,12 @@ $stmt->execute();
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     echo '<tr>';
-    echo '<td>' .$row['semester']. '</td>';
-    echo '<td>' .LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['senior']), 5)). '</td>';
-    echo '<td>' .LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['fuchsmajor']), 5)). '</td>';
-    echo '<td>' .LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['internetwart']), 5)). '</td>';
+    echo '<td>' . $row['semester'] . '</td>';
+    echo '<td>' . LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['senior']), 5)) . '</td>';
+    echo '<td>' . LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['fuchsmajor']), 5)) . '</td>';
+    echo '<td>' . LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['internetwart']), 5)) . '</td>';
     echo '<td class="tool-column">';
-    echo '<a href="index.php?pid=intranet_admin_semester&amp;semester=' .$row['semester']. '">';
+    echo '<a href="index.php?pid=intranet_admin_semester&amp;semester=' . $row['semester'] . '">';
     echo '<i class="fa fa-cog" aria-hidden="true"></i>';
     echo '</a>';
     echo '</td>';

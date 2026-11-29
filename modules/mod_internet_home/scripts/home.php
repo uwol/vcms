@@ -26,7 +26,6 @@ if (!defined('VCMS')) {
     exit();
 }
 
-
 if (!LibGenericStorage::attributeExistsInCurrentModule('wikipedia_url')) {
     LibGenericStorage::saveValueInCurrentModule('wikipedia_url', '');
 }
@@ -47,7 +46,6 @@ if (!LibGenericStorage::attributeExistsInCurrentModule('show_facebook_plugin')) 
     LibGenericStorage::saveValueInCurrentModule('show_facebook_plugin', 1);
 }
 
-
 /** @param array<string, int|float|string|null> $row */
 function printEventTitle(array $row): void
 {
@@ -57,7 +55,7 @@ function printEventTitle(array $row): void
 /** @param array<string, int|float|string|null> $row */
 function printEventDateTime(array $row): void
 {
-    echo '<time datetime="' .LibTime::formatUtcString(LibValue::text($row['datum'])). '">';
+    echo '<time datetime="' . LibTime::formatUtcString(LibValue::text($row['datum'])) . '">';
     echo LibTime::formatDateTimeString(LibValue::text($row['datum']));
     echo '</time>';
 }

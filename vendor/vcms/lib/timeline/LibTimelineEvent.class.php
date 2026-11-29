@@ -123,28 +123,25 @@ class LibTimelineEvent
         $retstr = '<article class="timeline-event">';
 
         if (!$this->isFullWidth()) {
-            $retstr .= '<div class="timeline-badge ' .$this->getBadgeClass(). '">';
-            $retstr .= '<span class="reveal">' .$this->getBadgeIcon(). '</span>';
+            $retstr .= '<div class="timeline-badge ' . $this->getBadgeClass() . '">';
+            $retstr .= '<span class="reveal">' . $this->getBadgeIcon() . '</span>';
             $retstr .= '</div>';
         }
 
         $class = $this->isFullWidth() ? 'full-width' : 'with-badge';
-        $retstr .= '<div class="timeline-panel ' .$class. ' ui-card mb-2">';
+        $retstr .= '<div class="timeline-panel ' . $class . ' ui-card mb-2">';
 
-        /*
-        * heading
-        */
         $retstr .= '<div class="ui-card-header">';
         $retstr .= '<h3 class="ui-card-title">';
 
         if ($this->datetime != '') {
-            $retstr .= '<time datetime="' .LibTime::formatUtcString($this->datetime). '">';
+            $retstr .= '<time datetime="' . LibTime::formatUtcString($this->datetime) . '">';
             $retstr .= LibTime::formatDateString($this->datetime);
             $retstr .= '</time> ';
         }
 
         if ($this->url != '') {
-            $retstr .= '<a href="' .$this->url. '">';
+            $retstr .= '<a href="' . $this->url . '">';
         }
 
         $retstr .= LibString::protectXSS((string) $this->title);
@@ -156,9 +153,6 @@ class LibTimelineEvent
         $retstr .= '</h3>';
         $retstr .= '</div>';
 
-        /*
-        * body
-        */
         $retstr .= '<div class="ui-card-body">';
 
         /*
@@ -199,7 +193,6 @@ class LibTimelineEvent
             $retstr .= '</div>';
         }
 
-        // form
         if ($this->form != '') {
             $retstr .= $this->form;
         }

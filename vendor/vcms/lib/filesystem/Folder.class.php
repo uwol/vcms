@@ -146,7 +146,7 @@ class Folder extends FolderElement
 
     public function addFolder(?string $name): void
     {
-        $name = trim(preg_replace("/[^a-zA-Z0-9äöüÄÖÜß]/", ' ', (string) $name) ?? '');
+        $name = trim(preg_replace('/[^a-zA-Z0-9äöüÄÖÜß]/', ' ', (string) $name) ?? '');
 
         if ($name != '') {
             @mkdir($this->getFileSystemPath() . '/' . $name);
@@ -174,7 +174,7 @@ class Folder extends FolderElement
                 'php', 'php3', 'php4', 'php5', 'php6', 'php7', 'php8', 'phps', 'phtml', 'pht', 'phar',
                 'htaccess', 'cgi', 'pl', 'py', 'sh', 'asp', 'aspx', 'jsp',
                 'exe', 'com', 'bat', 'cmd', 'js', 'mjs', 'html', 'htm', 'xhtml', 'xht',
-                'shtml', 'shtm', 'stm', 'svg', 'svgz', 'xml', 'xsl', 'xslt'
+                'shtml', 'shtm', 'stm', 'svg', 'svgz', 'xml', 'xsl', 'xslt',
             ];
 
             $segments = explode('.', strtolower($name));
@@ -235,10 +235,6 @@ class Folder extends FolderElement
         return true;
     }
 
-    /*
-    * initial helper
-    */
-
     public function scanFileSystem(): void
     {
         $files = @scandir($this->getFileSystemPath());
@@ -258,7 +254,7 @@ class Folder extends FolderElement
         sort($fileArray);
 
         foreach ($fileArray as $file) {
-            $path = $this->getFileSystemPath(). '/' .$file;
+            $path = $this->getFileSystemPath() . '/' . $file;
 
             if (is_file($path)) {
                 $element = new File($this, $file);

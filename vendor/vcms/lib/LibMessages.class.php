@@ -51,9 +51,9 @@ final class LibMessages
     }
 
     /**
-    * Runs $callback and returns the errors and notifications it adds instead of showing them
-    * @return array{errors: array<string>, notifications: array<string>}
-    */
+     * Runs $callback and returns the errors and notifications it adds instead of showing them
+     * @return array{errors: array<string>, notifications: array<string>}
+     */
     public static function capture(callable $callback): array
     {
         $errors = self::$errors;
@@ -86,7 +86,7 @@ final class LibMessages
         if (count(self::$notifications) > 0) {
             $texts = array_map([LibString::class, 'protectXSS'], self::$notifications);
 
-            return '<div class="ui-alert ui-alert-success" role="alert">'. implode('<br />', $texts). '</div>';
+            return '<div class="ui-alert ui-alert-success" role="alert">' . implode('<br />', $texts) . '</div>';
         }
 
         return null;
