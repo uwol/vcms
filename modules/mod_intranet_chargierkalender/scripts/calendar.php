@@ -39,7 +39,15 @@ echo LibMessages::getNotificationBoxText();
 /*
 * Actions
 */
-if (isset($_POST['registration']) && $_POST['registration'] != '') {
+if (isset($_POST['registration']) && $_POST['registration'] != '' && LibString::isDigits($_POST['chargierveranstaltung'] ?? null)) {
+    $stmt = LibDb::prepare('SELECT datum FROM mod_chargierkalender_veranstaltung WHERE id=:id');
+    $stmt->bindValue(':id', $_POST['chargierveranstaltung'], PDO::PARAM_INT);
+    $stmt->execute();
+    $date = LibDb::fetchValue($stmt, 'datum');
+}
+
+// Registrations can only be changed for future events, as on the intranet home
+if (isset($date) && $date > date('Y-m-d H:i:s')) {
     if ($_POST['registration'] == 'register') {
         $stmt = LibDb::prepare('INSERT INTO mod_chargierkalender_teilnahme (chargierveranstaltung, mitglied) VALUES (:chargierveranstaltung, :mitglied)');
         $stmt->bindValue(':chargierveranstaltung', $_POST['chargierveranstaltung'], PDO::PARAM_INT);
@@ -105,7 +113,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     $event->setRegisteredMembers($members);
 
     // Registration is only open for future events
-    if ($row['datum'] > @date('Y-m-d h:i:s')) {
+    if ($row['datum'] > @date('Y-m-d H:i:s')) {
         $event->enableRegistrationButton();
 
         $stmt3 = LibDb::prepare('SELECT COUNT(*) AS number FROM mod_chargierkalender_teilnahme WHERE mitglied=:mitglied AND chargierveranstaltung=:chargierveranstaltung');

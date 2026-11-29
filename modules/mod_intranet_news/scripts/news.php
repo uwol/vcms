@@ -35,7 +35,7 @@ $lastInsertId = '';
 if (isset($_POST['category']) && isset($_POST['betroffenesmitglied']) && isset($_POST['text']) && trim(LibValue::string($_POST['text'])) != '') {
     $member = null;
 
-    if (is_numeric($_POST['betroffenesmitglied']) && $_POST['betroffenesmitglied'] > 0) {
+    if (LibString::isDigits($_POST['betroffenesmitglied']) && $_POST['betroffenesmitglied'] > 0) {
         $member = $_POST['betroffenesmitglied'];
     }
 

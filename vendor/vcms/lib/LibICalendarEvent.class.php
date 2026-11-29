@@ -53,9 +53,6 @@ class LibICalendarEvent
             $startMinute = (int) substr($startDateTime, 14, 2);
             $startSecond = (int) substr($startDateTime, 17, 2);
 
-            $endYear = (int) substr($endDateTime, 0, 4);
-            $endMonth = (int) substr($endDateTime, 5, 2);
-            $endDay = (int) substr($endDateTime, 8, 2);
             $endHour = (int) substr($endDateTime, 11, 2);
             $endMinute = (int) substr($endDateTime, 14, 2);
             $endSecond = (int) substr($endDateTime, 17, 2);
@@ -82,15 +79,18 @@ class LibICalendarEvent
                 $this->dtstart = $startDateTime->format('Ymd') . 'T' . $startDateTime->format('His') . 'Z';
 
                 if ($endDateTime != '' && $endDateTime != '0000-00-00 00:00:00') {
-                    // End date without time
+                    $endDateTime = new DateTime($endDateTime);
+
+                    // An end at midnight is an end date without time, as on the event page, and
+                    // includes that day. DTEND has to be a date-time like DTSTART (RFC 5545
+                    // chapter 3.6.1), so it becomes the following midnight.
                     if ($endHour == 0 && $endMinute == 0 && $endSecond == 0) {
-                        $this->dtend = str_pad((string) $endYear, 4, '0', STR_PAD_LEFT) . str_pad((string) $endMonth, 2, '0', STR_PAD_LEFT) . str_pad((string) $endDay, 2, '0', STR_PAD_LEFT);
-                    } else {
-                        // Date and time in UTC
-                        $endDateTime = new DateTime($endDateTime);
-                        $endDateTime->setTimezone(new DateTimeZone('UTC'));
-                        $this->dtend = $endDateTime->format('Ymd') . 'T' . $endDateTime->format('His') . 'Z';
+                        $endDateTime->modify('+1 day');
                     }
+
+                    // Date and time in UTC
+                    $endDateTime->setTimezone(new DateTimeZone('UTC'));
+                    $this->dtend = $endDateTime->format('Ymd') . 'T' . $endDateTime->format('His') . 'Z';
                 } else {
                     // Without an end, the event is assumed to last 2 hours
                     $this->duration = 'PT2H';

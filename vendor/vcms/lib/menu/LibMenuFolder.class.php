@@ -177,9 +177,12 @@ class LibMenuFolder extends LibMenuElement
 
             $elementAccessRestriction = $element->getAccessRestriction();
 
-            if ($element->hasAccessRestriction() && $elementAccessRestriction !== null) {
-                $accessRestrictions[] = $elementAccessRestriction;
+            // An element without restriction is visible to everybody, so its folder has to be too
+            if (!$element->hasAccessRestriction() || $elementAccessRestriction === null) {
+                return;
             }
+
+            $accessRestrictions[] = $elementAccessRestriction;
         }
 
         // Restrict the folder to the union of the restrictions of its elements

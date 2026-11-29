@@ -182,7 +182,7 @@ class LibPerson
 
     public static function hasImageFile(int|string|null $id): bool
     {
-        return is_numeric($id) && is_file(self::getImageFilePath($id));
+        return LibString::isDigits($id) && is_file(self::getImageFilePath($id));
     }
 
     public static function getImageFilePath(int|string|null $id): string

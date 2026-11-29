@@ -97,7 +97,7 @@ class LibEvent
         $appId = LibGenericStorage::loadValue('base_core', 'facebook_appid');
         $secret = LibGenericStorage::loadValue('base_core', 'facebook_secret_key');
 
-        $result = isset($row['fb_eventid']) && is_numeric($row['fb_eventid'])
+        $result = isset($row['fb_eventid']) && LibString::isDigits($row['fb_eventid'])
             && ini_get('allow_url_fopen') && $appId != '' && $secret != '';
         return $result;
     }

@@ -240,9 +240,9 @@ class LibAssociation
      */
     public static function isValidKvAssociation(mixed $association): bool
     {
-        $result = is_array($association) && isset($association['id']) && is_numeric($association['id'])
+        $result = is_array($association) && isset($association['id']) && LibString::isDigits($association['id'])
                 && isset($association['name']) && !empty($association['name'])
-                && isset($association['dachverbandnr']) && is_numeric($association['dachverbandnr']);
+                && isset($association['dachverbandnr']) && LibString::isDigits($association['dachverbandnr']);
         return $result;
     }
 
