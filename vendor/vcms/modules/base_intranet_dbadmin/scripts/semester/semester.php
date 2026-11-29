@@ -114,6 +114,8 @@ elseif ($action == 'insert') {
     if ($count > 0) {
         LibMessages::addError('Das Semester ist bereits vorhanden.');
         $semester = $_POST;
+        // Show the form as a new record again, so that saving it cannot overwrite the existing semester
+        $action = 'blank';
     } else {
         $values = $_POST;
 
@@ -180,7 +182,7 @@ echo LibMessages::getNotificationBoxText();
 echo '<p>Hier können sämtliche Daten eines Semesters bearbeitet werden. Diese Seite ist nur für den Internetwart und den Datenpflegewart zugänglich, weil über die Vergabe von Vorstands- und Wartsposten im Semester die Zugangsberechtigungen geregelt werden. Die Ämter Internetwart und Datenpflegewart kann nur ein Internetwart vergeben.</p>';
 echo '<hr />';
 
-if ($semester['semester'] != '') {
+if ($action != 'blank' && $semester['semester'] != '') {
     echo '<form method="post" action="index.php?pid=intranet_admin_semesters" onsubmit="return confirm(\'Willst Du den Datensatz wirklich löschen?\')">';
     echo '<input type="hidden" name="action" value="delete" />';
     echo '<input type="hidden" name="semester" value="' . LibString::protectXSS($semester['semester']) . '" />';

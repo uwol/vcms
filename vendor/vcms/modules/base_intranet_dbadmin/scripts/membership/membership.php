@@ -77,6 +77,8 @@ elseif ($action == 'insert') {
 
     if ($error) {
         $membership = $_POST;
+        // Show the form as a new record again, there is no row to update yet
+        $action = 'blank';
     } else {
         $membership = LibDb::insertRow($fields, $_POST, 'base_verein_mitgliedschaft', ['verein' => $association, 'mitglied' => $member]);
     }
@@ -124,7 +126,7 @@ echo '<h1>Vereinsmitgliedschaft</h1>';
 echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();
 
-if ($membership['mitglied'] != '' && $membership['verein'] != '') {
+if ($action != 'blank' && $membership['mitglied'] != '' && $membership['verein'] != '') {
     echo '<form method="post" action="index.php?pid=intranet_admin_memberships" onsubmit="return confirm(\'Willst Du den Datensatz wirklich löschen?\')">';
     echo '<input type="hidden" name="action" value="delete" />';
     echo '<input type="hidden" name="mitglied" value="' . LibString::protectXSS($membership['mitglied']) . '" />';
