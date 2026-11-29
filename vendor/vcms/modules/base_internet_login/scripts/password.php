@@ -35,12 +35,12 @@ if(isset($_POST['email']) && $_POST['email'] != '' &&
 			if(!is_array($row) || $row['id'] == '' || !is_numeric($row['id'])){
 				//burn CPU-cycles
 				$libAuth->encryptPassword('dummyPassword');
-			} elseif($row['datum_geburtstag'] != '' && $row['datum_geburtstag'] != '0000-00-00' &&
+			} elseif($row['datum_geburtstag'] != '' && $row['datum_geburtstag'] != '1000-01-01' &&
 					$row['datum_geburtstag'] != $libTime->assureMysqlDate($_POST['geburtsdatum'])){
 				//burn CPU-cycles
 				$libAuth->encryptPassword('dummyPassword');
 			} elseif($row['id'] != '' && is_numeric($row['id']) &&
-					($row['datum_geburtstag'] == '' || $row['datum_geburtstag'] == '0000-00-00' ||
+					($row['datum_geburtstag'] == '' || $row['datum_geburtstag'] == '1000-01-01' ||
 					$row['datum_geburtstag'] == $libTime->assureMysqlDate($_POST['geburtsdatum']))){
 
 				//generate new password

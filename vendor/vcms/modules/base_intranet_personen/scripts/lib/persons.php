@@ -36,10 +36,10 @@ function printPersons($stmt){
 		echo '<b>' .$libPerson->formatNameString($row['anrede'], $row['titel'], $row['rang'], $row['vorname'], $row['praefix'], $row['name'], $row['suffix'], 0) . '</b><br />';
 		echo $libPerson->getChargenString($row['id']). ' ' .$libPerson->getVereineString($row['id']);
 
-		if($row['tod_datum'] != '' && $row['tod_datum'] != '0000-00-00'){
+		if($row['tod_datum'] != '' && $row['tod_datum'] != '1000-01-01'){
 			echo '<br />';
 
-			if($row['datum_geburtstag'] != '0000-00-00'){
+			if($row['datum_geburtstag'] != '1000-01-01'){
 				echo substr($row['datum_geburtstag'], 0, 4);
 			}
 

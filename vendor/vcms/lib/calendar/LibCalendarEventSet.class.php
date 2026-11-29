@@ -22,8 +22,8 @@ class LibCalendarEventSet{
 	var $events = array();
 
 	function addEvent($event){
-		if($event->getStartDate() != '0000-00-00'){
-			if($event->getEndDate() == '0000-00-00' || $event->getEndDate() == '' || $event->getEndDate() < $event->getStartDate()){
+		if($event->getStartDate() != '1000-01-01'){
+			if($event->getEndDate() == '1000-01-01' || $event->getEndDate() == '' || $event->getEndDate() < $event->getStartDate()){
 				$this->events[$event->getStartDate()][] = $event;
 			} else {
 				$datesIncludingBetweenDates = $this->getDatesIncludingBetweenDates($event->getStartDate(), $event->getEndDate());

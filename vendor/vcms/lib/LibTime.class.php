@@ -274,7 +274,7 @@ class LibTime{
 			}
 		}
 
-		//the first semester ever has to have the start date 0000-00-00
+		//the first semester ever has to have the start date 1000-01-01
 		$yearsInSemestersConfig = array_keys($this->getSemestersConfig());
 		$firstYearInSemestersConfig = $yearsInSemestersConfig[0];
 
@@ -282,8 +282,8 @@ class LibTime{
 		if($year == ((int) $firstYearInSemestersConfig)){
 			$semesterKeys = array_keys($semesters);
 			$firstSemesterKey = $semesterKeys[0];
-			$semesters[$firstSemesterKey]['startdate'] = '0000-00-00';
-			$semesters[$firstSemesterKey]['startyear'] = '0000';
+			$semesters[$firstSemesterKey]['startdate'] = '1000-01-01';
+			$semesters[$firstSemesterKey]['startyear'] = '1000';
 		}
 
 		return $semesters;
