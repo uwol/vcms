@@ -99,7 +99,7 @@ if ($action == 'blank') {
         LibMessages::addError('Die Ankündigung wurde nicht gespeichert, da die angegebene Id unbekannt ist.');
     }
 } else {
-    $stmt = LibDb::prepare('SELECT * FROM mod_internethome_nachricht WHERE id=:id');
+    $stmt = LibDb::prepare('SELECT id, startdatum, verfallsdatum, text FROM mod_internethome_nachricht WHERE id=:id');
     $stmt->bindValue(':id', $_REQUEST['id'] ?? '', PDO::PARAM_INT);
     $stmt->execute();
     $array = $stmt->fetch(PDO::FETCH_ASSOC);

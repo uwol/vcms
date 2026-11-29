@@ -72,7 +72,7 @@ echo '<thead>';
 echo '<tr><th>Semester</th><th>Senior</th><th>Fuchsmajor</th><th>Internetwart</th><th></th></tr>';
 echo '</thead>';
 
-$stmt = LibDb::prepare('SELECT * FROM base_semester ORDER BY SUBSTRING(semester,3) DESC');
+$stmt = LibDb::prepare('SELECT semester, senior, fuchsmajor, internetwart FROM base_semester ORDER BY SUBSTRING(semester,3) DESC');
 $stmt->execute();
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {

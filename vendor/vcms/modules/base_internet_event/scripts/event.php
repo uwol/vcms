@@ -42,7 +42,7 @@ if ($id == '') {
     exit;
 }
 
-$stmt = LibDb::prepare('SELECT * FROM base_veranstaltung WHERE id=:id');
+$stmt = LibDb::prepare('SELECT id, datum, datum_ende, titel, spruch, beschreibung, status, ort, intern FROM base_veranstaltung WHERE id=:id');
 $stmt->bindValue(':id', $id);
 $stmt->execute();
 $row = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -155,27 +155,14 @@ if ($row['intern'] && !LibAuth::isLoggedIn()) {
         printGallery(LibValue::id($row['id']), $pictures);
 
         echo '</div>';
-    } else {
-        if (LibEvent::isFacebookEvent($row)) {
-            echo '<div class="col-span-12 sm:col-span-4 lg:col-span-3">';
-            printFacebookEvent($row);
-            echo '</div>';
-        }
-
-        if ($description) {
-            if (LibEvent::isFacebookEvent($row)) {
-                echo '<div class="col-span-12 sm:col-span-4 lg:col-span-6">';
-            } else {
-                echo '<div class="col-span-12 sm:col-span-8 lg:col-span-9">';
-            }
-
-            echo '<div class="ui-card reveal">';
-            echo '<div class="ui-card-body">';
-            echo $description;
-            echo '</div>';
-            echo '</div>';
-            echo '</div>';
-        }
+    } elseif ($description) {
+        echo '<div class="col-span-12 sm:col-span-8 lg:col-span-9">';
+        echo '<div class="ui-card reveal">';
+        echo '<div class="ui-card-body">';
+        echo $description;
+        echo '</div>';
+        echo '</div>';
+        echo '</div>';
     }
 
     echo '</div>';
@@ -215,10 +202,7 @@ function printSocialButtons(array $row): void
     echo '<hr />';
     echo '<p class="social-buttons">';
 
-    if (!LibEvent::isFacebookEvent($row)) {
-        LibEvent::printFacebookShareButton(LibValue::id($row['id']));
-    }
-
+    LibEvent::printFacebookShareButton(LibValue::id($row['id']));
     LibEvent::printTwitterShareButton(LibValue::id($row['id']));
     LibEvent::printWhatsAppShareButton(LibValue::id($row['id']));
 
@@ -255,12 +239,6 @@ function printRegistrationStatus(array $row): void
             }
         }
     }
-}
-
-/** @param array<string, int|float|string|null> $row */
-function printFacebookEvent(array $row): void
-{
-    echo '<div class="facebookEventPlugin" data-eventid="' . $row['id'] . '"></div>';
 }
 
 /** @param array<string, int|float|string|null> $row */

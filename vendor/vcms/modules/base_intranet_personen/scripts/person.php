@@ -47,7 +47,7 @@ if (LibAuth::getId() == $id) {
     $ownprofile = true;
 }
 
-$stmt = LibDb::prepare('SELECT * FROM base_person WHERE id=:id');
+$stmt = LibDb::prepare('SELECT id, strasse1, ort1, plz1, land1, telefon1, strasse2, ort2, plz2, land2, telefon2 FROM base_person WHERE id=:id');
 $stmt->bindValue(':id', $id, PDO::PARAM_INT);
 $stmt->execute();
 $row = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -180,7 +180,7 @@ if ($ownprofile) {
 * Reload the row, as the actions above may have changed it
 */
 
-$stmt = LibDb::prepare('SELECT * FROM base_person WHERE id=:id');
+$stmt = LibDb::prepare('SELECT id, anrede, titel, rang, vorname, praefix, name, suffix, geburtsname, zusatz1, strasse1, ort1, plz1, land1, telefon1, datum_adresse1_stand, zusatz2, strasse2, ort2, plz2, land2, telefon2, datum_adresse2_stand, region1, region2, mobiltelefon, email, skype, webseite, datum_geburtstag, beruf, heirat_partner, tod_datum, gruppe, status, semester_reception, semester_promotion, semester_philistrierung, semester_aufnahme, semester_fusion, spitzname, leibmitglied, vita FROM base_person WHERE id=:id');
 $stmt->bindValue(':id', $id, PDO::PARAM_INT);
 $stmt->execute();
 $row = $stmt->fetch(PDO::FETCH_ASSOC);

@@ -23,6 +23,9 @@ use PDO;
 
 class LibPerson
 {
+    // Columns of base_person that the member lists read, see printPersons() in base_intranet_personen
+    public const LIST_COLUMNS = 'id, anrede, titel, rang, vorname, praefix, name, suffix, status, beruf, ort1, tod_datum, datum_geburtstag, gruppe, leibmitglied';
+
     public static function getNameString(int|string|null $id, int|string|null $mode): string
     {
         $stmt = LibDb::prepare('SELECT anrede, titel, rang, vorname, praefix, name, suffix FROM base_person WHERE id=:id');
@@ -218,7 +221,9 @@ class LibPerson
         * Offices in the current semester
         */
         $stmt = LibDb::prepare('
-			SELECT *
+			SELECT senior, consenior, fuchsmajor, fuchsmajor2, scriptor, quaestor, jubelsenior,
+				ahv_senior, ahv_consenior, ahv_keilbeauftragter, ahv_scriptor, ahv_quaestor, hv_vorsitzender, hv_kassierer,
+				archivar, redaktionswart, vop, vovp, vopxx, vopxxx, vopxxxx
 			FROM base_semester
 			WHERE ((base_semester.senior = :senior AND sen_dech = 0)
 			OR (base_semester.jubelsenior = :jubelsenior AND jubelsen_dech = 0)
@@ -358,7 +363,9 @@ class LibPerson
         * Offices of past semesters
         */
         $stmt = LibDb::prepare('
-			SELECT *
+			SELECT senior, consenior, fuchsmajor, fuchsmajor2, scriptor, quaestor, jubelsenior,
+				ahv_senior, ahv_consenior, ahv_keilbeauftragter, ahv_scriptor, ahv_quaestor, hv_vorsitzender, hv_kassierer,
+				archivar, redaktionswart, vop, vovp, vopxx, vopxxx, vopxxxx
 			FROM base_semester
 			WHERE semester != :semester
 			AND (

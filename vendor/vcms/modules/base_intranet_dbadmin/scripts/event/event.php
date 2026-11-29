@@ -47,7 +47,7 @@ if (isset($_POST['action'])) {
 
 $event = [];
 // The columns edited by the form
-$fields = ['titel', 'datum', 'datum_ende', 'spruch', 'beschreibung', 'status', 'ort', 'fb_eventid', 'intern'];
+$fields = ['titel', 'datum', 'datum_ende', 'spruch', 'beschreibung', 'status', 'ort', 'intern'];
 
 // New event, empty record
 if ($action == 'blank') {
@@ -59,7 +59,6 @@ if ($action == 'blank') {
     $event['beschreibung'] = '';
     $event['status'] = '';
     $event['ort'] = '';
-    $event['fb_eventid'] = '';
     $event['intern'] = LibGenericStorage::loadValue('base_core', 'event_preselect_intern');
 }
 // Save the form opened with blank as a new record
@@ -100,7 +99,7 @@ elseif ($action == 'update') {
 
     $event = LibDb::updateRow($fields, $values, 'base_veranstaltung', ['id' => $id]);
 } else {
-    $stmt = LibDb::prepare('SELECT * FROM base_veranstaltung WHERE id=:id');
+    $stmt = LibDb::prepare('SELECT id, ' . implode(', ', $fields) . ' FROM base_veranstaltung WHERE id=:id');
     $stmt->bindValue(':id', $id, PDO::PARAM_INT);
     $stmt->execute();
     $event = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -149,7 +148,6 @@ LibForm::printTextInput('spruch', 'Spruch', $event['spruch']);
 LibForm::printTextarea('beschreibung', 'Beschreibung', $event['beschreibung']);
 LibForm::printTextInput('status', 'Status (Maximal 2 Buchstaben, z. B. ho oder o)', $event['status']);
 LibForm::printTextInput('ort', 'Ort', $event['ort']);
-LibForm::printTextInput('fb_eventid', '<i class="fa fa-facebook-official" aria-hidden="true"></i> Event-Id', $event['fb_eventid']);
 LibForm::printBoolSelectBox('intern', 'Intern', LibValue::id($event['intern']));
 
 echo '<input type="hidden" name="complete" value="1" />';

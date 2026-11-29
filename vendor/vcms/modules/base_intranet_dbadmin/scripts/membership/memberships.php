@@ -60,7 +60,7 @@ echo '<thead>';
 echo '<tr><th>Verein</th><th>Mitglied</th><th></th></tr>';
 echo '</thead>';
 
-$stmt = LibDb::prepare('SELECT * FROM base_verein_mitgliedschaft,base_verein WHERE base_verein_mitgliedschaft.verein = base_verein.id ORDER BY base_verein.titel ASC');
+$stmt = LibDb::prepare('SELECT base_verein.titel, base_verein.name, base_verein_mitgliedschaft.mitglied, base_verein_mitgliedschaft.verein FROM base_verein_mitgliedschaft,base_verein WHERE base_verein_mitgliedschaft.verein = base_verein.id ORDER BY base_verein.titel ASC');
 $stmt->execute();
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {

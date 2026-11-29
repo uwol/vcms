@@ -18,7 +18,9 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
 use vcms\LibDb;
+use vcms\LibGlobal;
 use vcms\LibMessages;
+use vcms\LibValue;
 
 // An engine before 15.12 includes this script while it still has its old classes loaded and
 // without VCMS; the new engine runs it again on its first request
@@ -102,3 +104,15 @@ if (!function_exists('vcmsMakeDateColumnNullable')) {
 
 vcmsMakeDateColumnNullable('mod_internethome_nachricht', 'startdatum', 'datetime');
 vcmsMakeDateColumnNullable('mod_internethome_nachricht', 'verfallsdatum', 'datetime');
+
+/*
+* The Facebook event integration has been removed from the engine in version 15.24. An older engine
+* still reads the column, otherwise the update script of the engine drops it. The version is read at
+* runtime, as this script also runs with older engines than the one it is analysed with.
+*/
+$engineVersion = LibValue::number(constant(LibGlobal::class . '::VERSION'));
+
+if ($engineVersion >= 15.24 && vcmsGetColumnDefinition('base_veranstaltung', 'fb_eventid') !== null) {
+    LibMessages::addNotification('Aktualisiere Tabelle base_veranstaltung');
+    LibDb::query('ALTER TABLE base_veranstaltung DROP COLUMN fb_eventid');
+}

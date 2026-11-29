@@ -26,7 +26,7 @@ use PDO;
 */
 final class LibGlobal
 {
-    public const VERSION = '15.23';
+    public const VERSION = '15.24';
 
     public const VCMS_HOSTNAME = 'ver' . 'bin' . 'dung' . 'scms' . '.' . 'de';
     public const MK_HOSTNAME = 'www' . '.' . 'mar' . 'kom' . 'ann' . 'ia' . '.' . 'org';

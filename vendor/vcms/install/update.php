@@ -21,6 +21,7 @@ use vcms\LibDb;
 use vcms\LibFilesystem;
 use vcms\LibGenericStorage;
 use vcms\LibMessages;
+use vcms\LibModuleHandler;
 use vcms\LibValue;
 
 // An engine before 15.12 includes this script while it still has its old classes loaded and
@@ -194,9 +195,17 @@ if (!in_array('datum_ende', $eventColumns)) {
     LibDb::query('ALTER TABLE base_veranstaltung ADD datum_ende DATETIME AFTER datum');
 }
 
-if (!in_array('fb_eventid', $eventColumns)) {
+/*
+* The Facebook event integration has been removed. Its column is dropped only once mod_internet_home
+* no longer reads it, as from version 4.16; an older version would fail on the home page. Otherwise
+* the update script of mod_internet_home drops it.
+*/
+$homeModule = LibModuleHandler::getModuleByModuleid('mod_internet_home');
+
+if (in_array('fb_eventid', $eventColumns)
+        && ($homeModule === null || LibValue::number($homeModule->getVersion()) >= 4.16)) {
     LibMessages::addNotification('Aktualisiere Tabelle base_veranstaltung');
-    LibDb::query('ALTER TABLE base_veranstaltung ADD fb_eventid varchar(255)');
+    LibDb::query('ALTER TABLE base_veranstaltung DROP COLUMN fb_eventid');
 }
 
 if (!in_array('intern', $eventColumns)) {
@@ -343,6 +352,9 @@ renameStorageKey('mod_internet_kontakt', 'showJubelsenior', 'show_jubelsenior');
 renameStorageKey('mod_internet_kontakt', 'showConsenior', 'show_consenior');
 renameStorageKey('mod_internet_kontakt', 'showFuchsmajor', 'show_fuchsmajor');
 renameStorageKey('mod_internet_kontakt', 'showFuchsmajor2', 'show_fuchsmajor2');
+
+// The Facebook event integration has been removed; its app secret is no longer needed
+LibGenericStorage::deleteAttribute('base_core', 'facebook_secret_key');
 renameStorageKey('mod_internet_kontakt', 'showQuaestor', 'show_quaestor');
 renameStorageKey('mod_internet_kontakt', 'showScriptor', 'show_scriptor');
 

@@ -45,7 +45,7 @@ class LibSemesterTimelineEvent extends \vcms\timeline\LibTimelineEvent
 /** @param array<mixed> $period */
 function addSemesterTimelineEvent(\vcms\timeline\LibTimelineEventSet $timeline, array $period): void
 {
-    $stmt = LibDb::prepare('SELECT * FROM base_semester WHERE semester=:semester');
+    $stmt = LibDb::prepare('SELECT semester, senior, consenior, fuchsmajor, fuchsmajor2, scriptor, quaestor, jubelsenior, ahv_senior, ahv_consenior, ahv_keilbeauftragter, ahv_scriptor, ahv_quaestor, ahv_beisitzer1, ahv_beisitzer2, hv_vorsitzender, hv_kassierer, hv_beisitzer1, hv_beisitzer2, archivar, ausflugswart, bierwart, bootshauswart, couleurartikelwart, datenpflegewart, fechtwart, fotowart, hauswart, huettenwart, internetwart, kuehlschrankwart, musikwart, redaktionswart, technikwart, thekenwart, sportwart, stammtischwart, wichswart, wirtschaftskassenwart, ferienordner, dachverbandsberichterstatter, vop, vovp, vopxx, vopxxx, vopxxxx FROM base_semester WHERE semester=:semester');
     $stmt->bindValue(':semester', LibRequest::getSemester());
     $stmt->execute();
 

@@ -20,6 +20,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 use vcms\LibAuth;
 use vcms\LibDb;
 use vcms\LibMessages;
+use vcms\LibPerson;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -40,7 +41,7 @@ if ($count > 0) {
     echo '<section class="flex flex-col gap-4">';
     echo '<h2>Die Couleurdamen (' . $count . ')</h2>';
 
-    $stmt = LibDb::prepare("SELECT * FROM base_person WHERE gruppe = 'C' ORDER BY name");
+    $stmt = LibDb::prepare('SELECT ' . LibPerson::LIST_COLUMNS . " FROM base_person WHERE gruppe = 'C' ORDER BY name");
     printPersons($stmt);
     echo '</section>';
 }
@@ -53,7 +54,7 @@ if ($count > 0) {
     echo '<section class="flex flex-col gap-4">';
     echo '<h2>Die Gattinnen (' . $count . ')</h2>';
 
-    $stmt = LibDb::prepare("SELECT * FROM base_person WHERE gruppe = 'G' OR gruppe = 'W' ORDER BY name");
+    $stmt = LibDb::prepare('SELECT ' . LibPerson::LIST_COLUMNS . " FROM base_person WHERE gruppe = 'G' OR gruppe = 'W' ORDER BY name");
     printPersons($stmt);
     echo '</section>';
 }

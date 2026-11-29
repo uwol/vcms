@@ -123,7 +123,7 @@ elseif ($action == 'update') {
         die('Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.');
     }
 
-    $stmt = LibDb::prepare('SELECT * FROM base_person WHERE id=:id');
+    $stmt = LibDb::prepare('SELECT id, strasse1, ort1, plz1, land1, telefon1, strasse2, ort2, plz2, land2, telefon2, gruppe, heirat_partner, leibmitglied FROM base_person WHERE id=:id');
     $stmt->bindValue(':id', $id, PDO::PARAM_INT);
     $stmt->execute();
     $person = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -166,7 +166,8 @@ elseif ($action == 'update') {
 
     $person = LibDb::updateRow($fields, $values, 'base_person', ['id' => $id]);
 } else {
-    $stmt = LibDb::prepare('SELECT * FROM base_person WHERE id=:id');
+    // The password hash is only selected for admins, through $fields
+    $stmt = LibDb::prepare('SELECT ' . implode(', ', array_unique(array_merge(['id', 'datum_adresse1_stand', 'datum_adresse2_stand', 'email', 'datum_geburtstag', 'gruppe', 'datum_gruppe_stand'], $fields))) . ' FROM base_person WHERE id=:id');
     $stmt->bindValue(':id', $id, PDO::PARAM_INT);
     $stmt->execute();
     $person = $stmt->fetch(PDO::FETCH_ASSOC);

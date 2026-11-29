@@ -30,7 +30,7 @@ if (!LibTime::isValidSemesterString($_GET['semester'])) {
     die('Das angegebene Semester ist nicht valide.');
 }
 
-$stmt = LibDb::prepare("SELECT * FROM base_person WHERE gruppe = 'P' AND semester_reception = :semester ORDER BY name, vorname");
+$stmt = LibDb::prepare("SELECT semester_reception, anrede, rang, titel, vorname, praefix, name, suffix, zusatz1, strasse1, ort1, plz1, land1, telefon1, email, status, gruppe FROM base_person WHERE gruppe = 'P' AND semester_reception = :semester ORDER BY name, vorname");
 $stmt->bindValue(':semester', $_GET['semester']);
 $stmt->execute();
 

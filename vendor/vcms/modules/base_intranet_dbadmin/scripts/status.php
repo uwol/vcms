@@ -70,7 +70,7 @@ echo '<thead>';
 echo '<tr><th>Bezeichnung</th><th>Beschreibung</th><th></th></tr>';
 echo '</thead>';
 
-$stmt = LibDb::prepare('SELECT * FROM base_status');
+$stmt = LibDb::prepare('SELECT bezeichnung, beschreibung FROM base_status');
 $stmt->execute();
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {

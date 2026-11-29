@@ -177,7 +177,7 @@ if (!empty(LibAuth::getOffices())) {
     echo '<label class="ui-col-form-label col-span-12 sm:col-span-3">mit Leserecht für</label>';
     echo '<div class="col-span-12 sm:col-span-9 flex flex-col gap-0.5">';
 
-    $stmt = LibDb::prepare('SELECT * FROM base_gruppe ORDER BY bezeichnung');
+    $stmt = LibDb::prepare('SELECT bezeichnung, beschreibung FROM base_gruppe ORDER BY bezeichnung');
     $stmt->execute();
 
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {

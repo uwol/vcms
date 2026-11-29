@@ -70,7 +70,7 @@ $period = LibTime::getPeriod(LibRequest::getSemester());
 $calendar = new \vcms\calendar\LibCalendar(LibValue::text($period[0]), LibValue::text($period[1]));
 $intern = LibAuth::isLoggedin() ? 1 : 0;
 
-$stmt = LibDb::prepare('SELECT * FROM base_veranstaltung WHERE intern <= :intern AND ((DATEDIFF(datum, :startdatum1) >= 0 AND DATEDIFF(datum, :startdatum2) <= 0) OR (DATEDIFF(datum_ende, :enddatum1) >= 0 AND DATEDIFF(datum_ende, :enddatum2) <= 0)) ORDER BY datum');
+$stmt = LibDb::prepare('SELECT id, datum, datum_ende, titel, ort, status FROM base_veranstaltung WHERE intern <= :intern AND ((DATEDIFF(datum, :startdatum1) >= 0 AND DATEDIFF(datum, :startdatum2) <= 0) OR (DATEDIFF(datum_ende, :enddatum1) >= 0 AND DATEDIFF(datum_ende, :enddatum2) <= 0)) ORDER BY datum');
 $stmt->bindValue(':startdatum1', $period[0]);
 $stmt->bindValue(':startdatum2', $period[1]);
 $stmt->bindValue(':enddatum1', $period[0]);

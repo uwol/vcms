@@ -78,7 +78,7 @@ if ($action == 'blank') {
     $array = LibDb::updateRow($fields, $values, 'mod_chargierkalender_veranstaltung', ['id' => $id]);
     LibMessages::addNotification('Die Chargierveranstaltung wurde gespeichert.');
 } else {
-    $stmt = LibDb::prepare('SELECT * FROM mod_chargierkalender_veranstaltung WHERE id=:id');
+    $stmt = LibDb::prepare('SELECT id, datum, beschreibung, verein FROM mod_chargierkalender_veranstaltung WHERE id=:id');
     $stmt->bindValue(':id', $id, PDO::PARAM_INT);
     $stmt->execute();
     $array = $stmt->fetch(PDO::FETCH_ASSOC);

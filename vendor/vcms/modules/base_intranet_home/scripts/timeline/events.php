@@ -28,7 +28,7 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
 }
 
 if (isset($_POST['registration']) && $_POST['registration'] != '' && isset($_POST['event']) && $_POST['event'] != '') {
-    $stmt = LibDb::prepare('SELECT * FROM base_veranstaltung WHERE id=:id');
+    $stmt = LibDb::prepare('SELECT id, datum FROM base_veranstaltung WHERE id=:id');
     $stmt->bindValue(':id', $_POST['event'], PDO::PARAM_INT);
     $stmt->execute();
     $row = $stmt->fetch(PDO::FETCH_ASSOC);

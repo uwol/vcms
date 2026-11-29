@@ -118,7 +118,7 @@ elseif ($action == 'update') {
         $membership = LibDb::updateRow($fields, $_POST, 'base_verein_mitgliedschaft', ['verein' => $association, 'mitglied' => $member]);
     }
 } else {
-    $stmt = LibDb::prepare('SELECT * FROM base_verein_mitgliedschaft WHERE verein=:verein AND mitglied=:mitglied');
+    $stmt = LibDb::prepare('SELECT ' . implode(', ', $fields) . ' FROM base_verein_mitgliedschaft WHERE verein=:verein AND mitglied=:mitglied');
     $stmt->bindValue(':verein', $association, PDO::PARAM_INT);
     $stmt->bindValue(':mitglied', $member, PDO::PARAM_INT);
     $stmt->execute();

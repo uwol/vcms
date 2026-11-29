@@ -20,6 +20,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 use vcms\LibAuth;
 use vcms\LibDb;
 use vcms\LibMessages;
+use vcms\LibPerson;
 use vcms\LibString;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
@@ -47,7 +48,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         echo '<section class="flex flex-col gap-4">';
         echo '<h2>' . LibString::protectXSS($row['bezeichnung']) . '</h2>';
 
-        $stmt2 = LibDb::prepare("SELECT * FROM base_person WHERE (base_person.region1 = :region1 OR base_person.region2 = :region2) AND gruppe != 'X' AND gruppe != 'T' AND gruppe != 'V' ORDER BY name");
+        $stmt2 = LibDb::prepare('SELECT ' . LibPerson::LIST_COLUMNS . " FROM base_person WHERE (base_person.region1 = :region1 OR base_person.region2 = :region2) AND gruppe != 'X' AND gruppe != 'T' AND gruppe != 'V' ORDER BY name");
         $stmt2->bindValue(':region1', $row['id'], PDO::PARAM_INT);
         $stmt2->bindValue(':region2', $row['id'], PDO::PARAM_INT);
 
