@@ -102,6 +102,8 @@ class LibCronjobs
         self::createMissingDirectories();
         self::createHtaccessFiles();
         self::cleanSysLogIntranet();
+        LibAuth::deleteExpiredTokens();
+        LibThrottle::clean();
         self::initConfiguration();
         self::migrateLegacyHtmlEntities();
 

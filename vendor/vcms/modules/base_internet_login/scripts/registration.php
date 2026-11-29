@@ -62,7 +62,7 @@ if (isset($_POST['name']) || isset($_POST['phone'])
         LibMessages::addError('Bitte geben Sie ein Passwort ein.');
         $formError = true;
     } elseif (!LibAuth::isValidPassword($_POST['password1'])) {
-        LibMessages::addError('Das Passwort ist nicht komplex genug. ' . LibAuth::getPasswordRequirements());
+        LibMessages::addError('Das Passwort ist nicht lang genug. ' . LibAuth::getPasswordRequirements());
         $formError = true;
     } else {
         if (!isset($_POST['password2']) || trim(LibValue::string($_POST['password2'])) == '') {

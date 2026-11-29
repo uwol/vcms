@@ -52,6 +52,15 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         case 2:
             echo 'Passwort falsch';
             break;
+        case 3:
+            echo 'Login mit unbekanntem oder gesperrtem Konto';
+            break;
+        case 4:
+            echo 'Link für neues Passwort angefordert';
+            break;
+        case 5:
+            echo 'Neues Passwort über Link gespeichert';
+            break;
         case 10:
             echo 'Cronjobs ausgeführt';
             break;

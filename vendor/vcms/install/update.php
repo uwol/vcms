@@ -221,6 +221,31 @@ vcmsMakeDateColumnNullable('base_veranstaltung', 'datum', 'datetime');
 vcmsMakeDateColumnNullable('sys_log_intranet', 'datum', 'datetime');
 
 /*
+* Engine 15.28: single-use tokens for the password reset link, attempts for the delay of login and
+* password reset
+*/
+LibDb::query('CREATE TABLE IF NOT EXISTS sys_auth_token (
+  hash char(64) NOT NULL,
+  person int(11) NOT NULL,
+  purpose varchar(32) NOT NULL,
+  expires datetime,
+  PRIMARY KEY (hash),
+  KEY person (person)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;');
+
+LibDb::query('CREATE TABLE IF NOT EXISTS sys_auth_attempt (
+  id int(11) NOT NULL auto_increment,
+  purpose varchar(32) NOT NULL,
+  email_hash char(64),
+  ip varchar(255),
+  created datetime,
+  PRIMARY KEY (id),
+  KEY purpose_created (purpose, created),
+  KEY email_hash (email_hash),
+  KEY ip (ip)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;');
+
+/*
 * Update base_person
 */
 $columnsBasePerson = getColumns('base_person');

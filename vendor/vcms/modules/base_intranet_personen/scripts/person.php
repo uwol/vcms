@@ -157,14 +157,14 @@ if ($ownprofile) {
         }
     } elseif (isset($_POST['form']) && $_POST['form'] == 'password') {
         $oldPassword = $_POST['password'] ?? '';
-        $newPassword1 = $_POST['password1'] ?? '';
-        $newPassword2 = $_POST['password2'] ?? '';
+        $newPassword1 = LibValue::string($_POST['password1'] ?? '');
+        $newPassword2 = LibValue::string($_POST['password2'] ?? '');
 
         if (!LibAuth::checkPasswordForPerson(LibAuth::getId(), $oldPassword)) {
             LibMessages::addError('Das alte Passwort ist nicht korrekt.');
-        } elseif (trim(LibValue::string($newPassword1)) == '') {
+        } elseif ($newPassword1 === '') {
             LibMessages::addError('Es wurde kein neues Passwort angegeben.');
-        } elseif ($newPassword2 != $newPassword1) {
+        } elseif ($newPassword2 !== $newPassword1) {
             LibMessages::addError('Das neue Passwort und die Passwortwiederholung stimmen nicht überein.');
         } else {
             LibAuth::savePassword(LibAuth::getId(), $newPassword1);

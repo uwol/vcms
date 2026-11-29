@@ -291,6 +291,31 @@ $sql = "CREATE TABLE IF NOT EXISTS sys_log_intranet (
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;";
 LibDb::query($sql);
 
+echo 'Erstelle Tabelle sys_auth_token<br />';
+$sql = 'CREATE TABLE IF NOT EXISTS sys_auth_token (
+  hash char(64) NOT NULL,
+  person int(11) NOT NULL,
+  purpose varchar(32) NOT NULL,
+  expires datetime,
+  PRIMARY KEY (hash),
+  KEY person (person)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;';
+LibDb::query($sql);
+
+echo 'Erstelle Tabelle sys_auth_attempt<br />';
+$sql = 'CREATE TABLE IF NOT EXISTS sys_auth_attempt (
+  id int(11) NOT NULL auto_increment,
+  purpose varchar(32) NOT NULL,
+  email_hash char(64),
+  ip varchar(255),
+  created datetime,
+  PRIMARY KEY (id),
+  KEY purpose_created (purpose, created),
+  KEY email_hash (email_hash),
+  KEY ip (ip)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;';
+LibDb::query($sql);
+
 echo 'Speichere Standarddatensätze<br />';
 
 $sql = "INSERT IGNORE INTO base_gruppe (bezeichnung, beschreibung) VALUES ('F', 'Fuchs'),

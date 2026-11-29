@@ -69,8 +69,8 @@ if ($isAdmin && !$isInternetwart && $id != '' && isInternetwartPerson(LibValue::
 }
 
 if ($isAdmin) {
-    // Admins also edit the sensitive fields. E-mail and birthday identify the account
-    // in login and password reset, so they are as sensitive as the password hash.
+    // Admins also edit the sensitive fields. The e-mail address identifies the account in
+    // login and password reset, so it is as sensitive as the password hash.
     $fields = array_merge($fields, ['email', 'datum_geburtstag', 'gruppe', 'password_hash']);
 }
 
@@ -199,7 +199,7 @@ echo '<h1>Person</h1>';
 echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();
 
-echo '<p>Hier können sämtliche Daten einer Person bearbeitet werden. Die Gruppe (Fuchs, Bursch etc.), die E-Mail-Adresse und das Geburtsdatum können nur von einem Internetwart geändert werden, da sie der Zugangskontrolle und der Anmeldung im VCMS dienen.</p>';
+echo '<p>Hier können sämtliche Daten einer Person bearbeitet werden. Die Gruppe (Fuchs, Bursch etc.), die E-Mail-Adresse und das Geburtsdatum können nur von einem Internetwart geändert werden. Gruppe und E-Mail-Adresse dienen der Zugangskontrolle und der Anmeldung im VCMS.</p>';
 echo '<hr />';
 
 if (in_array('internetwart', LibAuth::getOffices()) || in_array('datenpflegewart', LibAuth::getOffices())) {

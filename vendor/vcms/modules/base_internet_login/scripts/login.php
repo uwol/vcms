@@ -71,5 +71,5 @@ echo '</section>';
 
 echo '<section class="flex flex-col gap-4">';
 echo '<h2>Passwort vergessen?</h2>';
-echo '<p>Falls Du bereits einen Intranetzugang hast, aber das Passwort vergessen hast, kannst Du Dir <a href="index.php?pid=password">ein neues Passwort</a> per E-Mail zuschicken lassen.</p>';
+echo '<p>Falls Du bereits einen Intranetzugang hast, aber das Passwort vergessen hast, kannst Du Dir einen <a href="index.php?pid=password">Link zum Festlegen eines neuen Passworts</a> per E-Mail zuschicken lassen.</p>';
 echo '</section>';
