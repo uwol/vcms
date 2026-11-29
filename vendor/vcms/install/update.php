@@ -20,8 +20,10 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 use vcms\LibDb;
 use vcms\LibFilesystem;
 use vcms\LibGenericStorage;
+use vcms\LibGlobal;
 use vcms\LibMessages;
 use vcms\LibModuleHandler;
+use vcms\LibPasskey;
 use vcms\LibValue;
 
 // An engine before 15.12 includes this script while it still has its old classes loaded and
@@ -255,10 +257,34 @@ LibDb::query('CREATE TABLE IF NOT EXISTS sys_auth_passkey (
   name varchar(255),
   created datetime,
   last_used datetime,
+  rp_id varchar(255),
   PRIMARY KEY (id),
   UNIQUE KEY credential_hash (credential_hash),
   KEY person (person)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;');
+
+/*
+* Engine 15.30: the relying party of the passkeys is the main domain of the site instead of its
+* host, as with LoyJoy, so that the passkeys also work on subdomains and survive adding or
+* removing www. Passkeys created before stored no relying party; they were bound to the host of
+* the site. They are kept where host and main domain are the same and deleted otherwise, as they
+* could no longer be used and would lock their owners out instead of letting them fall back to the
+* login link. Passkeys of other relying parties are ignored, see LibPasskey.
+*/
+if (!in_array('rp_id', getColumns('sys_auth_passkey'))) {
+    LibMessages::addNotification('Aktualisiere Tabelle sys_auth_passkey');
+    LibDb::query('ALTER TABLE sys_auth_passkey ADD rp_id varchar(255)');
+}
+
+$siteHost = strtolower((string) LibGlobal::getSiteUrlHost());
+
+if ($siteHost != '' && $siteHost === LibPasskey::getRelyingPartyId()) {
+    $stmt = LibDb::prepare('UPDATE sys_auth_passkey SET rp_id = :rp_id WHERE rp_id IS NULL');
+    $stmt->bindValue(':rp_id', $siteHost);
+    $stmt->execute();
+} else {
+    LibDb::query('DELETE FROM sys_auth_passkey WHERE rp_id IS NULL');
+}
 
 /*
 * Update base_person

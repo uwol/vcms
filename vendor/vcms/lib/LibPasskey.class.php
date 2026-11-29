@@ -29,7 +29,9 @@ use PDO;
 * Passkeys are discoverable credentials with user verification, so that the browser offers the
 * passkeys of the site without an e-mail address and the device checks fingerprint, face or PIN.
 * The relying party is the host of the site URL. Attestation is not requested, as the site does
-* not restrict the authenticator models. Binary values travel base64url-encoded between browser
+* not restrict the authenticator models. The relying party is the main domain of the site, so
+* that passkeys work on all its subdomains, with or without www; passkeys stored for another
+* relying party are ignored, so that their owners fall back to the login link. Binary values travel base64url-encoded between browser
 * and server; the challenge of a ceremony is kept in the session and can be used only once.
 */
 class LibPasskey
@@ -111,7 +113,8 @@ class LibPasskey
             $name = 'Passkey vom ' . date('d.m.Y');
         }
 
-        $stmt = LibDb::prepare('INSERT INTO sys_auth_passkey (person, credential_hash, credential_id, public_key, sign_count, name, created) VALUES (:person, :credential_hash, :credential_id, :public_key, :sign_count, :name, NOW())');
+        $stmt = LibDb::prepare('INSERT INTO sys_auth_passkey (person, credential_hash, credential_id, public_key, sign_count, name, created, rp_id) VALUES (:person, :credential_hash, :credential_id, :public_key, :sign_count, :name, NOW(), :rp_id)');
+        $stmt->bindValue(':rp_id', self::getRelyingPartyId());
         $stmt->bindValue(':person', $id, PDO::PARAM_INT);
         $stmt->bindValue(':credential_hash', hash('sha256', $credentialId));
         $stmt->bindValue(':credential_id', self::encode($credentialId));
@@ -179,8 +182,9 @@ class LibPasskey
     */
     public static function hasPasskeys(int|string $id): bool
     {
-        $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM sys_auth_passkey WHERE person = :person');
+        $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM sys_auth_passkey WHERE person = :person AND rp_id = :rp_id');
         $stmt->bindValue(':person', $id, PDO::PARAM_INT);
+        $stmt->bindValue(':rp_id', self::getRelyingPartyId());
         $stmt->execute();
 
         return LibValue::int(LibDb::fetchValue($stmt, 'number')) > 0;
@@ -239,8 +243,9 @@ class LibPasskey
      */
     public static function getPasskeys(int|string $id): array
     {
-        $stmt = LibDb::prepare('SELECT id, name, created, last_used FROM sys_auth_passkey WHERE person = :person ORDER BY created DESC, id DESC');
+        $stmt = LibDb::prepare('SELECT id, name, created, last_used FROM sys_auth_passkey WHERE person = :person AND rp_id = :rp_id ORDER BY created DESC, id DESC');
         $stmt->bindValue(':person', $id, PDO::PARAM_INT);
+        $stmt->bindValue(':rp_id', self::getRelyingPartyId());
         $stmt->execute();
 
         $passkeys = [];
@@ -292,9 +297,27 @@ class LibPasskey
         return new WebAuthn(LibSystemConfig::get()->verbindungName, self::getRelyingPartyId(), ['none'], true);
     }
 
-    private static function getRelyingPartyId(): string
+    /*
+    * The domain the passkeys are bound to: base_core/passkey_domain if it is the host of the site
+    * URL or a domain above it, otherwise the main domain of the host, i.e. its last two labels, as
+    * LoyJoy does with its domain. The configuration value serves domains below a public suffix of
+    * two labels such as co.uk, which browsers reject as relying party.
+    */
+    public static function getRelyingPartyId(): string
     {
-        return strtolower(LibValue::string(LibGlobal::getSiteUrlHost()));
+        $host = strtolower(LibValue::string(LibGlobal::getSiteUrlHost()));
+        $domain = strtolower(trim(LibValue::string(LibGenericStorage::loadValue('base_core', 'passkey_domain'))));
+
+        if ($host == '' || filter_var($host, FILTER_VALIDATE_IP) !== false) {
+            return $host;
+        }
+
+        if ($domain != '' && ($host === $domain || str_ends_with($host, '.' . $domain))) {
+            return $domain;
+        }
+
+        $labels = explode('.', $host);
+        return implode('.', array_slice($labels, -2));
     }
 
     /*
@@ -328,8 +351,9 @@ class LibPasskey
      */
     private static function getCredentialIds(int|string $id): array
     {
-        $stmt = LibDb::prepare('SELECT credential_id FROM sys_auth_passkey WHERE person = :person');
+        $stmt = LibDb::prepare('SELECT credential_id FROM sys_auth_passkey WHERE person = :person AND rp_id = :rp_id');
         $stmt->bindValue(':person', $id, PDO::PARAM_INT);
+        $stmt->bindValue(':rp_id', self::getRelyingPartyId());
         $stmt->execute();
 
         $ids = [];
@@ -350,8 +374,9 @@ class LibPasskey
             return null;
         }
 
-        $stmt = LibDb::prepare('SELECT id, person, public_key, sign_count FROM sys_auth_passkey WHERE credential_hash = :credential_hash');
+        $stmt = LibDb::prepare('SELECT id, person, public_key, sign_count FROM sys_auth_passkey WHERE credential_hash = :credential_hash AND rp_id = :rp_id');
         $stmt->bindValue(':credential_hash', hash('sha256', $credentialId));
+        $stmt->bindValue(':rp_id', self::getRelyingPartyId());
         $stmt->execute();
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
 

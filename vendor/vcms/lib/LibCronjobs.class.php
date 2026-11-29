@@ -284,6 +284,11 @@ class LibCronjobs
             LibGenericStorage::saveValue('base_core', 'site_url', '');
         }
 
+        // Empty for the main domain of the site URL, see LibPasskey::getRelyingPartyId()
+        if (!LibGenericStorage::attributeExists('base_core', 'passkey_domain')) {
+            LibGenericStorage::saveValue('base_core', 'passkey_domain', '');
+        }
+
         if (!LibGenericStorage::attributeExists('base_core', 'smtp_host')) {
             LibGenericStorage::saveValue('base_core', 'smtp_host', '');
         }
