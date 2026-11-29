@@ -39,8 +39,8 @@ if($libAuth->isLoggedin()){
 		'anrede', 'titel', 'rang', 'vorname', 'praefix', 'name', 'suffix', 'geburtsname',
 		'zusatz1', 'strasse1', 'ort1', 'plz1', 'land1',
 		'zusatz2', 'strasse2', 'ort2', 'plz2', 'land2',
-		'region1', 'region2', 'telefon1', 'telefon2', 'mobiltelefon', 'email', 'skype', 'webseite',
-		'datum_geburtstag', 'beruf', 'heirat_datum', 'heirat_partner', 'tod_datum', 'tod_ort', 'status',
+        'region1', 'region2', 'telefon1', 'telefon2', 'mobiltelefon', 'skype', 'webseite',
+        'beruf', 'heirat_datum', 'heirat_partner', 'tod_datum', 'tod_ort', 'status',
 		'semester_reception', 'semester_promotion', 'semester_philistrierung', 'semester_aufnahme', 'semester_fusion',
 		'austritt_datum', 'spitzname', 'leibmitglied',
 		'anschreiben_zusenden', 'spendenquittung_zusenden',
@@ -48,10 +48,12 @@ if($libAuth->isLoggedin()){
 		'studium', 'linkedin', 'xing');
 
 	//Ist der Bearbeiter ein Internetwart oder Datenpflegewart? Dann need-to-know
-	if(in_array('internetwart', $libAuth->getAemter()) || in_array('datenpflegewart', $libAuth->getAemter())){
-		//dann auch die sensiblen Felder bearbeiten
-		$felder = array_merge($felder, array('gruppe', 'password_hash'));
-	}
+    $isAdmin = in_array('internetwart', $libAuth->getAemter()) || in_array('datenpflegewart', $libAuth->getAemter());
+    if ($isAdmin) {
+        // Then also edit the sensitive fields. Email and birthday identify the account
+        // in login and password reset, so they are as sensitive as the password hash.
+        $felder = array_merge($felder, array('email', 'datum_geburtstag', 'gruppe', 'password_hash'));
+    }
 
 	//Ist der Bearbeiter ein Internetwart, Datenpflegewart, Scriptor oder Kassierer? Dann need-to-know
 	if(in_array('quaestor', $libAuth->getAemter()) || in_array('ahv_quaestor', $libAuth->getAemter()) || in_array('scriptor', $libAuth->getAemter()) || in_array('ahv_scriptor', $libAuth->getAemter()) || in_array('internetwart', $libAuth->getAemter()) || in_array('datenpflegewart', $libAuth->getAemter())){
@@ -188,7 +190,7 @@ if($libAuth->isLoggedin()){
 	echo $libString->getErrorBoxText();
 	echo $libString->getNotificationBoxText();
 
-	echo '<p class="mb-4">Hier können sämtliche Daten einer Person bearbeitet werden. Die Gruppe (Fuchs, Bursch etc.) kann nur von einem Internetwart ausgewählt werden, da sie als Zugangskontrolle für Seiten im VCMS dient.</p>';
+	echo '<p class="mb-4">Hier können sämtliche Daten einer Person bearbeitet werden. Die Gruppe (Fuchs, Bursch etc.), die E-Mail-Adresse und das Geburtsdatum können nur von einem Internetwart geändert werden, da sie der Zugangskontrolle und der Anmeldung im VCMS dienen.</p>';
 	echo '<hr />';
 
 	/**
@@ -255,12 +257,12 @@ if($libAuth->isLoggedin()){
 	$libForm->printRegionDropDownBox('region2', 'Region 2', $mgarray['region2']);
 
 	$libForm->printTextInput('mobiltelefon', 'Mobiltelefon', $mgarray['mobiltelefon'], 'tel');
-	$libForm->printTextInput('email', 'E-Mail-Adresse', $mgarray['email'], 'email');
+	$libForm->printTextInput('email', 'E-Mail-Adresse', $mgarray['email'], 'email', !$isAdmin);
 	$libForm->printTextInput('skype', 'Skype', $mgarray['skype']);
 	$libForm->printTextInput('webseite', 'Webseite', $mgarray['webseite']);
 	$libForm->printTextInput('linkedin', 'LinkedIn', $mgarray['linkedin']);
 	$libForm->printTextInput('xing', 'Xing', $mgarray['xing']);
-	$libForm->printTextInput('datum_geburtstag', 'Geburtsdatum', $mgarray['datum_geburtstag'], 'date');
+	$libForm->printTextInput('datum_geburtstag', 'Geburtsdatum', $mgarray['datum_geburtstag'], 'date', !$isAdmin);
 	$libForm->printTextInput('studium', 'Studium', $mgarray['studium']);
 	$libForm->printTextInput('beruf', 'Beruf', $mgarray['beruf']);
 	$libForm->printTextInput('heirat_datum', 'Heiratsdatum', $mgarray['heirat_datum'], 'date');

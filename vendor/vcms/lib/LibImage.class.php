@@ -139,7 +139,7 @@ class LibImage{
 		}
 
 		//$libGlobal->notificationTexts[] = 'Modifiziere Foto mit ImageMagick.';
-		system('convert -strip -geometry ' .escapeshellarg($newWidth). 'x' .escapeshellarg($newHeight). " -quality 75 '".escapeshellarg($imagePath)."' '".escapeshellarg($imagePath)."'");
+		system('convert -strip -geometry ' .escapeshellarg($newWidth. 'x' .$newHeight). ' -quality 75 ' .escapeshellarg($imagePath). ' ' .escapeshellarg($imagePath));
 	}
 
 
@@ -223,7 +223,7 @@ class LibImage{
 		}
 
 		//$libGlobal->notificationTexts[] = 'Rotiere Foto mit ImageMagick.';
-		system('convert -strip -rotate ' .escapeshellarg($degree). " '".escapeshellarg($imagePath)."' '".escapeshellarg($imagePath)."'");
+		system('convert -strip -rotate ' .escapeshellarg($degree). ' ' .escapeshellarg($imagePath). ' ' .escapeshellarg($imagePath));
 	}
 
 	//Image Upload------------------------------------------------------------------

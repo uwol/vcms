@@ -71,9 +71,28 @@ elseif(isset($_POST['aktion']) && $_POST['aktion'] == 'upload' && isset($_POST['
 	$folder = $hashes[$_POST['hash']];
 
 	if(in_array($folder->owningAmt, $libAuth->getAemter())){
-		if(isset($_POST['gruppen']) && count($_POST['gruppen']) > 0){
+        // Only accept groups that exist and may be selected in the upload form
+        $validGroups = [];
+        $stmt = $libDb->prepare("SELECT bezeichnung FROM base_gruppe WHERE bezeichnung NOT IN ('X', 'T', 'V')");
+        $stmt->execute();
+
+        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            $validGroups[] = (string) $row['bezeichnung'];
+        }
+
+        $requestedGroups = [];
+
+        if (isset($_POST['gruppen']) && is_array($_POST['gruppen'])) {
+            foreach ($_POST['gruppen'] as $requestedGroup) {
+                if (is_string($requestedGroup) && in_array($requestedGroup, $validGroups, true)) {
+                    $requestedGroups[] = $requestedGroup;
+                }
+            }
+        }
+
+        if (count($requestedGroups) > 0) {
 			if($_FILES['datei']['tmp_name'] != ''){
-				$groupArray = array_merge($_POST['gruppen'], array($libAuth->getGruppe()));
+				$groupArray = array_merge($requestedGroups, array($libAuth->getGruppe()));
 				$folder->addFile($_FILES['datei']['tmp_name'], $_FILES['datei']['name'], $groupArray);
 				$libGlobal->notificationTexts[] = 'Die Datei wurde hochgeladen.';
 				$rootFolderObject->scanFileSystem();
