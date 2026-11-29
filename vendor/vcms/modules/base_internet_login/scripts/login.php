@@ -35,16 +35,21 @@ if (!defined('VCMS')) {
 }
 
 /*
-* Login with a login link sent by e-mail or with a passkey; there is no login with password. The
-* e-mail field offers the passkeys of the site via autofill, see passkey.js. Requesting a link answers the same whether an account exists or not, and the link
-* only opens a confirmation, so that mail scanners that open links do not use it up; index.php
-* logs in with the confirmed token.
+* Login with the e-mail address first, as with LoyJoy: an account with passkeys has to log in with
+* one of them, which also covers security keys that the autofill does not offer; every other
+* account receives a login link. Unknown addresses get the same answer as accounts without
+* passkeys. The e-mail field also offers the passkeys stored in the browser via autofill, see
+* passkey.js. The link only opens a confirmation, so that mail scanners that open links do not use
+* it up; index.php logs in with the confirmed token. There is no login with password.
 */
 
 // Lifetime of a login link in seconds
 $lifetime = 900;
 
 $token = LibValue::string($_GET['token'] ?? '');
+
+// The e-mail address of an account with passkeys, which logs in with a passkey instead of a link
+$passkeyEmail = '';
 
 // 1. Request a login link
 if (isset($_POST['action']) && $_POST['action'] == 'link') {
@@ -68,8 +73,11 @@ if (isset($_POST['action']) && $_POST['action'] == 'link') {
             $stmt->execute();
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
-            if (is_array($row) && LibString::isDigits($row['id']) && $row['id'] != 0) {
-                $id = LibValue::id($row['id']) ?? 0;
+            $id = is_array($row) && LibString::isDigits($row['id']) && $row['id'] != 0 ? LibValue::id($row['id']) : null;
+
+            if ($id !== null && LibPasskey::isAvailable() && LibPasskey::hasPasskeys($id)) {
+                $passkeyEmail = $email;
+            } elseif (is_array($row) && $id !== null) {
                 $link = LibGlobal::getSiteUrl() . '/index.php?pid=login&token=' . LibAuth::createToken($id, 'login', $lifetime);
 
                 $firstName = trim(LibPerson::getNameString($id, 3));
@@ -102,7 +110,9 @@ if (isset($_POST['action']) && $_POST['action'] == 'link') {
                 LibAuth::log($id, 11);
             }
 
-            LibMessages::addNotification('Falls zu der E-Mail-Adresse ein Intranetzugang besteht, wurde ein Anmeldelink dorthin verschickt. Der Link ist ' . ($lifetime / 60) . ' Minuten gültig.');
+            if ($passkeyEmail == '') {
+                LibMessages::addNotification('Falls zu der E-Mail-Adresse ein Intranetzugang besteht, wurde ein Anmeldelink dorthin verschickt. Der Link ist ' . ($lifetime / 60) . ' Minuten gültig.');
+            }
         }
     }
 }
@@ -117,6 +127,20 @@ if ($token != '' && LibAuth::getTokenPerson($token, 'login') === null) {
 
 echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();
+
+// 3. Log in with a passkey of the account; passkey.js fetches the options for the e-mail address
+if ($passkeyEmail != '') {
+    echo '<div class="ui-card">';
+    echo '<div class="ui-card-body" data-passkey-container>';
+    echo '<p>Für Dein Konto ist ein Passkey hinterlegt. Bestätige die Anmeldung mit Deinem Passkey oder Sicherheitsschlüssel, z. B. per Fingerabdruck, Geräte-PIN oder durch Antippen des Schlüssels.</p>';
+    echo '<div class="ui-alert ui-alert-danger hidden" role="alert" data-passkey-error></div>';
+    echo '<div><button type="button" class="ui-btn ui-btn-outline-secondary" data-passkey="login" data-passkey-url="api.php?iid=passkey_login" data-passkey-email="' . LibString::protectXSS($passkeyEmail) . '"><i class="fa fa-key" aria-hidden="true"></i> Mit Passkey anmelden</button></div>';
+    echo '<p>Kein Zugriff auf Deinen Passkey? Der Internetwart kann die Passkeys Deines Kontos zurücksetzen, danach erhältst Du wieder einen Anmeldelink. <a href="index.php?pid=login">Andere E-Mail-Adresse</a></p>';
+    echo '</div>';
+    echo '</div>';
+    echo '<script src="' . LibString::addCacheVersion('vendor/vcms/styles/passkey.js') . '"></script>';
+    return;
+}
 
 if ($token != '') {
     echo '<div class="ui-card">';
@@ -137,7 +161,7 @@ if ($token != '') {
 
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
-echo '<p>Gib die E-Mail-Adresse Deines Intranetzugangs ein. Hast Du einen Passkey angelegt, schlägt Dein Browser ihn vor, sobald Du in das Feld klickst, und Du bist mit Fingerabdruck, Gesichtserkennung oder Geräte-PIN angemeldet. Andernfalls erhältst Du einen Link, mit dem Du Dich anmeldest.</p>';
+echo '<p>Gib die E-Mail-Adresse Deines Intranetzugangs ein. Ist für Dein Konto ein Passkey oder Sicherheitsschlüssel hinterlegt, meldest Du Dich damit an, andernfalls erhältst Du einen Anmeldelink per E-Mail. Passkeys aus Deinem Browser oder Passwortmanager schlägt der Browser schon beim Klick in das Feld vor.</p>';
 
 // The passkey autofill of passkey.js shows a rejected login here
 if (LibPasskey::isAvailable()) {
@@ -149,7 +173,7 @@ echo '<fieldset>';
 echo '<input type="hidden" name="action" value="link" />';
 
 LibForm::printTextInput('email', 'E-Mail-Adresse', '', 'email', false, true, [], 'username webauthn');
-LibForm::printSubmitButton('<i class="fa fa-envelope-o" aria-hidden="true"></i> Anmeldelink senden');
+LibForm::printSubmitButton('<i class="fa fa-sign-in" aria-hidden="true"></i> Anmelden');
 
 echo '</fieldset>';
 echo '</form>';

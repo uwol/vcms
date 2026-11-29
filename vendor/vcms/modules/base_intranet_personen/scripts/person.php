@@ -242,7 +242,8 @@ if ($ownprofile) {
 
         echo '<section class="flex flex-col gap-4">';
         echo '<h2>Passkeys</h2>';
-        echo '<p>Mit einem Passkey meldest Du Dich ohne Anmeldelink an, per Fingerabdruck, Gesichtserkennung oder Geräte-PIN. Dein Browser schlägt ihn auf der Login-Seite vor, sobald Du in das E-Mail-Feld klickst. Der Passkey liegt auf Deinem Gerät oder in Deinem Passwortmanager, die Seite speichert nur seinen öffentlichen Schlüssel.</p>';
+        echo '<p>Mit einem Passkey oder Sicherheitsschlüssel (FIDO2) meldest Du Dich per Fingerabdruck, Gesichtserkennung, Geräte-PIN oder durch Antippen des Schlüssels an. Der Passkey liegt auf Deinem Gerät, in Deinem Passwortmanager oder auf dem Schlüssel, die Seite speichert nur seinen öffentlichen Schlüssel.</p>';
+        echo '<p>Sobald Du einen Passkey angelegt hast, meldest Du Dich nur noch damit an, der Anmeldelink per E-Mail entfällt. Lege am besten zwei an, z. B. auf Smartphone und Sicherheitsschlüssel. Ohne Zugriff auf Deine Passkeys kann der Internetwart sie zurücksetzen.</p>';
         echo '<div class="ui-card">';
         echo '<div class="ui-card-body">';
 

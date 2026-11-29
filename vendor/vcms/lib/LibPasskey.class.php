@@ -28,9 +28,17 @@ use PDO;
 *
 * Passkeys are discoverable credentials with user verification, so that the browser offers the
 * passkeys of the site without an e-mail address and the device checks fingerprint, face or PIN.
-* The relying party is the host of the site URL. Attestation is not requested, as the site does
-* not restrict the authenticator models. Binary values travel base64url-encoded between browser
-* and server; the challenge of a ceremony is kept in the session and can be used only once.
+* Attestation is not requested, as the site does not restrict the authenticator models.
+*
+* The relying party is the main domain of the site, so that passkeys survive adding or removing
+* www or moving to another subdomain; passkeys stored for another relying party are ignored, so
+* that their owners fall back to the login link. The browser origin, however, has to be the host
+* of the site with or without www, so that a sibling subdomain run by someone else, e.g. under the
+* domain of an umbrella association or a hoster, cannot relay a login. Only a configured
+* base_core/passkey_domain admits all its subdomains.
+*
+* Binary values travel base64url-encoded between browser and server; the challenge of a ceremony
+* is kept in the session and can be used only once.
 */
 class LibPasskey
 {
@@ -72,11 +80,13 @@ class LibPasskey
     */
     public static function register(int|string $id, mixed $clientDataJson, mixed $attestationObject, mixed $name): ?string
     {
-        $challenge = self::takeChallenge('register', $id);
+        $stored = self::takeChallenge(['register']);
 
-        if ($challenge === null) {
+        if ($stored === null || $stored['person'] !== (string) $id) {
             return 'Die Anfrage ist abgelaufen. Bitte versuche es erneut.';
         }
+
+        $challenge = $stored['challenge'];
 
         $clientDataJson = self::decode($clientDataJson);
 
@@ -109,7 +119,8 @@ class LibPasskey
             $name = 'Passkey vom ' . date('d.m.Y');
         }
 
-        $stmt = LibDb::prepare('INSERT INTO sys_auth_passkey (person, credential_hash, credential_id, public_key, sign_count, name, created) VALUES (:person, :credential_hash, :credential_id, :public_key, :sign_count, :name, NOW())');
+        $stmt = LibDb::prepare('INSERT INTO sys_auth_passkey (person, credential_hash, credential_id, public_key, sign_count, name, created, rp_id) VALUES (:person, :credential_hash, :credential_id, :public_key, :sign_count, :name, NOW(), :rp_id)');
+        $stmt->bindValue(':rp_id', self::getRelyingPartyId());
         $stmt->bindValue(':person', $id, PDO::PARAM_INT);
         $stmt->bindValue(':credential_hash', hash('sha256', $credentialId));
         $stmt->bindValue(':credential_id', self::encode($credentialId));
@@ -136,17 +147,70 @@ class LibPasskey
     }
 
     /*
-    * Verifies the response of navigator.credentials.get() and logs in the owner of the passkey
+    * Options for navigator.credentials.get() to log in to the account with the e-mail address, with
+    * its passkeys as allowed credentials, so that the browser also asks for a security key that
+    * the autofill does not offer; null if the address belongs to no account with passkeys
+    */
+    public static function getLoginOptionsForEmail(mixed $email): ?\stdClass
+    {
+        $id = self::getPersonWithPasskeys($email);
+
+        if ($id === null) {
+            return null;
+        }
+
+        $webAuthn = self::createWebAuthn();
+        $options = $webAuthn->getGetArgs(self::getCredentialIds($id), self::LOGIN_TIMEOUT, true, true, true, true, true, 'required');
+        self::storeChallenge($webAuthn->getChallenge()->getBinaryString(), 'login_person', $id, self::LOGIN_TIMEOUT);
+
+        return $options;
+    }
+
+    /*
+    * The id of the person with the e-mail address, if the person may log in and has passkeys
+    */
+    public static function getPersonWithPasskeys(mixed $email): int|string|null
+    {
+        $stmt = LibDb::prepare("SELECT id FROM base_person WHERE email = :email AND gruppe != 'T' AND gruppe != 'X' AND gruppe != 'V' AND gruppe != ''");
+        $stmt->bindValue(':email', trim(strtolower(LibValue::string($email))));
+        $stmt->execute();
+        $id = LibDb::fetchValue($stmt, 'id');
+
+        if (!LibString::isDigits($id) || $id == 0 || !self::hasPasskeys(LibValue::id($id) ?? 0)) {
+            return null;
+        }
+
+        return LibValue::id($id);
+    }
+
+    /*
+    * An account with passkeys has to log in with one of them; the login link is not available
+    */
+    public static function hasPasskeys(int|string $id): bool
+    {
+        $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM sys_auth_passkey WHERE person = :person AND rp_id = :rp_id');
+        $stmt->bindValue(':person', $id, PDO::PARAM_INT);
+        $stmt->bindValue(':rp_id', self::getRelyingPartyId());
+        $stmt->execute();
+
+        return LibValue::int(LibDb::fetchValue($stmt, 'number')) > 0;
+    }
+
+    /*
+    * Verifies the response of navigator.credentials.get() and logs in the owner of the passkey.
+    * After options for an account, the passkey has to belong to that account.
     */
     public static function login(mixed $credentialId, mixed $clientDataJson, mixed $authenticatorData, mixed $signature, mixed $userHandle): bool
     {
-        $challenge = self::takeChallenge('login', null);
+        $stored = self::takeChallenge(['login', 'login_person']);
         $passkey = self::findPasskey(self::decode($credentialId));
 
-        if ($challenge === null || $passkey === null) {
+        if ($stored === null || $passkey === null
+                || ($stored['purpose'] === 'login_person' && $stored['person'] !== (string) $passkey['person'])) {
             return false;
         }
 
+        $challenge = $stored['challenge'];
         $person = LibValue::id($passkey['person']) ?? 0;
         $userHandle = self::decode($userHandle);
         $clientDataJson = self::decode($clientDataJson);
@@ -185,8 +249,9 @@ class LibPasskey
      */
     public static function getPasskeys(int|string $id): array
     {
-        $stmt = LibDb::prepare('SELECT id, name, created, last_used FROM sys_auth_passkey WHERE person = :person ORDER BY created DESC, id DESC');
+        $stmt = LibDb::prepare('SELECT id, name, created, last_used FROM sys_auth_passkey WHERE person = :person AND rp_id = :rp_id ORDER BY created DESC, id DESC');
         $stmt->bindValue(':person', $id, PDO::PARAM_INT);
+        $stmt->bindValue(':rp_id', self::getRelyingPartyId());
         $stmt->execute();
 
         $passkeys = [];
@@ -220,20 +285,72 @@ class LibPasskey
         return true;
     }
 
+    /*
+    * Deletes all passkeys of a person, e.g. by the Internetwart after a lost security key, so that
+    * the person logs in with a login link again; returns the number of deleted passkeys
+    */
+    public static function deleteAllPasskeys(int|string $id): int
+    {
+        $stmt = LibDb::prepare('DELETE FROM sys_auth_passkey WHERE person = :person');
+        $stmt->bindValue(':person', $id, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->rowCount();
+    }
+
     private static function createWebAuthn(): WebAuthn
     {
         return new WebAuthn(LibSystemConfig::get()->verbindungName, self::getRelyingPartyId(), ['none'], true);
     }
 
-    private static function getRelyingPartyId(): string
+    /*
+    * The domain the passkeys are bound to: base_core/passkey_domain if it is the host of the site
+    * URL or a domain above it, otherwise the main domain of the host, i.e. its last two labels, as
+    * LoyJoy does with its domain. The configuration value serves domains below a public suffix of
+    * two labels such as co.uk, which browsers reject as relying party.
+    */
+    public static function getRelyingPartyId(): string
+    {
+        $host = self::getSiteHost();
+
+        if ($host == '' || filter_var($host, FILTER_VALIDATE_IP) !== false) {
+            return $host;
+        }
+
+        $domain = self::getConfiguredDomain();
+
+        if ($domain != '') {
+            return $domain;
+        }
+
+        $labels = explode('.', $host);
+        return implode('.', array_slice($labels, -2));
+    }
+
+    private static function getSiteHost(): string
     {
         return strtolower(LibValue::string(LibGlobal::getSiteUrlHost()));
     }
 
     /*
-    * The origin of the browser has to be the host of the relying party or one of its subdomains,
-    * via https or on localhost. lbuchs/WebAuthn only compares the end of the host, without the
-    * dot before the relying party.
+    * base_core/passkey_domain if it is the host of the site URL or a domain above it, otherwise ''
+    */
+    private static function getConfiguredDomain(): string
+    {
+        $host = self::getSiteHost();
+        $domain = strtolower(trim(LibValue::string(LibGenericStorage::loadValue('base_core', 'passkey_domain'))));
+
+        if ($domain != '' && ($host === $domain || str_ends_with($host, '.' . $domain))) {
+            return $domain;
+        }
+
+        return '';
+    }
+
+    /*
+    * The origin of the browser has to be the host of the site with or without www, via https or on
+    * localhost; with a configured base_core/passkey_domain any host below it. lbuchs/WebAuthn only
+    * compares the end of the host with the relying party, without the dot before it.
     */
     private static function isValidOrigin(string $clientDataJson): bool
     {
@@ -251,7 +368,17 @@ class LibPasskey
             return false;
         }
 
-        return $host === $relyingPartyId || str_ends_with($host, '.' . $relyingPartyId);
+        if ($host !== $relyingPartyId && !str_ends_with($host, '.' . $relyingPartyId)) {
+            return false;
+        }
+
+        // Sharing passkeys with other subdomains needs the explicit configuration
+        if (self::getConfiguredDomain() != '') {
+            return true;
+        }
+
+        $withoutWww = fn(string $value): string => str_starts_with($value, 'www.') ? substr($value, 4) : $value;
+        return $withoutWww($host) === $withoutWww(self::getSiteHost());
     }
 
     /**
@@ -261,8 +388,9 @@ class LibPasskey
      */
     private static function getCredentialIds(int|string $id): array
     {
-        $stmt = LibDb::prepare('SELECT credential_id FROM sys_auth_passkey WHERE person = :person');
+        $stmt = LibDb::prepare('SELECT credential_id FROM sys_auth_passkey WHERE person = :person AND rp_id = :rp_id');
         $stmt->bindValue(':person', $id, PDO::PARAM_INT);
+        $stmt->bindValue(':rp_id', self::getRelyingPartyId());
         $stmt->execute();
 
         $ids = [];
@@ -283,8 +411,9 @@ class LibPasskey
             return null;
         }
 
-        $stmt = LibDb::prepare('SELECT id, person, public_key, sign_count FROM sys_auth_passkey WHERE credential_hash = :credential_hash');
+        $stmt = LibDb::prepare('SELECT id, person, public_key, sign_count FROM sys_auth_passkey WHERE credential_hash = :credential_hash AND rp_id = :rp_id');
         $stmt->bindValue(':credential_hash', hash('sha256', $credentialId));
+        $stmt->bindValue(':rp_id', self::getRelyingPartyId());
         $stmt->execute();
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -303,22 +432,32 @@ class LibPasskey
         ];
     }
 
-    /*
-    * Returns the challenge of the running ceremony and removes it from the session, so that it
-    * cannot be used again; null if there is none for the purpose and person or it has expired
-    */
-    private static function takeChallenge(string $purpose, int|string|null $id): ?string
+    /**
+     * Returns the challenge of the running ceremony with its purpose and person, and removes it
+     * from the session, so that it cannot be used again; null if there is none for one of the
+     * purposes or it has expired
+     *
+     * @param list<string> $purposes
+     * @return array{challenge: string, purpose: string, person: string}|null
+     */
+    private static function takeChallenge(array $purposes): ?array
     {
         $stored = LibValue::array($_SESSION[self::SESSION_KEY] ?? null);
         unset($_SESSION[self::SESSION_KEY]);
 
-        if (($stored['purpose'] ?? null) !== $purpose || ($stored['person'] ?? null) !== (string) $id
-                || LibValue::int($stored['expires'] ?? 0) < time()) {
+        $purpose = LibValue::string($stored['purpose'] ?? '');
+
+        if (!in_array($purpose, $purposes, true) || LibValue::int($stored['expires'] ?? 0) < time()) {
             return null;
         }
 
         $challenge = base64_decode(LibValue::string($stored['challenge'] ?? ''), true);
-        return $challenge === false || $challenge === '' ? null : $challenge;
+
+        if ($challenge === false || $challenge === '') {
+            return null;
+        }
+
+        return ['challenge' => $challenge, 'purpose' => $purpose, 'person' => LibValue::string($stored['person'] ?? '')];
     }
 
     private static function encode(string $binary): string

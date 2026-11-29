@@ -22,6 +22,7 @@ use vcms\LibDb;
 use vcms\LibForm;
 use vcms\LibImage;
 use vcms\LibMessages;
+use vcms\LibPasskey;
 use vcms\LibPerson;
 use vcms\LibString;
 use vcms\LibTime;
@@ -190,6 +191,13 @@ if (isset($_POST['form']) && $_POST['form'] == 'photo') {
     if ($person['id'] != '') {
         LibImage::deletePersonPhoto(LibValue::id($person['id']));
     }
+} elseif (isset($_POST['action']) && $_POST['action'] == 'passkeysDelete') {
+    // Resets the passkeys after a lost security key, so that the person logs in with a link again
+    if ($isAdmin && $person['id'] != '') {
+        $count = LibPasskey::deleteAllPasskeys(LibValue::id($person['id']) ?? 0);
+        LibAuth::log(LibAuth::getId() ?? 0, 13);
+        LibMessages::addNotification($count . ' Passkeys gelöscht. Die Person meldet sich jetzt wieder mit einem Anmeldelink an.');
+    }
 }
 
 echo '<h1>Person</h1>';
@@ -208,6 +216,17 @@ if (in_array('internetwart', LibAuth::getOffices()) || in_array('datenpflegewart
         echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i> Datensatz löschen</button>';
         echo '</form>';
     }
+}
+
+// An account with passkeys logs in only with them, so a lost security key needs a reset
+if ($isAdmin && $person['id'] != '' && LibPasskey::hasPasskeys(LibValue::id($person['id']) ?? 0)) {
+    $passkeyCount = count(LibPasskey::getPasskeys(LibValue::id($person['id']) ?? 0));
+
+    echo '<form method="post" action="index.php?pid=intranet_admin_person&amp;id=' . $person['id'] . '" class="flex flex-row flex-wrap items-center gap-4" onsubmit="return confirm(\'Willst Du alle Passkeys der Person löschen? Sie meldet sich dann wieder mit einem Anmeldelink an.\')">';
+    echo '<input type="hidden" name="action" value="passkeysDelete" />';
+    echo '<span>Für diese Person ' . ($passkeyCount == 1 ? 'ist 1 Passkey' : 'sind ' . $passkeyCount . ' Passkeys') . ' hinterlegt, sie meldet sich nur damit an.</span>';
+    echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-key" aria-hidden="true"></i> Passkeys zurücksetzen</button>';
+    echo '</form>';
 }
 
 echo '<div class="grid grid-cols-12 gap-6">';

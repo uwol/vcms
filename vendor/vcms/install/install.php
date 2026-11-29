@@ -327,6 +327,7 @@ $sql = 'CREATE TABLE IF NOT EXISTS sys_auth_passkey (
   name varchar(255),
   created datetime,
   last_used datetime,
+  rp_id varchar(255),
   PRIMARY KEY (id),
   UNIQUE KEY credential_hash (credential_hash),
   KEY person (person)

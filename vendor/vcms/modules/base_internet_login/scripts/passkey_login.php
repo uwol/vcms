@@ -20,6 +20,8 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 use lbuchs\WebAuthn\WebAuthnException;
 use vcms\LibAuth;
 use vcms\LibPasskey;
+use vcms\LibThrottle;
+use vcms\LibValue;
 
 if (!defined('VCMS')) {
     exit();
@@ -27,7 +29,8 @@ if (!defined('VCMS')) {
 
 /*
 * Login with a passkey, called by styles/passkey.js: the action options returns the options for
-* navigator.credentials.get(), the action verify checks its response and logs in
+* navigator.credentials.get(), for the passkey autofill or, with an e-mail address, for the passkeys
+* of that account; the action verify checks its response and logs in
 */
 
 header('Content-Type: application/json; charset=utf-8');
@@ -38,6 +41,17 @@ $result = ['error' => 'Die Anfrage ist ungültig.'];
 try {
     if (!LibPasskey::isAvailable()) {
         $result = ['error' => 'Für diese Seite ist keine Anmeldung mit Passkey eingerichtet.'];
+    } elseif ($action == 'options' && isset($_POST['email'])) {
+        // Options for one account, after the login page found passkeys for the e-mail address
+        $email = trim(strtolower(LibValue::string($_POST['email'])));
+        $delay = LibThrottle::getDelay('options', $email);
+
+        if ($delay > 0) {
+            $result = ['error' => 'Es gab zu viele Anfragen. Bitte versuche es in ' . LibThrottle::formatDelay($delay) . ' erneut.'];
+        } else {
+            LibThrottle::record('options', $email);
+            $result = LibPasskey::getLoginOptionsForEmail($email) ?? ['error' => 'Für diese E-Mail-Adresse ist kein Passkey hinterlegt.'];
+        }
     } elseif ($action == 'options') {
         $result = LibPasskey::getLoginOptions();
     } elseif ($action == 'verify') {

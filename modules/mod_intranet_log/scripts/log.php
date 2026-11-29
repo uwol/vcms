@@ -82,6 +82,9 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         case 12:
             echo 'Login mit Anmeldelink erfolgreich';
             break;
+        case 13:
+            echo 'Passkeys einer Person zurückgesetzt';
+            break;
         case 20:
             echo 'Versionsprüfung für Auto-Update ausgeführt';
             break;
