@@ -26,7 +26,6 @@ use vcms\LibRequest;
 use vcms\LibSecurityManager;
 use vcms\LibString;
 use vcms\LibTime;
-use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -71,9 +70,9 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     $semesters[] = $row['semester'];
 }
 
-echo LibTime::getSemesterMenu($semesters, LibValue::text(LibRequest::getSemester()));
+echo LibTime::getSemesterMenu($semesters, LibRequest::getSemester());
 
-$period = LibTime::getPeriod(LibValue::text(LibRequest::getSemester()));
+$period = LibTime::getPeriod(LibRequest::getSemester());
 $periodLimit = 7;
 
 

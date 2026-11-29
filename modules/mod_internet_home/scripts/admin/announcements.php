@@ -79,7 +79,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     $data[] = $row['datum'];
 }
 
-echo LibTime::getSemesterMenu(LibTime::getSemestersFromDates($data), LibValue::text(LibRequest::getSemester()));
+echo LibTime::getSemesterMenu(LibTime::getSemestersFromDates($data), LibRequest::getSemester());
 
 
 echo '<table class="ui-table ui-table-sm ui-table-striped ui-table-hover">';
@@ -87,7 +87,7 @@ echo '<thead>';
 echo '<tr><th>Bild</th><th>Start</th><th>Text</th><th></th></tr>';
 echo '</thead>';
 
-$period = LibTime::getPeriod(LibValue::text(LibRequest::getSemester()));
+$period = LibTime::getPeriod(LibRequest::getSemester());
 
 $stmt = LibDb::prepare('SELECT * FROM mod_internethome_nachricht WHERE startdatum IS NULL OR startdatum = :startdatum_equal OR (DATEDIFF(startdatum, :startdatum) >= 0 AND DATEDIFF(startdatum , :enddatum) < 0) ORDER BY startdatum DESC');
 $stmt->bindValue(':startdatum_equal', $period[0]);

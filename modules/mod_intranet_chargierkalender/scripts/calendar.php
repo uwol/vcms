@@ -32,7 +32,7 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
 }
 
 
-echo '<h1>Chargierkalender ' .LibTime::getSemesterString(LibValue::text(LibRequest::getSemester())). '</h1>';
+echo '<h1>Chargierkalender ' .LibTime::getSemesterString(LibRequest::getSemester()). '</h1>';
 
 echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();
@@ -68,9 +68,9 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     $data[] = $row['datum'];
 }
 
-echo LibTime::getSemesterMenu(LibTime::getSemestersFromDates($data), LibValue::text(LibRequest::getSemester()));
+echo LibTime::getSemesterMenu(LibTime::getSemestersFromDates($data), LibRequest::getSemester());
 
-$period = LibTime::getPeriod(LibValue::text(LibRequest::getSemester()));
+$period = LibTime::getPeriod(LibRequest::getSemester());
 $calendar = new \vcms\calendar\LibCalendar(LibValue::text($period[0]), LibValue::text($period[1]));
 
 $stmt = LibDb::prepare("SELECT * FROM mod_chargierkalender_veranstaltung WHERE DATEDIFF(datum, :semester_start) > 0 AND DATEDIFF(datum, :semester_ende) < 0 ORDER BY datum");

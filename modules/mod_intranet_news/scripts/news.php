@@ -76,7 +76,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'delete' && isset($_POST['id'
 * output
 */
 
-echo '<h1>Neuigkeiten im ' .LibTime::getSemesterString(LibValue::text(LibRequest::getSemester())). '</h1>';
+echo '<h1>Neuigkeiten im ' .LibTime::getSemesterString(LibRequest::getSemester()). '</h1>';
 
 echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();
@@ -94,7 +94,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     $data[] = $row['eingabedatum'];
 }
 
-echo LibTime::getSemesterMenu(LibTime::getSemestersFromDates($data), LibValue::text(LibRequest::getSemester()));
+echo LibTime::getSemesterMenu(LibTime::getSemestersFromDates($data), LibRequest::getSemester());
 
 echo '</div>';
 echo '<div class="col-span-12 md:col-span-6">';
@@ -111,7 +111,7 @@ echo '</div>';
 echo '</div>';
 
 
-$period = LibTime::getPeriod(LibValue::text(LibRequest::getSemester()));
+$period = LibTime::getPeriod(LibRequest::getSemester());
 
 $stmt = LibDb::prepare('SELECT mod_news_news.eingabedatum, mod_news_news.id, mod_news_kategorie.bezeichnung, mod_news_news.text, mod_news_news.betroffenesmitglied, mod_news_news.autor, DATEDIFF(NOW(), mod_news_news.eingabedatum) AS datediff FROM mod_news_news LEFT JOIN mod_news_kategorie ON mod_news_news.kategorieid = mod_news_kategorie.id WHERE DATEDIFF(mod_news_news.eingabedatum, :semesterstart) >= 0 AND DATEDIFF(mod_news_news.eingabedatum, :semesterende) <= 0 ORDER BY eingabedatum DESC');
 $stmt->bindValue(':semesterstart', $period[0]);

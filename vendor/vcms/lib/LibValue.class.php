@@ -81,7 +81,7 @@ final class LibValue
 
     /*
     * A number for arithmetic, as PHP's arithmetic operators read the value: numeric strings by
-    * their value, other strings by their leading digits, null and values that are not scalar as 0
+    * their value, other strings by their leading number, null and values that are not scalar as 0
     */
     public static function number(mixed $value): int|float
     {
@@ -90,7 +90,16 @@ final class LibValue
         }
 
         if (is_string($value)) {
-            return is_numeric($value) ? $value + 0 : (int) $value;
+            if (is_numeric($value)) {
+                return $value + 0;
+            }
+
+            // A leading number, such as 1990 of 1990-05-01 or 1.5 of 1.5abc, as PHP reads it with a warning
+            if (preg_match('/^\s*[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?/', $value, $matches) === 1 && is_numeric($matches[0])) {
+                return $matches[0] + 0;
+            }
+
+            return 0;
         }
 
         if (is_bool($value)) {

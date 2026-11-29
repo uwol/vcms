@@ -78,7 +78,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     $data[] = $row['datum'];
 }
 
-echo LibTime::getSemesterMenu(LibTime::getSemestersFromDates($data), LibValue::text(LibRequest::getSemester()));
+echo LibTime::getSemesterMenu(LibTime::getSemestersFromDates($data), LibRequest::getSemester());
 
 
 echo '<div class="ui-card">';
@@ -89,7 +89,7 @@ echo '<thead>';
 echo '<tr><th>Id</th><th>Verein</th><th>Beschreibung</th><th>Datum</th><th></th></tr>';
 echo '</thead>';
 
-$period = LibTime::getPeriod(LibValue::text(LibRequest::getSemester()));
+$period = LibTime::getPeriod(LibRequest::getSemester());
 
 $stmt = LibDb::prepare("SELECT * FROM mod_chargierkalender_veranstaltung WHERE datum IS NULL OR datum = :datum_equal OR (DATEDIFF(datum, :semester_start) > 0 AND DATEDIFF(datum, :semester_ende) < 0) ORDER BY datum DESC");
 $stmt->bindValue(':datum_equal', $period[0]);

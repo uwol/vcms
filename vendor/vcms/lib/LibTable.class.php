@@ -28,7 +28,7 @@ class LibTable
 {
     /** @var array<int|string, Cell> */
     public array $header = [];
-    /** @var array<int, array<int|string, Cell>> */
+    /** @var array<int, mixed> Rows of cells; the property is public, so the writers check every row */
     public array $tableRows = [];
 
     /** @param array<int|string, Cell> $header */
@@ -89,7 +89,8 @@ class LibTable
 
         //rows
         foreach ($this->tableRows as $rowKey => $row) {
-            if (count($row) > 0) {
+            // The property is public, so a row may be anything else
+            if (is_array($row) && count($row) > 0) {
                 echo '<tr>'.$br;
 
                 foreach ($row as $fieldKey => $field) {
@@ -123,12 +124,21 @@ class LibTable
 
             //rows
             foreach ($this->tableRows as $rowKey => $row) {
-                if (count($row) > 0) {
-                    fputcsv($fp, array_values($row));
+                // The property is public, so a row may be anything else
+                if (is_array($row) && count($row) > 0) {
+                    fputcsv($fp, array_map([self::class, 'toCell'], array_values($row)));
                 }
             }
 
             fclose($fp);
         }
+    }
+
+    /*
+    * A cell for fputcsv(), which accepts scalars and null only
+    */
+    private static function toCell(mixed $value): bool|int|float|string|null
+    {
+        return is_scalar($value) || $value === null ? $value : LibValue::string($value);
     }
 }
