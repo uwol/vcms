@@ -19,7 +19,6 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 
 use vcms\LibAuth;
 use vcms\LibForm;
-use vcms\LibGenericStorage;
 use vcms\LibGlobal;
 use vcms\LibMail;
 use vcms\LibMessages;
@@ -160,19 +159,9 @@ if ($formSent && !$formError) {
         $birthdate = $_POST['birthdate'];
     }
 
-    $prefix = '';
-
-    if (LibGlobal::getSiteUrlAuthority() != '') {
-        $sslProxyUrl = LibGenericStorage::loadValueInCurrentModule('ssl_proxy_url');
-
-        if ($sslProxyUrl != '') {
-            $prefix = 'https://' . $sslProxyUrl . '/' . LibGlobal::getSiteUrlAuthority() . '/';
-        }
-    }
-
     echo '<div class="ui-card">';
     echo '<div class="ui-card-body">';
-    echo '<form method="post" action="' . LibString::protectXSS($prefix) . 'index.php?pid=registration">';
+    echo '<form method="post" action="index.php?pid=registration">';
     echo '<fieldset>';
 
     LibForm::printTextInput('name', 'Vorname und Nachname', $name, 'text', false, true);
