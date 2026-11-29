@@ -85,11 +85,11 @@ function runInstallScript(string $scriptPath): void
     }
 }
 
-if (isset($_REQUEST['action'])) {
+if (isset($_POST['action'])) {
     /*
     * Install the engine and all modules
     */
-    if ($_REQUEST['action'] == 'install') {
+    if ($_POST['action'] == 'install') {
         echo '<p class="ui-alert ui-alert-info">Der Installer für die Engine wird gestartet.</p>';
         runInstallScript('vendor/vcms/install/install.php');
 
@@ -104,16 +104,16 @@ if (isset($_REQUEST['action'])) {
     }
     /*
     * Create an Internetwart
-    */ elseif ($_REQUEST['action'] == 'internetwart') {
+    */ elseif ($_POST['action'] == 'internetwart') {
         // Without the former PDO warning mode a failed statement throws, e.g. before the installation
         try {
-            if (isset($_REQUEST['email']) && trim($_REQUEST['email']) != '' && isset($_REQUEST['password1']) && trim($_REQUEST['password1']) != '') {
-                if ($_REQUEST['password1'] == ($_REQUEST['password2'] ?? '')) {
-                    if (LibAuth::isValidPassword($_REQUEST['password1'])) {
+            if (isset($_POST['email']) && trim($_POST['email']) != '' && isset($_POST['password1']) && trim($_POST['password1']) != '') {
+                if ($_POST['password1'] == ($_POST['password2'] ?? '')) {
+                    if (LibAuth::isValidPassword($_POST['password1'])) {
                         // An existing member with this e-mail address gets the new password and the office,
                         // so that the installer also restores the access of an Internetwart
                         $stmt = LibDb::prepare('SELECT id, gruppe FROM base_person WHERE email = :email');
-                        $stmt->bindValue(':email', trim($_REQUEST['email']));
+                        $stmt->bindValue(':email', trim($_POST['email']));
                         $stmt->execute();
                         $person = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -128,16 +128,16 @@ if (isset($_REQUEST['action'])) {
                                 echo '<p class="ui-alert ui-alert-info">Datensatz für neuen Benutzer wird angelegt</p>';
 
                                 $stmt = LibDb::prepare('INSERT INTO base_person (name, vorname, email, gruppe) VALUES (:name, :vorname, :email, :gruppe)');
-                                $stmt->bindValue(':name', trim($_REQUEST['name'] ?? ''));
-                                $stmt->bindValue(':vorname', trim($_REQUEST['vorname'] ?? ''));
-                                $stmt->bindValue(':email', trim($_REQUEST['email']));
+                                $stmt->bindValue(':name', trim($_POST['name'] ?? ''));
+                                $stmt->bindValue(':vorname', trim($_POST['vorname'] ?? ''));
+                                $stmt->bindValue(':email', trim($_POST['email']));
                                 $stmt->bindValue(':gruppe', 'B');
                                 $stmt->execute();
 
                                 $id = LibDb::lastInsertId();
                             }
 
-                            LibAuth::savePassword($id, $_REQUEST['password1']);
+                            LibAuth::savePassword($id, $_POST['password1']);
 
                             $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM base_semester WHERE semester = :semester');
                             $stmt->bindValue(':semester', LibTime::getSemesterName());
@@ -178,7 +178,12 @@ if (isset($_REQUEST['action'])) {
 ?>
 				<section class="flex flex-col gap-4">
 				<h2>Schritt 1: Installation des Gesamtsystems</h2>
-				<p>Mit dem Aufruf der <a href="installer.php?action=install">Gesamtinstallation</a> wird die Installation für das Basissystem und alle Module gestartet. Dies ist einmalig bei der Erstinstallation des VCMS notwendig.</p>
+				<p>Die Gesamtinstallation installiert das Basissystem und alle Module. Sie ist einmalig bei der Erstinstallation des VCMS notwendig.</p>
+
+				<form action="installer.php" method="post">
+					<input type="hidden" name="action" value="install"/>
+					<input type="submit" value="Gesamtinstallation starten" class="ui-btn ui-btn-secondary"/>
+				</form>
 				</section>
 
 				<section class="flex flex-col gap-4">

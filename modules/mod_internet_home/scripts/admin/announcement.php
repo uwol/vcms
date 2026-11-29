@@ -44,8 +44,11 @@ if (isset($_POST['id']) && !LibString::isDigits($_POST['id'])) {
 
 $action = '';
 
-if (isset($_REQUEST['action'])) {
-    $action = $_REQUEST['action'];
+// A new record is opened with a link, every change arrives by POST
+if (isset($_POST['action'])) {
+    $action = $_POST['action'];
+} elseif (($_GET['action'] ?? '') == 'blank') {
+    $action = 'blank';
 }
 
 $array = [];
@@ -64,7 +67,7 @@ if ($action == 'blank') {
         die('Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.');
     }
 
-    $values = $_REQUEST;
+    $values = $_POST;
     $values['startdatum'] = LibTime::assureMysqlDateTime($values['startdatum'] ?? '');
 
     if (((int) substr($values['startdatum'], 0, 4)) < 1) {
@@ -79,7 +82,7 @@ if ($action == 'blank') {
         die('Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.');
     }
 
-    $values = $_REQUEST;
+    $values = $_POST;
     $values['startdatum'] = LibTime::assureMysqlDateTime($values['startdatum'] ?? '');
 
     if (((int) substr($values['startdatum'], 0, 4)) < 1) {
@@ -143,18 +146,13 @@ if ($array['id'] != '') {
 echo '<div class="grid grid-cols-12 gap-6">';
 echo '<div class="col-span-12 sm:col-span-9">';
 
-if ($action == 'blank') {
-    $extraActionParam = '&amp;action=insert';
-} else {
-    $extraActionParam = '&amp;action=update';
-}
-
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
-echo '<form action="index.php?pid=intranet_admin_announcement' . $extraActionParam . '" method="post">';
+echo '<form action="index.php?pid=intranet_admin_announcement" method="post">';
 echo '<fieldset>';
 
 echo '<input type="hidden" name="form" value="data" />';
+echo '<input type="hidden" name="action" value="' . ($action == 'blank' ? 'insert' : 'update') . '" />';
 echo '<input type="hidden" name="id" value="' . $array['id'] . '" />';
 
 LibForm::printTextInput('id', 'Id', $array['id'], 'text', true);
