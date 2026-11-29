@@ -70,7 +70,7 @@ echo '</div>';
 echo '</div>';
 echo '</div>';
 
-$stmt = LibDb::prepare('SELECT * FROM mod_reservierung_reservierung WHERE datum >= :datum ORDER BY datum');
+$stmt = LibDb::prepare('SELECT id, datum, beschreibung, person FROM mod_reservierung_reservierung WHERE datum >= :datum ORDER BY datum');
 $stmt->bindValue(':datum', date('Y-m-d'));
 $stmt->execute();
 

@@ -35,6 +35,20 @@ require_once(__DIR__ . '/../httpful/bootstrap.php');
 ini_set('arg_separator.output', '&amp;');
 
 /*
+* Security headers for every page and include. The policy leaves script, style and frame sources
+* open, as pages in the custom directories of modules and third-party modules may embed inline
+* scripts, maps or videos; it forbids framing by other sites, base tags pointing elsewhere and
+* plugins.
+*/
+if (!headers_sent()) {
+    header("Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'");
+    header('X-Frame-Options: SAMEORIGIN');
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+    header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()');
+}
+
+/*
 * Set up the session; it is only started for a client that already sends a session cookie
 */
 session_set_cookie_params([

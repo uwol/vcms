@@ -39,7 +39,7 @@ echo '<div class="grid grid-cols-12 gap-x-6">';
 echo '<label for="category" class="ui-col-form-label col-span-12 sm:col-span-3">Kategorie</label>';
 echo '<div class="col-span-12 sm:col-span-9"><select id="category" name="category" class="ui-form-select">';
 
-$stmt = LibDb::prepare('SELECT * FROM mod_news_kategorie ORDER BY bezeichnung');
+$stmt = LibDb::prepare('SELECT id, bezeichnung FROM mod_news_kategorie ORDER BY bezeichnung');
 $stmt->execute();
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {

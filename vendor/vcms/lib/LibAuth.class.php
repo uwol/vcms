@@ -237,12 +237,12 @@ class LibAuth
         $offices = [];
 
         // Offices in the current and the following semester
-        $stmt = LibDb::prepare('SELECT * FROM base_semester WHERE semester=:semester OR semester=:semester_next');
+        $possibleOffices = LibSecurityManager::getPossibleOffices();
+
+        $stmt = LibDb::prepare('SELECT ' . implode(', ', $possibleOffices) . ' FROM base_semester WHERE semester=:semester OR semester=:semester_next');
         $stmt->bindValue(':semester', LibTime::getSemesterName());
         $stmt->bindValue(':semester_next', LibTime::getFollowingSemesterName());
         $stmt->execute();
-
-        $possibleOffices = LibSecurityManager::getPossibleOffices();
 
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
             foreach ($possibleOffices as $office) {

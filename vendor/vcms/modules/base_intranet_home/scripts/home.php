@@ -58,7 +58,7 @@ echo LibMessages::getNotificationBoxText();
 * Semester menu
 */
 
-$stmt = LibDb::prepare('SELECT * FROM base_semester ORDER BY SUBSTRING(semester, 3) DESC');
+$stmt = LibDb::prepare('SELECT semester FROM base_semester ORDER BY SUBSTRING(semester, 3) DESC');
 $stmt->execute();
 
 $semesters = [];

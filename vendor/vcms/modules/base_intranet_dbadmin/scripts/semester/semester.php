@@ -69,7 +69,7 @@ $editableFields = $isInternetwart ? $fields : array_values(array_diff($fields, $
 
 // New semester, empty record
 if ($action == 'blank') {
-    $stmt = LibDb::prepare('SELECT * FROM base_semester ORDER BY SUBSTRING(semester,3) DESC LIMIT 0,1');
+    $stmt = LibDb::prepare('SELECT ' . implode(', ', array_merge($warte, $ahv, $hv)) . ' FROM base_semester ORDER BY SUBSTRING(semester,3) DESC LIMIT 0,1');
     $stmt->execute();
     $lastSemester = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -121,7 +121,7 @@ elseif ($action == 'insert') {
 
         // Without the Internetwart office, the administrative offices are copied from the last semester
         if (!$isInternetwart) {
-            $stmt = LibDb::prepare('SELECT * FROM base_semester ORDER BY SUBSTRING(semester,3) DESC LIMIT 0,1');
+            $stmt = LibDb::prepare('SELECT ' . implode(', ', $adminOffices) . ' FROM base_semester ORDER BY SUBSTRING(semester,3) DESC LIMIT 0,1');
             $stmt->execute();
             $lastSemester = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -143,14 +143,14 @@ elseif ($action == 'update') {
         die('Das Format des Semesters ' . LibString::protectXSS($_POST['semester']) . ' ist nicht korrekt. Erlaubt sind z. B. SS2015 oder WS20152016.');
     }
 
-    $stmt = LibDb::prepare('SELECT * FROM base_semester WHERE semester=:semester');
+    $stmt = LibDb::prepare('SELECT semester FROM base_semester WHERE semester=:semester');
     $stmt->bindValue(':semester', $_POST['semester']);
     $stmt->execute();
     $semester = $stmt->fetch(PDO::FETCH_ASSOC);
 
     $semester = LibDb::updateRow($editableFields, $_POST, 'base_semester', ['semester' => $_POST['semester']]);
 } else {
-    $stmt = LibDb::prepare('SELECT * FROM base_semester WHERE semester=:semester');
+    $stmt = LibDb::prepare('SELECT ' . implode(', ', $fields) . ' FROM base_semester WHERE semester=:semester');
     $stmt->bindValue(':semester', $_REQUEST['semester']);
     $stmt->execute();
     $semester = $stmt->fetch(PDO::FETCH_ASSOC);

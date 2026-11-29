@@ -20,6 +20,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 use vcms\LibAuth;
 use vcms\LibDb;
 use vcms\LibMessages;
+use vcms\LibPerson;
 use vcms\LibSystemConfig;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
@@ -33,6 +34,6 @@ echo '<h1>' . LibSystemConfig::get()->verbindungName . ' - Die Verstorbenen</h1>
 echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();
 
-$stmt = LibDb::prepare('SELECT * FROM base_person WHERE gruppe = "T" ORDER BY name');
+$stmt = LibDb::prepare('SELECT ' . LibPerson::LIST_COLUMNS . ' FROM base_person WHERE gruppe = "T" ORDER BY name');
 
 printPersons($stmt);

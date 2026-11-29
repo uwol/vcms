@@ -75,7 +75,7 @@ elseif ($action == 'update') {
         die('Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.');
     }
 
-    $stmt = LibDb::prepare('SELECT * FROM base_verein WHERE id=:id');
+    $stmt = LibDb::prepare('SELECT id, strasse1, ort1, plz1 FROM base_verein WHERE id=:id');
     $stmt->bindValue(':id', $id, PDO::PARAM_INT);
     $stmt->execute();
     $array = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -94,7 +94,7 @@ elseif ($action == 'update') {
     $values['datum_gruendung'] = LibTime::assureMysqlDate($values['datum_gruendung']);
     $array = LibDb::updateRow($fields, $values, 'base_verein', ['id' => $id]);
 } else {
-    $stmt = LibDb::prepare('SELECT * FROM base_verein WHERE id=:id');
+    $stmt = LibDb::prepare('SELECT id, datum_adresse1_stand, ' . implode(', ', $fields) . ' FROM base_verein WHERE id=:id');
     $stmt->bindValue(':id', $id, PDO::PARAM_INT);
     $stmt->execute();
     $array = $stmt->fetch(PDO::FETCH_ASSOC);

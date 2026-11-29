@@ -30,7 +30,7 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
 }
 
 if (isset($_GET['id'])) {
-    $stmt = LibDb::prepare('SELECT * FROM base_verein WHERE id=:id');
+    $stmt = LibDb::prepare('SELECT id, kuerzel, aktivitas, ahahschaft, dachverband, dachverbandnr, zusatz1, strasse1, ort1, plz1, land1, telefon1, mutterverein, fusioniertin, datum_gruendung, webseite, wahlspruch, farbenstrophe, farbenstrophe_inoffiziell, fuchsenstrophe, bundeslied, farbe1, farbe2, farbe3, farbe4, beschreibung FROM base_verein WHERE id=:id');
     $stmt->bindValue(':id', $_GET['id'], PDO::PARAM_INT);
     $stmt->execute();
     $association = $stmt->fetch(PDO::FETCH_ASSOC);

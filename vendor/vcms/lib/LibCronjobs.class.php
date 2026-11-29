@@ -62,7 +62,7 @@ class LibCronjobs
             'telefon1', 'zusatz2', 'strasse2', 'ort2', 'plz2', 'land2', 'telefon2',
             'mobiltelefon', 'email', 'skype', 'webseite', 'beruf', 'tod_ort',
             'spitzname', 'vita', 'bemerkung'],
-        'base_veranstaltung' => ['titel', 'spruch', 'beschreibung', 'ort', 'fb_eventid'],
+        'base_veranstaltung' => ['titel', 'spruch', 'beschreibung', 'ort'],
         'base_verein' => ['name', 'kuerzel', 'titel', 'rang', 'dachverband', 'zusatz1',
             'strasse1', 'ort1', 'plz1', 'land1', 'telefon1', 'webseite', 'wahlspruch',
             'farbenstrophe', 'farbenstrophe_inoffiziell', 'fuchsenstrophe', 'bundeslied',
@@ -301,10 +301,6 @@ class LibCronjobs
 
         if (!LibGenericStorage::attributeExists('base_core', 'facebook_appid')) {
             LibGenericStorage::saveValue('base_core', 'facebook_appid', '');
-        }
-
-        if (!LibGenericStorage::attributeExists('base_core', 'facebook_secret_key')) {
-            LibGenericStorage::saveValue('base_core', 'facebook_secret_key', '');
         }
 
         if (!LibGenericStorage::attributeExists('base_core', 'image_lib')) {

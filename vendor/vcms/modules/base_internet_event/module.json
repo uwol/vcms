@@ -39,11 +39,6 @@
 			"accessRestriction": {
 				"gruppen": ["F", "B", "P"]
 			}
-		},
-		{
-			"iid": "fb_event",
-			"file": "fbevent.php",
-			"directory": "scripts"
 		}
 	],
 	"menuElementsIntranet": [

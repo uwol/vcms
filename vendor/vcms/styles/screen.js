@@ -29,23 +29,6 @@ function configureScrolling(){
 	});
 }
 
-function loadFacebookEventPlugins(){
-	document.querySelectorAll(".facebookEventPlugin").forEach(function(div) {
-		var eventId = div.dataset.eventid;
-
-		fetch("api.php?iid=fb_event&eventid=" + encodeURIComponent(eventId)).then(function(response) {
-			return response.text();
-		}).then(function(html) {
-			// A template parses the response without executing it and without the parser
-			// dropping nodes that are invalid in the current position.
-			var template = document.createElement("template");
-			template.innerHTML = html;
-
-			div.replaceWith(template.content);
-		});
-	});
-}
-
 function adjustFacebookPagePluginsSrc(){
 	document.querySelectorAll("iframe.facebookPagePlugin").forEach(function(iframe) {
 		var width = Math.round(iframe.getBoundingClientRect().width);
@@ -239,7 +222,6 @@ function initializeScreen(){
 	configureScrolling();
 	reveal();
 
-	loadFacebookEventPlugins();
 	adjustElementDimensions();
 
 	var resizeDebounce;

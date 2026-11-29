@@ -53,7 +53,7 @@ if (isset($_POST['category']) && isset($_POST['betroffenesmitglied']) && isset($
 }
 
 if (isset($_POST['action']) && $_POST['action'] == 'delete' && isset($_POST['id']) && $_POST['id'] != '') {
-    $stmt = LibDb::prepare('SELECT *, DATEDIFF(NOW(), eingabedatum) AS datediff FROM mod_news_news WHERE id=:id');
+    $stmt = LibDb::prepare('SELECT autor, DATEDIFF(NOW(), eingabedatum) AS datediff FROM mod_news_news WHERE id=:id');
     $stmt->bindValue(':id', $_POST['id'], PDO::PARAM_INT);
     $stmt->execute();
     $news = $stmt->fetch(PDO::FETCH_ASSOC);

@@ -178,7 +178,6 @@ $sql = 'CREATE TABLE IF NOT EXISTS base_veranstaltung (
   beschreibung text,
   status varchar(2),
   ort varchar(255),
-  fb_eventid VARCHAR(255) NULL,
   intern tinyint(1) NOT NULL default 0,
   PRIMARY KEY (id),
   KEY datum (datum)

@@ -89,19 +89,6 @@ class LibEvent
         return $result;
     }
 
-    /**
-     * @param array<string, int|float|string|null>|false|null $row
-     */
-    public static function isFacebookEvent(array|false|null $row): bool
-    {
-        $appId = LibGenericStorage::loadValue('base_core', 'facebook_appid');
-        $secret = LibGenericStorage::loadValue('base_core', 'facebook_secret_key');
-
-        $result = isset($row['fb_eventid']) && LibString::isDigits($row['fb_eventid'])
-            && ini_get('allow_url_fopen') && $appId != '' && $secret != '';
-        return $result;
-    }
-
     public static function printFacebookShareButton(int|string|null $id): void
     {
         $url = self::getEventUrl($id);

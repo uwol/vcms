@@ -176,7 +176,7 @@ echo '<thead>';
 echo '<tr><th>Id</th><th>Präfix</th><th>Name</th><th>Suffix</th><th>Vorname</th><th>Gruppe</th><th>Status</th><th>Reception</th><th></th></tr>';
 echo '</thead>';
 
-$stmt = LibDb::prepare('SELECT * FROM base_person ORDER BY ' . $order);
+$stmt = LibDb::prepare('SELECT id, praefix, name, suffix, vorname, gruppe, status, semester_reception FROM base_person ORDER BY ' . $order);
 $stmt->execute();
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {

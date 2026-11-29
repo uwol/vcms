@@ -57,7 +57,7 @@ echo '<thead>';
 echo '<tr><th>Id</th><th>Praefix</th><th>Name</th><th>Suffix</th><th>Vorname</th><th></th></tr>';
 echo '</thead>';
 
-$stmt = LibDb::prepare('SELECT * FROM base_vip ORDER BY name');
+$stmt = LibDb::prepare('SELECT id, praefix, name, suffix, vorname FROM base_vip ORDER BY name');
 $stmt->execute();
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {

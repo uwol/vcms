@@ -81,7 +81,7 @@ echo '<thead>';
 echo '<tr><th>Id</th><th>Name</th><th>Dachverband</th><th>Ort</th><th></th></tr>';
 echo '</thead>';
 
-$stmt = LibDb::prepare('SELECT * FROM base_verein ORDER BY name');
+$stmt = LibDb::prepare('SELECT id, name, dachverband, ort1 FROM base_verein ORDER BY name');
 $stmt->execute();
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
