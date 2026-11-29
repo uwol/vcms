@@ -100,7 +100,6 @@ $sql = "CREATE TABLE IF NOT EXISTS base_person (
   spendenquittung_zusenden tinyint(1) NOT NULL default '1',
   vita text,
   bemerkung varchar(255),
-  password_hash varchar(255),
   validationkey varchar(255),
   PRIMARY KEY (id),
   UNIQUE KEY email (email),

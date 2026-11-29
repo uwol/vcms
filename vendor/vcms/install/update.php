@@ -329,6 +329,15 @@ if (in_array('password_salt', $columnsBasePerson)) {
     LibDb::query('ALTER TABLE base_person DROP password_salt');
 }
 
+/*
+* Engine 15.37: the password hashes are dropped, as there is no login with password since engine
+* 15.29; keeping them would only retain personal data without purpose
+*/
+if (in_array('password_hash', $columnsBasePerson)) {
+    LibMessages::addNotification('Aktualisiere Tabelle base_person');
+    LibDb::query('ALTER TABLE base_person DROP password_hash');
+}
+
 if (in_array('icq', $columnsBasePerson)) {
     LibMessages::addNotification('Aktualisiere Tabelle base_person');
     LibDb::query('ALTER TABLE base_person DROP icq');

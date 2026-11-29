@@ -42,7 +42,7 @@ class LibAuth
     /*
     * Logs in a person whose identity another method has already verified, a passkey or a login
     * link, and logs the action. Fails for a person in a group that may not log in. There is no
-    * login with password; the column base_person.password_hash is no longer used.
+    * login with password.
     */
     public static function loginVerifiedPerson(int|string $id, int $action): bool
     {
