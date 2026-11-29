@@ -23,6 +23,18 @@
 @import "../timeline/timeline.css" layer(components);
 
 /*
+* Cross-document view transitions: navigations within the site cross-fade instead of flashing
+* white. Browsers without support navigate as before. The at-rule stays outside the layers,
+* and it is left out for visitors who prefer reduced motion. The navbar has a transition name
+* of its own in navigation.css, so that it stays in place instead of fading.
+*/
+@media (prefers-reduced-motion: no-preference) {
+	@view-transition {
+		navigation: auto;
+	}
+}
+
+/*
 * Files scanned for utility classes. Third-party code below /vendor is excluded.
 */
 @source "../../../../index.php";
