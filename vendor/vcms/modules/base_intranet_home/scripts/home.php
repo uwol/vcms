@@ -82,7 +82,9 @@ if($libModuleHandler->moduleIsAvailable('mod_intranet_news')){
 }
 
 if($libModuleHandler->moduleIsAvailable('mod_intranet_chargierkalender')
-		&& $libGenericStorage->loadValueInCurrentModule('show_chargierevents')){
+        && $libGenericStorage->loadValueInCurrentModule('show_chargierevents')
+        && $libModuleHandler->pageExists('intranet_chargierkalender')
+        && $libSecurityManager->hasAccess($libModuleHandler->getPage('intranet_chargierkalender'), $libAuth)) {
 	require_once('timeline/chargierkalender.php');
 }
 
