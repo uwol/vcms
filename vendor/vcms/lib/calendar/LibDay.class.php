@@ -25,7 +25,7 @@ class LibDay
 {
     public \vcms\calendar\LibMonth $month;
     public int $number = 0;
-    public int|string|null $type = null; // 0 - sunday ... 6 - saturday
+    public int|string|null $type = null; // Day of the week, 0 for Sunday to 6 for Saturday
 
     public function __construct(\vcms\calendar\LibMonth $month, int $number)
     {
@@ -104,14 +104,12 @@ class LibDay
 
     public function toString(\vcms\calendar\LibCalendarEventSet $eventSet): string
     {
-        // print events of day
         $hasEvents = $this->hasEvents($eventSet);
         $events = $this->getEvents($eventSet);
 
         $todayClass = $this->isToday() ? ' today' : '';
         $hiddenClass = $hasEvents ? '' : ' hidden sm:block';
 
-        // header
         $retstr = '';
         $retstr .= '<div class="calendar-cell calendar-day reveal' . $todayClass . $hiddenClass . '">';
         $retstr .= '<div>' . $this->number . '</div>';
@@ -125,7 +123,6 @@ class LibDay
             }
         }
 
-        // footer
         $retstr .= '</div>' . PHP_EOL;
         return $retstr;
     }

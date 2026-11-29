@@ -32,9 +32,6 @@ if (!LibGenericStorage::attributeExistsInCurrentModule('check_file_permissions')
 }
 
 if (in_array('internetwart', LibAuth::getOffices())) {
-    /*
-    * output
-    */
     $checks = [];
     $errors = [];
 
@@ -44,7 +41,7 @@ if (in_array('internetwart', LibAuth::getOffices())) {
     $notReadableFiles = [];
 
     /*
-    * php_version
+    * PHP version
     */
     if (version_compare(PHP_VERSION, '8.4') < 0) {
         $errors[] = 'Die PHP-Version ist ' . PHP_VERSION . '.';
@@ -53,7 +50,7 @@ if (in_array('internetwart', LibAuth::getOffices())) {
     }
 
     /*
-    * missing folders
+    * Missing folders
     */
     $directoriesToCreate = LibCronjobs::getDirectoriesToCreate();
 
@@ -68,7 +65,7 @@ if (in_array('internetwart', LibAuth::getOffices())) {
     }
 
     /*
-    * missing htaccess deny files
+    * Missing .htaccess deny files
     */
     $directoriesWithHtaccessFile = LibCronjobs::getDirectoriesWithHtaccessFile();
 
@@ -104,7 +101,7 @@ if (in_array('internetwart', LibAuth::getOffices())) {
     }
 
     /*
-    * nonreadable files
+    * Unreadable files
     */
     if (function_exists('posix_access')) {
         if (LibGenericStorage::loadValueInCurrentModule('check_file_permissions') == 1) {
@@ -115,7 +112,7 @@ if (in_array('internetwart', LibAuth::getOffices())) {
     // ----------------------------------------------------------------------------------------------------------------
 
     /*
-    * output
+    * Report the problems as errors
     */
     if (count($errors) > 0 || count($unsecuredFolders) > 0 || count($notReadableFiles) > 0) {
         foreach ($errors as $error) {

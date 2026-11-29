@@ -81,7 +81,6 @@ $stmt->execute();
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     $level = LibAuth::isLoggedin() ? 1 : 0;
 
-    // build event
     $event = new \vcms\calendar\LibCalendarEvent(LibValue::text($row['datum']));
     $event->setId(LibValue::id($row['id']));
     $event->setLocation(LibValue::text($row['ort']));

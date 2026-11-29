@@ -32,7 +32,7 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
 }
 
 /*
-* actions
+* Actions
 */
 if (isset($_POST['action']) && $_POST['action'] == 'delete') {
     if (isset($_POST['id']) && $_POST['id'] != '') {
@@ -48,7 +48,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'delete') {
 }
 
 /*
-* output
+* Output
 */
 
 echo '<h1>Ankündigungen auf der Startseite</h1>';
@@ -64,9 +64,7 @@ echo '</div>';
 echo '</div>';
 echo '</div>';
 
-/*
-* semester selection
-*/
+// Offer only the semesters that contain announcements
 $stmt = LibDb::prepare("SELECT DATE_FORMAT(startdatum,'%Y-%m-01') AS datum FROM mod_internethome_nachricht WHERE startdatum IS NOT NULL GROUP BY startdatum ORDER BY startdatum DESC");
 $stmt->execute();
 

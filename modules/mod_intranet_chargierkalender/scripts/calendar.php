@@ -37,7 +37,7 @@ echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();
 
 /*
-* actions
+* Actions
 */
 if (isset($_POST['registration']) && $_POST['registration'] != '') {
     if ($_POST['registration'] == 'register') {
@@ -54,10 +54,10 @@ if (isset($_POST['registration']) && $_POST['registration'] != '') {
 }
 
 /*
-* output
+* Output
 */
 
-// semester
+// Offer only the semesters that contain events
 $stmt = LibDb::prepare("SELECT DATE_FORMAT(datum,'%Y-%m-01') AS datum FROM mod_chargierkalender_veranstaltung WHERE datum IS NOT NULL GROUP BY datum ORDER BY datum DESC");
 $stmt->execute();
 
@@ -78,7 +78,6 @@ $stmt->bindValue(':semester_ende', $period[1]);
 $stmt->execute();
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-    // build event
     $event = new LibChargierCalendarEvent(LibValue::text($row['datum']));
     $event->setId(LibValue::id($row['id']));
 
@@ -93,7 +92,6 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
 
     $event->setDescription(LibValue::text($row['beschreibung']));
 
-    // registered members
     $stmt2 = LibDb::prepare('SELECT mitglied FROM mod_chargierkalender_teilnahme WHERE chargierveranstaltung=:chargierveranstaltung');
     $stmt2->bindValue(':chargierveranstaltung', $row['id'], PDO::PARAM_INT);
     $stmt2->execute();
@@ -106,7 +104,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
 
     $event->setRegisteredMembers($members);
 
-    // registration button
+    // Registration is only open for future events
     if ($row['datum'] > @date('Y-m-d h:i:s')) {
         $event->enableRegistrationButton();
 
@@ -130,11 +128,9 @@ echo $calendar->toString();
 
 class LibChargierCalendarEvent
 {
-    // time infos
-    public ?string $startDateTime = null; // 2008-12-24 20:15:00
+    public ?string $startDateTime = null; // MySQL datetime, e.g. 2008-12-24 20:15:00
     public ?bool $allDay = null;
 
-    // event infos
     public int|string|null $id = null;
     public ?string $summary = null;
     public ?string $description = null;
@@ -227,23 +223,17 @@ class LibChargierCalendarEvent
         $retstr = '';
         $time = '';
 
-        if (!$this->allDay) { // event with timeinfo?
+        if (!$this->allDay) {
             $time = LibTime::formatTimeString($this->startDateTime);
         }
 
-        /*
-        * print event
-        */
-        // header
         $retstr .= '<div id="t' . $this->id . '" class="calendar-event">';
         $retstr .= '<div><time datetime="' . LibTime::formatUtcString($this->startDateTime) . '">' . $time . '</time></div>';
 
-        // link
         if ($this->linkUrl != '') {
             $retstr .= '<a href="' . $this->linkUrl . '">';
         }
 
-        // summary
         if ($this->summary != '') {
             $retstr .= '<div>';
             $retstr .= LibString::protectXSS((string) $this->summary);
@@ -254,14 +244,12 @@ class LibChargierCalendarEvent
             $retstr .= '</a>';
         }
 
-        // description
         if ($this->description != '') {
             $retstr .= '<div>';
             $retstr .= LibString::protectXSS((string) $this->description);
             $retstr .= '</div>';
         }
 
-        // location
         $retstr .= '<address>';
 
         if ($this->location != '') {

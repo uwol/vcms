@@ -34,7 +34,7 @@ if (!defined('VCMS')) {
 }
 
 /*
-* action
+* Actions
 */
 if (!LibGenericStorage::attributeExistsInCurrentModule('show_senior')) {
     LibGenericStorage::saveValueInCurrentModule('show_senior', 0);
@@ -113,7 +113,7 @@ if (LibGenericStorage::loadValueInCurrentModule('show_form')) {
 }
 
 /*
-* output
+* Output
 */
 $schema = LibAssociation::getAssociationSchema();
 

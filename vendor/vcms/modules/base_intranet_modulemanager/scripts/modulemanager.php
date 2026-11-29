@@ -94,7 +94,7 @@ if (isset($_POST['action'])) {
     foreach ($modules as $key => $value) {
         echo '<tr>';
 
-        // module id
+        // Module id
         echo '<td>';
 
         if ($value) {
@@ -115,7 +115,7 @@ if (isset($_POST['action'])) {
 
         echo '</td>';
 
-        // status
+        // Status
         echo '<td>';
 
         if ($key != 'engine') {
@@ -130,7 +130,7 @@ if (isset($_POST['action'])) {
 
         echo '</td>';
 
-        // version of installed module
+        // Installed version
         echo '<td>';
 
         if ($key != 'engine') {
@@ -144,7 +144,7 @@ if (isset($_POST['action'])) {
 
         echo '</td>';
 
-        // version of module in repo
+        // Version in the repository
         echo '<td>';
 
         if ($value != '') {
@@ -155,7 +155,7 @@ if (isset($_POST['action'])) {
 
         echo '</td>';
 
-        // install action
+        // Install action
         echo '<td class="tool-column">';
 
         if ($key != 'engine') {
@@ -170,7 +170,7 @@ if (isset($_POST['action'])) {
 
         echo '</td>';
 
-        // update action
+        // Update action
         echo '<td class="tool-column">';
 
         if ($engineIsOld && $key == 'engine') {
@@ -196,7 +196,7 @@ if (isset($_POST['action'])) {
 
         echo '</td>';
 
-        // delete action
+        // Delete action
         echo '<td class="tool-column">';
 
         if ($key != 'engine') {

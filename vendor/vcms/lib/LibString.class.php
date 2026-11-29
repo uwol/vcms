@@ -107,10 +107,10 @@ class LibString
 
         $pattern
             = '/^'
-            . "http:\/\/"           // http-protocol
-            . "([0-9a-zA-Z-]+\.)+"  // hostname and subdomains
-            . '[a-zA-Z]{1,4}'       // toplevel domain
-            . "(\/.*)*"             // anything with a leading / as rest of path
+            . "http:\/\/"           // HTTP scheme
+            . "([0-9a-zA-Z-]+\.)+"  // Host name and subdomains
+            . '[a-zA-Z]{1,4}'       // Top-level domain
+            . "(\/.*)*"             // Optional path starting with /
             . '$/';
 
         if (preg_match($pattern, $string)) {

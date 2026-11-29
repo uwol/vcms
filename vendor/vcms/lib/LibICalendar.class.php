@@ -31,7 +31,7 @@ class LibICalendar
 
     public function printCalendar(): void
     {
-        $br = chr(13) . chr(10); // define line break, RFC 5545 chapter 3.1
+        $br = chr(13) . chr(10); // CRLF, RFC 5545 chapter 3.1
 
         $result = '';
 
@@ -49,7 +49,7 @@ class LibICalendar
         $result .= 'END:VCALENDAR' . $br;
 
         /*
-        * encoding must be UTF-8, RFC 5545 chapter 6
+        * The encoding must be UTF-8, RFC 5545 chapter 6
         */
 
         if (!isset($_SERVER['HTTP_USER_AGENT'])) {
@@ -76,7 +76,7 @@ class LibICalendar
             header('Content-Type: text/calendar; charset=UTF-8');
             echo $result;
         }
-        // remaining client types
+        // Other clients
         else {
             header('Content-Type: text/calendar');
             echo $result;

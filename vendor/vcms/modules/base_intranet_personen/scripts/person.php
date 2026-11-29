@@ -35,18 +35,12 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
 
 require('lib/persons.php');
 
-/*
-* determine person id
-*/
 if (isset($_GET['id']) && LibString::isDigits($_GET['id'])) {
     $id = $_GET['id'];
 } else {
     $id = LibAuth::getId();
 }
 
-/*
-* own profile?
-*/
 $ownprofile = false;
 
 if (LibAuth::getId() == $id) {
@@ -66,9 +60,6 @@ if (!is_array($row)) {
     return;
 }
 
-/*
-* actions
-*/
 if ($ownprofile) {
     if (isset($_POST['form']) && $_POST['form'] == 'data') {
         $leibMember = '';
@@ -114,9 +105,8 @@ if ($ownprofile) {
             $stmt->execute();
         }
 
-        // if the mailing module is installed
         if (LibModuleHandler::moduleIsAvailable('mod_intranet_rundbrief')) {
-            // synchronize tables
+            // Create the missing rows of all persons
             $stmt = LibDb::prepare('INSERT INTO mod_rundbrief_empfaenger (id, empfaenger) SELECT id, 1 FROM base_person WHERE (SELECT COUNT(*) FROM mod_rundbrief_empfaenger WHERE id = base_person.id) = 0');
             $stmt->execute();
 
@@ -136,7 +126,7 @@ if ($ownprofile) {
         }
 
         if (LibModuleHandler::moduleIsAvailable('mod_intranet_zipfelranking')) {
-            // synchronize tables
+            // Create the missing rows of all persons
             $stmt = LibDb::prepare('INSERT INTO mod_zipfelranking_anzahl (id, anzahlzipfel) SELECT id, 0 FROM base_person WHERE (SELECT COUNT(*) FROM mod_zipfelranking_anzahl WHERE id = base_person.id) = 0');
             $stmt->execute();
 
@@ -187,7 +177,7 @@ if ($ownprofile) {
 // ------------------------------------------------------------------------------------------------
 
 /*
-* output
+* Reload the row, as the actions above may have changed it
 */
 
 $stmt = LibDb::prepare('SELECT * FROM base_person WHERE id=:id');
@@ -202,10 +192,6 @@ if (!is_array($row)) {
     echo '<p>Das Mitglied existiert nicht.</p>';
     return;
 }
-
-/*
-* header
-*/
 
 $schema = LibPerson::getPersonSchema($row);
 
@@ -253,7 +239,7 @@ echo '</div>';
 echo '</div>';
 
 /*
-* Password change form
+* Forms for the password and the master data of the own profile
 */
 if ($ownprofile) {
     echo '<section class="flex flex-col gap-4">';
@@ -373,9 +359,6 @@ if ($ownprofile) {
     echo '</section>';
 }
 
-/*
-* Leib brother
-*/
 $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM base_person AS bs, base_person AS bv WHERE bs.id=:id AND bs.leibmitglied = bv.id');
 $stmt->bindValue(':id', $id, PDO::PARAM_INT);
 $stmt->execute();
@@ -391,9 +374,6 @@ if ($count > 0) {
     echo '</section>';
 }
 
-/*
-* Beer sons
-*/
 $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM base_person AS bs WHERE bs.leibmitglied = :leibmitglied');
 $stmt->bindValue(':leibmitglied', $id, PDO::PARAM_INT);
 $stmt->execute();
@@ -409,9 +389,6 @@ if ($count > 0) {
     echo '</section>';
 }
 
-/*
-* Co-fuchsia
-*/
 $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM base_person AS confuchs, base_person AS me WHERE confuchs.semester_reception = me.semester_reception AND me.id=:id AND confuchs.id!=:id2');
 $stmt->bindValue(':id', $id, PDO::PARAM_INT);
 $stmt->bindValue(':id2', $id, PDO::PARAM_INT);
@@ -429,9 +406,6 @@ if ($count > 0) {
     echo '</section>';
 }
 
-/*
-* Co-officers
-*/
 $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM base_semester WHERE
 	base_semester.senior=:senior OR base_semester.consenior=:consenior OR base_semester.fuchsmajor=:fuchsmajor OR
 	base_semester.fuchsmajor2=:fuchsmajor2 OR base_semester.scriptor=:scriptor OR base_semester.quaestor=:quaestor OR
@@ -509,7 +483,6 @@ function printPersonSignature(array $row, ?bool $ownprofile): void
     echo '</div>';
 
     if ($ownprofile) {
-        // image upload form
         echo '<form action="index.php?pid=intranet_person" method="post" enctype="multipart/form-data" class="text-center">';
         echo '<input type="hidden" name="form" value="photo" />';
         LibForm::printFileUpload('image', 'Foto (4x3) hochladen', false, false, [], ['image/jpeg']);
@@ -604,9 +577,6 @@ function printPersonData(array $row): void
 /** @param array<string, int|float|string|null> $row */
 function printPrimaryAddress(array $row): void
 {
-    /*
-    * primary address
-    */
     if ($row['zusatz1'] != '' || $row['strasse1'] != '' || $row['ort1'] != '' || $row['plz1'] != '' || $row['land1'] != '' || $row['telefon1'] != '') {
         echo '<div class="col-span-12 sm:col-span-6 flex flex-col gap-4">';
         echo '<hr />';
@@ -644,9 +614,6 @@ function printPrimaryAddress(array $row): void
 /** @param array<string, int|float|string|null> $row */
 function printSecondaryAddress(array $row): void
 {
-    /*
-    * secondary address
-    */
     if ($row['zusatz2'] != '' || $row['strasse2'] != '' || $row['ort2'] != '' || $row['plz2'] != '' || $row['land2'] != '' || $row['telefon2'] != '') {
         echo '<div class="col-span-12 sm:col-span-6 flex flex-col gap-4">';
         echo '<hr />';
@@ -684,9 +651,6 @@ function printSecondaryAddress(array $row): void
 /** @param array<string, int|float|string|null> $row */
 function printCommunication(array $row): void
 {
-    /*
-    * communication
-    */
     if ($row['email'] != '' || $row['mobiltelefon'] != '' || $row['webseite'] != '' ||  $row['skype'] != '') {
         echo '<hr />';
         echo '<div>';
@@ -741,7 +705,7 @@ function printCommunication(array $row): void
 function printAssociationDetails(array $row): void
 {
     /*
-    * others
+    * Semesters of reception, promotion, Philistrierung, admission and merger
     */
     if ($row['semester_reception'] != '' || $row['semester_promotion'] != '' || $row['semester_philistrierung'] != '' || $row['semester_aufnahme'] != '' || $row['semester_fusion'] != '') {
         echo '<hr />';
@@ -777,7 +741,7 @@ function printAssociationDetails(array $row): void
     }
 
     /*
-    * assocations
+    * Memberships in other associations
     */
     $stmt = LibDb::prepare('SELECT base_verein.id, base_verein.titel, base_verein.name, base_verein.dachverband, base_verein.ort1 FROM base_verein_mitgliedschaft, base_verein WHERE base_verein_mitgliedschaft.mitglied = :mitglied AND base_verein_mitgliedschaft.verein = base_verein.id');
     $stmt->bindValue(':mitglied', $row['id'], PDO::PARAM_INT);
@@ -804,7 +768,7 @@ function printAssociationDetails(array $row): void
     }
 
     /*
-    * chargiert
+    * Chargier events
     */
     if (LibModuleHandler::moduleIsAvailable('mod_intranet_chargierkalender')) {
         $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM mod_chargierkalender_teilnahme WHERE mitglied = :mitglied');

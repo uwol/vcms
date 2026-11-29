@@ -58,7 +58,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'delete' && isset($_POST['id'
     $stmt->execute();
     $news = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    // can the news be deleted?
+    // The Internetwart and the Datenpflegewart may delete any post, authors their own for a week
     if ((in_array('internetwart', LibAuth::getOffices()) || in_array('datenpflegewart', LibAuth::getOffices()))
         || (is_array($news) && $news['autor'] == LibAuth::getId() && $news['datediff'] < 7)) {
 
@@ -71,7 +71,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'delete' && isset($_POST['id'
 }
 
 /*
-* output
+* Output
 */
 
 echo '<h1>Neuigkeiten im ' . LibTime::getSemesterString(LibRequest::getSemester()) . '</h1>';
@@ -117,7 +117,6 @@ $stmt->execute();
 $lastSetMonth = '';
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-    // month name
     $date = (string) $row['eingabedatum'];
 
     // Each month is a section of its own

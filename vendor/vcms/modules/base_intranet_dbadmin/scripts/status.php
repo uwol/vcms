@@ -43,7 +43,6 @@ if (isset($_POST['action']) && $_POST['action'] == 'create') {
         $stmt->execute();
         $count = LibDb::fetchValue($stmt, 'number');
 
-        // Is this status still used in base_person?
         if ($count > 0) {
             LibMessages::addError('Dieser Status wird von Mitgliedern verwendet.');
         } else {

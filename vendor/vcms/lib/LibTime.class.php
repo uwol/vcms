@@ -37,7 +37,6 @@ class LibTime
      */
     public static function getSemestersConfig(): array
     {
-        // does the config contain a semester config?
         if (isset(LibSystemConfig::get()->semestersConfig) && is_array(LibSystemConfig::get()->semestersConfig)) {
             $valid = true;
             $config = [];
@@ -69,7 +68,7 @@ class LibTime
         return [0 => ['WS', 'WS', 'WS', 'SS', 'SS', 'SS', 'SS', 'SS', 'SS', 'WS', 'WS', 'WS']];
     }
 
-    // --------------- prefix operations on years -----------------------------------
+    // --------------- Prefix operations on years -----------------------------------
 
     /** @return array<int, string> */
     public static function getSemesterPrefixesOfYear(int|string|null $year): array
@@ -94,9 +93,7 @@ class LibTime
         $blocks = [];
         $lastPrefix = '';
 
-        // iterate over prefixes
         for ($i = 0; $i < 12; $i++) {
-            // is there a semester defined for the month $i in this year?
             if (isset($prefixes[$i])) {
                 $prefix = $prefixes[$i];
 
@@ -110,7 +107,7 @@ class LibTime
         return $blocks;
     }
 
-    // ------------- semester operations on years -----------------------------------------
+    // ------------- Semester operations on years -----------------------------------------
 
     /** @return array<string, Semester> */
     public static function getSemestersInYear(mixed $year): array
@@ -129,7 +126,7 @@ class LibTime
         $prefixBlocks = self::findPrefixBlocks($prefixes);
         $count = count($prefixBlocks);
 
-        // only one semester in this year?
+        // Only one semester in this year
         if ($count == 1) {
             $semesters[$prefixes[0] . $yearName] = [
                 'name' => $prefixes[0] . $yearName,
@@ -141,22 +138,20 @@ class LibTime
                 'endyear' => $yearName,
                 'months' => range(0, 11)];
         }
-        // multiple semesters in this year
+        // Several semesters in this year
         else {
             $lastYearPrefixBlocks = self::findPrefixBlocks(self::getSemesterPrefixesOfYear($year - 1));
             $nextYearPrefixBlocks = self::findPrefixBlocks(self::getSemesterPrefixesOfYear($year + 1));
 
-            // iterate over prefix blocks / semesters of this year
             for ($i = 0; $i < $count; $i++) {
                 $block = $prefixBlocks[$i];
                 $month = $block['month'];
                 $prefix = $block['prefix'];
 
-                // first semester in this year?
+                // First semester of the year
                 if ($i == 0) {
-                    // last year had only one semester?
+                    // Last year had only one semester, so this one starts in January
                     if (count($lastYearPrefixBlocks) == 1) {
-                        // -> this is a new non-overlapping semester
                         $startMonth = 0;
                         $endMonth = $prefixBlocks[$i + 1]['month'] - 1;
                         $startMonthName = self::zeroFill($startMonth + 1);
@@ -172,15 +167,13 @@ class LibTime
                             'endyear' => $yearName,
                             'months' => range($startMonth, $endMonth)];
                     }
-                    // last year had multiple semesters
+                    // Last year had several semesters, so this block may continue last year's last one
                     else {
-                        // -> this prefixblock could be part of an overlapping semester
-                        if (count($lastYearPrefixBlocks) > 0) { // last year has at least one semester? not year 1 before christ?
+                        if (count($lastYearPrefixBlocks) > 0) { // Empty for a year before the first configured one
                             $lastYearLastPrefixBlock = $lastYearPrefixBlocks[count($lastYearPrefixBlocks) - 1];
 
-                            // this prefixblock has the same prefix as the last year's last one?
+                            // Same prefix as last year's last block: the semester overlaps from last year
                             if ($lastYearLastPrefixBlock['prefix'] == $prefix) {
-                                // -> this prefixblock is part of an overlapping semester
                                 $lastYear = $year - 1;
                                 $lastYearName = self::zeroFill($lastYear, 4);
                                 $startMonth = $lastYearLastPrefixBlock['month'];
@@ -198,7 +191,7 @@ class LibTime
                                     'endyear' => $yearName,
                                     'months' => array_merge(range($startMonth, 11), range(0, $endMonth))];
                             }
-                            // this prefixblock is a new semester (not a semester overlapping from last year)
+                            // A new semester, not one overlapping from last year
                             else {
                                 $startMonth = $month;
                                 $endMonth = $prefixBlocks[$i + 1]['month'] - 1;
@@ -218,11 +211,10 @@ class LibTime
                         }
                     }
                 }
-                // last semester in this year?
+                // Last semester of the year
                 elseif ($i == ($count - 1)) {
-                    // next year has only one semester?
+                    // Next year has only one semester, so this one ends in December
                     if (count($nextYearPrefixBlocks) == 1) {
-                        // -> this is a non-overlapping semester
                         $startMonth = $month;
                         $endMonth = 11;
                         $startMonthName = self::zeroFill($startMonth + 1);
@@ -238,14 +230,12 @@ class LibTime
                             'endyear' => $yearName,
                             'months' => range($startMonth, $endMonth)];
                     }
-                    // next year has multiple semesters
+                    // Next year has several semesters, so this block may continue into next year's first one
                     else {
-                        // -> this prefixblock could be part of an overlapping semester
                         $nextYearFirstPrefixBlock = $nextYearPrefixBlocks[0];
 
-                        // this prefixblock has the same prefix as the next year's first one?
+                        // Same prefix as next year's first block: the semester overlaps into next year
                         if ($nextYearFirstPrefixBlock['prefix'] == $prefix) {
-                            // -> this prefixblock is part of an overlapping semester
                             $nextYear = $year + 1;
                             $nextYearName = self::zeroFill($nextYear, 4);
                             $startMonth = $month;
@@ -263,7 +253,7 @@ class LibTime
                                 'endyear' => $nextYearName,
                                 'months' => array_merge(range($startMonth, 11), range(0, $endMonth))];
                         }
-                        // this prefixblock is not overlapping into next year
+                        // The semester does not overlap into next year
                         else {
                             $startMonth = $month;
                             $endMonth = 11;
@@ -282,7 +272,7 @@ class LibTime
                         }
                     }
                 }
-                // middle semester -> not overlapping
+                // A semester in the middle of the year never overlaps
                 else {
                     $startMonth = $month;
                     $endMonth = $prefixBlocks[$i + 1]['month'] - 1;
@@ -302,11 +292,10 @@ class LibTime
             }
         }
 
-        // the first semester ever has to have the start date 0000-00-00
+        // The first semester ever starts at 0000-00-00
         $years = array_keys(self::getSemestersConfig());
         $firstYear = $years[0];
 
-        // first year ever?
         $firstSemesterKey = array_key_first($semesters);
 
         if ($year == ((int) $firstYear) && $firstSemesterKey !== null) {
@@ -347,7 +336,7 @@ class LibTime
         return $semesters;
     }
 
-    // --------------------------- operations on semester string giving semester array --------------------------------------------
+    // --------------------------- Operations on semester string giving semester array --------------------------------------------
 
     /** @phpstan-assert-if-true string $semester */
     public static function isValidSemesterString(mixed $semester): bool
@@ -356,7 +345,6 @@ class LibTime
         $regexp = '/([a-zA-Z]+)([0-9]{4})([0-9]{4})?/';
         $matches = [];
 
-        // can the pattern be found?
         if (preg_match($regexp, $semester, $matches)) {
             $year = (int) $matches[2];
             $semesters = self::getSemestersStartingInYear($year);
@@ -376,7 +364,6 @@ class LibTime
         $regexp = '/[a-zA-Z]+([0-9]{4})[0-9]*/';
         $matches = [];
 
-        // find year
         if (preg_match($regexp, $semester, $matches)) {
             $year = (int) $matches[1];
             $semesters = self::getSemestersStartingInYear($year);
@@ -424,7 +411,7 @@ class LibTime
     /** @return Semester|null */
     public static function getFollowingSemester(mixed $semester, int|bool|null $previous = 0): ?array
     {
-        // Callers check the result with is_array(), so that an empty array read on as a semester
+        // Null rather than [], which would pass the is_array() check of the callers as a semester
         if (!is_array($semester)) {
             return null;
         }
@@ -477,7 +464,7 @@ class LibTime
         return null;
     }
 
-    // -------------------------------- operations on semester string giving semester string -------------------------------------------------
+    // -------------------------------- Operations on semester string giving semester string -------------------------------------------------
 
     public static function getSemesterNameAtDate(?string $date): string
     {
@@ -705,11 +692,11 @@ class LibTime
 
         $matches = [];
 
-        // summer semester?
+        // Summer semester
         if (preg_match($ssRegexp, LibValue::string($semester['name']), $matches)) {
             return $ssAbbr . $space . $semester['startyear'];
         }
-        // winter semester?
+        // Winter semester
         elseif (preg_match($wsRegexp, LibValue::string($semester['name']), $matches)) {
             return $wsAbbr . $space . $semester['startyear'] . $separator . substr(LibValue::string($semester['endyear']), 2, 2);
         } else {
@@ -760,7 +747,7 @@ class LibTime
         return $html;
     }
 
-    // -------------------- conversions ------------------------------------------
+    // -------------------- Conversions ------------------------------------------
 
     public static function formatDateString(?string $dateTime): string
     {
@@ -775,7 +762,7 @@ class LibTime
         $time = substr($dateTime, 11, 5);
         $result = '';
 
-        // no time
+        // Midnight counts as no time
         if ($time == '00:00') {
             $result .= '';
         } elseif (substr($time, 3, 2) == 0o0) {
@@ -828,7 +815,7 @@ class LibTime
         $minute = (int) substr($dateTime, 14, 2);
         $second = (int) substr($dateTime, 17, 2);
 
-        // no date at all
+        // No date at all
         if ($year == 0 && $month == 0 && $day == 0) {
             return '';
         }

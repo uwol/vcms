@@ -61,7 +61,7 @@ function addSemesterTimelineEvent(\vcms\timeline\LibTimelineEventSet $timeline, 
     $description = '';
 
     /**
-     * semester cover
+     * Semester cover
      */
     $cover = LibTime::getSemesterCoverString(LibValue::text($row['semester']));
 
@@ -258,7 +258,7 @@ function addSemesterTimelineEvent(\vcms\timeline\LibTimelineEventSet $timeline, 
     $description .= getAssociationGroup($stmt2, 'Fusionierte');
 
     /**
-     * other functions
+     * Other offices
      */
     $description .= getOffice('VOP', LibValue::id($row['vop']));
     $description .= getOffice('VVOP', LibValue::id($row['vvop']));

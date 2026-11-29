@@ -30,15 +30,13 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
 
 if (isset($_POST['action']) && $_POST['action'] == 'delete') {
     if (isset($_POST['id']) && $_POST['id'] != '') {
-        // Check for usage of the event in other tables
-        // Delete those entries first
+        // The tables are MyISAM without foreign keys, so the references are deleted first
 
         // Delete event registrations
         $stmt = LibDb::prepare('DELETE FROM base_veranstaltung_teilnahme WHERE veranstaltung=:veranstaltung');
         $stmt->bindValue(':veranstaltung', $_POST['id'], PDO::PARAM_INT);
         $stmt->execute();
 
-        // Delete the event from the database
         $stmt = LibDb::prepare('DELETE FROM base_veranstaltung WHERE id=:id');
         $stmt->bindValue(':id', $_POST['id'], PDO::PARAM_INT);
         $stmt->execute();

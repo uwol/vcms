@@ -40,7 +40,6 @@ $id = $_REQUEST['id'];
 $number = $_POST['picture'] ?? null;
 
 if (LibGallery::hasFotowartPrivilege(LibAuth::getOffices())) {
-    // delete image
     if (isset($_POST['action']) && $_POST['action'] == 'deletePhoto') {
         if (LibString::isDigits($number)) {
             $pictures = LibGallery::getPictures($id, 2);
@@ -49,11 +48,8 @@ if (LibGallery::hasFotowartPrivilege(LibAuth::getOffices())) {
                 LibImage::deleteEventPhoto($id, LibValue::text($pictures[$number]));
             }
         }
-    }
-    // rotate image
-    elseif (isset($_POST['action']) && ($_POST['action'] == 'rotatePhotoRight' || $_POST['action'] == 'rotatePhotoLeft')) {
+    } elseif (isset($_POST['action']) && ($_POST['action'] == 'rotatePhotoRight' || $_POST['action'] == 'rotatePhotoLeft')) {
         if (LibString::isDigits($number)) {
-            // rotation direction
             if ($_POST['action'] == 'rotatePhotoLeft') {
                 $degree = 270;
             } else {
@@ -63,44 +59,43 @@ if (LibGallery::hasFotowartPrivilege(LibAuth::getOffices())) {
             $pictures = LibGallery::getPictures($id, 2);
 
             if (isset($pictures[$number])) {
-                // rotate
                 LibImage::rotateImage('custom/veranstaltungsfotos/' . $id . '/' . $pictures[$number], $degree);
             }
         }
     }
-    // set as main image
+    // Set as main image
     elseif (isset($_POST['action']) && $_POST['action'] == 'main') {
         if (LibString::isDigits($number)) {
             LibGallery::setPublicityLevel($id, $number, 'M');
         }
     }
-    // publish image in internet
+    // Publish the image on the internet
     elseif (isset($_POST['action']) && $_POST['action'] == 'public') {
         if (LibString::isDigits($number)) {
             LibGallery::setPublicityLevel($id, $number, 'E');
         }
     }
-    // publish image in intranet
+    // Publish the image in the intranet
     elseif (isset($_POST['action']) && $_POST['action'] == 'intranet') {
         if (LibString::isDigits($number)) {
             LibGallery::setPublicityLevel($id, $number, 'I');
         }
     }
-    // put image back in pool
+    // Put the image back into the pool
     elseif (isset($_POST['action']) && $_POST['action'] == 'pool') {
         if (LibString::isDigits($number)) {
             LibGallery::setPublicityLevel($id, $number, 'P');
         }
     }
-    // publish all images in internet
+    // Publish all images on the internet
     elseif (isset($_POST['action']) && $_POST['action'] == 'publicAll') {
         LibGallery::setPublicityLevels($id, 'E');
     }
-    // publish all images in intranet
+    // Publish all images in the intranet
     elseif (isset($_POST['action']) && $_POST['action'] == 'intranetAll') {
         LibGallery::setPublicityLevels($id, 'I');
     }
-    // put all images back into pool
+    // Put all images back into the pool
     elseif (isset($_POST['action']) && $_POST['action'] == 'poolAll') {
         LibGallery::setPublicityLevels($id, 'P');
     }

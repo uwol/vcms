@@ -93,19 +93,13 @@ if (!isset($_POST['message']) || $_POST['message'] == '' || !isset($_POST['subje
         }
     }
 
-    /*
-    * build subject
-    */
     $subject = '[' . LibSystemConfig::get()->verbindungName . '] ' . $subjectGroupsString . $subjectRegionsString . LibValue::string($_POST['subject']);
 
-    /*
-    * start output
-    */
     echo '<p>' . LibString::protectXss($subject) . '</p>';
     echo '<p>' . nl2br(LibString::protectXss($_POST['message'])) . '</p>';
 
     /*
-    * build and send mail
+    * Collect the recipients and send the mails
     */
     $sqlGroups = [];
 
@@ -143,17 +137,14 @@ if (!isset($_POST['message']) || $_POST['message'] == '' || !isset($_POST['subje
 
     $sqlGroupsString = ' AND (' . implode(' OR ', $sqlGroups) . ') ';
 
-    // evaluate regional restrictions
     $regionString = '';
 
     if (isset($_POST['region']) && $_POST['region'] != '' && $_POST['region'] != 'NULL') {
         $regionString = ' AND (region1=:region OR region2=:region) ';
     }
 
-    // build array of receivers
     $recipients = [];
 
-    // add receivers
     $sql = "SELECT anrede, titel, rang, vorname, praefix, name, suffix, email FROM base_person, mod_rundbrief_empfaenger WHERE base_person.id = mod_rundbrief_empfaenger.id AND email != '' AND email IS NOT NULL AND empfaenger=1 " . $regionString . $sqlGroupsString . " AND gruppe != 'X' AND gruppe != 'T' AND gruppe != 'V' ORDER BY name";
     $stmt = LibDb::prepare($sql);
 
@@ -178,7 +169,7 @@ if (!isset($_POST['message']) || $_POST['message'] == '' || !isset($_POST['subje
         $i++;
     }
 
-    // add Fuchsmajor
+    // Copy the Fuchsmajores on mails to the Füchse unless the Burschen receive them anyway
     if (isset($_POST['fuchsia']) && $_POST['fuchsia'] == 'on' && (!isset($_POST['burschen']) || $_POST['burschen'] != 'on')) {
         $board = LibAssociation::getContactableActiveBoardIds();
 
@@ -196,7 +187,6 @@ if (!isset($_POST['message']) || $_POST['message'] == '' || !isset($_POST['subje
         }
     }
 
-    // Attachment
     $file = '';
     $filename = '';
 
@@ -256,7 +246,7 @@ function sendMail(?string $fromName, ?string $subject, ?string $replyEmail, ?str
     $mail->Body = stripslashes((string) $message);
 
     if (!isOnBoard(LibAuth::getOffices())) {
-        // low priority
+        // Lowest priority for mails from members outside the board
         $mail->Priority = 5;
     }
 

@@ -42,7 +42,6 @@ if (isset($_POST['action']) && $_POST['action'] == 'create') {
         $stmt->execute();
         $count = LibDb::fetchValue($stmt, 'number');
 
-        // Is this region still used in base_person?
         if ($count > 0) {
             LibMessages::addError('Diese Region ist bei Personen angegeben.');
         } else {

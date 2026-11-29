@@ -80,14 +80,12 @@ class LibTable
         echo '<html xmlns="http://www.w3.org/1999/xhtml">' . "\n" . '<head>' . "\n" . '<title>Tabelle</title>' . "\n" . '<meta http-equiv="content-type" content="text/xhtml; charset=UTF-8" />' . "\n" . '</head>' . "\n";
         echo '<body><table>';
 
-        // header
         if (count($this->header) > 0) {
             $cells = array_map([LibString::class, 'xmlentities'], $this->header);
 
             echo '<tr>' . $br . '<td>' . implode('</td>' . $br . '<td>', $cells) . '</td>' . $br . '</tr>' . $br;
         }
 
-        // rows
         foreach ($this->tableRows as $key => $row) {
             // The property is public, so a row may be anything else
             if (is_array($row) && count($row) > 0) {
@@ -117,12 +115,10 @@ class LibTable
         $fp = fopen('php://output', 'w');
 
         if ($fp) {
-            // header
             if (count($this->header) > 0) {
                 fputcsv($fp, $this->header);
             }
 
-            // rows
             foreach ($this->tableRows as $key => $row) {
                 // The property is public, so a row may be anything else
                 if (is_array($row) && count($row) > 0) {

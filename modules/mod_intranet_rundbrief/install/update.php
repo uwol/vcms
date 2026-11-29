@@ -27,7 +27,7 @@ if (!defined('VCMS')) {
 }
 
 /**
- * Update table mod_rundbrief_brief
+ * Drop the obsolete table mod_rundbrief_brief
  */
 $tableExists = false;
 
@@ -48,7 +48,7 @@ if ($tableExists) {
 }
 
 /**
- * Update table mod_rundbrief_empfaenger
+ * Rename the legacy columns of mod_rundbrief_empfaenger, or add them where missing
  */
 $fieldExistsRecipient = false;
 $fieldExistsInterested = false;

@@ -52,9 +52,6 @@ class LibModuleParser
                 LibMessages::addError('Kein moduleName in Modul ' . $relativePath);
             }
 
-            /*
-            * determine module parameters
-            */
             $version = LibValue::id($json['version'] ?? '');
             $name = LibValue::text($json['moduleName'] ?? '');
             $installScript = LibValue::text($json['installScript'] ?? '');
@@ -123,7 +120,6 @@ class LibModuleParser
                 }
             }
 
-            // instantiate new module
             $module = new \vcms\module\LibModule(
                 $directory,
                 $name,

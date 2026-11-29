@@ -31,10 +31,6 @@ if (!defined('VCMS')) {
     exit();
 }
 
-/*
-* actions
-*/
-
 $formSent = false;
 $formError = false;
 
@@ -80,10 +76,6 @@ if (isset($_POST['name']) || isset($_POST['phone'])
         }
     }
 }
-
-/*
-* output
-*/
 
 if ($formSent && !$formError) {
     $hash = LibAuth::encryptPassword(LibValue::string($_POST['password1']));

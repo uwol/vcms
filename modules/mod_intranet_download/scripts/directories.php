@@ -41,7 +41,7 @@ $relativePath = 'custom/intranet/downloads';
 $absolutePath = LibFilesystem::getAbsolutePath($relativePath);
 
 /*
-* pre scan actions
+* Actions that must run before the file system is scanned
 */
 foreach (LibAuth::getOffices() as $office) {
     if (!is_dir($absolutePath . '/' . $office)) {
@@ -74,10 +74,9 @@ if (isset($_POST['hash']) && is_string($_POST['hash'])) {
 }
 
 /*
-* actions
+* Actions
 */
 
-// delete file
 if (isset($_POST['action']) && $_POST['action'] == 'delete'
         && ($element instanceof \vcms\filesystem\File || $element instanceof \vcms\filesystem\Folder)) {
     if (in_array($element->owningOffice, LibAuth::getOffices())) {
@@ -86,9 +85,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'delete'
     } else {
         LibMessages::addError('Du hast keine Löschberechtigung.');
     }
-}
-// upload file
-elseif (isset($_POST['action']) && $_POST['action'] == 'upload' && $element instanceof \vcms\filesystem\Folder) {
+} elseif (isset($_POST['action']) && $_POST['action'] == 'upload' && $element instanceof \vcms\filesystem\Folder) {
     $folder = $element;
 
     if (in_array($folder->owningOffice, LibAuth::getOffices())) {
@@ -129,9 +126,7 @@ elseif (isset($_POST['action']) && $_POST['action'] == 'upload' && $element inst
     } else {
         LibMessages::addError('Du darfst die Datei nicht in diesen Ordner hochladen.');
     }
-}
-// new folder
-elseif (isset($_POST['action']) && $_POST['action'] == 'create' && $element instanceof \vcms\filesystem\Folder) {
+} elseif (isset($_POST['action']) && $_POST['action'] == 'create' && $element instanceof \vcms\filesystem\Folder) {
     $folder = $element;
 
     if (in_array($folder->owningOffice, LibAuth::getOffices())) {
@@ -143,7 +138,7 @@ elseif (isset($_POST['action']) && $_POST['action'] == 'create' && $element inst
 }
 
 /*
-* output
+* Output
 */
 echo '<h1>Dateien</h1>';
 
@@ -157,9 +152,6 @@ listFolderContentRec($root, true);
 echo '</div>';
 
 if (!empty(LibAuth::getOffices())) {
-    /*
-    * upload form
-    */
     echo '<section class="flex flex-col gap-4">';
     echo '<h2>Datei hochladen</h2>';
     echo '<div class="ui-card">';
@@ -218,9 +210,6 @@ if (!empty(LibAuth::getOffices())) {
     echo '</div>';
     echo '</section>';
 
-    /*
-    * new folder form
-    */
     echo '<section class="flex flex-col gap-4">';
     echo '<h2>Ordner anlegen</h2>';
     echo '<div class="ui-card">';
@@ -260,9 +249,6 @@ if (!empty(LibAuth::getOffices())) {
     echo '</section>';
 }
 
-/*
-* functions
-*/
 function listFolderContentRec(\vcms\filesystem\Folder &$folder, ?bool $firstLevel): void
 {
     // Nested levels are indented by one step. The top level is not, so that its cards
@@ -272,7 +258,6 @@ function listFolderContentRec(\vcms\filesystem\Folder &$folder, ?bool $firstLeve
     }
 
     foreach ($folder->nestedFolderElements as $folderElement) {
-        // folder?
         if ($folderElement->type == 1 && $folderElement instanceof \vcms\filesystem\Folder) {
             if (!$folderElement->isOfficeRootFolder() || $folderElement->hasNestedFolderElements()) {
                 if ($firstLevel) {
@@ -321,9 +306,7 @@ function listFolderContentRec(\vcms\filesystem\Folder &$folder, ?bool $firstLeve
                     echo '</div>';
                 }
             }
-        }
-        // file & readable?
-        elseif ($folderElement->type == 2 && $folderElement instanceof \vcms\filesystem\File && in_array(LibAuth::getGroup(), $folderElement->readGroups)) {
+        } elseif ($folderElement->type == 2 && $folderElement instanceof \vcms\filesystem\File && in_array(LibAuth::getGroup(), $folderElement->readGroups)) {
             $extension = $folderElement->getExtension();
 
             switch ($extension) {

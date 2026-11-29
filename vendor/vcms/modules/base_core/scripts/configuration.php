@@ -28,7 +28,7 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-// the delete buttons are part of the surrounding save form, so deletion has to be checked first
+// The delete buttons are part of the surrounding save form, so deletion has to be checked first
 if (isset($_POST['delete']) && $_POST['delete'] != '') {
     $target = explode('#', LibValue::string($_POST['delete']));
 
@@ -74,13 +74,10 @@ echo '<div class="ui-card-body">';
 echo '<form action="index.php?pid=configuration" method="post">';
 echo '<fieldset>';
 
-// modules
 foreach ($storage as $moduleid => $arrays) {
     echo '<h2>' . LibString::protectXSS($moduleid) . '</h2>';
 
-    // arrays
     foreach ($arrays as $arrayName => $positions) {
-        // positions and values at that positions
         foreach ($positions as $position => $value) {
             echo '<div class="grid grid-cols-12 gap-x-6">';
             echo '<label class="ui-col-form-label col-span-12 sm:col-span-4">' . LibString::protectXSS($arrayName) . '</label>';

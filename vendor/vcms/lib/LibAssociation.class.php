@@ -191,7 +191,7 @@ class LibAssociation
         // A valid Internetwart
         // 1. must have been listed as such in at least one semester
         // 2. must have an email address and a password hash
-        // 3. must not be in group T or X (deceased or resigned)
+        // 3. must not be in group T, X, C, G or W (deceased, resigned, Couleurdame, Gattin, Witwe)
 
         $internetwarte = [];
 

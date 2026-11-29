@@ -28,7 +28,7 @@ if (!defined('VCMS')) {
 }
 
 /*
-* configuration
+* Create the configuration values with their defaults
 */
 
 if (!LibGenericStorage::attributeExistsInCurrentModule('ssl_proxy_url')) {

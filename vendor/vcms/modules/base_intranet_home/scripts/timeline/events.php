@@ -27,17 +27,13 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-/*
-* actions
-*/
-
 if (isset($_POST['registration']) && $_POST['registration'] != '' && isset($_POST['event']) && $_POST['event'] != '') {
     $stmt = LibDb::prepare('SELECT * FROM base_veranstaltung WHERE id=:id');
     $stmt->bindValue(':id', $_POST['event'], PDO::PARAM_INT);
     $stmt->execute();
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    // event in future?
+    // Registrations can only be changed for future events
     if (is_array($row) && date('Y-m-d H:i:s') < $row['datum']) {
         if ($_POST['registration'] == 'register') {
             $stmt = LibDb::prepare('INSERT IGNORE INTO base_veranstaltung_teilnahme (veranstaltung, person) VALUES (:veranstaltung, :person)');
@@ -52,10 +48,6 @@ if (isset($_POST['registration']) && $_POST['registration'] != '' && isset($_POS
         }
     }
 }
-
-/*
-* output
-*/
 
 class LibEventTimelineEvent extends \vcms\timeline\LibTimelineEvent
 {
@@ -92,7 +84,7 @@ function addEventTimelineEvents(\vcms\timeline\LibTimelineEventSet $timeline, ar
         $description = '';
 
         /*
-        * card card-img
+        * The first picture of the gallery as card image
         */
         if (LibGallery::hasPictures(LibValue::id($row['id']), 1)) {
             $description .= '<div class="ui-card ui-card-img">';
@@ -105,7 +97,7 @@ function addEventTimelineEvents(\vcms\timeline\LibTimelineEventSet $timeline, ar
         }
 
         /*
-        * attend
+        * Registration form for future events
         */
         if (date('Y-m-d H:i:s') < $row['datum']) {
             $form .= '<form action="index.php?pid=intranet_home" method="post">';

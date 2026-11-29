@@ -39,13 +39,8 @@ if (isset($_REQUEST['action'])) {
 }
 
 $array = [];
-// Specify the fields of the table -> metadata
+// The columns edited by the form
 $fields = ['name', 'kuerzel', 'aktivitas', 'ahahschaft', 'titel', 'rang', 'dachverband', 'dachverbandnr', 'zusatz1', 'strasse1', 'ort1', 'plz1', 'land1', 'telefon1', 'anschreiben_zusenden', 'mutterverein', 'fusioniertin', 'datum_gruendung', 'webseite', 'wahlspruch', 'farbenstrophe', 'farbenstrophe_inoffiziell', 'fuchsenstrophe', 'bundeslied', 'farbe1', 'farbe2', 'farbe3', 'farbe4', 'beschreibung'];
-
-/**
- * Perform different actions on the database, depending on the context
- * defined by action
- */
 
 // New association, empty record
 if ($action == 'blank') {
@@ -60,7 +55,7 @@ if ($action == 'blank') {
     $array['anschreiben_zusenden'] = 1;
     $array['datum_adresse1_stand'] = '';
 }
-// Data was entered with blank, now being saved
+// Save the form opened with blank as a new record
 elseif ($action == 'insert') {
     if (!isset($_POST['complete']) || !$_POST['complete']) {
         die('Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.');
@@ -109,18 +104,11 @@ if (!is_array($array)) {
     return;
 }
 
-/**
- * Introductory text
- */
-
 echo '<h1>Verein</h1>';
 
 echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();
 
-/**
- * Deletion option
- */
 if ($array['id'] != '') {
     echo '<form method="post" action="index.php?pid=intranet_admin_associations" onsubmit="return confirm(\'Willst Du den Datensatz wirklich löschen?\')">';
     echo '<input type="hidden" name="action" value="delete" />';
@@ -129,9 +117,6 @@ if ($array['id'] != '') {
     echo '</form>';
 }
 
-/**
- * Start form output
- */
 if ($action == 'blank') {
     $extraActionParam = '&amp;action=insert';
 } else {

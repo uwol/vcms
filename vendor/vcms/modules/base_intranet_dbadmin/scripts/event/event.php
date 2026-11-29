@@ -43,13 +43,8 @@ if (isset($_REQUEST['action'])) {
 }
 
 $event = [];
-// Specify the fields of the table -> metadata
+// The columns edited by the form
 $fields = ['titel', 'datum', 'datum_ende', 'spruch', 'beschreibung', 'status', 'ort', 'fb_eventid', 'intern'];
-
-/**
- * Perform different actions on the database, depending on the context
- * defined by action
- */
 
 // New event, empty record
 if ($action == 'blank') {
@@ -64,7 +59,7 @@ if ($action == 'blank') {
     $event['fb_eventid'] = '';
     $event['intern'] = LibGenericStorage::loadValue('base_core', 'event_preselect_intern');
 }
-// Data was entered with blank, now being saved
+// Save the form opened with blank as a new record
 elseif ($action == 'insert') {
     if (!isset($_POST['complete']) || !$_POST['complete']) {
         die('Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.');
@@ -119,10 +114,6 @@ if (!is_array($event)) {
     return;
 }
 
-/**
- * Introductory text
- */
-
 echo '<h1>Veranstaltung</h1>';
 
 echo LibMessages::getErrorBoxText();
@@ -131,9 +122,6 @@ echo LibMessages::getNotificationBoxText();
 echo '<p>Hier können sämtliche Daten einer Veranstaltung bearbeitet werden.</p>';
 echo '<hr />';
 
-/**
- * Deletion option
- */
 if ($event['id'] != '') {
     echo '<form method="post" action="index.php?pid=intranet_admin_events" onsubmit="return confirm(\'Willst Du den Datensatz wirklich löschen?\')">';
     echo '<input type="hidden" name="action" value="delete" />';
@@ -141,10 +129,6 @@ if ($event['id'] != '') {
     echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i> Datensatz löschen</button>';
     echo '</form>';
 }
-
-/**
- * Start form output
- */
 
 if ($action == 'blank') {
     $extraActionParam = '&amp;action=insert';

@@ -50,17 +50,13 @@ class LibAuth
         self::reset();
         self::$possibleGroups = self::loadPossibleGroups();
 
-        /*
-        * check for problem cases
-        */
-
-        // 1. no email given
+        // 1. No email address
         if ($email == '') {
             LibMessages::addError('Die E-Mail-Adresse fehlt.');
             return false;
         }
 
-        // 2. no password given
+        // 2. No password
         if ($password == '') {
             LibMessages::addError('Das Passwort fehlt.');
             return false;
@@ -71,26 +67,26 @@ class LibAuth
         $stmt->execute();
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        // 3. no user with that email address given
+        // 3. No user with that email address
         if (!is_array($row) || !isset($row['id']) || !LibString::isDigits($row['id']) || $row['id'] == 0) {
-            // error message has to be imprecise
+            // Imprecise on purpose, so that it does not reveal whether the email address exists
             LibMessages::addError('E-Mail-Adresse oder Passwort falsch.');
             return false;
         }
 
-        // 4. user is in an invalid group
+        // 4. User in a group that may not log in
         if (!in_array($row['gruppe'], self::$possibleGroups)) {
             LibMessages::addError('Gruppe falsch.');
             return false;
         }
 
-        // 5. missing password hash
+        // 5. No password hash
         if (trim((string) $row['password_hash']) == '') {
             LibMessages::addError('In der Datenbank ist kein Passwort-Hash vorhanden.');
             return false;
         }
 
-        // 6. check number of mistaken login attempts; brute force prevention
+        // 6. Against brute force, the account stays locked for 2^n seconds after the last of n failed attempts of the day
         $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM sys_log_intranet WHERE mitglied=:mitglied AND aktion=2 AND DATEDIFF(NOW(), datum) = 0');
         $stmt->bindValue(':mitglied', $row['id'], PDO::PARAM_INT);
         $stmt->execute();
@@ -146,7 +142,7 @@ class LibAuth
         $stmt->bindValue(':ipadresse', $_SERVER['REMOTE_ADDR']);
         $stmt->execute();
 
-        // error message has to be imprecise
+        // Imprecise on purpose, so that it does not reveal whether the email address exists
         LibMessages::addError('E-Mail-Adresse oder Passwort falsch.');
         return false;
     }
@@ -299,15 +295,15 @@ class LibAuth
 
     public static function savePassword(int|string|null $id, mixed $password, ?bool $quiet = false, ?bool $checkIsValidPassword = true): bool
     {
-        // 1. validation of person id
+        // 1. Validate the person id
         if (!is_numeric($id)) {
             return false;
         }
 
-        // 2. validation of password
+        // 2. Validate the password
         $password = trim(LibValue::string($password));
 
-        // a. empty password
+        // a. Empty password
         if ($password == '') {
             if (!$quiet) {
                 LibMessages::addError('Das neue Passwort ist leer.');
@@ -316,7 +312,7 @@ class LibAuth
             return false;
         }
 
-        // b. invalid password
+        // b. Too weak password
         if ($checkIsValidPassword) {
             if (!self::isValidPassword($password)) {
                 if (!$quiet) {
@@ -327,10 +323,10 @@ class LibAuth
             }
         }
 
-        // 3. generate hash from password
+        // 3. Hash the password
         $hash = self::encryptPassword($password);
 
-        // 4. save hash
+        // 4. Save the hash
         $stmt = LibDb::prepare('UPDATE base_person SET password_hash = :password_hash WHERE id = :id');
         $stmt->bindValue(':password_hash', $hash);
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
@@ -348,7 +344,7 @@ class LibAuth
         $password = trim(LibValue::string($password));
         $hash = trim(LibValue::string($hash));
 
-        // check by BCrypt
+        // Bcrypt via phpass
         if ($password != '' && $hash != '') {
             $hasher = new \phpass\PasswordHash(12, false);
             return $hasher->CheckPassword($password, $hash) === true;

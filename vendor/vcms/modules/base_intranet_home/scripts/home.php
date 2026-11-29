@@ -55,7 +55,7 @@ echo LibMessages::getNotificationBoxText();
 // -----------------------------------------------------------------------
 
 /*
-* semester menu
+* Semester menu
 */
 
 $stmt = LibDb::prepare('SELECT * FROM base_semester ORDER BY SUBSTRING(semester, 3) DESC');
@@ -75,7 +75,7 @@ $limit = 7;
 // -----------------------------------------------------------------------
 
 /*
-* timeline
+* Timeline
 */
 
 $timeline = new \vcms\timeline\LibTimelineEventSet();

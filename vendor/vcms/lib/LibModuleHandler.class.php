@@ -135,9 +135,7 @@ class LibModuleHandler
         foreach ($module->pages as $page) {
             $restriction = $page->getAccessRestriction();
 
-            // Does the page have a restriction?
             if ($restriction !== null) {
-                // Does the page have an office restriction?
                 if ($restriction->hasOfficesRestriction()) {
                     $impossibleOffices = array_diff(
                         $restriction->getOffices() ?? [],
@@ -155,9 +153,7 @@ class LibModuleHandler
         foreach ($module->includes as $include) {
             $restriction = $include->getAccessRestriction();
 
-            // Does the include have a restriction?
             if ($restriction !== null) {
-                // Does the include have an office restriction?
                 if ($restriction->hasOfficesRestriction()) {
                     $impossibleOffices = array_diff(
                         $restriction->getOffices() ?? [],
@@ -266,13 +262,12 @@ class LibModuleHandler
     /** @param array<int|string, \vcms\module\LibPage> $pages */
     public static function menuElementAddAccessRestriction(\vcms\menu\LibMenuElement $element, array $pages): void
     {
-        // for all menu entries except external links
+        // External links have no page whose restriction they could take
         if ($element->getType() != 3) {
             if ($element->getPid() != '') {
                 $found = false;
 
                 foreach ($pages as $page) {
-                    // select the page for the pid
                     if ($page->getPid() == $element->getPid()) {
                         $element->setAccessRestriction($page->getAccessRestriction());
                         $found = true;
@@ -285,7 +280,6 @@ class LibModuleHandler
             }
         }
 
-        // a menu folder?
         if ($element->getType() == 2 && $element instanceof \vcms\menu\LibMenuFolder) {
             $elements = $element->getElements();
 

@@ -38,9 +38,6 @@ foreach (LibRequest::getModule()?->getHeaderStrings() ?? [] as $headerString) {
     echo '    ' . $headerString . PHP_EOL;
 }
 
-/*
-* robots
-*/
 // Without a page the request is treated as internal
 if (LibRequest::getPage()?->hasAccessRestriction() ?? true) {
     echo '    <meta name="robots" content="noindex, nofollow, noarchive" />' . PHP_EOL;
@@ -48,9 +45,6 @@ if (LibRequest::getPage()?->hasAccessRestriction() ?? true) {
     echo '    <meta name="robots" content="index, follow, noarchive" />' . PHP_EOL;
 }
 
-/*
-* Opengraph / Facebook meta data
-*/
 if (LibGenericStorage::loadValue('base_core', 'facebook_appid')) {
     echo '    <meta property="fb:app_id" content="' . LibString::protectXSS((string) LibGenericStorage::loadValue('base_core', 'facebook_appid')) . '"/>' . PHP_EOL;
 }

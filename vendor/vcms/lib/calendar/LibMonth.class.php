@@ -34,7 +34,7 @@ class LibMonth
         $this->year = $year;
         $this->number = $number;
 
-        // is start of month restricted?
+        // The start date may cut off the beginning of the month
         if (substr($startDate, 0, 4) == $year->getNumber()
             && substr($startDate, 5, 2) == $number) {
             $startDay = intval(substr($startDate, 8, 2));
@@ -42,7 +42,7 @@ class LibMonth
             $startDay = 1;
         }
 
-        // is end of month restricted?
+        // The end date may cut off the end of the month
         if (substr($endDate, 0, 4) == $year->getNumber()
             && substr($endDate, 5, 2) == $number) {
             $endDay = intval(substr($endDate, 8, 2));
@@ -50,7 +50,6 @@ class LibMonth
             $endDay = $this->getNumberOfDays();
         }
 
-        // generate days
         for ($i = $startDay; $i <= $endDay && $i <= $this->getNumberOfDays(); $i++) {
             $this->days[$i] = new LibDay($this, $i);
         }
@@ -90,7 +89,7 @@ class LibMonth
 
         $weekShift = $weekShift % 7;
 
-        // heading with day names
+        // Heading with the day names
         $retstr .= '<div class="calendar-cell-container">' . PHP_EOL;
 
         for ($i = 0 + $weekShift; $i < count($dayNames) + $weekShift; $i++) {
@@ -101,17 +100,16 @@ class LibMonth
 
         $retstr .= '</div>' . PHP_EOL;
 
-        // week
         $retstr .= '<div class="calendar-cell-container">' . PHP_EOL;
 
         $dayCounter = 1;
         $colCounter = 0 + $weekShift;
 
-        // as long, as there are columns left for output
+        // Continue until all days are printed and the last week is complete
         while ($colCounter != $weekShift || $dayCounter < count($this->days) + 1) {
             $exists = isset($this->days[$dayCounter]);
 
-            // as long, as there are days left for output
+            // Print the day in the column of its weekday, otherwise an empty cell
             if ($exists && $this->days[$dayCounter]->getType() == $colCounter) {
                 $retstr .= $this->days[$dayCounter]->toString($eventSet);
                 $dayCounter++;

@@ -92,10 +92,6 @@ for ($i = 0; $i < 10; $i++) {
     $masterSemester = LibTime::getPreviousSemesterNameOfSemester($masterSemester);
 }
 
-/*
-* output age structure of Aktivitas
-*/
-
 echo '<section class="flex flex-col gap-4">';
 echo '<h2>Struktur der Aktivitas</h2>';
 echo '<p>Füchse sind <span style="background-color: #66FF66">hellgrün</span> markiert, Burschen <span style="background-color: #33DD33">dunkelgrün</span>, ex loco <span style="background-color: #F5A9A9">rot</span>. Die Zahlen hinter den Namen geben das Alter und die Anzahl geleisteter Chargen an.</p>';
@@ -138,7 +134,6 @@ echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
 echo '<table class="ui-table ui-table-bordered ui-table-sm">';
 
-// for all semesters
 foreach ($semesters as $key1 => $value1) {
     if ($key1 == $physikumSemester) {
         echo '<tr><td colspan="20" style="text-align: center"><i class="fa fa-graduation-cap" aria-hidden="true"></i> 1. Staatsexamen Medizin</td></tr>';
@@ -158,7 +153,6 @@ foreach ($semesters as $key1 => $value1) {
 
     $i = 0;
 
-    // for all members in that semester
     foreach ($value1 as $key2 => $value2) {
         if ($i != 0 && $i % $personsPerRow == 0) {
             echo '</tr><tr>';
@@ -201,10 +195,6 @@ echo '</table>';
 echo '</div>';
 echo '</div>';
 echo '</section>';
-
-/*
-* age structure of AHAH
-*/
 
 echo '<section class="flex flex-col gap-4">';
 echo '<h2>Altersstruktur der Altherrenschaft</h2>';

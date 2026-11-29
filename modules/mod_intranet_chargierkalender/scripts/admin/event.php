@@ -29,11 +29,10 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
 }
 
 /*
-* actions
+* Actions
 */
 
 $array = [];
-// table fields
 $fields = ['datum', 'beschreibung', 'verein'];
 
 $id = '';
@@ -42,7 +41,7 @@ if (isset($_REQUEST['id'])) {
     $id = $_REQUEST['id'];
 }
 
-// new event, empty row
+// New event: an empty record dated now
 if (isset($_REQUEST['action']) && $_REQUEST['action'] == 'blank') {
     foreach ($fields as $field) {
         $array[$field] = '';
@@ -50,9 +49,7 @@ if (isset($_REQUEST['action']) && $_REQUEST['action'] == 'blank') {
 
     $array['id'] = '';
     $array['datum'] = @date('Y-m-d H:i:s');
-}
-// blank data to save
-elseif (isset($_REQUEST['action']) && $_REQUEST['action'] == 'insert') {
+} elseif (isset($_REQUEST['action']) && $_REQUEST['action'] == 'insert') {
     if (!isset($_POST['complete']) || !$_POST['complete']) {
         die('Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.');
     }
@@ -62,9 +59,7 @@ elseif (isset($_REQUEST['action']) && $_REQUEST['action'] == 'insert') {
 
     $array = LibDb::insertRow($fields, $values, 'mod_chargierkalender_veranstaltung', ['id' => '']);
     LibMessages::addNotification('Die Chargierveranstaltung wurde gespeichert.');
-}
-// data modification
-elseif (isset($_REQUEST['action']) && $_REQUEST['action'] == 'update') {
+} elseif (isset($_REQUEST['action']) && $_REQUEST['action'] == 'update') {
     if (!isset($_POST['complete']) || !$_POST['complete']) {
         die('Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.');
     }
@@ -74,9 +69,7 @@ elseif (isset($_REQUEST['action']) && $_REQUEST['action'] == 'update') {
 
     $array = LibDb::updateRow($fields, $values, 'mod_chargierkalender_veranstaltung', ['id' => $id]);
     LibMessages::addNotification('Die Chargierveranstaltung wurde gespeichert.');
-}
-// select
-else {
+} else {
     $stmt = LibDb::prepare('SELECT * FROM mod_chargierkalender_veranstaltung WHERE id=:id');
     $stmt->bindValue(':id', $id, PDO::PARAM_INT);
     $stmt->execute();
@@ -84,7 +77,7 @@ else {
 }
 
 /*
-* output
+* Output
 */
 
 echo '<h1>Chargierveranstaltung</h1>';
@@ -98,9 +91,6 @@ if (!is_array($array)) {
 echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();
 
-/*
-* delete option
-*/
 if ($array['id'] != '') {
     echo '<form method="post" action="index.php?pid=intranet_chargierkalender_adminliste" onsubmit="return confirm(\'Willst Du den Datensatz wirklich löschen?\')">';
     echo '<input type="hidden" name="action" value="delete" />';
@@ -109,9 +99,6 @@ if ($array['id'] != '') {
     echo '</form>';
 }
 
-/*
-* form
-*/
 if (isset($_REQUEST['action']) && $_REQUEST['action'] == 'blank') {
     $extraActionParam = '&amp;action=insert';
 } else {

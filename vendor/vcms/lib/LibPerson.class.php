@@ -86,36 +86,23 @@ class LibPerson
 
     public static function getIntranetActivity(int|string|null $id): int|float
     {
-        /*
-        * define constants
-        */
-        $period = 14; // days
-        $limit = 1; // points per day, that induce 100% activity
+        $period = 14; // Days
+        $limit = 1; // Points per day that count as 100% activity
 
-        /*
-        * sum points
-        */
         $stmt = LibDb::prepare('SELECT SUM(punkte) AS points FROM sys_log_intranet WHERE mitglied = :mitglied AND DATE_SUB(CURDATE(),INTERVAL :interval DAY) <= datum');
         $stmt->bindValue(':mitglied', $id, PDO::PARAM_INT);
         $stmt->bindValue(':interval', $period, PDO::PARAM_INT);
         $stmt->execute();
         $points = LibDb::fetchValue($stmt, 'points');
 
-        /*
-        * average points per day
-        */
         $average = LibValue::number($points) / $period;
 
-        /*
-        * calculate activity metric
-        */
         $activity = min($average / $limit, 1);
         return $activity;
     }
 
     public static function getIntranetActivityBox(int|string|null $id): string
     {
-        // determine group
         $stmt = LibDb::prepare('SELECT gruppe FROM base_person WHERE id=:id');
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
@@ -228,7 +215,7 @@ class LibPerson
     public static function getChargenString(int|string|null $id): string
     {
         /*
-        * current offices; is the member currently on a board?
+        * Offices in the current semester
         */
         $stmt = LibDb::prepare('
 			SELECT *
@@ -368,7 +355,7 @@ class LibPerson
         $current = implode(', ', $newCurrentChargen);
 
         /*
-        * offices no longer held
+        * Offices of past semesters
         */
         $stmt = LibDb::prepare('
 			SELECT *
@@ -552,9 +539,6 @@ class LibPerson
 
         $decharged = implode(', ', $newChargen);
 
-        /*
-        * result string
-        */
         $result = $current;
 
         if ($decharged != '') {

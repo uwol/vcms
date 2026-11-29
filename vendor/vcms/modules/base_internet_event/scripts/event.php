@@ -32,10 +32,6 @@ if (!defined('VCMS')) {
     exit();
 }
 
-/*
-* actions
-*/
-
 $id = '';
 
 if (isset($_REQUEST['id'])) {
@@ -62,7 +58,7 @@ if ($row['intern'] && !LibAuth::isLoggedIn()) {
 } else {
     if (LibAuth::isLoggedIn()) {
         if (isset($_POST['registration']) && $_POST['registration'] != '') {
-            // event in future?
+            // Registrations can only be changed for future events
             if (date('Y-m-d H:i:s') < $row['datum']) {
                 if ($_POST['registration'] == 'register') {
                     $stmt = LibDb::prepare('INSERT IGNORE INTO base_veranstaltung_teilnahme (veranstaltung, person) VALUES (:veranstaltung, :person)');
@@ -79,9 +75,6 @@ if ($row['intern'] && !LibAuth::isLoggedIn()) {
         }
     }
 
-    /*
-    * output
-    */
     $semester = LibTime::getSemesterNameAtDate(LibValue::text($row['datum']));
     $pictures = getPictures(LibValue::id($row['id']));
     $hasPictures = count($pictures) > 0;
@@ -111,7 +104,6 @@ if ($row['intern'] && !LibAuth::isLoggedIn()) {
     echo '<div class="event">';
     echo '<div class="grid grid-cols-12 gap-6 ' . $class . '" style="' . $style . '">';
 
-    // date and time panel
     echo '<div class="col-span-12 sm:col-span-4 lg:col-span-3">';
     echo '<div class="ui-card reveal">';
     echo '<div class="ui-card-body">';
@@ -145,7 +137,6 @@ if ($row['intern'] && !LibAuth::isLoggedIn()) {
     echo '</div>';
     echo '</div>';
 
-    // description
     $description = printMotto($row);
     $description .= printDescription($row);
     $description .= printRegistrations($row);
@@ -196,9 +187,6 @@ if ($row['intern'] && !LibAuth::isLoggedIn()) {
 /** @param array<string, int|float|string|null> $row */
 function printEventDetailDateTime(array $row): void
 {
-    /*
-    * date and time
-    */
     echo '<div class="text-center">';
     echo '<h3>';
 

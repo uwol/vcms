@@ -235,10 +235,6 @@ class Folder extends FolderElement
         return true;
     }
 
-    /*
-    * initial helper
-    */
-
     public function scanFileSystem(): void
     {
         $files = @scandir($this->getFileSystemPath());

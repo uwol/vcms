@@ -44,7 +44,7 @@ class LibDb
             $port = LibSystemConfig::get()->mysqlPort;
 
             if (LibSystemConfig::get()->mysqlServer == 'localhost') {
-                // required fix due to http://php.net/manual/de/pdo.connections.php
+                // With localhost, the MySQL driver connects via the Unix socket and ignores the port
                 LibSystemConfig::get()->mysqlServer = '127.0.0.1';
             }
         }
@@ -123,7 +123,6 @@ class LibDb
     {
         $assignments = '';
 
-        // build string of values to set
         foreach ($fields as $field) {
             if ($assignments != '') {
                 $assignments .= ',';
@@ -132,7 +131,6 @@ class LibDb
             $assignments .= $field . ' = :' . $field;
         }
 
-        // build string of ids
         $condition = '';
 
         foreach ($ids as $key => $value) {
@@ -143,10 +141,8 @@ class LibDb
             $condition .= $key . '=:id_' . $key;
         }
 
-        // build update command
         $stmt = self::prepare('UPDATE ' . $table . ' SET ' . $assignments . ' WHERE ' . $condition);
 
-        // bind values
         foreach ($fields as $field) {
             if (!isset($values[$field]) || $values[$field] == '') {
                 $value = null;
@@ -157,15 +153,12 @@ class LibDb
             $stmt->bindValue(':' . $field, $value, self::determinePdoType($value));
         }
 
-        // bind ids
         foreach ($ids as $key => $value) {
             $stmt->bindValue(':id_' . $key, $value, self::determinePdoType($value));
         }
 
-        // execute
         $stmt->execute();
 
-        // fetch new data
         $stmt = self::prepare('SELECT * FROM ' . $table . ' WHERE ' . $condition);
 
         foreach ($ids as $key => $value) {
@@ -189,7 +182,6 @@ class LibDb
 
         $placeholders = '';
 
-        // build string of values
         foreach ($fields as $field) {
             if ($placeholders != '') {
                 $placeholders .= ', ';
@@ -198,10 +190,8 @@ class LibDb
             $placeholders .= ':' . $field;
         }
 
-        // build insert command
         $stmt = self::prepare('INSERT INTO ' . $table . ' (' . $columns . ') VALUES (' . $placeholders . ')');
 
-        // bind values
         foreach ($fields as $field) {
             if (!isset($values[$field]) || $values[$field] == '') {
                 $value = null;
@@ -212,16 +202,11 @@ class LibDb
             $stmt->bindValue(':' . $field, $value, self::determinePdoType($value));
         }
 
-        // execute
         $stmt->execute();
-
-        /*
-        * fetch data
-        */
 
         $valueBased = true;
 
-        // are there values for ids?
+        // If an id has no value, it was assigned by auto-increment, so the row is read by the last insert id
         foreach ($ids as $key => $value) {
             if ($value == '') {
                 $valueBased = false;

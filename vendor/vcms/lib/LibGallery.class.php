@@ -24,7 +24,7 @@ use PDO;
 class LibGallery
 {
     /*
-    * external, internal, pooled, main
+    * Access levels of a picture: external, internal, pooled, main picture
     */
     private const VALID_ACCESS_STRINGS = ['E', 'I', 'P', 'M'];
 
@@ -82,7 +82,7 @@ class LibGallery
 
         $path = 'custom/veranstaltungsfotos/' . $eventId;
 
-        // escape prevention
+        // Prevent a directory escape
         if (preg_match("/\.\./", $path)) {
             exit();
         }

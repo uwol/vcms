@@ -267,7 +267,7 @@ if (!in_array('datenpflegewart', $columnsBaseSemester)) {
 }
 
 /*
-* Update base_semester
+* Update sys_genericstorage
 */
 LibMessages::addNotification('Aktualisiere Tabelle sys_genericstorage');
 

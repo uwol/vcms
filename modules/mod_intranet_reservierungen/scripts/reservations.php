@@ -55,7 +55,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'delete' && isset($_POST['id'
 }
 
 /*
-* output
+* Output
 */
 echo '<h1>Reservierungen</h1>';
 

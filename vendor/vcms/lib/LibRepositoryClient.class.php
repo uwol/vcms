@@ -112,7 +112,6 @@ class LibRepositoryClient
         LibMessages::addNotification('Lade Modulpaket aus dem Repository.');
         LibHttp::get('http://' . self::getRepoHostname() . '/packages/' . $module . '.tar', $tarAbsoluteFilePath);
 
-        // untar module package
         $tar = new \pear\Archive\Archive_Tar($tarAbsoluteFilePath);
         LibMessages::addNotification('Entpacke das Paket in den temp-Ordner.');
         $tar->extract(self::TEMP_RELATIVE_DIRECTORY_PATH . '/');
@@ -178,7 +177,6 @@ class LibRepositoryClient
             LibMessages::addError('Das heruntergeladene Modulpaket konnte nicht entpackt werden.');
         }
 
-        // delete temporary module folder
         LibMessages::addNotification('Lösche temporäres Modulpaket ' . $tarRelativeFilePath . '.');
         @unlink($tarAbsoluteFilePath);
 
@@ -205,7 +203,6 @@ class LibRepositoryClient
             include($scriptAbsolutePath);
         }
 
-        // delete module directory
         LibMessages::addNotification('Lösche den Modulordner ' . $moduleRelativeDirectoryPath . '.');
         LibFilesystem::deleteDirectory($moduleRelativeDirectoryPath);
 

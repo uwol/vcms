@@ -82,31 +82,27 @@ class LibSecurityManager
         $modifyOffices = true;
         $freshOffices = true;
 
-        // no foreach, as otherwise php4 does copy-by-value!
         for ($i = 0; $i < count($restrictions); $i++) {
             $restriction = $restrictions[$i];
 
             /*
-            * aggregate groups
+            * Groups: the union of the groups of all restrictions, or no group restriction if one element has none
             */
             if ($modifyGroups) {
-                // element without group restriction?
                 if (!$restriction->hasGroupsRestriction()) {
-                    // remove group filder
+                    // An element without group restriction lifts the group restriction for good
                     $groups = [];
-                    // protect group filter from modification
                     $modifyGroups = false;
                     $freshGroups = false;
                 }
-                // element with group restriction
+                // An element with group restriction
                 else {
-                    // first iteration
+                    // First restriction with groups
                     if ($freshGroups) {
-                        // add all groups
                         $groups = $restriction->getGroups() ?? [];
                         $freshGroups = false;
                     } else {
-                        // remove all groups not contained in the restriction
+                        // Union, as a member of any of these groups may access one of the elements
                         $groups = array_unique(array_merge(
                             $groups,
                             $restriction->getGroups() ?? [],
@@ -116,26 +112,23 @@ class LibSecurityManager
             }
 
             /*
-            * aggregate functions
+            * Offices: the union of the offices of all restrictions, or no office restriction if one element has none
             */
             if ($modifyOffices) {
-                // element without function restriction?
                 if (!$restriction->hasOfficesRestriction()) {
-                    // remove function filter
+                    // An element without office restriction lifts the office restriction for good
                     $offices = [];
-                    // protect function filter from modification
                     $modifyOffices = false;
                     $freshOffices = false;
                 }
-                // element with function restriction
+                // An element with office restriction
                 else {
-                    // if first iteration
+                    // First restriction with offices
                     if ($freshOffices) {
-                        // add all functions
                         $offices = $restriction->getOffices() ?? [];
                         $freshOffices = false;
                     } else {
-                        // remove all functions not contained in the restriction
+                        // Union, as the holder of any of these offices may access one of the elements
                         $offices = array_unique(array_merge(
                             $offices,
                             $restriction->getOffices() ?? [],

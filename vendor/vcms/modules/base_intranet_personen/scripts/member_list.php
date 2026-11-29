@@ -53,7 +53,6 @@ echo '</form>';
 echo '</div>';
 echo '</div>';
 
-// search term given?
 if (isset($_POST['search']) && $_POST['search'] != '') {
     echo '<section class="flex flex-col gap-4">';
     echo '<h2>Gefundene Personen</h2>';
@@ -101,10 +100,8 @@ if (isset($_POST['search']) && $_POST['search'] != '') {
 
     printPersons($stmt);
     echo '</section>';
-}
-// no search term
-else {
-    // without group
+} else {
+    // Without group
     $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM base_person WHERE gruppe = "" OR gruppe IS NULL');
     $stmt->execute();
     $count = LibDb::fetchValue($stmt, 'number');

@@ -108,25 +108,23 @@ class LibMenuRenderer
 
     public function printNavbarLevel(\vcms\menu\LibMenuFolder $folder, int $depth, ?string $pid): void
     {
-        // for all menu elements
         foreach ($folder->getElements() as $element) {
-            // internal link?
+            // Internal link
             if ($element->getType() == 1) {
                 $this->printLinkTag($element, $depth, $pid, 'index.php?pid=' . $element->getPid());
 
                 echo LibString::protectXSS($element->getName());
                 echo '</a></li>' . PHP_EOL;
             }
-            // folder?
+            // Folder
             elseif ($element->getType() == 2) {
                 echo $this->indent($depth) . $this->defaultIndent . '<li class="ui-dropdown">' . PHP_EOL;
                 echo $this->indent($depth) . $this->defaultIndent . '  <a class="ui-nav-link ui-dropdown-toggle" href="index.php?';
 
-                // does the folder have an associated page?
                 if ($element->getPid() != '') {
                     echo 'pid=' . LibString::protectXSS($element->getPid());
                 }
-                // else show current page
+                // A folder without a page of its own links to the current page
                 else {
                     echo 'pid=' . LibString::protectXSS($pid);
                 }
@@ -135,7 +133,6 @@ class LibMenuRenderer
                 echo LibString::protectXSS($element->getName());
                 echo '</a>' . PHP_EOL;
 
-                // menu folder with elements?
                 if ($element instanceof \vcms\menu\LibMenuFolder && $element->hasElements()) {
                     echo $this->indent($depth) . $this->defaultIndent . '  <ul class="ui-dropdown-menu">' . PHP_EOL;
                     $this->printNavbarLevel($element, $depth + 1, $pid);
@@ -144,7 +141,7 @@ class LibMenuRenderer
 
                 echo $this->indent($depth) . $this->defaultIndent . '</li>' . PHP_EOL;
             }
-            // external link?
+            // External link
             elseif ($element->getType() == 3) {
                 // A stored value without an http(s) prefix gets one prepended, so
                 // that it can never be rendered as a javascript: link: such a value

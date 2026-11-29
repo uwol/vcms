@@ -32,21 +32,20 @@ class LibYear
 
         $this->number = $number;
 
-        // is start of year restricted?
+        // The start date may cut off the beginning of the year
         if (substr($startDate, 0, 4) == $number) {
             $startMonth = max(intval(substr($startDate, 5, 2)), 1);
         } else {
             $startMonth = 1;
         }
 
-        // is end of year restricted?
+        // The end date may cut off the end of the year
         if (substr($endDate, 0, 4) == $number) {
             $endMonth = intval(substr($endDate, 5, 2));
         } else {
             $endMonth = 12;
         }
 
-        // generate months
         for ($i = $startMonth; $i <= $endMonth; $i++) {
             $this->months[$i] = new LibMonth($this, $i, $startDate, $endDate);
         }

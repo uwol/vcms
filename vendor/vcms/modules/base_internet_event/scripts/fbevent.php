@@ -76,7 +76,7 @@ if (is_array($row) && LibEvent::isFacebookEvent($row)) {
         $eventInterestedCount = $event['interested_count'] ?? 0;
 
         echo '<div class="ui-card">';
-        // no card-body here!
+        // No ui-card-body here
         echo '<div class="ui-card ui-card-img">';
 
         echo '<div class="img-frame">';

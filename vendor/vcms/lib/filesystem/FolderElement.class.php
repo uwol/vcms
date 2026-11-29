@@ -68,7 +68,7 @@ class FolderElement
 
         $parts = explode('-', (string) $filename);
 
-        // group prefix
+        // File names have the form <group codes>-<name>, e.g. BP-Protokoll.pdf
         if (count($parts) > 1) {
             $groupPrefix = $parts[0];
         } else {
@@ -84,7 +84,6 @@ class FolderElement
 
         sort($result['readgroups']);
 
-        // filename
         $filenameParts = [];
 
         for ($i = 1; $i < count($parts); $i++) {

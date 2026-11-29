@@ -23,9 +23,6 @@ use vcms\LibRequest;
 use vcms\LibSystemConfig;
 use vcms\LibTime;
 
-/*
-* register autoloaders
-*/
 require_once(__DIR__ . '/autoload.php');
 require_once(__DIR__ . '/../phpmailer/autoload.php');
 require_once(__DIR__ . '/../phpass/autoload.php');
@@ -33,12 +30,12 @@ require_once(__DIR__ . '/../pear/autoload.php');
 require_once(__DIR__ . '/../httpful/bootstrap.php');
 
 /*
-* append parameter PHPSESSID to the URL by &amp; instead of & for XHTML compatibility
+* Append the parameter PHPSESSID to URLs with &amp; instead of & for XHTML compatibility
 */
 ini_set('arg_separator.output', '&amp;');
 
 /*
-* set up session
+* Set up the session; it is only started for a client that already sends a session cookie
 */
 session_set_cookie_params([
     'samesite' => 'Strict',
@@ -71,32 +68,20 @@ if (isset($_COOKIE[session_name()])) {
 */
 define('VCMS', true);
 
-/*
-* init modules
-*/
 LibModuleHandler::initModules();
 
-/*
-* set timezone
-*/
 if (isset(LibSystemConfig::get()->timezone) && LibSystemConfig::get()->timezone != '') {
     date_default_timezone_set(LibSystemConfig::get()->timezone);
 } else {
     date_default_timezone_set('Europe/Berlin');
 }
 
-/*
-* set the current semester
-*/
 if (isset($_REQUEST['semester']) && LibTime::isValidSemesterString($_REQUEST['semester'])) {
     LibRequest::setSemester($_REQUEST['semester']);
 } else {
     LibRequest::setSemester(LibTime::getSemesterName());
 }
 
-/*
-* restore authentication context
-*/
 if (isset($_SESSION) && isset($_SESSION['authPersonId'])) {
     if (!LibAuth::restore($_SESSION['authPersonId'])) {
         unset($_SESSION['authPersonId']);

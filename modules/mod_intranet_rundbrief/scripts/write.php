@@ -30,11 +30,11 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-// synchronize tables
+// Give every person a recipient record, so that new members receive circular mails by default
 LibDb::query('INSERT INTO mod_rundbrief_empfaenger (id, empfaenger) SELECT id, 1 FROM base_person WHERE (SELECT COUNT(*) FROM mod_rundbrief_empfaenger WHERE id=base_person.id) = 0');
 
 /*
-* receiver counters
+* Count the recipients per group
 */
 $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person, mod_rundbrief_empfaenger WHERE base_person.id = mod_rundbrief_empfaenger.id AND email != '' AND email IS NOT NULL AND empfaenger=1 AND gruppe='F'");
 $stmt->execute();
@@ -73,7 +73,7 @@ $stmt->execute();
 $countParticularlyInterestedGattinnen = LibDb::fetchValue($stmt, 'number');
 
 /*
-* configuration
+* Default configuration
 */
 
 if (!LibGenericStorage::attributeExistsInCurrentModule('preselect_int_ahah')) {

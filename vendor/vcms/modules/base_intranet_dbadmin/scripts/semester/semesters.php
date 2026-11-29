@@ -29,9 +29,6 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-/**
- * perform deletion
- */
 if (isset($_POST['action']) && $_POST['action'] == 'delete') {
     if (isset($_POST['semester']) && $_POST['semester'] != '') {
         $stmt = LibDb::prepare('SELECT internetwart FROM base_semester WHERE semester=:semester');
@@ -39,16 +36,14 @@ if (isset($_POST['action']) && $_POST['action'] == 'delete') {
         $stmt->execute();
         $internetwart = LibDb::fetchValue($stmt, 'internetwart');
 
-        // Is no Internetwart given in the semester to be deleted?
+        // A semester with an Internetwart is kept, so that an admin always remains
         if ($internetwart == '' || $internetwart == 0) {
-            // Delete from the database
             $stmt = LibDb::prepare('DELETE FROM base_semester WHERE semester=:semester');
             $stmt->bindValue(':semester', $_POST['semester']);
             $stmt->execute();
 
             LibMessages::addNotification('Datensatz gelöscht');
 
-            // Delete semester cover
             LibImage::deleteSemesterCover(LibValue::text($_POST['semester']));
         } else {
             LibMessages::addError('Das Semester kann nicht gelöscht werden, da es einen Internetwart-Eintrag enthält. Um das Semester zu löschen, muss erst von einem Internetwart der Internetwarteintrag aus dem Semester ausgetragen werden.');

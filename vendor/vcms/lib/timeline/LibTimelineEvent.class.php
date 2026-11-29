@@ -131,9 +131,6 @@ class LibTimelineEvent
         $class = $this->isFullWidth() ? 'full-width' : 'with-badge';
         $retstr .= '<div class="timeline-panel ' . $class . ' ui-card mb-2">';
 
-        /*
-        * heading
-        */
         $retstr .= '<div class="ui-card-header">';
         $retstr .= '<h3 class="ui-card-title">';
 
@@ -156,9 +153,6 @@ class LibTimelineEvent
         $retstr .= '</h3>';
         $retstr .= '</div>';
 
-        /*
-        * body
-        */
         $retstr .= '<div class="ui-card-body">';
 
         /*
@@ -199,7 +193,6 @@ class LibTimelineEvent
             $retstr .= '</div>';
         }
 
-        // form
         if ($this->form != '') {
             $retstr .= $this->form;
         }

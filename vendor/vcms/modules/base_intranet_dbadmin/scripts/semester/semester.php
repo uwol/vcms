@@ -38,7 +38,7 @@ if (isset($_REQUEST['action'])) {
 
 $semester = [];
 
-// Specify the fields of the table -> metadata
+// The office columns of base_semester, by group
 $board = ['senior', 'sen_dech', 'consenior', 'con_dech', 'fuchsmajor', 'fm_dech', 'fuchsmajor2', 'fm2_dech', 'scriptor', 'scr_dech', 'quaestor', 'quaes_dech', 'jubelsenior', 'jubelsen_dech'];
 $ahv = ['ahv_senior', 'ahv_consenior', 'ahv_keilbeauftragter', 'ahv_scriptor', 'ahv_quaestor', 'ahv_beisitzer1', 'ahv_beisitzer2'];
 $hv = ['hv_vorsitzender', 'hv_kassierer', 'hv_beisitzer1', 'hv_beisitzer2'];
@@ -63,11 +63,6 @@ $fields = array_merge(['semester'], $board, $ahv, $hv, $warte, $vorort);
 $adminOffices = ['internetwart', 'datenpflegewart'];
 $isInternetwart = in_array('internetwart', LibAuth::getOffices());
 $editableFields = $isInternetwart ? $fields : array_values(array_diff($fields, $adminOffices));
-
-/**
- * Perform different actions on the database, depending on the context
- * defined by action
- */
 
 // New semester, empty record
 if ($action == 'blank') {
@@ -98,7 +93,7 @@ if ($action == 'blank') {
         $semester[$office] = is_array($lastSemester) ? $lastSemester[$office] : '';
     }
 }
-// Data was entered with blank, now being saved: INSERT
+// Save the form opened with blank as a new record
 elseif ($action == 'insert') {
     if (!isset($_POST['complete']) || !$_POST['complete']) {
         die('Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.');
@@ -133,7 +128,7 @@ elseif ($action == 'insert') {
         $semester = LibDb::insertRow($fields, $values, 'base_semester', ['semester' => $_REQUEST['semester']]);
     }
 }
-// Existing member data is being modified: UPDATE
+// Existing data is being modified
 elseif ($action == 'update') {
     if (!isset($_POST['complete']) || !$_POST['complete']) {
         die('Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.');
@@ -149,9 +144,7 @@ elseif ($action == 'update') {
     $semester = $stmt->fetch(PDO::FETCH_ASSOC);
 
     $semester = LibDb::updateRow($editableFields, $_REQUEST, 'base_semester', ['semester' => $_REQUEST['semester']]);
-}
-// No action
-else {
+} else {
     $stmt = LibDb::prepare('SELECT * FROM base_semester WHERE semester=:semester');
     $stmt->bindValue(':semester', $_REQUEST['semester']);
     $stmt->execute();
@@ -165,8 +158,7 @@ if (!is_array($semester)) {
     return;
 }
 
-// Perform image upload
-// Was a file uploaded?
+// Upload or delete the semester cover
 if (isset($_POST['form']) && $_POST['form'] == 'cover') {
     if ($semester['semester'] != '') {
         LibImage::saveSemesterCoverByFilesArray(LibValue::text($semester['semester']), 'semestercover');
@@ -177,9 +169,6 @@ if (isset($_POST['form']) && $_POST['form'] == 'cover') {
     }
 }
 
-/**
- * Introductory text
- */
 echo '<h1>Semester</h1>';
 
 echo LibMessages::getErrorBoxText();
@@ -188,9 +177,6 @@ echo LibMessages::getNotificationBoxText();
 echo '<p>Hier können sämtliche Daten eines Semesters bearbeitet werden. Diese Seite ist nur für den Internetwart und den Datenpflegewart zugänglich, weil über die Vergabe von Vorstands- und Wartsposten im Semester die Zugangsberechtigungen geregelt werden. Die Ämter Internetwart und Datenpflegewart kann nur ein Internetwart vergeben.</p>';
 echo '<hr />';
 
-/**
- * Deletion option
- */
 if ($semester['semester'] != '') {
     echo '<form method="post" action="index.php?pid=intranet_admin_semesters" onsubmit="return confirm(\'Willst Du den Datensatz wirklich löschen?\')">';
     echo '<input type="hidden" name="action" value="delete" />';
@@ -202,9 +188,6 @@ if ($semester['semester'] != '') {
 echo '<div class="grid grid-cols-12 gap-6">';
 echo '<div class="col-span-12 sm:col-span-9">';
 
-/**
- * Start form output
- */
 if ($action == 'blank') {
     $extraActionParam = '&amp;action=insert';
 } else {
@@ -226,7 +209,6 @@ if ($action != 'blank') {
 
 LibForm::printTextInput('semester', 'Semester', $semester['semester'], 'text', $semesterDisabled);
 
-// Board
 echo '<h2>Vorstand</h2>';
 LibForm::printMembersDropDownBox('senior', 'Senior', LibValue::id($semester['senior']));
 LibForm::printBoolSelectBox('sen_dech', 'Senior Decharge', LibValue::id($semester['sen_dech']));
@@ -300,9 +282,6 @@ echo '</div>';
 echo '</div>';
 echo '<div class="col-span-12 sm:col-span-3 flex flex-col gap-4 empty:hidden">';
 
-/**
- * Show photo form
- */
 if ($action != 'blank' && $semester['semester'] != '') {
     echo '<div class="block mx-auto">';
     echo '<div class="img-box">';
@@ -323,7 +302,6 @@ if ($action != 'blank' && $semester['semester'] != '') {
     echo '</div>';
     echo '</div>';
 
-    // image upload form
     echo '<form method="post" enctype="multipart/form-data" action="index.php?pid=intranet_admin_semester&amp;semester=' . LibString::protectXSS($semester['semester']) . '" class="text-center">';
     echo '<input type="hidden" name="form" value="cover" />';
     LibForm::printFileUpload('semestercover', 'Semestercover hochladen', false, false, [], ['image/jpeg']);

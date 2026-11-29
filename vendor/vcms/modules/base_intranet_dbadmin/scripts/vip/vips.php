@@ -28,7 +28,6 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
 
 if (isset($_POST['action']) && $_POST['action'] == 'delete') {
     if (isset($_POST['id']) && $_POST['id'] != '') {
-        // Delete from the database
         $stmt = LibDb::prepare('DELETE FROM base_vip WHERE id=:id');
         $stmt->bindValue(':id', $_POST['id'], PDO::PARAM_INT);
         $stmt->execute();

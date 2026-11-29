@@ -30,8 +30,7 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
 
 if (isset($_POST['action']) && $_POST['action'] == 'delete') {
     if (isset($_POST['id']) && $_POST['id'] != '') {
-        // Check for usage of the association in other tables.
-        // Delete those entries first, since InnoDB is not used and therefore no CASCADE ALL applies.
+        // The tables are MyISAM without foreign keys, so the references are deleted or released first
 
         // Delete association memberships
         $stmt = LibDb::prepare('DELETE FROM base_verein_mitgliedschaft WHERE verein=:verein');
@@ -47,7 +46,6 @@ if (isset($_POST['action']) && $_POST['action'] == 'delete') {
         $stmt->bindValue(':fusioniertin', $_POST['id'], PDO::PARAM_INT);
         $stmt->execute();
 
-        // Delete the association from the database
         $stmt = LibDb::prepare('DELETE FROM base_verein WHERE id=:id');
         $stmt->bindValue(':id', $_POST['id'], PDO::PARAM_INT);
         $stmt->execute();

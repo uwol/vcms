@@ -31,18 +31,15 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
 }
 
 /*
-* actions
+* Actions
 */
 if (isset($_POST['action']) && $_POST['action'] == 'delete') {
     if (isset($_POST['id']) && $_POST['id'] != '') {
-        // CASCADE deletion
-
-        // delete event registrations
+        // The tables have no foreign keys, so delete the registrations of the event first
         $stmt = LibDb::prepare('DELETE FROM mod_chargierkalender_teilnahme WHERE chargierveranstaltung=:chargierveranstaltung');
         $stmt->bindValue(':chargierveranstaltung', $_POST['id'], PDO::PARAM_INT);
         $stmt->execute();
 
-        // delete event
         $stmt = LibDb::prepare('DELETE FROM mod_chargierkalender_veranstaltung WHERE id=:id');
         $stmt->bindValue(':id', $_POST['id'], PDO::PARAM_INT);
         $stmt->execute();
@@ -52,7 +49,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'delete') {
 }
 
 /*
-* output
+* Output
 */
 
 echo '<h1>Chargierveranstaltungen</h1>';

@@ -62,7 +62,7 @@ class LibAccessRestriction
     {
         $groupsOk = false;
 
-        // should this restriction be restricted by group membership?
+        // Without groups, every group fulfills the restriction
         if (is_array($this->groups) && count($this->groups) > 0) {
             if (in_array($group, $this->groups)) {
                 $groupsOk = true;
@@ -73,7 +73,7 @@ class LibAccessRestriction
 
         $officesOk = false;
 
-        // should this restriction be restricted by function?
+        // Without offices, no office is required
         if (is_array($this->offices) && count($this->offices) > 0) {
             if (is_array($offices)) {
                 foreach ($offices as $office) {
