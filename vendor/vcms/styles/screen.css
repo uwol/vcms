@@ -96,15 +96,18 @@ a .ui-icon {
 	}
 }
 
+/*
+* Elements with .reveal slide in once they are scrolled into view. screen.js hides only those that
+* are below the viewport on load; the visible ones stay as they are, so that they do not flicker
+* and do not fade out and in again during the view transition of a navigation.
+*/
 .reveal {
-	opacity: 0;
-	transform: translateY(30px);
-	transition: all 0.5s cubic-bezier(0.6, 0.2, 0.1, 1);
+	transition: opacity 0.5s cubic-bezier(0.6, 0.2, 0.1, 1), transform 0.5s cubic-bezier(0.6, 0.2, 0.1, 1);
 }
 
-.reveal.inview {
-	opacity: 1;
-	transform: none;
+.reveal.reveal-pending {
+	opacity: 0;
+	transform: translateY(30px);
 }
 
 tiny {

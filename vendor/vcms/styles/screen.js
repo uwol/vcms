@@ -56,24 +56,32 @@ function toggleNavbarState(){
 }
 
 function reveal(){
-	var io = null;
+	var items = document.querySelectorAll(".reveal");
 
-	var ioCallback = function(entries) {
+	if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+		return;
+	}
+
+	var io = new IntersectionObserver(function(entries) {
 		entries.forEach(function(entry) {
 			if (entry.isIntersecting) {
-				entry.target.classList.add("inview");
+				entry.target.classList.remove("reveal-pending");
 				io.unobserve(entry.target);
 			}
 		});
-	};
+	});
 
-	io = new IntersectionObserver(ioCallback);
+	// Elements in the viewport stay visible; hidden elements have an empty rect at the top. All
+	// positions are read before the first class is set, so that the layout is computed only once.
+	var below = Array.prototype.filter.call(items, function(item) {
+		var rect = item.getBoundingClientRect();
+		return rect.bottom <= 0 || rect.top >= window.innerHeight;
+	});
 
-	var items = document.querySelectorAll(".reveal");
-
-	for (var i = 0; i < items.length; i++) {
-		io.observe(items[i]);
-	}
+	below.forEach(function(item) {
+		item.classList.add("reveal-pending");
+		io.observe(item);
+	});
 }
 
 
