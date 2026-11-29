@@ -17,8 +17,9 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-use vcms\LibAuth;
+use vcms\LibCronjobs;
 use vcms\LibDb;
+use vcms\LibGenericStorage;
 use vcms\LibModuleHandler;
 use vcms\LibString;
 use vcms\LibSystemConfig;
@@ -90,84 +91,88 @@ if (isset($_POST['action'])) {
     * Install the engine and all modules
     */
     if ($_POST['action'] == 'install') {
-        echo '<p class="ui-alert ui-alert-info">Der Installer für die Engine wird gestartet.</p>';
-        runInstallScript('vendor/vcms/install/install.php');
+        // The address of the site goes into login links and is the relying party of passkeys, so it
+        // is confirmed here instead of being derived from the Host header of some later request
+        $siteUrl = rtrim(trim((string) ($_POST['site_url'] ?? '')), '/');
+        $siteUrlParts = parse_url($siteUrl);
 
-        foreach (LibModuleHandler::getModules() as $module) {
-            if ($module->getInstallScript() != '') {
-                echo '<p class="ui-alert ui-alert-info">Der Installer ' . $module->getPath() . '/' . $module->getInstallScript() . ' wird gestartet.</p>';
-                runInstallScript($module->getPath() . '/' . $module->getInstallScript());
+        if (!is_array($siteUrlParts) || !in_array($siteUrlParts['scheme'] ?? '', ['http', 'https'], true)
+                || ($siteUrlParts['host'] ?? '') == '' || isset($siteUrlParts['query']) || isset($siteUrlParts['fragment'])
+                || isset($siteUrlParts['user']) || isset($siteUrlParts['pass'])) {
+            echo '<p class="ui-alert ui-alert-danger">Die Adresse der Seite ist ungültig. Sie beginnt mit https:// oder http:// und enthält weder Parameter noch Anker, z. B. https://www.example.org</p>';
+        } else {
+            echo '<p class="ui-alert ui-alert-info">Der Installer für die Engine wird gestartet.</p>';
+            runInstallScript('vendor/vcms/install/install.php');
+
+            foreach (LibModuleHandler::getModules() as $module) {
+                if ($module->getInstallScript() != '') {
+                    echo '<p class="ui-alert ui-alert-info">Der Installer ' . $module->getPath() . '/' . $module->getInstallScript() . ' wird gestartet.</p>';
+                    runInstallScript($module->getPath() . '/' . $module->getInstallScript());
+                }
             }
-        }
 
-        echo '<p class="ui-alert ui-alert-info">Falls keine Fehlermeldung erschienen ist, sollte die Installation durchgeführt worden sein.</p>';
+            LibGenericStorage::saveValue('base_core', 'site_url', $siteUrl);
+            echo '<p class="ui-alert ui-alert-info">Die Adresse der Seite ist ' . LibString::protectXSS($siteUrl) . '. Sie lässt sich später in der Konfiguration unter base_core/site_url ändern.</p>';
+
+            echo '<p class="ui-alert ui-alert-info">Falls keine Fehlermeldung erschienen ist, sollte die Installation durchgeführt worden sein.</p>';
+        }
     }
     /*
     * Create an Internetwart
     */ elseif ($_POST['action'] == 'internetwart') {
         // Without the former PDO warning mode a failed statement throws, e.g. before the installation
         try {
-            if (isset($_POST['email']) && trim($_POST['email']) != '' && isset($_POST['password1']) && trim($_POST['password1']) != '') {
-                if ($_POST['password1'] == ($_POST['password2'] ?? '')) {
-                    if (LibAuth::isValidPassword($_POST['password1'])) {
-                        // An existing member with this e-mail address gets the new password and the office,
-                        // so that the installer also restores the access of an Internetwart
-                        $stmt = LibDb::prepare('SELECT id, gruppe FROM base_person WHERE email = :email');
-                        $stmt->bindValue(':email', trim($_POST['email']));
-                        $stmt->execute();
-                        $person = $stmt->fetch(PDO::FETCH_ASSOC);
+            if (isset($_POST['email']) && LibString::isValidEmail(trim($_POST['email']))) {
+                // An existing member with this e-mail address gets the office, so that the installer
+                // also restores the access of an Internetwart
+                $stmt = LibDb::prepare('SELECT id, gruppe FROM base_person WHERE email = :email');
+                $stmt->bindValue(':email', strtolower(trim($_POST['email'])));
+                $stmt->execute();
+                $person = $stmt->fetch(PDO::FETCH_ASSOC);
 
-                        // The groups that may not log in, as in LibAuth::loadPossibleGroups()
-                        if (is_array($person) && in_array($person['gruppe'], ['T', 'X', 'V'])) {
-                            echo '<p class="ui-alert ui-alert-danger">Das Mitglied mit dieser E-Mail-Adresse ist in der Gruppe ' . LibString::protectXSS($person['gruppe']) . ' und kann sich nicht anmelden. Es wurde nichts geändert.</p>';
-                        } else {
-                            if (is_array($person)) {
-                                echo '<p class="ui-alert ui-alert-info">Ein Mitglied mit dieser E-Mail-Adresse existiert bereits und erhält das neue Passwort.</p>';
-                                $id = $person['id'];
-                            } else {
-                                echo '<p class="ui-alert ui-alert-info">Datensatz für neuen Benutzer wird angelegt</p>';
-
-                                $stmt = LibDb::prepare('INSERT INTO base_person (name, vorname, email, gruppe) VALUES (:name, :vorname, :email, :gruppe)');
-                                $stmt->bindValue(':name', trim($_POST['name'] ?? ''));
-                                $stmt->bindValue(':vorname', trim($_POST['vorname'] ?? ''));
-                                $stmt->bindValue(':email', trim($_POST['email']));
-                                $stmt->bindValue(':gruppe', 'B');
-                                $stmt->execute();
-
-                                $id = LibDb::lastInsertId();
-                            }
-
-                            LibAuth::savePassword($id, $_POST['password1']);
-
-                            $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM base_semester WHERE semester = :semester');
-                            $stmt->bindValue(':semester', LibTime::getSemesterName());
-                            $stmt->execute();
-                            $number = LibDb::fetchValue($stmt, 'number');
-
-                            if ($number == 0) {
-                                echo '<p class="ui-alert ui-alert-info">Datensatz für das aktuelle Semester wird angelegt. Das neue Mitglied wird als Internetwart angegeben.</p>';
-                                $stmt = LibDb::prepare('INSERT INTO base_semester (semester, internetwart) VALUES (:semester, :internetwart)');
-                                $stmt->bindValue(':semester', LibTime::getSemesterName());
-                                $stmt->bindValue(':internetwart', $id);
-                                $stmt->execute();
-                            } else {
-                                echo '<p class="ui-alert ui-alert-info">Neuer Benutzer wird als Internetwart in das aktuelle Semester eingefügt. Falls bisher ein Internetwart in diesem Semester eingetragen war, wird dieser damit aus dem Semester entfernt.</p>';
-                                $stmt = LibDb::prepare('UPDATE base_semester SET internetwart=:internetwart WHERE semester=:semester');
-                                $stmt->bindValue(':semester', LibTime::getSemesterName());
-                                $stmt->bindValue(':internetwart', $id);
-                                $stmt->execute();
-                            }
-
-                            echo '<p class="ui-alert ui-alert-info">Fertig. Falls keine Fehlermeldung angezeigt wurde, sollte nun der Login unter dem neuen Benutzer mit Internetwart-Rechten möglich sein.</p>';
-                        }
-                    } else {
-                        echo '<p class="ui-alert ui-alert-danger">Das Passwort ist nicht komplex genug.</p>';
-                    }
+                // The groups that may not log in, as in LibAuth::loadPossibleGroups()
+                if (is_array($person) && in_array($person['gruppe'], ['T', 'X', 'V'])) {
+                    echo '<p class="ui-alert ui-alert-danger">Das Mitglied mit dieser E-Mail-Adresse ist in der Gruppe ' . LibString::protectXSS($person['gruppe']) . ' und kann sich nicht anmelden. Es wurde nichts geändert.</p>';
                 } else {
-                    echo '<p class="ui-alert ui-alert-danger">Die Passwörter stimmen nicht überein.</p>';
+                    if (is_array($person)) {
+                        echo '<p class="ui-alert ui-alert-info">Ein Mitglied mit dieser E-Mail-Adresse existiert bereits und wird Internetwart.</p>';
+                        $id = $person['id'];
+                    } else {
+                        echo '<p class="ui-alert ui-alert-info">Datensatz für neuen Benutzer wird angelegt</p>';
+
+                        $stmt = LibDb::prepare('INSERT INTO base_person (name, vorname, email, gruppe) VALUES (:name, :vorname, :email, :gruppe)');
+                        $stmt->bindValue(':name', trim($_POST['name'] ?? ''));
+                        $stmt->bindValue(':vorname', trim($_POST['vorname'] ?? ''));
+                        $stmt->bindValue(':email', strtolower(trim($_POST['email'])));
+                        $stmt->bindValue(':gruppe', 'B');
+                        $stmt->execute();
+
+                        $id = LibDb::lastInsertId();
+                    }
+
+                    $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM base_semester WHERE semester = :semester');
+                    $stmt->bindValue(':semester', LibTime::getSemesterName());
+                    $stmt->execute();
+                    $number = LibDb::fetchValue($stmt, 'number');
+
+                    if ($number == 0) {
+                        echo '<p class="ui-alert ui-alert-info">Datensatz für das aktuelle Semester wird angelegt. Das neue Mitglied wird als Internetwart angegeben.</p>';
+                        $stmt = LibDb::prepare('INSERT INTO base_semester (semester, internetwart) VALUES (:semester, :internetwart)');
+                        $stmt->bindValue(':semester', LibTime::getSemesterName());
+                        $stmt->bindValue(':internetwart', $id);
+                        $stmt->execute();
+                    } else {
+                        echo '<p class="ui-alert ui-alert-info">Neuer Benutzer wird als Internetwart in das aktuelle Semester eingefügt. Falls bisher ein Internetwart in diesem Semester eingetragen war, wird dieser damit aus dem Semester entfernt.</p>';
+                        $stmt = LibDb::prepare('UPDATE base_semester SET internetwart=:internetwart WHERE semester=:semester');
+                        $stmt->bindValue(':semester', LibTime::getSemesterName());
+                        $stmt->bindValue(':internetwart', $id);
+                        $stmt->execute();
+                    }
+
+                    echo '<p class="ui-alert ui-alert-info">Fertig. Falls keine Fehlermeldung angezeigt wurde, meldet sich der neue Internetwart auf der Login-Seite mit einem Anmeldelink an, der an seine E-Mail-Adresse geht. Dafür muss der Mailversand des Servers funktionieren.</p>';
                 }
             } else {
-                echo '<p class="ui-alert ui-alert-danger">E-Mail-Adresse oder Passwort wurden nicht angegeben.</p>';
+                echo '<p class="ui-alert ui-alert-danger">Es wurde keine gültige E-Mail-Adresse angegeben.</p>';
             }
         } catch (PDOException $e) {
             echo '<p class="ui-alert ui-alert-danger">Fehler: ' . LibString::protectXSS($e->getMessage()) . ' Wurde die Gesamtinstallation in Schritt 1 ausgeführt?</p>';
@@ -175,14 +180,31 @@ if (isset($_POST['action'])) {
     }
 }
 
+// The stored address of the site, before the installation the address of this request as suggestion
+try {
+    $suggestedSiteUrl = LibGenericStorage::loadValue('base_core', 'site_url');
+} catch (PDOException $e) {
+    $suggestedSiteUrl = '';
+}
+
+if ($suggestedSiteUrl == '') {
+    $suggestedSiteUrl = LibCronjobs::getCurrentSiteUrl();
+}
+
 ?>
 				<section class="flex flex-col gap-4">
 				<h2>Schritt 1: Installation des Gesamtsystems</h2>
 				<p>Die Gesamtinstallation installiert das Basissystem und alle Module. Sie ist einmalig bei der Erstinstallation des VCMS notwendig.</p>
 
-				<form action="installer.php" method="post">
+				<form action="installer.php" method="post" class="flex flex-col gap-4">
 					<input type="hidden" name="action" value="install"/>
-					<input type="submit" value="Gesamtinstallation starten" class="ui-btn ui-btn-secondary"/>
+					<div>
+						<label for="site_url">Adresse der Seite, über die sie öffentlich erreichbar ist. Sie steht in den Anmeldelinks und bindet die Passkeys der Mitglieder, bitte prüfen.</label>
+						<input type="text" id="site_url" name="site_url" size="40" class="ui-form-control" value="<?php echo LibString::protectXSS((string) $suggestedSiteUrl); ?>"/>
+					</div>
+					<div>
+						<input type="submit" value="Gesamtinstallation starten" class="ui-btn ui-btn-secondary"/>
+					</div>
 				</form>
 				</section>
 
@@ -202,17 +224,11 @@ if (isset($_POST['action'])) {
 						<input type="text" name="email" size="20" class="ui-form-control" placeholder="E-Mail-Adresse"/>
 					</div>
 					<div>
-						<input type="password" name="password1" size="20" class="ui-form-control" placeholder="Passwort"/>
-					</div>
-					<div>
-						<input type="password" name="password2" size="20" class="ui-form-control" placeholder="Passwort-Wiederholung"/>
-					</div>
-					<div>
 						<input type="submit" value="Internetwart anlegen" class="ui-btn ui-btn-secondary"/>
 					</div>
 				</form>
 
-				<p><?php echo LibAuth::getPasswordRequirements(); ?></p>
+				<p>Der Internetwart meldet sich ohne Passwort mit einem Anmeldelink an, der an diese E-Mail-Adresse geht.</p>
 				</section>
 			</div>
 		</main>

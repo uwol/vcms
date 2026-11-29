@@ -15,9 +15,24 @@
 		},
 		{
 			"pid": "password",
-			"file": "password.php",
+			"file": "login.php",
 			"directory": "scripts",
-			"title": "Passwort zurücksetzen"
+			"title": "Login"
+		}
+	],
+	"includes": [
+		{
+			"iid": "passkey_login",
+			"file": "passkey_login.php",
+			"directory": "scripts"
+		},
+		{
+			"iid": "passkey_register",
+			"file": "passkey_register.php",
+			"directory": "scripts",
+			"accessRestriction": {
+				"gruppen": ["F", "B", "P", "C", "G", "W", "Y"]
+			}
 		}
 	],
 	"menuElementsInternet": [

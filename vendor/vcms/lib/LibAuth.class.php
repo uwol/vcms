@@ -40,111 +40,131 @@ class LibAuth
     private static bool $isLoggedIn = false;
 
     /*
-    * Tries to login with email and password
+    * Logs in a person whose identity another method has already verified, a passkey or a login
+    * link, and logs the action. Fails for a person in a group that may not log in. There is no
+    * login with password; the column base_person.password_hash is no longer used.
     */
-    public static function login(mixed $email, mixed $password): bool
+    public static function loginVerifiedPerson(int|string $id, int $action): bool
     {
-        $email = trim(strtolower(LibValue::string($email)));
-        $password = trim(LibValue::string($password));
-
         self::reset();
         self::$possibleGroups = self::loadPossibleGroups();
 
-        // 1. No email address
-        if ($email == '') {
-            LibMessages::addError('Die E-Mail-Adresse fehlt.');
+        if (!self::loadPerson($id)) {
             return false;
         }
 
-        // 2. No password
-        if ($password == '') {
-            LibMessages::addError('Das Passwort fehlt.');
+        self::log($id, $action);
+        LibPerson::setIntranetActivity($id, 1, 1);
+        return true;
+    }
+
+    /*
+    * Logs in with the token of a login link, which can be used only once
+    */
+    public static function loginWithToken(mixed $token): bool
+    {
+        $id = self::getTokenPerson($token, 'login');
+
+        if ($id === null) {
+            self::reset();
+            LibMessages::addError('Der Anmeldelink ist ungültig oder abgelaufen. Bitte fordere auf der Login-Seite einen neuen an.');
             return false;
         }
 
-        $stmt = LibDb::prepare('SELECT id, anrede, titel, praefix, vorname, suffix, gruppe, name, email, password_hash FROM base_person WHERE email=:email');
-        $stmt->bindValue(':email', $email);
+        self::deleteTokens($id, 'login');
+        return self::loginVerifiedPerson($id, 12);
+    }
+
+    /*
+    * Starts the session if it is not running yet, e.g. to keep a passkey challenge before login
+    */
+    public static function startSession(): void
+    {
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            session_start();
+        }
+    }
+
+    /*
+    * Keeps the logged-in person in the session, with a new session id against session fixation
+    */
+    public static function storeInSession(): void
+    {
+        self::startSession();
+        session_regenerate_id(true);
+        $_SESSION['authPersonId'] = self::$id;
+    }
+
+    /*
+    * Writes an action of a person to sys_log_intranet, see mod_intranet_log for the codes
+    */
+    public static function log(int|string $id, int $action): void
+    {
+        $stmt = LibDb::prepare('INSERT INTO sys_log_intranet (mitglied, aktion, datum, punkte, ipadresse) VALUES (:mitglied, :aktion, NOW(), :punkte, :ipadresse)');
+        $stmt->bindValue(':mitglied', $id, PDO::PARAM_INT);
+        $stmt->bindValue(':aktion', $action, PDO::PARAM_INT);
+        $stmt->bindValue(':punkte', 0, PDO::PARAM_INT);
+        $stmt->bindValue(':ipadresse', LibValue::string($_SERVER['REMOTE_ADDR'] ?? ''));
+        $stmt->execute();
+    }
+
+    /*
+    * Creates a single-use token for a person, e.g. for a login link, and returns it.
+    * Only its hash is stored, and it replaces earlier tokens of the person for the same purpose.
+    */
+    public static function createToken(int|string $id, string $purpose, int $lifetime): string
+    {
+        self::deleteTokens($id, $purpose);
+
+        $token = bin2hex(random_bytes(32));
+
+        $stmt = LibDb::prepare('INSERT INTO sys_auth_token (hash, person, purpose, expires) VALUES (:hash, :person, :purpose, DATE_ADD(NOW(), INTERVAL :lifetime SECOND))');
+        $stmt->bindValue(':hash', hash('sha256', $token));
+        $stmt->bindValue(':person', $id, PDO::PARAM_INT);
+        $stmt->bindValue(':purpose', $purpose);
+        $stmt->bindValue(':lifetime', $lifetime, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $token;
+    }
+
+    /*
+    * Returns the id of the person a valid token belongs to, or null. The person has to be in a
+    * group that may log in.
+    */
+    public static function getTokenPerson(mixed $token, string $purpose): int|string|null
+    {
+        $token = LibValue::string($token);
+
+        if (preg_match('/^[0-9a-f]{64}$/', $token) !== 1) {
+            return null;
+        }
+
+        $stmt = LibDb::prepare('SELECT base_person.id, base_person.gruppe FROM sys_auth_token, base_person WHERE sys_auth_token.hash = :hash AND sys_auth_token.purpose = :purpose AND sys_auth_token.expires > NOW() AND base_person.id = sys_auth_token.person');
+        $stmt->bindValue(':hash', hash('sha256', $token));
+        $stmt->bindValue(':purpose', $purpose);
         $stmt->execute();
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        // 3. No user with that email address
-        if (!is_array($row) || !isset($row['id']) || !LibString::isDigits($row['id']) || $row['id'] == 0) {
-            // Imprecise on purpose, so that it does not reveal whether the email address exists
-            LibMessages::addError('E-Mail-Adresse oder Passwort falsch.');
-            return false;
+        if (!is_array($row) || !LibString::isDigits($row['id']) || $row['id'] == 0
+                || !in_array($row['gruppe'], self::loadPossibleGroups())) {
+            return null;
         }
 
-        // 4. User in a group that may not log in
-        if (!in_array($row['gruppe'], self::$possibleGroups)) {
-            LibMessages::addError('Gruppe falsch.');
-            return false;
-        }
+        return LibValue::id($row['id']);
+    }
 
-        // 5. No password hash
-        if (trim((string) $row['password_hash']) == '') {
-            LibMessages::addError('In der Datenbank ist kein Passwort-Hash vorhanden.');
-            return false;
-        }
-
-        // 6. Against brute force, the account stays locked for 2^n seconds after the last of n failed attempts of the day
-        $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM sys_log_intranet WHERE mitglied=:mitglied AND aktion=2 AND DATEDIFF(NOW(), datum) = 0');
-        $stmt->bindValue(':mitglied', $row['id'], PDO::PARAM_INT);
+    public static function deleteTokens(int|string $id, string $purpose): void
+    {
+        $stmt = LibDb::prepare('DELETE FROM sys_auth_token WHERE person = :person AND purpose = :purpose');
+        $stmt->bindValue(':person', $id, PDO::PARAM_INT);
+        $stmt->bindValue(':purpose', $purpose);
         $stmt->execute();
-        $count = LibDb::fetchValue($stmt, 'number');
+    }
 
-        if ($count > 0) {
-            $stmt = LibDb::prepare('SELECT datum FROM sys_log_intranet WHERE mitglied=:mitglied AND aktion=2 AND DATEDIFF(NOW(), datum) = 0 ORDER BY datum DESC LIMIT 0,1');
-            $stmt->bindValue(':mitglied', $row['id'], PDO::PARAM_INT);
-            $stmt->execute();
-            $lastMistakenLoginToday = LibDb::fetchValue($stmt, 'datum');
-
-            $nextPossibleLoginTimestamp = strtotime((string) $lastMistakenLoginToday) + pow(2, LibValue::number($count));
-            $seconds = $nextPossibleLoginTimestamp - time();
-
-            if ($seconds > 0) {
-                if ($seconds < 120) {
-                    LibMessages::addError('Dieses Konto ist für die nächsten ' . $seconds . ' Sekunden gesperrt, da zu viele erfolglose Anmeldeversuche unternommen wurden.');
-                } else {
-                    $minutes = floor($seconds / 60);
-                    LibMessages::addError('Dieses Konto ist für die nächsten ' . $minutes . ' Minuten gesperrt, da zu viele erfolglose Anmeldeversuche unternommen wurden.');
-                }
-
-                return false;
-            }
-        }
-
-        // 7. Check password
-        if (self::checkPassword($password, $row['password_hash'])) {
-            // a. Load person, group and offices
-            if (!self::loadPerson($row['id'])) {
-                LibMessages::addError('E-Mail-Adresse oder Passwort falsch.');
-                return false;
-            }
-
-            // b. Log successful login attempt
-            $stmt = LibDb::prepare('INSERT INTO sys_log_intranet (mitglied, aktion, datum, punkte, ipadresse) VALUES (:mitglied, :aktion, NOW(), :punkte, :ipadresse)');
-            $stmt->bindValue(':mitglied', $row['id'], PDO::PARAM_INT);
-            $stmt->bindValue(':aktion', 1, PDO::PARAM_INT);
-            $stmt->bindValue(':punkte', 0, PDO::PARAM_INT);
-            $stmt->bindValue(':ipadresse', $_SERVER['REMOTE_ADDR']);
-            $stmt->execute();
-
-            LibPerson::setIntranetActivity($row['id'], 1, 1);
-
-            return true;
-        }
-
-        // 8. Log mistaken login attempt
-        $stmt = LibDb::prepare('INSERT INTO sys_log_intranet (mitglied, aktion, datum, punkte, ipadresse) VALUES (:mitglied, :aktion, NOW(), :punkte, :ipadresse)');
-        $stmt->bindValue(':mitglied', $row['id'], PDO::PARAM_INT);
-        $stmt->bindValue(':aktion', 2, PDO::PARAM_INT);
-        $stmt->bindValue(':punkte', 0, PDO::PARAM_INT);
-        $stmt->bindValue(':ipadresse', $_SERVER['REMOTE_ADDR']);
-        $stmt->execute();
-
-        // Imprecise on purpose, so that it does not reveal whether the email address exists
-        LibMessages::addError('E-Mail-Adresse oder Passwort falsch.');
-        return false;
+    public static function deleteExpiredTokens(): void
+    {
+        LibDb::query('DELETE FROM sys_auth_token WHERE expires IS NULL OR expires < NOW()');
     }
 
     /*
@@ -283,103 +303,6 @@ class LibAuth
 
         // Remove offices held in several semesters
         return array_values(array_unique($offices));
-    }
-
-    public static function encryptPassword(string $password): string
-    {
-        $hasher = new \phpass\PasswordHash(12, false);
-
-        // phpass declares no types; HashPassword() returns a string, '*' on failure
-        return LibValue::string($hasher->HashPassword($password));
-    }
-
-    public static function savePassword(int|string|null $id, mixed $password, ?bool $quiet = false, ?bool $checkIsValidPassword = true): bool
-    {
-        // 1. Validate the person id
-        if (!LibString::isDigits($id)) {
-            return false;
-        }
-
-        // 2. Validate the password
-        $password = trim(LibValue::string($password));
-
-        // a. Empty password
-        if ($password == '') {
-            if (!$quiet) {
-                LibMessages::addError('Das neue Passwort ist leer.');
-            }
-
-            return false;
-        }
-
-        // b. Too weak password
-        if ($checkIsValidPassword) {
-            if (!self::isValidPassword($password)) {
-                if (!$quiet) {
-                    LibMessages::addError('Das neue Passwort ist nicht komplex genug. ' . self::getPasswordRequirements());
-                }
-
-                return false;
-            }
-        }
-
-        // 3. Hash the password
-        $hash = self::encryptPassword($password);
-
-        // 4. Save the hash
-        $stmt = LibDb::prepare('UPDATE base_person SET password_hash = :password_hash WHERE id = :id');
-        $stmt->bindValue(':password_hash', $hash);
-        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
-        $stmt->execute();
-
-        if (!$quiet) {
-            LibMessages::addNotification('Das Passwort wurde gespeichert.');
-        }
-
-        return true;
-    }
-
-    public static function checkPassword(mixed $password, mixed $hash): bool
-    {
-        $password = trim(LibValue::string($password));
-        $hash = trim(LibValue::string($hash));
-
-        // Bcrypt via phpass
-        if ($password != '' && $hash != '') {
-            $hasher = new \phpass\PasswordHash(12, false);
-            return $hasher->CheckPassword($password, $hash) === true;
-        }
-
-        return false;
-    }
-
-    public static function checkPasswordForPerson(int|string|null $id, mixed $password): bool
-    {
-        if (!LibString::isDigits($id)) {
-            return false;
-        }
-
-        $stmt = LibDb::prepare('SELECT password_hash FROM base_person WHERE id = :id');
-        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
-        $stmt->execute();
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
-
-        if (!is_array($row)) {
-            return false;
-        }
-
-        return self::checkPassword($password, $row['password_hash']);
-    }
-
-    public static function isValidPassword(mixed $password): int|false
-    {
-        // Min 1 digit, min 1 lowercase letter, min 1 uppercase letter, no space, min 10 characters
-        return preg_match("/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?!.*\s).{10,}$/", trim(LibValue::string($password)));
-    }
-
-    public static function getPasswordRequirements(): string
-    {
-        return 'Das Passwort muss aus mindestens 10 Zeichen bestehen, mit mindestens einer Ziffer, mindestens einem Kleinbuchstaben und mindestens einem Großbuchstaben. Leerzeichen sind nicht erlaubt.';
     }
 
     // -------------------------------------------------------------------------

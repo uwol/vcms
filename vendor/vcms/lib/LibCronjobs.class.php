@@ -38,7 +38,7 @@ class LibCronjobs
 
     private const DIRECTORIES_WITH_HTACCESS_FILE = ['custom/intranet',
         'custom/veranstaltungsfotos', 'temp', 'vendor/httpful', 'vendor/pear',
-        'vendor/phpass', 'vendor/phpmailer', 'vendor/vcms/install', 'vendor/vcms/layout',
+        'vendor/phpmailer', 'vendor/vcms/install', 'vendor/vcms/layout', 'vendor/webauthn',
         'vendor/vcms/lib', 'vendor/vcms/modules'];
 
     /*
@@ -102,6 +102,8 @@ class LibCronjobs
         self::createMissingDirectories();
         self::createHtaccessFiles();
         self::cleanSysLogIntranet();
+        LibAuth::deleteExpiredTokens();
+        LibThrottle::clean();
         self::initConfiguration();
         self::migrateLegacyHtmlEntities();
 
@@ -200,6 +202,7 @@ class LibCronjobs
     public static function cleanBasePerson(): void
     {
         LibDb::query("UPDATE base_person SET zusatz1=NULL, strasse1=NULL, ort1=NULL, plz1=NULL, land1=NULL, datum_adresse1_stand=NULL, zusatz2=NULL, strasse2=NULL, ort2=NULL, plz2=NULL, land2=NULL, datum_adresse2_stand=NULL, region1=NULL, region2=NULL, telefon1=NULL, telefon2=NULL, mobiltelefon=NULL, email=NULL, skype=NULL, webseite=NULL, datum_geburtstag=NULL, beruf=NULL, heirat_partner=NULL, heirat_datum=NULL, tod_datum=NULL, tod_ort=NULL, status=NULL, spitzname=NULL, vita=NULL, bemerkung=NULL, password_hash=NULL, validationkey=NULL WHERE gruppe='X' AND (datum_gruppe_stand < '1000-01-01' OR datum_gruppe_stand IS NULL OR DATEDIFF(NOW(), datum_gruppe_stand) > 30)");
+        LibDb::query("DELETE FROM sys_auth_passkey WHERE person IN (SELECT id FROM base_person WHERE gruppe='X' AND (datum_gruppe_stand < '1000-01-01' OR datum_gruppe_stand IS NULL OR DATEDIFF(NOW(), datum_gruppe_stand) > 30))");
     }
 
     /**
@@ -275,8 +278,10 @@ class LibCronjobs
 
     public static function initConfiguration(): void
     {
-        if (LibGenericStorage::loadValue('base_core', 'site_url') == '') {
-            LibGenericStorage::saveValue('base_core', 'site_url', self::getCurrentSiteUrl());
+        // The installer sets the address of the site; it is not derived from the Host header of a
+        // request, as it goes into login links and binds the passkeys
+        if (!LibGenericStorage::attributeExists('base_core', 'site_url')) {
+            LibGenericStorage::saveValue('base_core', 'site_url', '');
         }
 
         if (!LibGenericStorage::attributeExists('base_core', 'smtp_host')) {
@@ -390,6 +395,10 @@ class LibCronjobs
 
     // ------------------------------------------------------
 
+    /*
+    * The address of the current request, only as suggestion in the installer, as the Host header
+    * comes from the client
+    */
     public static function getCurrentSiteUrl(): string
     {
         $result = (@$_SERVER['HTTPS'] == 'on') ? 'https://' : 'http://';

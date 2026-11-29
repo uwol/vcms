@@ -1,6 +1,6 @@
 {
 	"moduleName": "Log",
-	"version": 4.04,
+	"version": 4.05,
 	"pages": [
 		{
 			"pid": "intranet_log",

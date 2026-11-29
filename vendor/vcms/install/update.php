@@ -221,6 +221,46 @@ vcmsMakeDateColumnNullable('base_veranstaltung', 'datum', 'datetime');
 vcmsMakeDateColumnNullable('sys_log_intranet', 'datum', 'datetime');
 
 /*
+* Engine 15.29: login links and passkeys replace the passwords. Single-use tokens of the login
+* links, requests of login links for their delay, passkeys of the members
+*/
+LibDb::query('CREATE TABLE IF NOT EXISTS sys_auth_token (
+  hash char(64) NOT NULL,
+  person int(11) NOT NULL,
+  purpose varchar(32) NOT NULL,
+  expires datetime,
+  PRIMARY KEY (hash),
+  KEY person (person)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;');
+
+LibDb::query('CREATE TABLE IF NOT EXISTS sys_auth_attempt (
+  id int(11) NOT NULL auto_increment,
+  purpose varchar(32) NOT NULL,
+  email_hash char(64),
+  ip varchar(255),
+  created datetime,
+  PRIMARY KEY (id),
+  KEY purpose_created (purpose, created),
+  KEY email_hash (email_hash),
+  KEY ip (ip)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;');
+
+LibDb::query('CREATE TABLE IF NOT EXISTS sys_auth_passkey (
+  id int(11) NOT NULL auto_increment,
+  person int(11) NOT NULL,
+  credential_hash char(64) NOT NULL,
+  credential_id text NOT NULL,
+  public_key text NOT NULL,
+  sign_count int(11) unsigned NOT NULL default 0,
+  name varchar(255),
+  created datetime,
+  last_used datetime,
+  PRIMARY KEY (id),
+  UNIQUE KEY credential_hash (credential_hash),
+  KEY person (person)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;');
+
+/*
 * Update base_person
 */
 $columnsBasePerson = getColumns('base_person');

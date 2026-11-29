@@ -17,7 +17,6 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-use vcms\LibAuth;
 use vcms\LibForm;
 use vcms\LibGlobal;
 use vcms\LibMail;
@@ -34,8 +33,7 @@ $formSent = false;
 $formError = false;
 
 if (isset($_POST['name']) || isset($_POST['phone'])
-    || isset($_POST['email']) || isset($_POST['birthdate'])
-    || isset($_POST['password1']) || isset($_POST['password2'])) {
+    || isset($_POST['email']) || isset($_POST['birthdate'])) {
 
     $formSent = true;
 
@@ -57,28 +55,9 @@ if (isset($_POST['name']) || isset($_POST['phone'])
         $formError = true;
     }
 
-    if (!isset($_POST['password1']) || trim(LibValue::string($_POST['password1'])) == '') {
-        LibMessages::addError('Bitte geben Sie ein Passwort ein.');
-        $formError = true;
-    } elseif (!LibAuth::isValidPassword($_POST['password1'])) {
-        LibMessages::addError('Das Passwort ist nicht komplex genug. ' . LibAuth::getPasswordRequirements());
-        $formError = true;
-    } else {
-        if (!isset($_POST['password2']) || trim(LibValue::string($_POST['password2'])) == '') {
-            LibMessages::addError('Bitte geben Sie das Passwort ein zweites Mal ein.');
-            $formError = true;
-        } else {
-            if ($_POST['password1'] != $_POST['password2']) {
-                LibMessages::addError('Die beiden Passwörter stimmen nicht überein.');
-                $formError = true;
-            }
-        }
-    }
 }
 
 if ($formSent && !$formError) {
-    $hash = LibAuth::encryptPassword(LibValue::string($_POST['password1']));
-
     // The mail is plain text, therefore no HTML escaping
     $text = 'Auf ' . LibGlobal::getSiteUrl() . ' wurde folgende Registrierungsanfrage für das Intranet gestellt: ' . PHP_EOL;
     $text .= PHP_EOL;
@@ -86,15 +65,14 @@ if ($formSent && !$formError) {
     $text .= 'E-Mail-Adresse: ' . strtolower(LibValue::string($_POST['email'])) . PHP_EOL;
     $text .= 'Telefonnummer: ' . LibValue::string($_POST['phone']) . PHP_EOL;
     $text .= 'Geburtsdatum: ' . LibValue::string($_POST['birthdate']) . PHP_EOL;
-    $text .= 'Passwort-Hash: ' . $hash . PHP_EOL;
     $text .= PHP_EOL;
-    $text .= 'Die Freischaltung für das Intranet erfolgt, indem der Internetwart die Daten nach einer Plausibilitätsprüfung im Personenprofil speichert.' . PHP_EOL;
+    $text .= 'Die Freischaltung für das Intranet erfolgt, indem der Internetwart nach einer Plausibilitätsprüfung die E-Mail-Adresse und die Gruppe im Personenprofil speichert. Danach meldet sich das Mitglied auf der Login-Seite mit einem Anmeldelink an, der an diese E-Mail-Adresse geht.' . PHP_EOL;
     $text .= 'Im Fall einer Freischaltung lautet die Antwortmail:' . PHP_EOL;
     $text .= PHP_EOL;
     $text .= PHP_EOL;
     $text .= 'Lieber Bb ' . LibValue::string($_POST['name']) . ',' . PHP_EOL;
     $text .= PHP_EOL;
-    $text .= 'Du wurdest mit der E-Mail-Adresse ' . LibValue::string($_POST['email']) . ' für das Intranet freigeschaltet.' . PHP_EOL;
+    $text .= 'Du wurdest mit der E-Mail-Adresse ' . LibValue::string($_POST['email']) . ' für das Intranet freigeschaltet. Auf ' . LibGlobal::getSiteUrl() . '/index.php?pid=login erhältst Du mit dieser E-Mail-Adresse einen Anmeldelink.' . PHP_EOL;
     $text .= PHP_EOL;
     $text .= 'MBuH,';
 
@@ -134,10 +112,7 @@ if ($formSent && !$formError) {
     echo LibMessages::getErrorBoxText();
     echo LibMessages::getNotificationBoxText();
 
-    echo '<div class="flex flex-col gap-4">';
-    echo '<p>Mit diesem Formular kann man sich für das Intranet registrieren. Nachdem der Intranetwart den Zugang freigeschaltet hat, wird an die E-Mail-Adresse eine Benachrichtigung geschickt. Das Passwort wird automatisch verschlüsselt, bevor es an den Internetwart weitergeleitet wird.</p>';
-    echo '<p>' . LibAuth::getPasswordRequirements() . '</p>';
-    echo '</div>';
+    echo '<p>Mit diesem Formular kann man sich für das Intranet registrieren. Nachdem der Internetwart den Zugang freigeschaltet hat, wird an die E-Mail-Adresse eine Benachrichtigung geschickt. Die Anmeldung erfolgt dann ohne Passwort mit einem Anmeldelink, der an diese E-Mail-Adresse geht.</p>';
 
     $name = '';
     if (isset($_POST['name'])) {
@@ -168,8 +143,6 @@ if ($formSent && !$formError) {
     LibForm::printTextInput('phone', 'Telefonnummer', $phone, 'tel', false, true);
     LibForm::printTextInput('email', 'E-Mail-Adresse', $email, 'email', false, true);
     LibForm::printDateInput('birthdate', 'Geburtsdatum', $birthdate, false, true, [], '', date('Y-m-d'));
-    LibForm::printTextInput('password1', 'Passwort', '', 'password', false, true);
-    LibForm::printTextInput('password2', 'Passwort-Wiederholung', '', 'password', false, true);
     LibForm::printSubmitButton('<i class="fa fa-pencil-square-o" aria-hidden="true"></i> Abschicken');
 
     echo '</fieldset>';

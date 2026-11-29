@@ -31,7 +31,7 @@ and a download area.
     - `styles/` -- Engine CSS and JS. `src/tailwind.css` is the Tailwind entry point, compiled by
       `bin/build-css` into the committed `vcms.css`
     - `install/` -- Engine install and update scripts
-  - all other directories (`phpmailer`, `phpass`, `pear`, `httpful`,
+  - all other directories (`phpmailer`, `pear`, `httpful`, `webauthn`,
     `chart`, `fonts`) -- third-party code.
     Keep the upstream formatting, do not edit, replace whole releases instead.
 - `index.php` -- Front controller for pages, selected by the request parameter `pid`
@@ -227,8 +227,11 @@ same files as CI. When adding a new top-level PHP file, add it to `bin/php-files
 - Groups in an `accessRestriction` are single characters from `base_gruppe`:
   `F` Fuchs, `B` Bursche, `P` Philister, `T` verstorbenes Mitglied, `C` Couleurdame, `G` Gattin,
   `W` Witwe, `V` verstorbene Gattin, `Y` Vereinsfreund, `X` ausgetreten.
-- Passwords go through `LibAuth` (`savePassword`, `checkPassword`, `isValidPassword`), which uses
-  phpass. Never hash or compare passwords manually.
+- There are no passwords. Members log in with a login link sent to the e-mail address of their
+  person record, or with a passkey (`LibPasskey`, WebAuthn via `vendor/webauthn`). Access requires
+  a group that may log in and that e-mail address. Single-use secrets such as login links go
+  through `LibAuth::createToken()`, which stores only their hash; a login ends in
+  `LibAuth::loginVerifiedPerson()` and `LibAuth::storeInSession()`.
 - Use `random_int`, never `rand` or `mt_rand`.
 - File uploads go through `LibImage::save*ByFilesArray()`. Paths derived from request data MUST be
   checked with `LibImage::checkDirectoryEscape()`.

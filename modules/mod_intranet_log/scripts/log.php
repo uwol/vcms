@@ -52,8 +52,35 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         case 2:
             echo 'Passwort falsch';
             break;
+        case 3:
+            echo 'Login mit unbekanntem oder gesperrtem Konto';
+            break;
+        case 4:
+            echo 'Link für neues Passwort angefordert';
+            break;
+        case 5:
+            echo 'Neues Passwort über Link gespeichert';
+            break;
+        case 6:
+            echo 'Login mit Passkey erfolgreich';
+            break;
+        case 7:
+            echo 'Login mit Passkey fehlgeschlagen';
+            break;
+        case 8:
+            echo 'Passkey angelegt';
+            break;
+        case 9:
+            echo 'Passkey gelöscht';
+            break;
         case 10:
             echo 'Cronjobs ausgeführt';
+            break;
+        case 11:
+            echo 'Anmeldelink angefordert';
+            break;
+        case 12:
+            echo 'Login mit Anmeldelink erfolgreich';
             break;
         case 20:
             echo 'Versionsprüfung für Auto-Update ausgeführt';
