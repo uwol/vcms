@@ -88,7 +88,7 @@ echo LibMessages::getNotificationBoxText();
 
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
-echo '<form action="index.php?pid=intranet_rundbrief_senden" method="post" enctype="multipart/form-data" onsubmit="return confirm(\'Willst Du die Nachricht wirklich verschicken?\');">';
+echo '<form action="index.php?pid=intranet_rundbrief_senden" method="post" enctype="multipart/form-data" data-confirm="Willst Du die Nachricht wirklich verschicken?">';
 echo '<fieldset>';
 
 echo '<div class="grid grid-cols-12 gap-x-6">';

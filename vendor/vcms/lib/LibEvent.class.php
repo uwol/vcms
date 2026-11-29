@@ -80,44 +80,37 @@ class LibEvent
         $bannedTitlesCleaned = [];
 
         foreach ($bannedTitles as $bannedTitle) {
-            $bannedTitlesCleaned[] = strtolower(trim($bannedTitle));
+            $bannedTitlesCleaned[] = mb_strtolower(trim($bannedTitle));
         }
 
         $title = self::getTitle($id);
-        $titleCleaned = strtolower(trim((string) $title));
+        $titleCleaned = mb_strtolower(trim((string) $title));
         $result = in_array($titleCleaned, $bannedTitlesCleaned);
         return $result;
     }
 
+    /*
+    * A button that shares the event with the share dialog of the browser or the operating system
+    * (Web Share API) and otherwise copies its link. No data reaches a social network before the
+    * visitor picks a target; see screen.js.
+    */
+    public static function printShareButton(int|string|null $id): void
+    {
+        echo LibString::getShareButton(self::getEventUrl($id), self::getShareTitle($id)) . ' ';
+    }
+
+    /*
+    * Kept for modules of an older version: the separate links to Facebook, X and WhatsApp are
+    * replaced by the share button, which the Facebook method prints and the others leave out
+    */
     public static function printFacebookShareButton(int|string|null $id): void
     {
-        $url = self::getEventUrl($id);
-        $title = self::getShareTitle($id);
-
-        echo '<a href="http://www.facebook.com/share.php?u=' . rawurlencode($url) . '&amp;title=' . rawurlencode($title) . '" rel="nofollow">';
-        echo LibIcon::get('facebook', 'size-[1.25em] hvr-pop');
-        echo '</a> ';
+        self::printShareButton($id);
     }
 
-    public static function printTwitterShareButton(int|string|null $id): void
-    {
-        $url = self::getEventUrl($id);
-        $title = self::getShareTitle($id);
+    public static function printTwitterShareButton(int|string|null $id): void {}
 
-        echo '<a href="http://twitter.com/share?url=' . rawurlencode($url) . '&amp;text=' . rawurlencode($title) . '" rel="nofollow">';
-        echo LibIcon::get('x', 'size-[1.25em] hvr-pop');
-        echo '</a> ';
-    }
-
-    public static function printWhatsAppShareButton(int|string|null $id): void
-    {
-        $url = self::getEventUrl($id);
-        $title = self::getShareTitle($id);
-
-        echo '<a href="whatsapp://send?text=' . rawurlencode($title . ' ' . $url) . '" rel="nofollow">';
-        echo LibIcon::get('whatsapp', 'size-[1.25em] hvr-pop');
-        echo '</a> ';
-    }
+    public static function printWhatsAppShareButton(int|string|null $id): void {}
 
     /**
      * @param array<string, int|float|string|null> $row

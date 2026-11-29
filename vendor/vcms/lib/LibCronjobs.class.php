@@ -30,7 +30,7 @@ class LibCronjobs
         'modules/base_core', 'modules/base_internet_login',
         'modules/base_internet_vereine', 'modules/base_intranet_administration_dbverwaltung',
         'modules/base_intranet_dbadmin', 'modules/base_intranet_home', 'modules/base_intranet_personen',
-        'modules/base_updatemanager', 'modules/mod_intranet_administration_export'];
+        'modules/base_updatemanager', 'modules/mod_intranet_administration_export', 'vendor/chart'];
 
     private const DIRECTORIES_TO_CREATE = ['temp', 'custom/styles', 'custom/intranet',
         'custom/intranet/downloads', 'custom/intranet/mitgliederfotos',

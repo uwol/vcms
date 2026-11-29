@@ -93,7 +93,7 @@ foreach ($storage as $moduleid => $arrays) {
 
             echo '<div class="col-span-12 sm:col-span-1">';
             echo '<div class="ui-form-control-plaintext p-0">';
-            echo '<button type="submit" name="delete" value="' . LibString::protectXSS($moduleid) . '#' . LibString::protectXSS($arrayName) . '#' . LibString::protectXSS((string) $position) . '" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" onclick="return confirm(\'Willst Du den Eintrag wirklich löschen?\')">' . LibIcon::get('trash-2', 'size-[1.25em]') . '</button>';
+            echo '<button type="submit" name="delete" value="' . LibString::protectXSS($moduleid) . '#' . LibString::protectXSS($arrayName) . '#' . LibString::protectXSS((string) $position) . '" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" data-confirm="Willst Du den Eintrag wirklich löschen?">' . LibIcon::get('trash-2', 'size-[1.25em]') . '</button>';
             echo '</div>';
             echo '</div>';
 

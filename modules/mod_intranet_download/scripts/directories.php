@@ -200,7 +200,7 @@ if (!empty(LibAuth::getOffices())) {
     echo '<div class="grid grid-cols-12 gap-x-6">';
     echo '<div class="col-span-12 sm:col-start-4 sm:col-span-3">';
     echo '<label class="ui-btn ui-btn-outline-secondary">' . LibIcon::get('upload') . ' Datei hochladen';
-    echo '<input type="file" name="file" onchange="this.form.submit()" style="display:none">';
+    echo '<input type="file" name="file" class="hidden" data-submit-on-change>';
     echo '</label>';
     echo '</div>';
     echo '</div>';
@@ -287,7 +287,7 @@ function listFolderContentRec(\vcms\filesystem\Folder &$folder, ?bool $firstLeve
                 }
 
                 if ($folderElement->isDeleteable() && in_array($folderElement->owningOffice, LibAuth::getOffices())) {
-                    echo ' <form method="post" action="index.php?pid=intranet_directories" class="inline" onsubmit="return confirm(\'Willst Du den Ordner wirklich löschen?\')">';
+                    echo ' <form method="post" action="index.php?pid=intranet_directories" class="inline" data-confirm="Willst Du den Ordner wirklich löschen?">';
                     echo '<input type="hidden" name="action" value="delete" />';
                     echo '<input type="hidden" name="hash" value="' . $folderElement->getHash() . '" />';
                     echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer">' . LibIcon::get('trash-2') . '</button>';
@@ -362,7 +362,7 @@ function listFolderContentRec(\vcms\filesystem\Folder &$folder, ?bool $firstLeve
             echo ' <span class="text-muted"><small>' . getSizeString($folderElement->getSize()) . '</small></span>';
 
             if (in_array($folderElement->owningOffice, LibAuth::getOffices())) {
-                echo ' <form method="post" action="index.php?pid=intranet_directories" class="inline" onsubmit="return confirm(\'Willst Du die Datei wirklich löschen?\')">';
+                echo ' <form method="post" action="index.php?pid=intranet_directories" class="inline" data-confirm="Willst Du die Datei wirklich löschen?">';
                 echo '<input type="hidden" name="action" value="delete" />';
                 echo '<input type="hidden" name="hash" value="' . $folderElement->getHash() . '" />';
                 echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer">' . LibIcon::get('trash-2') . '</button>';

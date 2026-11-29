@@ -223,6 +223,23 @@ vcmsMakeDateColumnNullable('base_veranstaltung', 'datum', 'datetime');
 vcmsMakeDateColumnNullable('sys_log_intranet', 'datum', 'datetime');
 
 /*
+* Engine 15.37: every date and datetime column of the engine and the modules is nullable without a
+* default, and zero dates are NULL, so that no code has to recognize 0000-00-00 any longer. Dates
+* with an unknown month or day, such as 1950-00-00 for a known year, are kept.
+*/
+$stmt = LibDb::query("SELECT TABLE_NAME AS name, COLUMN_NAME AS col, DATA_TYPE AS type FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND DATA_TYPE IN ('date', 'datetime') AND (TABLE_NAME LIKE 'base\\_%' OR TABLE_NAME LIKE 'sys\\_%' OR TABLE_NAME LIKE 'mod\\_%')");
+$dateColumns = [];
+
+// Collected first, as the ALTER TABLE statements must not run while the result is read
+while ($dateColumn = $stmt->fetch(PDO::FETCH_ASSOC)) {
+    $dateColumns[] = $dateColumn;
+}
+
+foreach ($dateColumns as $dateColumn) {
+    vcmsMakeDateColumnNullable(LibValue::text($dateColumn['name']), LibValue::text($dateColumn['col']), LibValue::text($dateColumn['type']));
+}
+
+/*
 * Engine 15.29: login links and passkeys replace the passwords. Single-use tokens of the login
 * links, requests of login links for their delay, passkeys of the members
 */

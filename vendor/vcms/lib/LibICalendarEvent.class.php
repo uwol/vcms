@@ -41,7 +41,7 @@ class LibICalendarEvent
         $startDateTime = (string) $startDateTime;
         $endDateTime = (string) $endDateTime;
 
-        if ($startDateTime != '' && $startDateTime != '0000-00-00 00:00:00') {
+        if ($startDateTime != '') {
             if ($endDateTime < $startDateTime) {
                 $endDateTime = '';
             }
@@ -62,7 +62,7 @@ class LibICalendarEvent
 
                 $this->dtstart = str_pad((string) $startYear, 4, '0', STR_PAD_LEFT) . str_pad((string) $startMonth, 2, '0', STR_PAD_LEFT) . str_pad((string) $startDay, 2, '0', STR_PAD_LEFT);
 
-                if ($endDateTime != '' && $endDateTime != '0000-00-00 00:00:00') {
+                if ($endDateTime != '') {
                     $endDateTime = new DateTime(substr($endDateTime, 0, 10));
                     $endDateTime->modify('+1 day');
                     // The end of a date value is exclusive, hence the day after; no conversion to UTC, as it could shift the day
@@ -78,7 +78,7 @@ class LibICalendarEvent
                 $startDateTime->setTimezone(new DateTimeZone('UTC'));
                 $this->dtstart = $startDateTime->format('Ymd') . 'T' . $startDateTime->format('His') . 'Z';
 
-                if ($endDateTime != '' && $endDateTime != '0000-00-00 00:00:00') {
+                if ($endDateTime != '') {
                     $endDateTime = new DateTime($endDateTime);
 
                     // An end at midnight is an end date without time, as on the event page, and

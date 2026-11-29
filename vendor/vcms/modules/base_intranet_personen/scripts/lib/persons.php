@@ -45,10 +45,10 @@ function printPersons(\PDOStatement $stmt): void
         echo '<b>' . LibString::protectXSS(LibPerson::formatNameString(LibValue::text($row['anrede']), LibValue::text($row['titel']), LibValue::text($row['rang']), LibValue::text($row['vorname']), LibValue::text($row['praefix']), LibValue::text($row['name']), LibValue::text($row['suffix']), 0)) . '</b><br />';
         echo LibString::protectXSS((string) LibPerson::getChargenString(LibValue::id($row['id']))) . ' ' . LibPerson::getAssociationsString(LibValue::id($row['id']));
 
-        if ($row['tod_datum'] != '' && $row['tod_datum'] != '0000-00-00') {
+        if ($row['tod_datum'] != '') {
             echo '<br />';
 
-            if ($row['datum_geburtstag'] != '0000-00-00') {
+            if ($row['datum_geburtstag'] != '') {
                 echo substr((string) $row['datum_geburtstag'], 0, 4);
             }
 

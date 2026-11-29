@@ -221,7 +221,7 @@ if (is_dir('custom/veranstaltungsfotos/' . $id)) {
 
         // Both forms form one block of actions without gap
         echo '<div>';
-        echo '<form method="post" action="index.php?pid=event_admin_galerien" onsubmit="return confirm(\'Willst Du die Galerie wirklich löschen?\')">';
+        echo '<form method="post" action="index.php?pid=event_admin_galerien" data-confirm="Willst Du die Galerie wirklich löschen?">';
         echo '<input type="hidden" name="action" value="delete" />';
         echo '<input type="hidden" name="id" value="' . $id . '" />';
         echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer">' . LibIcon::get('trash-2') . ' Komplette Galerie löschen</button>';
@@ -229,9 +229,9 @@ if (is_dir('custom/veranstaltungsfotos/' . $id)) {
 
         echo '<form method="post" action="index.php?pid=event_admin_galerie">';
         echo '<input type="hidden" name="id" value="' . $id . '" />';
-        echo '<button type="submit" name="action" value="publicAll" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" onclick="return confirm(\'Willst Du die Galerie wirklich komplett veröffentlichen?\')">' . LibIcon::get('users', 'text-success') . ' Sämtliche Bilder veröffentlichen</button><br />';
-        echo '<button type="submit" name="action" value="intranetAll" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" onclick="return confirm(\'Willst Du die Galerie wirklich komplett nur intern zugänglich machen?\')">' . LibIcon::get('users', 'text-orange-500') . ' Bei sämtlichen Bildern Zugriff auf das Intranet beschränken</button><br />';
-        echo '<button type="submit" name="action" value="poolAll" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" onclick="return confirm(\'Willst Du die Galerie wirklich komplett in die Ablage zurücklegen?\')">' . LibIcon::get('users', 'text-danger') . ' Sämtliche Bilder in Ablage zurücklegen</button>';
+        echo '<button type="submit" name="action" value="publicAll" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" data-confirm="Willst Du die Galerie wirklich komplett veröffentlichen?">' . LibIcon::get('users', 'text-success') . ' Sämtliche Bilder veröffentlichen</button><br />';
+        echo '<button type="submit" name="action" value="intranetAll" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" data-confirm="Willst Du die Galerie wirklich komplett nur intern zugänglich machen?">' . LibIcon::get('users', 'text-orange-500') . ' Bei sämtlichen Bildern Zugriff auf das Intranet beschränken</button><br />';
+        echo '<button type="submit" name="action" value="poolAll" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" data-confirm="Willst Du die Galerie wirklich komplett in die Ablage zurücklegen?">' . LibIcon::get('users', 'text-danger') . ' Sämtliche Bilder in Ablage zurücklegen</button>';
         echo '</form>';
         echo '</div>';
     }
@@ -296,7 +296,7 @@ if (is_dir('custom/veranstaltungsfotos/' . $id)) {
             echo '| ';
             echo '<button type="submit" name="action" value="rotatePhotoLeft" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" title="Nach links drehen">' . LibIcon::get('rotate-ccw') . '</button> ';
             echo '<button type="submit" name="action" value="rotatePhotoRight" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" title="Nach rechts drehen">' . LibIcon::get('rotate-cw') . '</button> ';
-            echo '<button type="submit" name="action" value="deletePhoto" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" title="Löschen" onclick="return confirm(\'Willst Du das Bild wirklich löschen?\')">' . LibIcon::get('trash-2') . '</button>';
+            echo '<button type="submit" name="action" value="deletePhoto" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" title="Löschen" data-confirm="Willst Du das Bild wirklich löschen?">' . LibIcon::get('trash-2') . '</button>';
             echo '</form>';
 
             echo '</div>';

@@ -43,10 +43,9 @@ echo '          <div class="col-span-12">' . PHP_EOL;
 echo '            <div class="social-buttons text-end">' . PHP_EOL;
 echo '              <small class="text-muted"><a href="index.php?pid=privacy">Datenschutz</a></small>' . PHP_EOL;
 
+// Profiles of the association are plain links; the site is shared with the share button below
 if ($facebookUrl != '') {
     echo '              <a href="' . LibString::protectXSS((string) $facebookUrl) . '" rel="nofollow">' . LibIcon::get('facebook', 'size-[1.25em] hvr-pop') . '</a>' . PHP_EOL;
-} else {
-    echo '              <a href="http://www.facebook.com/sharer/sharer.php?u=' . rawurlencode(LibGlobal::getSiteUrl()) . '">' . LibIcon::get('facebook', 'size-[1.25em] hvr-pop') . '</a>' . PHP_EOL;
 }
 
 if ($instagramUrl != '') {
@@ -55,15 +54,13 @@ if ($instagramUrl != '') {
 
 if ($twitterUrl != '') {
     echo '              <a href="' . LibString::protectXSS((string) $twitterUrl) . '" rel="nofollow">' . LibIcon::get('x', 'size-[1.25em] hvr-pop') . '</a>' . PHP_EOL;
-} else {
-    echo '              <a href="http://twitter.com/share?url=' . rawurlencode(LibGlobal::getSiteUrl()) . '&amp;text=' . rawurlencode(LibSystemConfig::get()->verbindungName) . '" rel="nofollow">' . LibIcon::get('x', 'size-[1.25em] hvr-pop') . '</a>' . PHP_EOL;
 }
-
-echo '              <a href="whatsapp://send?text=' . rawurlencode(LibSystemConfig::get()->verbindungName . ' ' . LibGlobal::getSiteUrl()) . '">' . LibIcon::get('whatsapp', 'size-[1.25em] hvr-pop') . '</a>' . PHP_EOL;
 
 if ($wikipediaUrl != '') {
     echo '              <a href="' . LibString::protectXSS((string) $wikipediaUrl) . '" rel="nofollow">' . LibIcon::get('wikipedia', 'size-[1.25em] hvr-pop') . '</a>' . PHP_EOL;
 }
+
+echo '              ' . LibString::getShareButton(LibGlobal::getSiteUrl(), LibSystemConfig::get()->verbindungName) . PHP_EOL;
 
 if (LibGenericStorage::loadValue('base_core', 'auto_update')) {
     echo '              <img src="api.php?iid=auto_update" alt="auto-update" class="auto-update-img" />' . PHP_EOL;

@@ -65,7 +65,7 @@ echo LibMessages::getNotificationBoxText();
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
 echo '<div class="flex flex-wrap justify-start gap-2">';
-echo '<form method="post" action="index.php?pid=intranet_admin_associations" onsubmit="return confirm(\'Willst den Import wirklich durchführen?\')">';
+echo '<form method="post" action="index.php?pid=intranet_admin_associations" data-confirm="Willst Du den Import wirklich durchführen?">';
 echo '<input type="hidden" name="action" value="import" />';
 echo '<button type="submit" class="ui-btn ui-btn-outline-secondary">' . LibIcon::get('cloud-download') . ' KV-Vereine von ' . LibGlobal::MK_HOSTNAME . ' importieren</button>';
 echo '</form>';

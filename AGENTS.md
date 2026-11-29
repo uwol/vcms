@@ -33,7 +33,7 @@ and a download area.
       `bin/build-icons`
     - `install/` -- Engine install and update scripts
   - all other directories (`phpmailer`, `pear`, `httpful`, `webauthn`,
-    `chart`, `fonts`) -- third-party code.
+    `fonts`) -- third-party code.
     Keep the upstream formatting, do not edit, replace whole releases instead.
 - `index.php` -- Front controller for pages, selected by the request parameter `pid`
 - `api.php` -- Front controller for includes, selected by the request parameter `iid`
@@ -393,7 +393,7 @@ A typical module is structured as follows:
 - Layers: `base` (Tailwind preflight plus the element defaults of `base.css`), `components`
   (`ui-*`, the engine styles, then `custom/styles/screen.css` and module stylesheets, which wrap
   their rules in `@layer components`), `utilities`. Utilities win over all component styles.
-- JavaScript is plain vanilla JS, there is no jQuery. The only JS library is Chart.js. Collapse
+- JavaScript is plain vanilla JS without libraries; charts are plain HTML bars. Collapse
   and dropdown are toggled by `data-ui-toggle` in `screen.js`, the gallery uses a native
   `<dialog>`.
 - Use as few own CSS rules as possible and as many utilities as possible. Engine styles belong in

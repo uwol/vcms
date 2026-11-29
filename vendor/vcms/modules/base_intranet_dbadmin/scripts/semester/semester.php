@@ -184,7 +184,7 @@ echo '<p>Hier können sämtliche Daten eines Semesters bearbeitet werden. Diese 
 echo '<hr />';
 
 if ($action != 'blank' && $semester['semester'] != '') {
-    echo '<form method="post" action="index.php?pid=intranet_admin_semesters" onsubmit="return confirm(\'Willst Du den Datensatz wirklich löschen?\')">';
+    echo '<form method="post" action="index.php?pid=intranet_admin_semesters" data-confirm="Willst Du den Datensatz wirklich löschen?">';
     echo '<input type="hidden" name="action" value="delete" />';
     echo '<input type="hidden" name="semester" value="' . LibString::protectXSS($semester['semester']) . '" />';
     echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer">' . LibIcon::get('trash-2') . ' Datensatz löschen</button>';
@@ -291,7 +291,7 @@ if ($action != 'blank' && $semester['semester'] != '') {
 
     if ($hasSemesterCover) {
         echo '<span class="delete-icon-box">';
-        echo '<form method="post" action="index.php?pid=intranet_admin_semester" class="inline" onsubmit="return confirm(\'Willst Du das Semestercover wirklich löschen?\')">';
+        echo '<form method="post" action="index.php?pid=intranet_admin_semester" class="inline" data-confirm="Willst Du das Semestercover wirklich löschen?">';
         echo '<input type="hidden" name="action" value="semesterCoverDelete" />';
         echo '<input type="hidden" name="semester" value="' . LibString::protectXSS($semester['semester']) . '" />';
         echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer">' . LibIcon::get('trash-2') . '</button>';

@@ -114,7 +114,7 @@ class LibWebMcp
     {
         $dateTime = (string) $dateTime;
 
-        if ($dateTime == '' || str_starts_with($dateTime, '0000-00-00')) {
+        if ($dateTime == '') {
             return '';
         }
 

@@ -39,8 +39,8 @@ class LibCalendarEventSet
         $startDate = $event->getStartDate();
         $endDate = $event->getEndDate();
 
-        if ($startDate != '' && $startDate != '0000-00-00') {
-            if ($endDate == '0000-00-00' || $endDate == '' || $endDate < $startDate) {
+        if ($startDate != '') {
+            if ($endDate == '' || $endDate < $startDate) {
                 $this->events[LibValue::string($startDate)][] = $event;
             } else {
                 $dates = $this->getDatesIncludingBetweenDates(LibValue::text($startDate), LibValue::text($endDate));

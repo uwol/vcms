@@ -161,7 +161,7 @@ foreach ($semesters as $key1 => $value1) {
 
         echo '<td style="';
 
-        if (strstr(strtolower((string) $value2['status']), 'ex loco')) {
+        if (str_contains(mb_strtolower((string) $value2['status']), 'ex loco')) {
             echo 'background-color: #F5A9A9">';
         } elseif ($value2['gruppe'] == 'F') {
             echo 'background-color: #66FF66">';
@@ -173,10 +173,10 @@ foreach ($semesters as $key1 => $value1) {
         echo LibString::protectXSS($value2['vorname']);
 
         if ($value2['praefix'] != '') {
-            echo ' ' . LibString::protectXSS(substr((string) $value2['praefix'], 0, 1)) . '.';
+            echo ' ' . LibString::protectXSS(mb_substr((string) $value2['praefix'], 0, 1)) . '.';
         }
 
-        echo ' ' . LibString::protectXSS(substr((string) $value2['name'], 0, 1)) . '.';
+        echo ' ' . LibString::protectXSS(mb_substr((string) $value2['name'], 0, 1)) . '.';
         echo '</a>';
 
         if (isset($value2['age']) && is_numeric($value2['age'])) {
@@ -210,31 +210,43 @@ echo '<div class="ui-card-body">';
 if (empty($ageClassesAhAh)) {
     echo '<p>Bei den alten Herren sind keine Geburtstage hinterlegt.</p>';
 } else {
-    echo '<canvas id="age_structure" style="width:100%;height:300px"></canvas>' . PHP_EOL;
-    // Loaded only here instead of on every page of the module, before the script that draws the chart
-    echo '<script src="' . LibString::addCacheVersion('vendor/chart/Chart.min.js') . '"></script>' . PHP_EOL;
-    echo '<script>' . PHP_EOL;
-    echo 'var ageStructureContext = document.getElementById(\'age_structure\').getContext(\'2d\');' . PHP_EOL;
-    echo 'var ahahLabels = [' . implode(', ', array_keys($ageClassesAhAh)) . '];' . PHP_EOL;
-    echo 'var ahahData = [' . implode(', ', array_values($ageClassesAhAh)) . '];' . PHP_EOL;
-
-    echo 'var data = {' . PHP_EOL;
-    echo '  labels: ahahLabels, ' . PHP_EOL;
-    echo '  datasets: [' . PHP_EOL;
-    echo '    {' . PHP_EOL;
-    echo '      label: "AHAH", ' . PHP_EOL;
-    echo '      data: ahahData' . PHP_EOL;
-    echo '    }' . PHP_EOL;
-    echo '  ]' . PHP_EOL;
-    echo '};' . PHP_EOL;
-
-    echo 'var myBarChart = new Chart(ageStructureContext, { type: \'bar\', data: data, options: {} });' . PHP_EOL;
-    echo '</script>' . PHP_EOL;
+    printAgeClasses($ageClassesAhAh, $classWidth);
 }
 
 echo '</div>';
 echo '</div>';
 echo '</section>';
+
+/**
+ * Horizontal bars, one per age class, as plain HTML instead of a chart library. Classes without
+ * members between the youngest and the oldest are shown as empty bars, so that gaps stay visible.
+ *
+ * @param non-empty-array<int, int> $ageClasses
+ */
+function printAgeClasses(array $ageClasses, int $classWidth): void
+{
+    $first = min(array_keys($ageClasses));
+    $last = max(array_keys($ageClasses));
+    $max = max($ageClasses);
+
+    echo '<div class="flex flex-col gap-2">';
+
+    for ($ageClass = $first; $ageClass <= $last; $ageClass += $classWidth) {
+        $count = $ageClasses[$ageClass] ?? 0;
+        $label = $ageClass . '–' . ($ageClass + $classWidth - 1);
+        $width = $max > 0 ? round($count / $max * 100, 1) : 0;
+
+        echo '<div class="grid grid-cols-[4rem_1fr_2.5rem] items-center gap-3">';
+        echo '<span class="text-sm text-muted tabular-nums">' . $label . '</span>';
+        echo '<div class="h-4 rounded-full bg-zinc-100" role="img" aria-label="' . $label . ' Jahre: ' . $count . '">';
+        echo '<div class="h-4 rounded-full bg-primary" style="width:' . $width . '%"></div>';
+        echo '</div>';
+        echo '<span class="text-sm text-end tabular-nums">' . $count . '</span>';
+        echo '</div>';
+    }
+
+    echo '</div>';
+}
 
 /**
  * @return array<int, int> The number of persons by age
@@ -261,7 +273,7 @@ function fetchAges(?string $group): array
 }
 
 /**
- * @return float[]|int[]
+ * @return array<int, int>
  * @param array<int, int> $ages
  */
 function calculateAgeClasses(array $ages, int $classWidth): array
