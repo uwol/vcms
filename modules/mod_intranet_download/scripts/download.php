@@ -57,6 +57,11 @@ if (!defined('VCMS')) {
                 header('Content-Disposition: attachment; filename="' . $filename . '"');
                 header('Content-Length: ' . $file->size);
 
+                // Release the session lock, so that other pages of the member load during a long download
+                if (session_status() === PHP_SESSION_ACTIVE) {
+                    session_write_close();
+                }
+
                 readfile($path);
             }
         }
