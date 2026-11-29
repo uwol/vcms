@@ -160,7 +160,7 @@ $sql = 'CREATE TABLE IF NOT EXISTS base_semester (
   ferienordner int(11),
   dachverbandsberichterstatter int(11),
   vop int(11),
-  vvop int(11),
+  vovp int(11),
   vopxx int(11),
   vopxxx int(11),
   vopxxxx int(11),

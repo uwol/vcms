@@ -75,7 +75,7 @@ class LibConfig
     /** @var string|null */
     public $chargenVOP = 'VOP';
     /** @var string|null */
-    public $chargenVVOP = 'VVOP';
+    public $chargenVOVP = 'VOVP';
     /** @var string|null */
     public $chargenVOPxx = 'VOPxx';
     /** @var string|null */

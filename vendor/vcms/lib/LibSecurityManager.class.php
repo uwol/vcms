@@ -38,7 +38,7 @@ class LibSecurityManager
         'sportwart', 'stammtischwart',
         'technikwart', 'thekenwart',
         'wirtschaftskassenwart', 'wichswart',
-        'vop', 'vvop', 'vopxx', 'vopxxx', 'vopxxxx'];
+        'vop', 'vovp', 'vopxx', 'vopxxx', 'vopxxxx'];
 
     /** @return list<string> */
     public static function getPossibleOffices(): array

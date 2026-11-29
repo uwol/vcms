@@ -261,7 +261,7 @@ function addSemesterTimelineEvent(\vcms\timeline\LibTimelineEventSet $timeline, 
      * Other offices
      */
     $description .= getOffice('VOP', LibValue::id($row['vop']));
-    $description .= getOffice('VVOP', LibValue::id($row['vvop']));
+    $description .= getOffice('VOVP', LibValue::id($row['vovp']));
     $description .= getOffice('VOPxx', LibValue::id($row['vopxx']));
     $description .= getOffice('VOPxxx', LibValue::id($row['vopxxx']));
     $description .= getOffice('VOPxxxx', LibValue::id($row['vopxxxx']));
