@@ -71,7 +71,10 @@ class LibModuleParser
                 foreach ($json['pages'] as $pageJson) {
                     $page = self::parsePageJson($pageJson);
 
-                    if ($page->getPid() !== null) {
+                    // Errors in meta.json go to the error log, as LibMessages would show them to every visitor
+                    if ($page->getPid() === null || $page->getPid() === '') {
+                        error_log('VCMS: page without pid in ' .$moduleRelativePath. '/meta.json skipped');
+                    } else {
                         $pages[$page->getPid()] = $page;
                     }
                 }
@@ -81,7 +84,9 @@ class LibModuleParser
                 foreach ($json['includes'] as $includeJson) {
                     $include = self::parseIncludeJson($includeJson);
 
-                    if ($include->getIid() !== null) {
+                    if ($include->getIid() === null || $include->getIid() === '') {
+                        error_log('VCMS: include without iid in ' .$moduleRelativePath. '/meta.json skipped');
+                    } else {
                         $includes[$include->getIid()] = $include;
                     }
                 }
@@ -195,8 +200,9 @@ class LibModuleParser
                 $menuElement = self::parseMenuFolder($menuElementJson);
                 break;
             default:
-                // Skipped instead of passed on as null, which the menu would reject with a TypeError
-                LibMessages::addError('Unbekannter Typ eines Menüelements: ' .(is_scalar($type) ? $type : ''));
+                // Skipped instead of passed on as null, which the menu would reject with a TypeError, and
+                // logged, as LibMessages would show the error to every visitor
+                error_log('VCMS: menu element of unknown type ' .(is_scalar($type) ? '"' .$type. '"' : ''). ' in meta.json skipped');
         }
 
         return $menuElement;

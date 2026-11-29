@@ -305,7 +305,7 @@ class LibModuleHandler
 
     private static function idForMessage(mixed $id): string
     {
-        return is_scalar($id) ? (string) $id : '';
+        return is_scalar($id) ? (string) $id : '(ungültig)';
     }
 
     public static function getPage(mixed $pid): ?\vcms\module\LibPage
