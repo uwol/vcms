@@ -34,16 +34,15 @@ echo '    <link rel="canonical" href="' .LibString::protectXSS(LibGlobal::getPag
 echo '    <script src="' .LibString::addCacheVersion('vendor/vcms/styles/gallery/modal.js'). '"></script>' . PHP_EOL;
 echo '    <script src="' .LibString::addCacheVersion('vendor/vcms/styles/screen.js'). '"></script>' . PHP_EOL;
 
-if (is_array(LibRequest::getModule()->getHeaderStrings())) {
-    foreach (LibRequest::getModule()->getHeaderStrings() as $headerString) {
-        echo '    ' .$headerString. PHP_EOL;
-    }
+foreach (LibRequest::getModule()?->getHeaderStrings() ?? [] as $headerString) {
+    echo '    ' .$headerString. PHP_EOL;
 }
 
 /*
 * robots
 */
-if (LibRequest::getPage()->hasAccessRestriction()) {
+// Without a page the request is treated as internal
+if (LibRequest::getPage()?->hasAccessRestriction() ?? true) {
     echo '    <meta name="robots" content="noindex, nofollow, noarchive" />' . PHP_EOL;
 } else {
     echo '    <meta name="robots" content="index, follow, noarchive" />' . PHP_EOL;
@@ -75,7 +74,7 @@ echo '  <body>' . PHP_EOL;
 $menuRenderer = new \vcms\LibMenuRenderer();
 $menuRenderer->printNavbar(LibModuleHandler::getMenuInternet(), LibModuleHandler::getMenuIntranet(), LibModuleHandler::getMenuAdministration(), LibRequest::getPid(), LibAuth::getGroup(), LibAuth::getOffices());
 
-if (LibRequest::getPage()->isContainerEnabled()) {
+if (LibRequest::getPage()?->isContainerEnabled() ?? true) {
     echo '    <main id="content">' . PHP_EOL;
     echo '      <div id="container" class="ui-container flex flex-col gap-8 pt-8">' . PHP_EOL;
 }

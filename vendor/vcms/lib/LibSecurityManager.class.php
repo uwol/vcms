@@ -46,26 +46,29 @@ class LibSecurityManager
         return self::POSSIBLE_OFFICES;
     }
 
-    public static function hasAccess(\vcms\module\LibRestrictableElement|\vcms\menu\LibMenuElement $libElement): bool
+    /*
+    * Null stands for an unknown page or include, e.g. from LibModuleHandler::getPage(), and grants
+    * no access
+    */
+    public static function hasAccess(\vcms\module\LibRestrictableElement|\vcms\menu\LibMenuElement|null $libElement): bool
     {
-        //public page?
+        if ($libElement === null) {
+            return false;
+        }
+
+        // Public page
         if (!$libElement->hasAccessRestriction()) {
             return true;
-        } else { //internal page?
-            //not logged in?
-            if (!LibAuth::isLoggedIn()) {
-                return false;
-            }
-
-            $accessRestriction = $libElement->getAccessRestriction();
-
-            //enough rights?
-            if ($accessRestriction->isFulfilledBy(LibAuth::getGroup(), LibAuth::getOffices())) {
-                return true;
-            } else {
-                return false;
-            }
         }
+
+        // Internal page
+        if (!LibAuth::isLoggedIn()) {
+            return false;
+        }
+
+        $accessRestriction = $libElement->getAccessRestriction();
+
+        return $accessRestriction !== null && $accessRestriction->isFulfilledBy(LibAuth::getGroup(), LibAuth::getOffices());
     }
 
     /** @param array<mixed> $accessRestrictions */

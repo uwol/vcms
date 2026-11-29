@@ -41,8 +41,8 @@ class LibWeddingTimelineEvent extends \vcms\timeline\LibTimelineEvent
 }
 
 
-/** @param array<mixed>|null $period */
-function addWeddingTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEventSet, ?array $period): void
+/** @param array<mixed> $period */
+function addWeddingTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEventSet, array $period): void
 {
     // Compare with 1000-01-01, which excludes NULL and legacy zero dates; an empty string or a zero date literal fails in strict sql_mode
     $stmt = LibDb::prepare("SELECT id, heirat_datum, heirat_partner FROM base_person WHERE (gruppe='P' OR gruppe='B' OR gruppe='F') AND heirat_datum >= '1000-01-01' AND DATEDIFF(heirat_datum, :semesterstart) >= 0 AND DATEDIFF(heirat_datum, :semesterende) <= 0 ORDER BY heirat_datum");

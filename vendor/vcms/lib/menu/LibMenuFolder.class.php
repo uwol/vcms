@@ -37,14 +37,14 @@ class LibMenuFolder extends LibMenuElement
         $this->id = substr(sha1($element->getId().$this->id), 0, 8);
     }
 
-    /** @param array<mixed>|null $elements */
-    public function addElements(?array $elements): void
+    /** @param array<mixed> $elements */
+    public function addElements(array $elements): void
     {
         $this->elements = array_merge($this->elements, $elements);
     }
 
-    /** @param array<mixed>|null $menuElements */
-    public function setElements(?array $menuElements): void
+    /** @param array<mixed> $menuElements */
+    public function setElements(array $menuElements): void
     {
         $this->elements = $menuElements;
     }

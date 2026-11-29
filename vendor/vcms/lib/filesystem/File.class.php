@@ -42,7 +42,7 @@ class File extends FolderElement
 
     public function getExtension(): ?string
     {
-        $path_parts = pathinfo($this->name);
+        $path_parts = pathinfo((string) $this->name);
 
         if (isset($path_parts['extension'])) {
             return strtolower($path_parts['extension']);
@@ -53,7 +53,7 @@ class File extends FolderElement
 
     public function getFilename(): string
     {
-        return pathinfo($this->name, PATHINFO_FILENAME);
+        return pathinfo((string) $this->name, PATHINFO_FILENAME);
     }
 
     public function delete(): void

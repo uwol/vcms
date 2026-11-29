@@ -25,7 +25,7 @@ use vcms\LibSystemConfig;
 
 echo PHP_EOL;
 
-if (LibRequest::getPage()->isContainerEnabled()) {
+if (LibRequest::getPage()?->isContainerEnabled() ?? true) {
     echo '      </div>' . PHP_EOL;
     echo '    </main>' . PHP_EOL;
 }

@@ -355,7 +355,7 @@ class LibCronjobs
         self::generateHtaccessFile($directoryAbsolutePath, $content);
     }
 
-    public static function generateHtaccessFile(?string $directoryAbsolutePath, ?string $content): void
+    public static function generateHtaccessFile(?string $directoryAbsolutePath, string $content): void
     {
         $fileAbsolutePath = $directoryAbsolutePath. '/.htaccess';
         $handle = @fopen($fileAbsolutePath, 'w');

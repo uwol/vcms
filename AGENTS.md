@@ -115,12 +115,17 @@ same files as CI. When adding a new top-level PHP file, add it to `bin/php-files
 ### PHP Language
 
 - `bin/lint` MUST pass.
-- `bin/analyse` MUST pass (PHPStan level 7). There is no baseline and no `ignoreErrors`; fix every
+- `bin/analyse` MUST pass (PHPStan level 8). There is no baseline and no `ignoreErrors`; fix every
   finding in the code instead of suppressing it. Level 6 requires a type for every parameter,
   return value and property, and an element type for every array (`array<mixed>`,
   `array<string, mixed>` for database rows, as PHPDoc). Level 7 also rejects union types of which
   only a part fits, e.g. a row that may be `false` where an `array` is read, or a `GdImage|false`
   passed on unchecked: narrow the value first (`is_array($row)`, `=== false`) instead of casting.
+  Level 8 also rejects `null` where it does not fit: a method call on a nullable object, a
+  nullable array in `foreach` or a `?string` passed to a string function. Use `?->` with a
+  default for lookups that may fail (`LibRequest::getPage()?->isContainerEnabled() ?? true`), give
+  properties that the constructor always sets a non-nullable type, return `[]` instead of `null`
+  for "nothing found", and normalize a `?string` parameter with `(string)` where null means empty.
 - Types are native and nullable, because values from the database and from requests often are
   `null` and there is no `strict_types`: `?string` for texts and paths (it also accepts numbers),
   `int|string|null` for ids and numbers that arrive as strings, `?bool` for flags, `?array` for

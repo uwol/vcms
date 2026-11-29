@@ -75,8 +75,8 @@ class LibChargiereventTimelineEvent extends \vcms\timeline\LibTimelineEvent
 }
 
 
-/** @param array<mixed>|null $period */
-function addChargiereventTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEventSet, ?array $period, int|string|null $periodLimit): void
+/** @param array<mixed> $period */
+function addChargiereventTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEventSet, array $period, int|string|null $periodLimit): void
 {
     $stmt = LibDb::prepare('SELECT id, datum, verein, beschreibung FROM mod_chargierkalender_veranstaltung WHERE DATEDIFF(datum, :semesterstart) >= 0 AND DATEDIFF(datum, :semesterende) <= 0 AND DATEDIFF(datum, NOW()) >= 0 AND DATEDIFF(datum, NOW()) <= :zeitraumlimit ORDER BY datum');
     $stmt->bindValue(':semesterstart', $period[0]);

@@ -193,7 +193,7 @@ class LibGallery
     {
         $privilegedOffices = ['fotowart', 'internetwart', 'datenpflegewart', 'senior', 'consenior',
             'fuchsmajor', 'fuchsmajor2', 'scriptor', 'quaestor', 'jubelsenior'];
-        $privilegedOfficesOfUser = array_intersect($privilegedOffices, $officesArrayOfUser);
+        $privilegedOfficesOfUser = array_intersect($privilegedOffices, $officesArrayOfUser ?? []);
         $numberOfPrivilegedOfficesOfUser = count($privilegedOfficesOfUser);
 
         return $numberOfPrivilegedOfficesOfUser > 0;
@@ -207,7 +207,7 @@ class LibGallery
 
         $pictures = self::getPictures($eventId, 2);
 
-        if (!isset($pictures[$pictureId])) {
+        if ($pictureId === null || !isset($pictures[$pictureId])) {
             return;
         }
 

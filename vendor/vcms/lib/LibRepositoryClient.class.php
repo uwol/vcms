@@ -83,7 +83,7 @@ class LibRepositoryClient
                 $result['engine'] = ((float) $newVersion) > ((float) LibGlobal::VERSION);
             } elseif (LibModuleHandler::moduleIsAvailable($key)) {
                 $module = LibModuleHandler::getModuleByModuleid($key);
-                $result[$key] = ((float) $newVersion) > ((float) $module->getVersion());
+                $result[$key] = ((float) $newVersion) > ((float) $module?->getVersion());
             }
         }
 

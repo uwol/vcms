@@ -27,21 +27,21 @@ class LibModule
     public int|float|string|null $version = null;
     public ?string $name = null;
     public ?string $path = null;
-    /** @var array<mixed>|null */
-    public ?array $pages = null;
-    /** @var array<mixed>|null */
-    public ?array $includes = null;
-    /** @var array<mixed>|null */
-    public ?array $headerStrings = null;
+    /** @var array<mixed> */
+    public array $pages = [];
+    /** @var array<mixed> */
+    public array $includes = [];
+    /** @var array<mixed> */
+    public array $headerStrings = [];
     public ?string $installScript = null;
     public ?string $uninstallScript = null;
     public ?string $updateScript = null;
-    /** @var array<mixed>|null */
-    public ?array $menuElementsInternet = null;
-    /** @var array<mixed>|null */
-    public ?array $menuElementsIntranet = null;
-    /** @var array<mixed>|null */
-    public ?array $menuElementsAdministration = null;
+    /** @var array<mixed> */
+    public array $menuElementsInternet = [];
+    /** @var array<mixed> */
+    public array $menuElementsIntranet = [];
+    /** @var array<mixed> */
+    public array $menuElementsAdministration = [];
 
     /**
      * @param array<mixed>|null $headerStrings
@@ -94,18 +94,18 @@ class LibModule
         $this->version = $version;
         $this->name = $name;
         $this->path = $path;
-        $this->pages = $pages;
-        $this->includes = $includes;
+        $this->pages = $pages ?? [];
+        $this->includes = $includes ?? [];
 
         $this->installScript = $installScript;
         $this->uninstallScript = $uninstallScript;
         $this->updateScript = $updateScript;
 
-        $this->menuElementsInternet = $menuElementsInternet;
-        $this->menuElementsIntranet = $menuElementsIntranet;
-        $this->menuElementsAdministration = $menuElementsAdministration;
+        $this->menuElementsInternet = $menuElementsInternet ?? [];
+        $this->menuElementsIntranet = $menuElementsIntranet ?? [];
+        $this->menuElementsAdministration = $menuElementsAdministration ?? [];
 
-        $this->headerStrings = $headerStrings;
+        $this->headerStrings = $headerStrings ?? [];
     }
 
     public function getId(): ?string
@@ -128,14 +128,14 @@ class LibModule
         return $this->path;
     }
 
-    /** @return array<mixed>|null */
-    public function getPages(): ?array
+    /** @return array<mixed> */
+    public function getPages(): array
     {
         return $this->pages;
     }
 
-    /** @return array<mixed>|null */
-    public function getIncludes(): ?array
+    /** @return array<mixed> */
+    public function getIncludes(): array
     {
         return $this->includes;
     }
@@ -155,26 +155,26 @@ class LibModule
         return $this->updateScript;
     }
 
-    /** @return array<mixed>|null */
-    public function getMenuElementsInternet(): ?array
+    /** @return array<mixed> */
+    public function getMenuElementsInternet(): array
     {
         return $this->menuElementsInternet;
     }
 
-    /** @return array<mixed>|null */
-    public function getMenuElementsIntranet(): ?array
+    /** @return array<mixed> */
+    public function getMenuElementsIntranet(): array
     {
         return $this->menuElementsIntranet;
     }
 
-    /** @return array<mixed>|null */
-    public function getMenuElementsAdministration(): ?array
+    /** @return array<mixed> */
+    public function getMenuElementsAdministration(): array
     {
         return $this->menuElementsAdministration;
     }
 
-    /** @return array<mixed>|null */
-    public function getHeaderStrings(): ?array
+    /** @return array<mixed> */
+    public function getHeaderStrings(): array
     {
         return $this->headerStrings;
     }

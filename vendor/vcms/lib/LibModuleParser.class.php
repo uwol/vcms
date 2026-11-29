@@ -70,32 +70,55 @@ class LibModuleParser
             if (isset($json['pages']) && is_array($json['pages'])) {
                 foreach ($json['pages'] as $pageJson) {
                     $page = self::parsePageJson($pageJson);
-                    $pages[$page->getPid()] = $page;
+
+                    // Errors in meta.json go to the error log, as LibMessages would show them to every visitor
+                    if ($page->getPid() === null || $page->getPid() === '') {
+                        error_log('VCMS: page without pid in ' .$moduleRelativePath. '/meta.json skipped');
+                    } else {
+                        $pages[$page->getPid()] = $page;
+                    }
                 }
             }
 
             if (isset($json['includes']) && is_array($json['includes'])) {
                 foreach ($json['includes'] as $includeJson) {
                     $include = self::parseIncludeJson($includeJson);
-                    $includes[$include->getIid()] = $include;
+
+                    if ($include->getIid() === null || $include->getIid() === '') {
+                        error_log('VCMS: include without iid in ' .$moduleRelativePath. '/meta.json skipped');
+                    } else {
+                        $includes[$include->getIid()] = $include;
+                    }
                 }
             }
 
             if (isset($json['menuElementsInternet']) && is_array($json['menuElementsInternet'])) {
                 foreach ($json['menuElementsInternet'] as $menuElementInternetJson) {
-                    $menuElementsInternet[] = self::parseMenuElement($menuElementInternetJson);
+                    $menuElement = self::parseMenuElement($menuElementInternetJson);
+
+                    if ($menuElement !== null) {
+                        $menuElementsInternet[] = $menuElement;
+                    }
                 }
             }
 
             if (isset($json['menuElementsIntranet']) && is_array($json['menuElementsIntranet'])) {
                 foreach ($json['menuElementsIntranet'] as $menuElementsIntranetJson) {
-                    $menuElementsIntranet[] = self::parseMenuElement($menuElementsIntranetJson);
+                    $menuElement = self::parseMenuElement($menuElementsIntranetJson);
+
+                    if ($menuElement !== null) {
+                        $menuElementsIntranet[] = $menuElement;
+                    }
                 }
             }
 
             if (isset($json['menuElementsAdministration']) && is_array($json['menuElementsAdministration'])) {
                 foreach ($json['menuElementsAdministration'] as $menuElementsAdministrationJson) {
-                    $menuElementsAdministration[] = self::parseMenuElement($menuElementsAdministrationJson);
+                    $menuElement = self::parseMenuElement($menuElementsAdministrationJson);
+
+                    if ($menuElement !== null) {
+                        $menuElementsAdministration[] = $menuElement;
+                    }
                 }
             }
 
@@ -176,6 +199,10 @@ class LibModuleParser
             case 'menu_folder':
                 $menuElement = self::parseMenuFolder($menuElementJson);
                 break;
+            default:
+                // Skipped instead of passed on as null, which the menu would reject with a TypeError, and
+                // logged, as LibMessages would show the error to every visitor
+                error_log('VCMS: menu element of unknown type ' .(is_scalar($type) ? '"' .$type. '"' : ''). ' in meta.json skipped');
         }
 
         return $menuElement;
@@ -227,7 +254,10 @@ class LibModuleParser
         if (isset($menuFolderJson['elements']) && is_array($menuFolderJson['elements'])) {
             foreach ($menuFolderJson['elements'] as $menuElementJson) {
                 $menuElement = self::parseMenuElement($menuElementJson);
-                $menuFolder->addElement($menuElement);
+
+                if ($menuElement !== null) {
+                    $menuFolder->addElement($menuElement);
+                }
             }
         }
 

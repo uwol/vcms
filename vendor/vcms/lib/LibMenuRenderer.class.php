@@ -106,7 +106,7 @@ class LibMenuRenderer
         }
     }
 
-    public function printNavbarLevel(?\vcms\menu\LibMenuFolder $menuFolder, int $depth, ?string $pid): void
+    public function printNavbarLevel(\vcms\menu\LibMenuFolder $menuFolder, int $depth, ?string $pid): void
     {
         //for all menu elements
         foreach ($menuFolder->getElements() as $folderElement) {

@@ -21,10 +21,7 @@ namespace vcms\menu;
 
 class LibMenu
 {
-    /**
-     * @var \vcms\menu\LibMenuFolder
-     */
-    public ?\vcms\menu\LibMenuFolder $rootMenuFolder = null;
+    public \vcms\menu\LibMenuFolder $rootMenuFolder;
 
     public function __construct()
     {
@@ -66,12 +63,12 @@ class LibMenu
         $this->rootMenuFolder->sortElementsByPosition();
     }
 
-    public function getRootMenuFolder(): ?\vcms\menu\LibMenuFolder
+    public function getRootMenuFolder(): \vcms\menu\LibMenuFolder
     {
         return $this->rootMenuFolder;
     }
 
-    public function setRootMenuFolder(?\vcms\menu\LibMenuFolder $rootMenuFolder): void
+    public function setRootMenuFolder(\vcms\menu\LibMenuFolder $rootMenuFolder): void
     {
         $this->rootMenuFolder = $rootMenuFolder;
     }
