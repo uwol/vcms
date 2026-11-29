@@ -41,8 +41,8 @@ class LibReservationTimelineEvent extends \vcms\timeline\LibTimelineEvent
 }
 
 
-/** @param array<mixed>|null $period */
-function addReservationTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEventSet, ?array $period, int|string|null $periodLimit): void
+/** @param array<mixed> $period */
+function addReservationTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEventSet, array $period, int|string|null $periodLimit): void
 {
     $stmt = LibDb::prepare("SELECT id, person, datum, beschreibung FROM mod_reservierung_reservierung WHERE DATEDIFF(NOW(), datum) <= 0 AND DATEDIFF(datum, NOW()) <= :zeitraumlimit AND DATEDIFF(datum, :semesterstart) >= 0 AND DATEDIFF(datum, :semesterende) <= 0 ORDER BY datum");
     $stmt->bindValue(':semesterstart', $period[0]);

@@ -244,6 +244,6 @@ class LibGenericStorage
     */
     public static function getCurrentModuleId(): ?string
     {
-        return LibRequest::getModule()->getId();
+        return LibRequest::getModule()?->getId();
     }
 }

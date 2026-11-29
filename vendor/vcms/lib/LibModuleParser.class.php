@@ -70,32 +70,50 @@ class LibModuleParser
             if (isset($json['pages']) && is_array($json['pages'])) {
                 foreach ($json['pages'] as $pageJson) {
                     $page = self::parsePageJson($pageJson);
-                    $pages[$page->getPid()] = $page;
+
+                    if ($page->getPid() !== null) {
+                        $pages[$page->getPid()] = $page;
+                    }
                 }
             }
 
             if (isset($json['includes']) && is_array($json['includes'])) {
                 foreach ($json['includes'] as $includeJson) {
                     $include = self::parseIncludeJson($includeJson);
-                    $includes[$include->getIid()] = $include;
+
+                    if ($include->getIid() !== null) {
+                        $includes[$include->getIid()] = $include;
+                    }
                 }
             }
 
             if (isset($json['menuElementsInternet']) && is_array($json['menuElementsInternet'])) {
                 foreach ($json['menuElementsInternet'] as $menuElementInternetJson) {
-                    $menuElementsInternet[] = self::parseMenuElement($menuElementInternetJson);
+                    $menuElement = self::parseMenuElement($menuElementInternetJson);
+
+                    if ($menuElement !== null) {
+                        $menuElementsInternet[] = $menuElement;
+                    }
                 }
             }
 
             if (isset($json['menuElementsIntranet']) && is_array($json['menuElementsIntranet'])) {
                 foreach ($json['menuElementsIntranet'] as $menuElementsIntranetJson) {
-                    $menuElementsIntranet[] = self::parseMenuElement($menuElementsIntranetJson);
+                    $menuElement = self::parseMenuElement($menuElementsIntranetJson);
+
+                    if ($menuElement !== null) {
+                        $menuElementsIntranet[] = $menuElement;
+                    }
                 }
             }
 
             if (isset($json['menuElementsAdministration']) && is_array($json['menuElementsAdministration'])) {
                 foreach ($json['menuElementsAdministration'] as $menuElementsAdministrationJson) {
-                    $menuElementsAdministration[] = self::parseMenuElement($menuElementsAdministrationJson);
+                    $menuElement = self::parseMenuElement($menuElementsAdministrationJson);
+
+                    if ($menuElement !== null) {
+                        $menuElementsAdministration[] = $menuElement;
+                    }
                 }
             }
 
@@ -176,6 +194,9 @@ class LibModuleParser
             case 'menu_folder':
                 $menuElement = self::parseMenuFolder($menuElementJson);
                 break;
+            default:
+                // Skipped instead of passed on as null, which the menu would reject with a TypeError
+                LibMessages::addError('Unbekannter Typ eines Menüelements: ' .(is_scalar($type) ? $type : ''));
         }
 
         return $menuElement;
@@ -227,7 +248,10 @@ class LibModuleParser
         if (isset($menuFolderJson['elements']) && is_array($menuFolderJson['elements'])) {
             foreach ($menuFolderJson['elements'] as $menuElementJson) {
                 $menuElement = self::parseMenuElement($menuElementJson);
-                $menuFolder->addElement($menuElement);
+
+                if ($menuElement !== null) {
+                    $menuFolder->addElement($menuElement);
+                }
             }
         }
 

@@ -44,8 +44,8 @@ class LibBirthdayTimelineEvent extends \vcms\timeline\LibTimelineEvent
 }
 
 
-/** @param array<mixed>|null $period */
-function addBirthdayTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEventSet, ?array $period): void
+/** @param array<mixed> $period */
+function addBirthdayTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEventSet, array $period): void
 {
     $dateTimeStart = new DateTime($period[0]);
     $dateTimeEnd = new DateTime($period[1]);
@@ -62,8 +62,8 @@ function addBirthdayTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineE
     }
 }
 
-/** @param array<mixed>|null $period */
-function addBirthdayTimelineEventsOfYear(\vcms\timeline\LibTimelineEventSet $timelineEventSet, int|string|null $year, ?array $period): void
+/** @param array<mixed> $period */
+function addBirthdayTimelineEventsOfYear(\vcms\timeline\LibTimelineEventSet $timelineEventSet, int|string|null $year, array $period): void
 {
     // Compare with 1000-01-01, which excludes NULL and legacy zero dates; an empty string or a zero date literal fails in strict sql_mode
     $stmt = LibDb::prepare("SELECT id, datum_geburtstag FROM base_person WHERE (gruppe='P' OR gruppe='B' OR gruppe='F') AND datum_geburtstag >= '1000-01-01'");

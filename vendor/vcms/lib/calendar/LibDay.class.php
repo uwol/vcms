@@ -21,7 +21,7 @@ namespace vcms\calendar;
 
 class LibDay
 {
-    public ?\vcms\calendar\LibMonth $month = null;
+    public \vcms\calendar\LibMonth $month;
     public int $number = 0;
     public int|string|null $type = null; //0 - sunday ... 6 - saturday
 
@@ -73,8 +73,8 @@ class LibDay
         return $yearNumber.'-'.$monthNumber.'-'.$dayNumber;
     }
 
-    /** @return array<mixed>|null */
-    public function getEvents(\vcms\calendar\LibCalendarEventSet $eventSet): ?array
+    /** @return array<mixed> */
+    public function getEvents(\vcms\calendar\LibCalendarEventSet $eventSet): array
     {
         return $eventSet->getEventsOfDate($this->getDate());
     }
@@ -82,7 +82,7 @@ class LibDay
     public function hasEvents(\vcms\calendar\LibCalendarEventSet $eventSet): bool
     {
         $events = $this->getEvents($eventSet);
-        return is_array($events) && sizeof($events) > 0;
+        return count($events) > 0;
     }
 
     public function isToday(): bool

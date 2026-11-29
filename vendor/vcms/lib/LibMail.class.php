@@ -26,7 +26,7 @@ class LibMail
         $smtpPort = LibGenericStorage::loadValue('base_core', 'smtp_port');
 
         $mail = new \PHPMailer\PHPMailer\PHPMailer();
-        $mail->setFrom(LibSystemConfig::get()->emailInfo, $fromName);
+        $mail->setFrom(LibSystemConfig::get()->emailInfo, (string) $fromName);
         $mail->CharSet = 'UTF-8';
 
         $mail->isSMTP();

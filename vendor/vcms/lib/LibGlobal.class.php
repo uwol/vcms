@@ -26,7 +26,7 @@ use PDO;
 */
 final class LibGlobal
 {
-    public const VERSION = '15.15';
+    public const VERSION = '15.16';
 
     public const VCMS_HOSTNAME = 'ver' . 'bin' . 'dung' . 'scms' . '.' . 'de';
     public const MK_HOSTNAME = 'www' . '.' . 'mar' . 'kom' . 'ann' . 'ia' . '.' . 'org';
@@ -79,10 +79,10 @@ final class LibGlobal
             if (is_array($event) && $event['titel'] != '' && $event['intern'] == 0) {
                 $result = LibSystemConfig::get()->verbindungName. ' - ' .$event['titel']. ' am ' .LibTime::formatDateString($event['datum']);
             } else {
-                $result = LibSystemConfig::get()->verbindungName. ' - ' .LibRequest::getPage()->getTitle();
+                $result = LibSystemConfig::get()->verbindungName. ' - ' .LibRequest::getPage()?->getTitle();
             }
         } else {
-            $result = LibSystemConfig::get()->verbindungName. ' - ' .LibRequest::getPage()->getTitle();
+            $result = LibSystemConfig::get()->verbindungName. ' - ' .LibRequest::getPage()?->getTitle();
         }
 
         return $result;
@@ -107,7 +107,7 @@ final class LibGlobal
 
     public static function isEventPage(): bool
     {
-        return LibRequest::getPage()->getPid() == 'event'
-                && isset($_REQUEST['id']) && is_numeric($_REQUEST['id']);
+        return LibRequest::getPage()?->getPid() == 'event'
+                && isset($_REQUEST['id']) && LibString::isDigits($_REQUEST['id']);
     }
 }

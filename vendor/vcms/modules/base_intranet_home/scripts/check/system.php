@@ -141,11 +141,17 @@ if (in_array('internetwart', LibAuth::getOffices())) {
 /**
  * @return mixed[]
  */
-function searchNotReadAbleFiles(?string $dir): array
+function searchNotReadAbleFiles(string $dir): array
 {
     $notReadableFiles = [];
+    $entries = scandir($dir);
 
-    $files = array_diff(scandir($dir), ['.', '..']);
+    // A directory that cannot be listed is reported by its parent
+    if ($entries === false) {
+        return $notReadableFiles;
+    }
+
+    $files = array_diff($entries, ['.', '..']);
     $folders = [];
 
     foreach ($files as $file) {

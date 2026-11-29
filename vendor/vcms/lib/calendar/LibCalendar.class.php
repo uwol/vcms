@@ -23,10 +23,7 @@ class LibCalendar
 {
     /** @var array<mixed> */
     public array $years = [];
-    /**
-     * @var \vcms\calendar\LibCalendarEventSet
-     */
-    public ?\vcms\calendar\LibCalendarEventSet $eventSet = null;
+    public \vcms\calendar\LibCalendarEventSet $eventSet;
 
     public function __construct(?string $startDate, ?string $endDate)
     {

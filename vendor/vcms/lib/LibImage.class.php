@@ -83,15 +83,14 @@ class LibImage
         return 1;
     }
 
-    public static function checkDirectoryEscape(?string $path): int|false
+    public static function checkDirectoryEscape(?string $path): bool
     {
-        //parameter check
-        return preg_match('/\.\./', $path);
+        return preg_match('/\.\./', (string) $path) === 1;
     }
 
     //Resize--------------------------------------------------------------------
 
-    public static function resizeImage(?string $imagePath, int $newWidth, int $newHeight): ?int
+    public static function resizeImage(string $imagePath, int $newWidth, int $newHeight): ?int
     {
         //parameter check
         if (self::checkDirectoryEscape($imagePath)) {
@@ -123,7 +122,7 @@ class LibImage
         return null;
     }
 
-    public static function resizeImage_GDlib(?string $imagePath, int $newWidth, int $newHeight): void
+    public static function resizeImage_GDlib(string $imagePath, int $newWidth, int $newHeight): void
     {
         //parameter check
         if (self::checkDirectoryEscape($imagePath)) {
@@ -159,7 +158,7 @@ class LibImage
         imagejpeg($newImage, $imagePath, 80);
     }
 
-    public static function resizeImage_ImageMagick(?string $imagePath, int $newWidth, int $newHeight): void
+    public static function resizeImage_ImageMagick(string $imagePath, int $newWidth, int $newHeight): void
     {
         //parameter check
         if (self::checkDirectoryEscape($imagePath)) {
@@ -173,7 +172,7 @@ class LibImage
 
     //Rotation------------------------------------------------------------------
 
-    public static function rotateImage(?string $imagePath, int $degree): void
+    public static function rotateImage(string $imagePath, int $degree): void
     {
         //parameter check
         if (self::checkDirectoryEscape($imagePath)) {
@@ -186,7 +185,7 @@ class LibImage
         }
     }
 
-    public static function rotateImage_GDlib(?string $imagePath, int $degree): void
+    public static function rotateImage_GDlib(string $imagePath, int $degree): void
     {
         //parameter check
         if (self::checkDirectoryEscape($imagePath)) {
@@ -260,7 +259,7 @@ class LibImage
         imagejpeg($newImage, $imagePath, 80);
     }
 
-    public static function rotateImage_ImageMagick(?string $imagePath, int $degree): void
+    public static function rotateImage_ImageMagick(string $imagePath, int $degree): void
     {
         //parameter check
         if (self::checkDirectoryEscape($imagePath)) {
@@ -503,14 +502,14 @@ class LibImage
     // Event photos are served from a web directory, so only JPEG extensions are accepted
     private static function hasEventPhotoExtension(?string $photoFileName): bool
     {
-        $extension = strtolower(pathinfo($photoFileName, PATHINFO_EXTENSION));
+        $extension = strtolower(pathinfo((string) $photoFileName, PATHINFO_EXTENSION));
         return in_array($extension, ['jpg', 'jpeg'], true);
     }
 
     public static function deleteEventPhoto(int|string|null $eventId, ?string $photoFileName): void
     {
         //parameter check
-        if (!LibString::isDigits($eventId) ||
+        if (!LibString::isDigits($eventId) || $photoFileName === null ||
                 preg_match('/[^A-Za-z0-9\._-]/', $photoFileName)) {
             return;
         }

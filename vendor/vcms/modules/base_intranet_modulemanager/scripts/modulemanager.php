@@ -137,7 +137,7 @@ if (isset($_POST['action'])) {
         if ($key != 'engine') {
             if (LibModuleHandler::moduleIsAvailable($key)) {
                 $module = LibModuleHandler::getModuleByModuleid($key);
-                echo LibString::protectXSS((string) $module->getVersion());
+                echo LibString::protectXSS((string) $module?->getVersion());
             }
         } else {
             echo LibGlobal::VERSION;
@@ -182,7 +182,7 @@ if (isset($_POST['action'])) {
         } else {
             if (LibModuleHandler::moduleIsAvailable($key)) {
                 $module = LibModuleHandler::getModuleByModuleid($key);
-                $actualVersion = (float) $module->getVersion();
+                $actualVersion = (float) $module?->getVersion();
                 $newVersion = (float) $value;
 
                 if (!$engineIsOld && $newVersion > $actualVersion) {
@@ -204,7 +204,7 @@ if (isset($_POST['action'])) {
         if ($key != 'engine') {
             if (!$engineIsOld && LibModuleHandler::moduleIsAvailable($key)) {
                 $module = LibModuleHandler::getModuleByModuleid($key);
-                $actualVersion = (float) $module->getVersion();
+                $actualVersion = (float) $module?->getVersion();
                 $newVersion = (float) $value;
 
                 echo '<form method="post" action="index.php?pid=modules" class="inline" onsubmit="return confirm(\'Willst Du das Modul wirklich deinstallieren?\')">';

@@ -28,7 +28,7 @@ class LibEvent
         return LibGlobal::getSiteUrl(). '/index.php?pid=event&id=' .$id;
     }
 
-    public static function getShareTitle(int|string|null $id): ?string
+    public static function getShareTitle(int|string|null $id): string
     {
         $stmt = LibDb::prepare('SELECT id, datum, titel FROM base_veranstaltung WHERE id=:id');
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);

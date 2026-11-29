@@ -144,7 +144,7 @@ class Folder extends FolderElement
 
     public function addFolder(?string $folderName): void
     {
-        $folderName = trim(preg_replace("/[^a-zA-Z0-9äöüÄÖÜß]/", ' ', (string) $folderName));
+        $folderName = trim(preg_replace("/[^a-zA-Z0-9äöüÄÖÜß]/", ' ', (string) $folderName) ?? '');
 
         if ($folderName != '') {
             @mkdir($this->getFileSystemPath() . '/' . $folderName);
@@ -155,8 +155,12 @@ class Folder extends FolderElement
     /** @param array<mixed>|null $groupArray */
     public function addFile(?string $tmpFileSystemName, ?string $name, ?array $groupArray): bool
     {
-        $name = trim(preg_replace("/[^a-zA-Z0-9\s\.äöüÄÖÜß]/", ' ', (string) $name));
-        $name = preg_replace("/[\s]+/", ' ', $name);
+        if ($tmpFileSystemName === null) {
+            return false;
+        }
+
+        $name = trim(preg_replace("/[^a-zA-Z0-9\s\.äöüÄÖÜß]/", ' ', (string) $name) ?? '');
+        $name = preg_replace("/[\s]+/", ' ', $name) ?? '';
         // Trailing dots and spaces would hide the real extension, e.g. x.php.
         $name = rtrim($name, '. ');
 

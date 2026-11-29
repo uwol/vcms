@@ -252,10 +252,10 @@ function sendMail(?string $fromName, ?string $subject, ?string $replyEmail, ?str
 {
     $mail = LibMail::createPHPMailer($fromName);
 
-    $mail->Subject = $subject;
+    $mail->Subject = (string) $subject;
     $mail->isHTML(false);
-    $mail->addReplyTo($replyEmail);
-    $mail->Body = stripslashes($message);
+    $mail->addReplyTo((string) $replyEmail);
+    $mail->Body = stripslashes((string) $message);
 
     if (!isOnBoard(LibAuth::getOffices())) {
         // low priority
@@ -266,8 +266,8 @@ function sendMail(?string $fromName, ?string $subject, ?string $replyEmail, ?str
         $mail->addBCC($recipient[0]);
     }
 
-    if (is_file($attachementFile)) {
-        $mail->addAttachment($attachementFile, $attachementName);
+    if ($attachementFile !== null && is_file($attachementFile)) {
+        $mail->addAttachment($attachementFile, (string) $attachementName);
     }
 
     if (!$mail->send()) {

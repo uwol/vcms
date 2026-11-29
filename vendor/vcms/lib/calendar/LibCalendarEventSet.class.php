@@ -50,14 +50,10 @@ class LibCalendarEventSet
         }
     }
 
-    /** @return array<mixed>|null */
-    public function getEventsOfDate(?string $date): ?array
+    /** @return array<mixed> The events of the date, empty if there are none */
+    public function getEventsOfDate(string $date): array
     {
-        if (isset($this->events[$date])) {
-            return $this->events[$date];
-        }
-
-        return null;
+        return $this->events[$date] ?? [];
     }
 
     /**

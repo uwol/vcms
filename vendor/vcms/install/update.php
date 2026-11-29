@@ -360,7 +360,7 @@ if (!function_exists('vcmsMigrateLegacyLibraryGlobals')) {
                     continue;
                 }
 
-                if (!vcmsIsParsablePhp($migratedCode)) {
+                if ($migratedCode === null || !vcmsIsParsablePhp($migratedCode)) {
                     LibMessages::addError('Die Datei ' .$fileRelativePath. ' konnte nicht auf die statischen Klassen umgestellt werden und muss von Hand angepasst werden.');
                     $failedFiles[] = $fileRelativePath;
                     continue;
@@ -415,50 +415,74 @@ if (!function_exists('vcmsMigrateLegacyLibraryGlobals')) {
         $libraryVariable = '\\$lib(Config|' .implode('|', array_keys($classes)). ')' .$boundary;
 
         // Guard clauses
-        $code = preg_replace('/!is_object\(\$libGlobal\)\s*\|\|\s*!\$libAuth->isLoggedin\(\)/i', "!defined('VCMS') || !\\vcms\\LibAuth::isLoggedin()", $code);
-        $code = preg_replace('/!is_object\(\$libGlobal\)\s*\|\|\s*!is_object\(\$libAuth\)/', "!defined('VCMS')", $code);
-        $code = preg_replace('/!is_object\(\$libGlobal\)/', "!defined('VCMS')", $code);
+        $code = vcmsReplacePattern('/!is_object\(\$libGlobal\)\s*\|\|\s*!\$libAuth->isLoggedin\(\)/i', "!defined('VCMS') || !\\vcms\\LibAuth::isLoggedin()", $code);
+        $code = vcmsReplacePattern('/!is_object\(\$libGlobal\)\s*\|\|\s*!is_object\(\$libAuth\)/', "!defined('VCMS')", $code);
+        $code = vcmsReplacePattern('/!is_object\(\$libGlobal\)/', "!defined('VCMS')", $code);
 
         // Global statements and explicit connects
-        $code = preg_replace_callback('/^([ \t]*)global\s+([^;]*);[ \t]*\r?\n/m', function ($match) use ($libraryVariable): string {
+        $code = vcmsReplacePatternCallback('/^([ \t]*)global\s+([^;]*);[ \t]*\r?\n/m', function ($match) use ($libraryVariable): string {
             $variables = array_filter(array_map('trim', explode(',', $match[2])), function ($variable) use ($libraryVariable): bool {
                 return !preg_match('/^' .$libraryVariable. '$/', $variable);
             });
 
             return count($variables) > 0 ? $match[1]. 'global ' .implode(', ', $variables). ";\n" : '';
         }, $code);
-        $code = preg_replace('/^[ \t]*\$libDb->connect\(\);[ \t]*\r?\n/m', '', $code);
+        $code = vcmsReplacePattern('/^[ \t]*\$libDb->connect\(\);[ \t]*\r?\n/m', '', $code);
 
         // Messages and request state of the former LibGlobal
-        $code = preg_replace('/\$libGlobal->errorTexts\[\]\s*=\s*(.*);/', '\\vcms\\LibMessages::addError($1);', $code);
-        $code = preg_replace('/\$libGlobal->notificationTexts\[\]\s*=\s*(.*);/', '\\vcms\\LibMessages::addNotification($1);', $code);
-        $code = preg_replace('/count\(\$libGlobal->errorTexts\)\s*>\s*0/', '\\vcms\\LibMessages::hasErrors()', $code);
-        $code = str_replace('$libGlobal->errorTexts', '\\vcms\\LibMessages::getErrors()', $code);
-        $code = preg_replace_callback('/\$libGlobal->(semester|pid|page|module|iid|libInclude)\s*=\s*(.*);/', function ($match) use ($requestProperties): string {
+        $code = vcmsReplacePattern('/\$libGlobal->errorTexts\[\]\s*=\s*(.*);/', '\\vcms\\LibMessages::addError($1);', $code);
+        $code = vcmsReplacePattern('/\$libGlobal->notificationTexts\[\]\s*=\s*(.*);/', '\\vcms\\LibMessages::addNotification($1);', $code);
+        $code = vcmsReplacePattern('/count\(\$libGlobal->errorTexts\)\s*>\s*0/', '\\vcms\\LibMessages::hasErrors()', $code);
+        $code = vcmsReplaceString('$libGlobal->errorTexts', '\\vcms\\LibMessages::getErrors()', $code);
+        $code = vcmsReplacePatternCallback('/\$libGlobal->(semester|pid|page|module|iid|libInclude)\s*=\s*(.*);/', function ($match) use ($requestProperties): string {
             return '\\vcms\\LibRequest::set' .$requestProperties[$match[1]]. '(' .$match[2]. ');';
         }, $code);
-        $code = preg_replace_callback('/\$libGlobal->(semester|pid|page|module|iid|libInclude)' .$boundary. '(?!\s*\()/', function ($match) use ($requestProperties): string {
+        $code = vcmsReplacePatternCallback('/\$libGlobal->(semester|pid|page|module|iid|libInclude)' .$boundary. '(?!\s*\()/', function ($match) use ($requestProperties): string {
             return '\\vcms\\LibRequest::get' .$requestProperties[$match[1]]. '()';
         }, $code);
-        $code = str_replace(
+        $code = vcmsReplaceString(
             ['$libGlobal->version', '$libGlobal->vcmsHostname', '$libGlobal->mkHostname'],
             ['\\vcms\\LibGlobal::VERSION', '\\vcms\\LibGlobal::VCMS_HOSTNAME', '\\vcms\\LibGlobal::MK_HOSTNAME'],
             $code
         );
-        $code = preg_replace('/\$libString->(getErrorBoxText|getNotificationBoxText|getErrorBoxHtml)\(/', '\\vcms\\LibMessages::$1(', $code);
+        $code = vcmsReplacePattern('/\$libString->(getErrorBoxText|getNotificationBoxText|getErrorBoxHtml)\(/', '\\vcms\\LibMessages::$1(', $code);
 
         // Libraries passed as values
-        $code = preg_replace('/,\s*\$libAuth\s*\)/', ')', $code);
-        $code = preg_replace('/LibTable\(\s*\$libDb\s*\)/', 'LibTable()', $code);
-        $code = preg_replace('/\[\s*\$lib(' .implode('|', array_keys($classes)). ')' .$boundary. '\s*,/', '[\\vcms\\Lib$1::class,', $code);
+        $code = vcmsReplacePattern('/,\s*\$libAuth\s*\)/', ')', $code);
+        $code = vcmsReplacePattern('/LibTable\(\s*\$libDb\s*\)/', 'LibTable()', $code);
+        $code = vcmsReplacePattern('/\[\s*\$lib(' .implode('|', array_keys($classes)). ')' .$boundary. '\s*,/', '[\\vcms\\Lib$1::class,', $code);
 
         // Configuration and the remaining method calls
-        $code = preg_replace('/\$libConfig' .$boundary. '/', '\\vcms\\LibSystemConfig::get()', $code);
-        $code = preg_replace_callback('/\$lib(' .implode('|', array_keys($classes)). ')' .$boundary. '\s*->\s*([A-Za-z_][A-Za-z0-9_]*)\s*\(/', function ($match) use ($classes): string {
+        $code = vcmsReplacePattern('/\$libConfig' .$boundary. '/', '\\vcms\\LibSystemConfig::get()', $code);
+        $code = vcmsReplacePatternCallback('/\$lib(' .implode('|', array_keys($classes)). ')' .$boundary. '\s*->\s*([A-Za-z_][A-Za-z0-9_]*)\s*\(/', function ($match) use ($classes): string {
             return '\\vcms\\' .$classes[$match[1]]. '::' .$match[2]. '(';
         }, $code);
 
         return $code;
+    }
+
+    /*
+    * Like preg_replace(), preg_replace_callback() and str_replace(), but they pass a null subject on,
+    * so that a step that fails, e.g. on the PCRE backtrack limit, fails the whole rewrite instead of
+    * emptying the file
+    */
+    function vcmsReplacePattern(string $pattern, string $replacement, ?string $subject): ?string
+    {
+        return $subject === null ? null : preg_replace($pattern, $replacement, $subject);
+    }
+
+    function vcmsReplacePatternCallback(string $pattern, callable $callback, ?string $subject): ?string
+    {
+        return $subject === null ? null : preg_replace_callback($pattern, $callback, $subject);
+    }
+
+    /**
+     * @param string|array<string> $search
+     * @param string|array<string> $replace
+     */
+    function vcmsReplaceString(string|array $search, string|array $replace, ?string $subject): ?string
+    {
+        return $subject === null ? null : str_replace($search, $replace, $subject);
     }
 
     function vcmsIsParsablePhp(string $code): bool

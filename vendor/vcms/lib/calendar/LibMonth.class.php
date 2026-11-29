@@ -21,7 +21,7 @@ namespace vcms\calendar;
 
 class LibMonth
 {
-    public ?\vcms\calendar\LibYear $year = null;
+    public \vcms\calendar\LibYear $year;
     public int $number = 0;
     /** @var array<mixed> */
     public array $days = [];
@@ -56,7 +56,7 @@ class LibMonth
         }
     }
 
-    public function getYear(): ?\vcms\calendar\LibYear
+    public function getYear(): \vcms\calendar\LibYear
     {
         return $this->year;
     }

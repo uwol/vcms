@@ -43,8 +43,8 @@ class LibSemesterTimelineEvent extends \vcms\timeline\LibTimelineEvent
 }
 
 
-/** @param array<mixed>|null $period */
-function addSemesterTimelineEvent(\vcms\timeline\LibTimelineEventSet $timelineEventSet, ?array $period): void
+/** @param array<mixed> $period */
+function addSemesterTimelineEvent(\vcms\timeline\LibTimelineEventSet $timelineEventSet, array $period): void
 {
     $stmt = LibDb::prepare('SELECT * FROM base_semester WHERE semester=:semester');
     $stmt->bindValue(':semester', LibRequest::getSemester());
