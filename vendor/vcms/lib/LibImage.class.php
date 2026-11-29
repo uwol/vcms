@@ -417,6 +417,10 @@ class LibImage{
 
 		$fotoFileName = preg_replace('/[^A-Za-z0-9\._]/', '', $_FILES[$tmpFileVarName]['name']);
 
+        if (!$this->hasEventPhotoExtension($fotoFileName)) {
+            return;
+        }
+
 		$this->saveImageByFilesArray($tmpFileVarName, 'custom/veranstaltungsfotos/' .$veranstaltungId, $fotoFileName, $this->galleryImageWidth, $this->galleryImageHeight, true);
 	}
 
@@ -430,9 +434,20 @@ class LibImage{
 
 		$fotoFileName = preg_replace('/[^A-Za-z0-9\._]/', '', $targetFilename);
 
+        if (!$this->hasEventPhotoExtension($fotoFileName)) {
+            return;
+        }
+
 		$this->saveImage($tmpFilename, 'custom/veranstaltungsfotos/' .$veranstaltungId, $fotoFileName, $this->galleryImageWidth, $this->galleryImageHeight, true);
 	}
 
+
+    // Event photos are served from a web directory, so only JPEG extensions are accepted
+    private function hasEventPhotoExtension($photoFileName)
+    {
+        $extension = strtolower(pathinfo($photoFileName, PATHINFO_EXTENSION));
+        return in_array($extension, ['jpg', 'jpeg'], true);
+    }
 
 	function deleteVeranstaltungsFoto($veranstaltungId, $fotoFileName){
 		//parameter check

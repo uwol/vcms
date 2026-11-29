@@ -125,7 +125,7 @@ if($libAuth->isLoggedin()){
 	*
 	*/
 	if($vmarray['mitglied'] != '' && $vmarray['verein'] != ''){
-		echo '<p class="mb-4"><a href="index.php?pid=intranet_admin_memberships&amp;aktion=delete&amp;mitglied='.$vmarray['mitglied'].'&amp;verein='.$vmarray['verein'].'" onclick="return confirm(\'Willst Du den Datensatz wirklich löschen?\')"><i class="fa fa-trash" aria-hidden="true"></i> Datensatz löschen</a></p>';
+		echo '<p class="mb-4"><a href="index.php?pid=intranet_admin_memberships&amp;aktion=delete&amp;mitglied='.$libString->protectXSS($vmarray['mitglied']).'&amp;verein='.$libString->protectXSS($vmarray['verein']).'" onclick="return confirm(\'Willst Du den Datensatz wirklich löschen?\')"><i class="fa fa-trash" aria-hidden="true"></i> Datensatz löschen</a></p>';
 	}
 
 	/**
@@ -143,8 +143,8 @@ if($libAuth->isLoggedin()){
 	echo '<div class="card-body">';
 	echo '<form action="index.php?pid=intranet_admin_membership' .$extraActionParam. '" method="post" class="">';
 	echo '<fielset>';
-	echo '<input type="hidden" name="verein" value="' .$vmarray['verein']. '" />';
-	echo '<input type="hidden" name="mitglied" value="' .$vmarray['mitglied']. '" />';
+	echo '<input type="hidden" name="verein" value="' .$libString->protectXSS($vmarray['verein']). '" />';
+	echo '<input type="hidden" name="mitglied" value="' .$libString->protectXSS($vmarray['mitglied']). '" />';
 
 	if($aktion == 'blank'){
 		$libForm->printMitgliederDropDownBox('mitglied', 'Mitglied', $vmarray['mitglied'], false, false);

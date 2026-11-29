@@ -240,7 +240,7 @@ echo $libString->getNotificationBoxText();
 
 
 function sendMail($fromName, $subject, $replyEmail, $message, $recipientsArray, $attachementFile, $attachementName){
-	global $libAuth, $libMail;
+	global $libAuth, $libMail, $libString;
 
 	$mail = $libMail->createPHPRundbriefMailer($fromName);
 
@@ -268,7 +268,7 @@ function sendMail($fromName, $subject, $replyEmail, $message, $recipientsArray, 
 
 	try {
 		if(!$mail->send()){
-			echo '<p class="mb-4">Fehler beim Versand: ' .$mail->ErrorInfo. '</p>';
+			echo '<p class="mb-4">Fehler beim Versand: ' .$libString->protectXSS($mail->ErrorInfo). '</p>';
 			echo '<p class="mb-4">E-Mail wahrscheinlich nicht versendet!</p>';
 		} else {
 			echo '<p class="mb-4">E-Mail Versand erfolgreich</p>';

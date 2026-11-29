@@ -1,6 +1,6 @@
 {
 	"moduleName": "Rundbrief",
-	"version": 24.01,
+	"version": 26.01,
 	"installScript": "install/install.php",
 	"updateScript": "install/update.php",
 	"pages": [
