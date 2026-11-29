@@ -237,7 +237,7 @@ class LibPerson
 			OR base_semester.archivar = :archivar
 			OR base_semester.redaktionswart = :redaktionswart
 			OR base_semester.vop = :vop
-			OR base_semester.vvop = :vvop
+			OR base_semester.vovp = :vovp
 			OR base_semester.vopxx = :vopxx
 			OR base_semester.vopxxx = :vopxxx
 			OR base_semester.vopxxxx = :vopxxxx)
@@ -259,7 +259,7 @@ class LibPerson
         $stmt->bindValue(':archivar', $id, PDO::PARAM_INT);
         $stmt->bindValue(':redaktionswart', $id, PDO::PARAM_INT);
         $stmt->bindValue(':vop', $id, PDO::PARAM_INT);
-        $stmt->bindValue(':vvop', $id, PDO::PARAM_INT);
+        $stmt->bindValue(':vovp', $id, PDO::PARAM_INT);
         $stmt->bindValue(':vopxx', $id, PDO::PARAM_INT);
         $stmt->bindValue(':vopxxx', $id, PDO::PARAM_INT);
         $stmt->bindValue(':vopxxxx', $id, PDO::PARAM_INT);
@@ -322,9 +322,9 @@ class LibPerson
                     $currentChargen[] = LibSystemConfig::get()->chargenVOP;
                 }
             }
-            if ($row['vvop'] == $id) {
-                if (isset(LibSystemConfig::get()->chargenVVOP)) {
-                    $currentChargen[] = LibSystemConfig::get()->chargenVVOP;
+            if ($row['vovp'] == $id) {
+                if (isset(LibSystemConfig::get()->chargenVOVP)) {
+                    $currentChargen[] = LibSystemConfig::get()->chargenVOVP;
                 }
             }
             if ($row['vopxx'] == $id) {
@@ -379,7 +379,7 @@ class LibPerson
 				OR base_semester.archivar = :archivar
 				OR base_semester.redaktionswart = :redaktionswart
 				OR base_semester.vop = :vop
-				OR base_semester.vvop = :vvop
+				OR base_semester.vovp = :vovp
 				OR base_semester.vopxx = :vopxx
 				OR base_semester.vopxxx = :vopxxx
 				OR base_semester.vopxxxx = :vopxxxx
@@ -402,7 +402,7 @@ class LibPerson
         $stmt->bindValue(':archivar', $id, PDO::PARAM_INT);
         $stmt->bindValue(':redaktionswart', $id, PDO::PARAM_INT);
         $stmt->bindValue(':vop', $id, PDO::PARAM_INT);
-        $stmt->bindValue(':vvop', $id, PDO::PARAM_INT);
+        $stmt->bindValue(':vovp', $id, PDO::PARAM_INT);
         $stmt->bindValue(':vopxx', $id, PDO::PARAM_INT);
         $stmt->bindValue(':vopxxx', $id, PDO::PARAM_INT);
         $stmt->bindValue(':vopxxxx', $id, PDO::PARAM_INT);
@@ -495,11 +495,11 @@ class LibPerson
                     }
                 }
             }
-            if ($row['vvop'] == $id) {
-                if (!in_array(LibSystemConfig::get()->chargenVVOP, $chargen)
-                    && !in_array(LibSystemConfig::get()->chargenVVOP, $currentChargen)) {
-                    if (isset(LibSystemConfig::get()->chargenVVOP)) {
-                        $chargen[] = LibSystemConfig::get()->chargenVVOP;
+            if ($row['vovp'] == $id) {
+                if (!in_array(LibSystemConfig::get()->chargenVOVP, $chargen)
+                    && !in_array(LibSystemConfig::get()->chargenVOVP, $currentChargen)) {
+                    if (isset(LibSystemConfig::get()->chargenVOVP)) {
+                        $chargen[] = LibSystemConfig::get()->chargenVOVP;
                     }
                 }
             }

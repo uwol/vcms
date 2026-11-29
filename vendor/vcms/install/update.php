@@ -241,9 +241,13 @@ if (!in_array('vop', $columnsBaseSemester)) {
     LibDb::query('ALTER TABLE base_semester ADD vop int(11)');
 }
 
-if (!in_array('vvop', $columnsBaseSemester)) {
+// Engine 15.22 corrected the column vvop to vovp
+if (in_array('vvop', $columnsBaseSemester)) {
     LibMessages::addNotification('Aktualisiere Tabelle base_semester');
-    LibDb::query('ALTER TABLE base_semester ADD vvop int(11)');
+    LibDb::query('ALTER TABLE base_semester CHANGE vvop vovp int(11)');
+} elseif (!in_array('vovp', $columnsBaseSemester)) {
+    LibMessages::addNotification('Aktualisiere Tabelle base_semester');
+    LibDb::query('ALTER TABLE base_semester ADD vovp int(11)');
 }
 
 if (!in_array('vopxx', $columnsBaseSemester)) {

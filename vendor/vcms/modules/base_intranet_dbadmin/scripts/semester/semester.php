@@ -59,7 +59,7 @@ $warte = [
     'sportwart', 'stammtischwart',
     'technikwart', 'thekenwart',
     'wichswart', 'wirtschaftskassenwart'];
-$vorort = ['vop', 'vvop', 'vopxx', 'vopxxx', 'vopxxxx'];
+$vorort = ['vop', 'vovp', 'vopxx', 'vopxxx', 'vopxxxx'];
 $fields = array_merge(['semester'], $board, $ahv, $hv, $warte, $vorort);
 
 // The administrative offices grant access to all accounts, so only an Internetwart may assign them
@@ -265,7 +265,7 @@ LibForm::printMembersDropDownBox('wirtschaftskassenwart', 'Wirtschaftskassenwart
 LibForm::printMembersDropDownBox('wichswart', 'Wichswart', LibValue::id($semester['wichswart']));
 
 LibForm::printMembersDropDownBox('vop', 'VOP', LibValue::id($semester['vop']));
-LibForm::printMembersDropDownBox('vvop', 'VVOP', LibValue::id($semester['vvop']));
+LibForm::printMembersDropDownBox('vovp', 'VOVP', LibValue::id($semester['vovp']));
 LibForm::printMembersDropDownBox('vopxx', 'VOPxx', LibValue::id($semester['vopxx']));
 LibForm::printMembersDropDownBox('vopxxx', 'VOPxxx', LibValue::id($semester['vopxxx']));
 LibForm::printMembersDropDownBox('vopxxxx', 'VOPxxxx', LibValue::id($semester['vopxxxx']));
