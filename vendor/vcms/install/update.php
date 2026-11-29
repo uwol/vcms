@@ -330,12 +330,18 @@ if (in_array('password_salt', $columnsBasePerson)) {
 }
 
 /*
-* Engine 15.37: the password hashes are dropped, as there is no login with password since engine
-* 15.29; keeping them would only retain personal data without purpose
+* Engine 15.37: the password hashes and the validation keys of the former registration are dropped,
+* as there is no login with password since engine 15.29 and no code reads them; keeping them would
+* only retain secrets without purpose
 */
 if (in_array('password_hash', $columnsBasePerson)) {
     LibMessages::addNotification('Aktualisiere Tabelle base_person');
     LibDb::query('ALTER TABLE base_person DROP password_hash');
+}
+
+if (in_array('validationkey', $columnsBasePerson)) {
+    LibMessages::addNotification('Aktualisiere Tabelle base_person');
+    LibDb::query('ALTER TABLE base_person DROP validationkey');
 }
 
 if (in_array('icq', $columnsBasePerson)) {

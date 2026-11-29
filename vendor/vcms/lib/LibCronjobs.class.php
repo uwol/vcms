@@ -46,7 +46,6 @@ class LibCronjobs
     * stored HTML-encoded in the database. See migrateLegacyHtmlEntities().
     *
     * Deliberately not included:
-    * - validationkey (a secret, it was never encoded)
     * - ipadresse (was never encoded)
     * - Columns that serve as value foreign keys (base_gruppe.bezeichnung,
     *   base_status.bezeichnung, base_person.status, semester columns). They contain
@@ -201,7 +200,7 @@ class LibCronjobs
 
     public static function cleanBasePerson(): void
     {
-        LibDb::query("UPDATE base_person SET zusatz1=NULL, strasse1=NULL, ort1=NULL, plz1=NULL, land1=NULL, datum_adresse1_stand=NULL, zusatz2=NULL, strasse2=NULL, ort2=NULL, plz2=NULL, land2=NULL, datum_adresse2_stand=NULL, region1=NULL, region2=NULL, telefon1=NULL, telefon2=NULL, mobiltelefon=NULL, email=NULL, skype=NULL, webseite=NULL, datum_geburtstag=NULL, beruf=NULL, heirat_partner=NULL, heirat_datum=NULL, tod_datum=NULL, tod_ort=NULL, status=NULL, spitzname=NULL, vita=NULL, bemerkung=NULL, validationkey=NULL WHERE gruppe='X' AND (datum_gruppe_stand < '1000-01-01' OR datum_gruppe_stand IS NULL OR DATEDIFF(NOW(), datum_gruppe_stand) > 30)");
+        LibDb::query("UPDATE base_person SET zusatz1=NULL, strasse1=NULL, ort1=NULL, plz1=NULL, land1=NULL, datum_adresse1_stand=NULL, zusatz2=NULL, strasse2=NULL, ort2=NULL, plz2=NULL, land2=NULL, datum_adresse2_stand=NULL, region1=NULL, region2=NULL, telefon1=NULL, telefon2=NULL, mobiltelefon=NULL, email=NULL, skype=NULL, webseite=NULL, datum_geburtstag=NULL, beruf=NULL, heirat_partner=NULL, heirat_datum=NULL, tod_datum=NULL, tod_ort=NULL, status=NULL, spitzname=NULL, vita=NULL, bemerkung=NULL WHERE gruppe='X' AND (datum_gruppe_stand < '1000-01-01' OR datum_gruppe_stand IS NULL OR DATEDIFF(NOW(), datum_gruppe_stand) > 30)");
         LibDb::query("DELETE FROM sys_auth_passkey WHERE person IN (SELECT id FROM base_person WHERE gruppe='X' AND (datum_gruppe_stand < '1000-01-01' OR datum_gruppe_stand IS NULL OR DATEDIFF(NOW(), datum_gruppe_stand) > 30))");
     }
 
