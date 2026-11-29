@@ -25,10 +25,10 @@ class LibModuleParser
 
     private const DEFAULT_PAGE_CONTAINER_ENABLED = true;
 
-    public static function parseMetaJson(?string $directory, ?string $relativePath): ?\vcms\module\LibModule
+    public static function parseManifest(?string $directory, ?string $relativePath): ?\vcms\module\LibModule
     {
         $absolutePath = LibFilesystem::getAbsolutePath($relativePath);
-        $file = $absolutePath . '/meta.json';
+        $file = $absolutePath . '/' . LibModuleHandler::MANIFEST_FILE;
 
         $contents = @file_get_contents($file);
 
@@ -37,7 +37,7 @@ class LibModuleParser
             return null;
         }
 
-        // A meta.json that is valid JSON but no object counts as empty and is reported below
+        // A manifest that is valid JSON but no object counts as empty and is reported below
         $json = LibValue::array(json_decode($contents, true));
 
         if (json_last_error()) {
@@ -69,9 +69,9 @@ class LibModuleParser
                 foreach ($json['pages'] as $pageJson) {
                     $page = self::parsePageJson(LibValue::array($pageJson));
 
-                    // Errors in meta.json go to the error log, as LibMessages would show them to every visitor
+                    // Errors in the manifest go to the error log, as LibMessages would show them to every visitor
                     if ($page->getPid() === null || $page->getPid() === '') {
-                        error_log('VCMS: page without pid in ' . $relativePath . '/meta.json skipped');
+                        error_log('VCMS: page without pid in ' . $relativePath . '/' . LibModuleHandler::MANIFEST_FILE . ' skipped');
                     } else {
                         $pages[$page->getPid()] = $page;
                     }
@@ -83,7 +83,7 @@ class LibModuleParser
                     $include = self::parseIncludeJson(LibValue::array($includeJson));
 
                     if ($include->getIid() === null || $include->getIid() === '') {
-                        error_log('VCMS: include without iid in ' . $relativePath . '/meta.json skipped');
+                        error_log('VCMS: include without iid in ' . $relativePath . '/' . LibModuleHandler::MANIFEST_FILE . ' skipped');
                     } else {
                         $includes[$include->getIid()] = $include;
                     }
@@ -203,7 +203,7 @@ class LibModuleParser
             default:
                 // Skipped instead of passed on as null, which the menu would reject with a TypeError, and
                 // logged, as LibMessages would show the error to every visitor
-                error_log('VCMS: menu element of unknown type ' . (is_scalar($type) ? '"' . $type . '"' : '') . ' in meta.json skipped');
+                error_log('VCMS: menu element of unknown type ' . (is_scalar($type) ? '"' . $type . '"' : '') . ' in ' . LibModuleHandler::MANIFEST_FILE . ' skipped');
         }
 
         return $element;

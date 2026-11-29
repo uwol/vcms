@@ -24,6 +24,9 @@ class LibModuleHandler
     private const MOD_MODULES_RELATIVE_PATH = 'modules';
     private const BASE_MODULES_RELATIVE_PATH = 'vendor/vcms/modules';
 
+    // The manifest of a module, parsed by LibModuleParser
+    public const MANIFEST_FILE = 'module.json';
+
     /** @var array<int|string, \vcms\module\LibModule> */
     private static array $modules = [];
     /** @var array<int|string, \vcms\module\LibPage> */
@@ -110,10 +113,10 @@ class LibModuleHandler
     {
         $absolutePath = LibFilesystem::getAbsolutePath($relativePath);
 
-        if (file_exists($absolutePath . '/meta.json')) {
-            $module = LibModuleParser::parseMetaJson($directory, $relativePath);
+        if (file_exists($absolutePath . '/' . self::MANIFEST_FILE)) {
+            $module = LibModuleParser::parseManifest($directory, $relativePath);
 
-            // An unreadable meta.json, e.g. from a broken upload, disables only this module; the parser
+            // An unreadable manifest, e.g. from a broken upload, disables only this module; the parser
             // has reported the problem already
             if ($module === null) {
                 return;

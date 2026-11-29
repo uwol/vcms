@@ -125,7 +125,7 @@ same files as CI. When adding a new top-level PHP file, add it to `bin/php-files
 - Changing anything in `/vendor/vcms/` MUST bump the constant `VERSION` in
   `/vendor/vcms/lib/LibGlobal.class.php`, e.g. `12.21` -> `12.22`. The engine version is compared
   as a float against the repository manifest by `LibRepositoryClient`.
-- Changing anything in a module under `/modules/` MUST bump `version` in that module's `meta.json`,
+- Changing anything in a module under `/modules/` MUST bump `version` in that module's `module.json`,
   e.g. `3.06` -> `3.07`. Bump every module that was touched.
 - Module `version` MUST be numeric, not a string, otherwise `LibModuleParser` reports an error.
 - Base modules in `/vendor/vcms/modules/` have no own version; they ship with the engine.
@@ -219,7 +219,7 @@ same files as CI. When adding a new top-level PHP file, add it to `bin/php-files
   values are read from `$_POST`; the action is a hidden field, not a parameter of the form URL.
   `$_GET` serves links that only show something, such as `action=blank` for an empty form.
   `$_REQUEST` is left for parameters that select what a page shows (`id`, `iid`, `semester`).
-- Access control is declared in `meta.json` via `accessRestriction` and enforced by
+- Access control is declared in `module.json` via `accessRestriction` and enforced by
   `LibSecurityManager::hasAccess()`. The script guard clause is defense in depth and is required
   in addition, not instead.
 - Offices in an `accessRestriction` MUST exist in `LibSecurityManager::$possibleOffices`;
@@ -279,7 +279,7 @@ same files as CI. When adding a new top-level PHP file, add it to `bin/php-files
 
 ### Module System
 
-`meta.json` is the module manifest and is parsed by `LibModuleParser`. Keys:
+`module.json` is the module manifest and is parsed by `LibModuleParser`. Keys:
 
 - `moduleName` -- required, German display name
 - `version` -- numeric, required for modules in `/modules/`
@@ -300,7 +300,7 @@ Rules:
   module that is loaded later, so check the whole repository before choosing an id.
 - A menu element of type `menu_entry` or `menu_entry_login` MUST reference a `pid` defined in the
   same module, otherwise the module is rejected with an error message.
-- New pages and includes MUST be registered in `meta.json`; there is no automatic scanning of the
+- New pages and includes MUST be registered in `module.json`; there is no automatic scanning of the
   `scripts` directory.
 - A module's own `custom/` directory is preserved across updates, everything else in the module
   directory is replaced. Installation-specific files (header images, texts) belong there.
@@ -312,7 +312,7 @@ A typical module is structured as follows:
 
 ```
 /modules/mod_intranet_news/
-├── meta.json
+├── module.json
 ├── custom/                  -- optional, preserved across updates
 ├── install/
 │   ├── install.php          -- CREATE TABLE and default records, run once

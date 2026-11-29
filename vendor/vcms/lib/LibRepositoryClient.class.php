@@ -117,7 +117,7 @@ class LibRepositoryClient
         $tar->extract(self::TEMP_RELATIVE_DIRECTORY_PATH . '/');
 
         if (is_dir($tempModuleAbsoluteDirectoryPath)) {
-            if (is_file($tempModuleAbsoluteDirectoryPath . '/meta.json')) {
+            if (is_file($tempModuleAbsoluteDirectoryPath . '/' . LibModuleHandler::MANIFEST_FILE)) {
                 if (!$isUpdate) {
                     LibFilesystem::copyDirectory($tempModuleRelativeDirectoryPath, $moduleRelativeDirectoryPath);
                 } else {
@@ -158,9 +158,9 @@ class LibRepositoryClient
 
                 $moduleObject = LibModuleHandler::getModuleByModuleid($module);
 
-                // A meta.json that does not parse leaves the module unloaded; the parser has reported why
+                // A manifest that does not parse leaves the module unloaded; the parser has reported why
                 if ($moduleObject === null) {
-                    LibMessages::addError('Das Modul ' . $module . ' wurde kopiert, konnte aber nicht geladen werden. Prüfe seine meta.json.');
+                    LibMessages::addError('Das Modul ' . $module . ' wurde kopiert, konnte aber nicht geladen werden. Prüfe seine ' . LibModuleHandler::MANIFEST_FILE . '.');
                 } elseif (!$isUpdate && $moduleObject->getInstallScript() != '') {
                     LibMessages::addNotification('Führe Installationsskript des Moduls aus.');
                     $scriptAbsolutePath = LibFilesystem::getAbsolutePath($moduleObject->getPath() . '/' . $moduleObject->getInstallScript());
@@ -171,7 +171,7 @@ class LibRepositoryClient
                     include($scriptAbsolutePath);
                 }
             } else {
-                LibMessages::addError('Das heruntergeladene Modulpaket enthält keine meta.json');
+                LibMessages::addError('Das heruntergeladene Modulpaket enthält keine ' . LibModuleHandler::MANIFEST_FILE);
             }
         } else {
             LibMessages::addError('Das heruntergeladene Modulpaket konnte nicht entpackt werden.');
@@ -280,6 +280,10 @@ class LibRepositoryClient
 
         $messages = LibMessages::capture(function () use (&$succeeded): void {
             $succeeded = self::runUpdateScript(self::ENGINE_UPDATE_SCRIPT) && $succeeded;
+
+            // The modules were loaded before the engine update script ran, which may have changed
+            // them, e.g. renamed their manifests; reload them so that their update scripts run
+            self::refreshModuleHandler();
 
             foreach (LibModuleHandler::getModules() as $module) {
                 if ($module->getUpdateScript() != '') {
