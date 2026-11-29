@@ -86,7 +86,7 @@ class LibString
         }
 
         if (substr($url, 0, 7) != 'http://' && substr($url, 0, 8) != 'https://') {
-            $url = 'http://' . $url;
+            $url = 'https://' . $url;
         }
 
         return $url;
@@ -139,5 +139,15 @@ class LibString
         $street = preg_replace('/[^a-zA-ZäöüÄÖÜß\s]/i', '', $street) ?? '';
         $street = trim($street);
         return $street;
+    }
+
+    /*
+    * The markup of a share button for a URL; hidden until screen.js has found the Web Share API or
+    * the clipboard, so that browsers without either show no dead button
+    */
+    public static function getShareButton(string $url, string $title): string
+    {
+        return '<button type="button" class="hidden p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" data-share-url="' . self::protectXSS($url) . '" data-share-title="' . self::protectXSS($title) . '" title="Teilen" aria-label="Teilen">'
+            . LibIcon::get('share-2', 'size-[1.25em] hvr-pop') . '</button>';
     }
 }

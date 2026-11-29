@@ -179,7 +179,7 @@ function printEventDetailDateTime(array $row): void
     echo '<h3>';
 
     $month = LibTime::getMonth(LibTime::formatMonthString(LibValue::text($row['datum'])));
-    $abbreviation = substr($month, 0, 3);
+    $abbreviation = mb_substr($month, 0, 3);
 
     echo $abbreviation;
     echo ' ';
@@ -203,9 +203,7 @@ function printSocialButtons(array $row): void
     echo '<hr />';
     echo '<p class="social-buttons">';
 
-    LibEvent::printFacebookShareButton(LibValue::id($row['id']));
-    LibEvent::printTwitterShareButton(LibValue::id($row['id']));
-    LibEvent::printWhatsAppShareButton(LibValue::id($row['id']));
+    LibEvent::printShareButton(LibValue::id($row['id']));
 
     echo '</p>';
 }

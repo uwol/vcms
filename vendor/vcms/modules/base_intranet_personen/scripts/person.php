@@ -258,7 +258,7 @@ if ($ownprofile) {
 
             echo '<div class="flex flex-row items-center justify-between gap-4">';
             echo '<div><strong>' . LibString::protectXSS((string) $passkey['name']) . '</strong><br />angelegt am ' . $created . ', ' . $used . '</div>';
-            echo '<form action="index.php?pid=intranet_person&amp;id=' . $id . '" method="post" onsubmit="return confirm(\'Willst Du den Passkey wirklich löschen? Du kannst Dich dann nicht mehr damit anmelden.\')">';
+            echo '<form action="index.php?pid=intranet_person&amp;id=' . $id . '" method="post" data-confirm="Willst Du den Passkey wirklich löschen? Du kannst Dich dann nicht mehr damit anmelden.">';
             echo '<input type="hidden" name="form" value="passkey_delete" />';
             echo '<input type="hidden" name="passkey" value="' . LibString::protectXSS((string) $passkey['id']) . '" />';
             echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" title="Passkey löschen" aria-label="Passkey löschen">' . LibIcon::get('trash-2') . '</button>';
@@ -490,7 +490,7 @@ function printPersonSignature(array $row, ?bool $ownprofile): void
 
     if ($ownprofile) {
         echo '<span class="delete-icon-box">';
-        echo '<form method="post" action="index.php?pid=intranet_person" class="inline" onsubmit="return confirm(\'Willst Du Dein Foto wirklich löschen?\')">';
+        echo '<form method="post" action="index.php?pid=intranet_person" class="inline" data-confirm="Willst Du Dein Foto wirklich löschen?">';
         echo '<input type="hidden" name="action" value="delete" />';
         echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer">' . LibIcon::get('trash-2') . '</button>';
         echo '</form>';

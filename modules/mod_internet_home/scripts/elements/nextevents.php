@@ -87,6 +87,7 @@ if ($semesterCoverAvailable || $count > 0) {
 
             echo '<p class="social-buttons">';
 
+            // From engine 15.37 on these print one share button, before that the three links
             LibEvent::printFacebookShareButton(LibValue::id($row['id']));
             LibEvent::printTwitterShareButton(LibValue::id($row['id']));
             LibEvent::printWhatsAppShareButton(LibValue::id($row['id']));

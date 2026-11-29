@@ -720,7 +720,7 @@ class LibTime
             $html .= '<fieldset class="flex flex-row flex-wrap items-center gap-2">';
             $html .= '<input type="hidden" name="pid" value="' . LibRequest::getPid() . '"/>';
             $html .= '<label for="semester" class="sr-only">Semester</label>';
-            $html .= '<select id="semester" name="semester" class="ui-form-select w-auto" onchange=\'this.form.submit()\'>';
+            $html .= '<select id="semester" name="semester" class="ui-form-select w-auto" data-submit-on-change>';
 
             foreach ($semesters as $semester) {
                 if ($semester != '' && self::isValidSemesterString($semester)) {
@@ -868,7 +868,17 @@ class LibTime
         return $date . 'T' . self::zeroFill($hour) . ':' . self::zeroFill($minute);
     }
 
+    /*
+    * A date with time as MySQL expects it, or '' for an input without a date. A date without year
+    * is '' as well, so that no zero date reaches the database; '' is stored as NULL.
+    */
     public static function assureMysqlDateTime(mixed $dateTime): string
+    {
+        $result = self::parseMysqlDateTime($dateTime);
+        return str_starts_with($result, '0000') ? '' : $result;
+    }
+
+    private static function parseMysqlDateTime(mixed $dateTime): string
     {
         $dateTime = trim(LibValue::string($dateTime));
 
@@ -905,7 +915,17 @@ class LibTime
         }
     }
 
+    /*
+    * A date as MySQL expects it, also with an unknown month or day (1950-00-00), or '' for an input
+    * without a year, so that no zero date reaches the database
+    */
     public static function assureMysqlDate(mixed $date): string
+    {
+        $result = self::parseMysqlDate($date);
+        return str_starts_with($result, '0000') ? '' : $result;
+    }
+
+    private static function parseMysqlDate(mixed $date): string
     {
         $date = trim(LibValue::string($date));
         $datePattern = '/([0-9]{1,2}).([0-9]{1,2}).([0-9]{4})/';

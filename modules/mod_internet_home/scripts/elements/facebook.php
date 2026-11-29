@@ -18,25 +18,24 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
 use vcms\LibGenericStorage;
+use vcms\LibIcon;
+use vcms\LibString;
 
 if (!defined('VCMS')) {
     exit();
 }
 
-$url = (string) LibGenericStorage::loadValueInCurrentModule('facebook_url');
+/*
+* A plain link to the Facebook page instead of the page plugin, which loaded an iframe of Facebook
+* on every visit and thereby transferred data to Meta without consent
+*/
+$url = LibString::assureHttpScheme(LibGenericStorage::loadValueInCurrentModule('facebook_url'));
 $showFacebookPlugin = LibGenericStorage::loadValueInCurrentModule('show_facebook_plugin');
-$fbPagePluginEnabled = $showFacebookPlugin && $url != '';
 
-if ($fbPagePluginEnabled) {
+if ($showFacebookPlugin && $url != '') {
     echo '<section class="facebook-box">';
     echo '<div class="ui-container">';
-    echo '<div class="grid grid-cols-12 gap-x-6">';
-
-    echo '<div style="max-width:500px" class="col-span-12 w-full mx-auto">';
-    echo '<iframe src="https://www.facebook.com/plugins/page.php?href=' . rawurlencode($url) . '&tabs&width=340&height=154&small_header=true&adapt_container_width=true&hide_cover=true&show_facepile=true&appId" width="100%" height="154" class="facebookPagePlugin" style="border:none;overflow:hidden" scrolling="no" frameborder="0" allowTransparency="true"></iframe>';
-    echo '</div>';
-
-    echo '</div>';
+    echo '<p class="text-center"><a href="' . LibString::protectXSS((string) $url) . '" class="inline-flex items-center gap-2 text-white" rel="noopener">' . LibIcon::get('facebook', 'size-6') . ' Besuche uns auf Facebook</a></p>';
     echo '</div>';
     echo '</section>';
 }

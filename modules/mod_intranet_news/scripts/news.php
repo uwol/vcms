@@ -141,7 +141,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
 
     if ((in_array('internetwart', LibAuth::getOffices()) || in_array('datenpflegewart', LibAuth::getOffices()))
             || ($row['autor'] == LibAuth::getId() && $row['datediff'] < 7)) {
-        echo ' <form method="post" action="index.php?pid=intranet_news" class="inline" onsubmit="return confirm(\'Willst Du den Beitrag wirklich löschen?\')">';
+        echo ' <form method="post" action="index.php?pid=intranet_news" class="inline" data-confirm="Willst Du den Beitrag wirklich löschen?">';
         echo '<input type="hidden" name="action" value="delete" />';
         echo '<input type="hidden" name="semester" value="' . LibRequest::getSemester() . '" />';
         echo '<input type="hidden" name="id" value="' . $row['id'] . '" />';

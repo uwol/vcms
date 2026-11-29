@@ -58,7 +58,7 @@ function addDeceasedTimelineEvents(\vcms\timeline\LibTimelineEventSet $timeline,
         $age = false;
         $description = '<p>';
 
-        if ($row['datum_geburtstag'] != '' && $row['datum_geburtstag'] != '0000-00-00') {
+        if ($row['datum_geburtstag'] != '') {
             $dateObjectBirthday = new DateTime(LibValue::string($row['datum_geburtstag']));
             $dateObjectDeceased = new DateTime(LibValue::string($row['tod_datum']));
             $diff = $dateObjectDeceased->diff($dateObjectBirthday);

@@ -131,7 +131,7 @@ echo '<form action="index.php?pid=intranet_admin_persons" method="post">';
 echo '<fieldset class="flex flex-row flex-wrap items-center gap-2">';
 
 echo '<label class="sr-only" for="order">Sortierung</label>';
-echo '<select id="order" name="order" class="ui-form-select w-auto" onchange="this.form.submit()">';
+echo '<select id="order" name="order" class="ui-form-select w-auto" data-submit-on-change>';
 echo '<option value="0" ';
 
 if (isset($_POST['order']) && $_POST['order'] == 0) {

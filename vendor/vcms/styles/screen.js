@@ -29,19 +29,6 @@ function configureScrolling(){
 	});
 }
 
-function adjustFacebookPagePluginsSrc(){
-	document.querySelectorAll("iframe.facebookPagePlugin").forEach(function(iframe) {
-		var width = Math.round(iframe.getBoundingClientRect().width);
-		var src = iframe.getAttribute("src");
-
-		if (!src) {
-			return;
-		}
-
-		iframe.setAttribute("src", src.replace(/width=[0-9]+/, "width=" + width));
-	});
-}
-
 function configureNavigation(){
 	var navbar = document.querySelector(".ui-navbar");
 	var content = document.getElementById("content");
@@ -207,8 +194,80 @@ function configureToggles(){
 }
 
 
+/*
+ * Instead of inline event handlers, which a strict Content Security Policy forbids:
+ * data-confirm on a form or a button asks before submitting or clicking, data-submit-on-change on
+ * an input or a select submits its form as soon as the value changes. The listeners are delegated,
+ * so that they also apply to elements added later.
+ */
+function configureFormActions(){
+	document.addEventListener("submit", function(event) {
+		var form = event.target;
+
+		if (form instanceof HTMLFormElement && form.hasAttribute("data-confirm")
+				&& !window.confirm(form.getAttribute("data-confirm"))) {
+			event.preventDefault();
+		}
+	});
+
+	document.addEventListener("click", function(event) {
+		var element = event.target instanceof Element ? event.target.closest("[data-confirm]") : null;
+
+		if (element && !(element instanceof HTMLFormElement)
+				&& !window.confirm(element.getAttribute("data-confirm"))) {
+			event.preventDefault();
+		}
+	});
+
+	document.addEventListener("change", function(event) {
+		var element = event.target;
+
+		if (element instanceof Element && element.hasAttribute("data-submit-on-change") && element.form) {
+			element.form.submit();
+		}
+	});
+}
+
+/*
+ * Share buttons (data-share-url, data-share-title): the share dialog of the browser or the
+ * operating system where the Web Share API exists, otherwise the link is copied to the clipboard.
+ * Buttons stay hidden in browsers with neither.
+ */
+function configureShareButtons(){
+	var canShare = typeof navigator.share === "function";
+	var canCopy = navigator.clipboard && typeof navigator.clipboard.writeText === "function";
+
+	if (!canShare && !canCopy) {
+		return;
+	}
+
+	document.querySelectorAll("[data-share-url]").forEach(function(button) {
+		button.classList.remove("hidden");
+
+		button.addEventListener("click", function() {
+			var url = button.getAttribute("data-share-url");
+			var title = button.getAttribute("data-share-title") || document.title;
+
+			if (canShare) {
+				// A cancelled dialog rejects the promise; there is nothing to report then
+				navigator.share({title: title, url: url}).catch(function() {});
+				return;
+			}
+
+			// The button shows the confirmation in place of its icon for two seconds
+			navigator.clipboard.writeText(url).then(function() {
+				var content = button.innerHTML;
+				button.textContent = "Link kopiert";
+
+				window.setTimeout(function() {
+					button.innerHTML = content;
+				}, 2000);
+			});
+		});
+	});
+}
+
 function adjustElementDimensions(){
-	adjustFacebookPagePluginsSrc();
 	configureNavigation();
 }
 
@@ -218,6 +277,8 @@ function adjustElementDimensions(){
 
 function initializeScreen(){
 	animateLasteInsertId();
+	configureFormActions();
+	configureShareButtons();
 	configureToggles();
 	configureScrolling();
 	reveal();

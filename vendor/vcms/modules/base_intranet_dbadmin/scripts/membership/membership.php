@@ -139,7 +139,7 @@ echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();
 
 if ($action != 'blank' && $membership['mitglied'] != '' && $membership['verein'] != '') {
-    echo '<form method="post" action="index.php?pid=intranet_admin_memberships" onsubmit="return confirm(\'Willst Du den Datensatz wirklich löschen?\')">';
+    echo '<form method="post" action="index.php?pid=intranet_admin_memberships" data-confirm="Willst Du den Datensatz wirklich löschen?">';
     echo '<input type="hidden" name="action" value="delete" />';
     echo '<input type="hidden" name="mitglied" value="' . LibString::protectXSS($membership['mitglied']) . '" />';
     echo '<input type="hidden" name="verein" value="' . LibString::protectXSS($membership['verein']) . '" />';

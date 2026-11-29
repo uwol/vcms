@@ -72,8 +72,7 @@ elseif ($action == 'insert') {
     $values['datum'] = LibTime::assureMysqlDateTime($values['datum']);
     $values['datum_ende'] = LibTime::assureMysqlDateTime($values['datum_ende']);
 
-    if ($values['datum_ende'] != '0000-00-00 00:00:00'
-            && $values['datum_ende'] != ''
+    if ($values['datum_ende'] != ''
             && $values['datum_ende'] < $values['datum']) {
         $values['datum_ende'] = '';
         LibMessages::addError('Das Enddatum liegt vor dem Startdatum.');
@@ -91,8 +90,7 @@ elseif ($action == 'update') {
     $values['datum'] = LibTime::assureMysqlDateTime($values['datum']);
     $values['datum_ende'] = LibTime::assureMysqlDateTime($values['datum_ende']);
 
-    if ($values['datum_ende'] != '0000-00-00 00:00:00'
-            && $values['datum_ende'] != ''
+    if ($values['datum_ende'] != ''
             && $values['datum_ende'] < $values['datum']) {
         $values['datum_ende'] = '';
         LibMessages::addError('Das Enddatum liegt vor dem Startdatum.');
@@ -126,7 +124,7 @@ echo '<p>Hier können sämtliche Daten einer Veranstaltung bearbeitet werden.</p
 echo '<hr />';
 
 if ($event['id'] != '') {
-    echo '<form method="post" action="index.php?pid=intranet_admin_events" onsubmit="return confirm(\'Willst Du den Datensatz wirklich löschen?\')">';
+    echo '<form method="post" action="index.php?pid=intranet_admin_events" data-confirm="Willst Du den Datensatz wirklich löschen?">';
     echo '<input type="hidden" name="action" value="delete" />';
     echo '<input type="hidden" name="id" value="' . $event['id'] . '" />';
     echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer">' . LibIcon::get('trash-2') . ' Datensatz löschen</button>';

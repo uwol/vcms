@@ -79,7 +79,7 @@ class LibPerson
         } elseif ($mode == 7) { // Reversed without title: van Husen LLM, Heinz
             $string .= $prefix . ' ' . $name . $suffix . ', ' . $firstName;
         } elseif ($mode == 8) { // Abbreviated: M. Meyer
-            $string .= substr($firstName, 0, 1) . '. ' . $name;
+            $string .= mb_substr($firstName, 0, 1) . '. ' . $name;
         }
 
         $string = str_replace('  ', ' ', str_replace('  ', ' ', trim($string)));
@@ -622,7 +622,7 @@ class LibPerson
     {
         $result = [];
 
-        $result['@context'] = 'http://schema.org';
+        $result['@context'] = 'https://schema.org';
         $result['@type'] = 'Person';
         $result['honorificPrefix'] = $row['titel'];
         $result['givenName'] = $row['vorname'];

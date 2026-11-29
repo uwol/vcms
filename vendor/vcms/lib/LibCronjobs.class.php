@@ -30,7 +30,7 @@ class LibCronjobs
         'modules/base_core', 'modules/base_internet_login',
         'modules/base_internet_vereine', 'modules/base_intranet_administration_dbverwaltung',
         'modules/base_intranet_dbadmin', 'modules/base_intranet_home', 'modules/base_intranet_personen',
-        'modules/base_updatemanager', 'modules/mod_intranet_administration_export'];
+        'modules/base_updatemanager', 'modules/mod_intranet_administration_export', 'vendor/chart'];
 
     private const DIRECTORIES_TO_CREATE = ['temp', 'custom/styles', 'custom/intranet',
         'custom/intranet/downloads', 'custom/intranet/mitgliederfotos',
@@ -46,7 +46,6 @@ class LibCronjobs
     * stored HTML-encoded in the database. See migrateLegacyHtmlEntities().
     *
     * Deliberately not included:
-    * - password_hash and validationkey (secrets, they were never encoded)
     * - ipadresse (was never encoded)
     * - Columns that serve as value foreign keys (base_gruppe.bezeichnung,
     *   base_status.bezeichnung, base_person.status, semester columns). They contain
@@ -201,7 +200,7 @@ class LibCronjobs
 
     public static function cleanBasePerson(): void
     {
-        LibDb::query("UPDATE base_person SET zusatz1=NULL, strasse1=NULL, ort1=NULL, plz1=NULL, land1=NULL, datum_adresse1_stand=NULL, zusatz2=NULL, strasse2=NULL, ort2=NULL, plz2=NULL, land2=NULL, datum_adresse2_stand=NULL, region1=NULL, region2=NULL, telefon1=NULL, telefon2=NULL, mobiltelefon=NULL, email=NULL, skype=NULL, webseite=NULL, datum_geburtstag=NULL, beruf=NULL, heirat_partner=NULL, heirat_datum=NULL, tod_datum=NULL, tod_ort=NULL, status=NULL, spitzname=NULL, vita=NULL, bemerkung=NULL, password_hash=NULL, validationkey=NULL WHERE gruppe='X' AND (datum_gruppe_stand < '1000-01-01' OR datum_gruppe_stand IS NULL OR DATEDIFF(NOW(), datum_gruppe_stand) > 30)");
+        LibDb::query("UPDATE base_person SET zusatz1=NULL, strasse1=NULL, ort1=NULL, plz1=NULL, land1=NULL, datum_adresse1_stand=NULL, zusatz2=NULL, strasse2=NULL, ort2=NULL, plz2=NULL, land2=NULL, datum_adresse2_stand=NULL, region1=NULL, region2=NULL, telefon1=NULL, telefon2=NULL, mobiltelefon=NULL, email=NULL, skype=NULL, webseite=NULL, datum_geburtstag=NULL, beruf=NULL, heirat_partner=NULL, heirat_datum=NULL, tod_datum=NULL, tod_ort=NULL, status=NULL, spitzname=NULL, vita=NULL, bemerkung=NULL WHERE gruppe='X' AND (datum_gruppe_stand < '1000-01-01' OR datum_gruppe_stand IS NULL OR DATEDIFF(NOW(), datum_gruppe_stand) > 30)");
         LibDb::query("DELETE FROM sys_auth_passkey WHERE person IN (SELECT id FROM base_person WHERE gruppe='X' AND (datum_gruppe_stand < '1000-01-01' OR datum_gruppe_stand IS NULL OR DATEDIFF(NOW(), datum_gruppe_stand) > 30))");
     }
 

@@ -211,7 +211,7 @@ echo '<hr />';
 
 if (in_array('internetwart', LibAuth::getOffices()) || in_array('datenpflegewart', LibAuth::getOffices())) {
     if ($person['id'] != '') {
-        echo '<form method="post" action="index.php?pid=intranet_admin_persons" onsubmit="return confirm(\'Willst Du den Datensatz wirklich löschen?\')">';
+        echo '<form method="post" action="index.php?pid=intranet_admin_persons" data-confirm="Willst Du den Datensatz wirklich löschen?">';
         echo '<input type="hidden" name="action" value="delete" />';
         echo '<input type="hidden" name="id" value="' . $person['id'] . '" />';
         echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer">' . LibIcon::get('trash-2') . ' Datensatz löschen</button>';
@@ -223,7 +223,7 @@ if (in_array('internetwart', LibAuth::getOffices()) || in_array('datenpflegewart
 if ($isAdmin && $person['id'] != '' && LibPasskey::hasPasskeys(LibValue::id($person['id']) ?? 0)) {
     $passkeyCount = count(LibPasskey::getPasskeys(LibValue::id($person['id']) ?? 0));
 
-    echo '<form method="post" action="index.php?pid=intranet_admin_person&amp;id=' . $person['id'] . '" class="flex flex-row flex-wrap items-center gap-4" onsubmit="return confirm(\'Willst Du alle Passkeys der Person löschen? Sie meldet sich dann wieder mit einem Anmeldelink an.\')">';
+    echo '<form method="post" action="index.php?pid=intranet_admin_person&amp;id=' . $person['id'] . '" class="flex flex-row flex-wrap items-center gap-4" data-confirm="Willst Du alle Passkeys der Person löschen? Sie meldet sich dann wieder mit einem Anmeldelink an.">';
     echo '<input type="hidden" name="action" value="passkeysDelete" />';
     echo '<span>Für diese Person ' . ($passkeyCount == 1 ? 'ist 1 Passkey' : 'sind ' . $passkeyCount . ' Passkeys') . ' hinterlegt, sie meldet sich nur damit an.</span>';
     echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer">' . LibIcon::get('key-round') . ' Passkeys zurücksetzen</button>';
@@ -326,7 +326,7 @@ if ($person['id'] != '') {
     echo '<div class="img-box">';
 
     echo '<span class="delete-icon-box">';
-    echo '<form method="post" action="index.php?pid=intranet_admin_person" class="inline" onsubmit="return confirm(\'Willst Du das Foto wirklich löschen?\')">';
+    echo '<form method="post" action="index.php?pid=intranet_admin_person" class="inline" data-confirm="Willst Du das Foto wirklich löschen?">';
     echo '<input type="hidden" name="action" value="photoDelete" />';
     echo '<input type="hidden" name="id" value="' . $person['id'] . '" />';
     echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer">' . LibIcon::get('trash-2') . '</button>';

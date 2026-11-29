@@ -261,7 +261,7 @@ class LibForm
         self::printClassesString($classes);
 
         echo '">' . $label;
-        echo '<input type="file" name="' . $name . '" onchange="this.form.submit()"';
+        echo '<input type="file" name="' . $name . '" data-submit-on-change';
 
         self::printDisabledString($disabled);
         self::printRequiredString($required);
@@ -529,7 +529,8 @@ class LibForm
                 echo ' selected="selected"';
             }
 
-            echo '>' . LibString::protectXSS(substr((string) $row['titel'], 0, 25)) . ' [' . LibString::protectXSS($row['datum']) . ']</option>';
+            // Shortened by characters, not bytes, so that umlauts are not cut in half
+            echo '>' . LibString::protectXSS(mb_strimwidth((string) $row['titel'], 0, 60, '…')) . ' [' . LibTime::formatDateString(LibValue::text($row['datum'])) . ']</option>';
         }
 
         echo '</select></div>';

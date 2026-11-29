@@ -93,7 +93,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         $event->isAllDay(true);
     }
 
-    if ($row['datum_ende'] != '' && $row['datum_ende'] != '0000-00-00 00:00:00') {
+    if ($row['datum_ende'] != '') {
         $event->setEndDateTime(LibValue::text($row['datum_ende']));
     }
 

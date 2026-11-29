@@ -223,6 +223,23 @@ vcmsMakeDateColumnNullable('base_veranstaltung', 'datum', 'datetime');
 vcmsMakeDateColumnNullable('sys_log_intranet', 'datum', 'datetime');
 
 /*
+* Engine 15.37: every date and datetime column of the engine and the modules is nullable without a
+* default, and zero dates are NULL, so that no code has to recognize 0000-00-00 any longer. Dates
+* with an unknown month or day, such as 1950-00-00 for a known year, are kept.
+*/
+$stmt = LibDb::query("SELECT TABLE_NAME AS name, COLUMN_NAME AS col, DATA_TYPE AS type FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND DATA_TYPE IN ('date', 'datetime') AND (TABLE_NAME LIKE 'base\\_%' OR TABLE_NAME LIKE 'sys\\_%' OR TABLE_NAME LIKE 'mod\\_%')");
+$dateColumns = [];
+
+// Collected first, as the ALTER TABLE statements must not run while the result is read
+while ($dateColumn = $stmt->fetch(PDO::FETCH_ASSOC)) {
+    $dateColumns[] = $dateColumn;
+}
+
+foreach ($dateColumns as $dateColumn) {
+    vcmsMakeDateColumnNullable(LibValue::text($dateColumn['name']), LibValue::text($dateColumn['col']), LibValue::text($dateColumn['type']));
+}
+
+/*
 * Engine 15.29: login links and passkeys replace the passwords. Single-use tokens of the login
 * links, requests of login links for their delay, passkeys of the members
 */
@@ -310,6 +327,21 @@ if (in_array('austritt_grund', $columnsBasePerson)) {
 if (in_array('password_salt', $columnsBasePerson)) {
     LibMessages::addNotification('Aktualisiere Tabelle base_person');
     LibDb::query('ALTER TABLE base_person DROP password_salt');
+}
+
+/*
+* Engine 15.37: the password hashes and the validation keys of the former registration are dropped,
+* as there is no login with password since engine 15.29 and no code reads them; keeping them would
+* only retain secrets without purpose
+*/
+if (in_array('password_hash', $columnsBasePerson)) {
+    LibMessages::addNotification('Aktualisiere Tabelle base_person');
+    LibDb::query('ALTER TABLE base_person DROP password_hash');
+}
+
+if (in_array('validationkey', $columnsBasePerson)) {
+    LibMessages::addNotification('Aktualisiere Tabelle base_person');
+    LibDb::query('ALTER TABLE base_person DROP validationkey');
 }
 
 if (in_array('icq', $columnsBasePerson)) {
