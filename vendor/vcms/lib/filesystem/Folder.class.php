@@ -129,7 +129,7 @@ class Folder extends FolderElement
     }
 
     /**
-     * @return mixed[]
+     * @return array<string, FolderElement>
      */
     public function getHashMap(): array
     {
@@ -198,8 +198,11 @@ class Folder extends FolderElement
     public function delete(): void
     {
         if ($this->isDeleteable() && @rmdir($this->getFileSystemPath())) {
-            $this->nestingFolder->friend_removeFolderElement($this);
-            $this->nestingFolder = '';
+            if ($this->nestingFolder instanceof Folder) {
+                $this->nestingFolder->friend_removeFolderElement($this);
+            }
+
+            $this->nestingFolder = null;
         }
     }
 

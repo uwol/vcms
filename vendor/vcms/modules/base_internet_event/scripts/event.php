@@ -52,6 +52,12 @@ $stmt->bindValue(':id', $id);
 $stmt->execute();
 $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
+if (!is_array($row)) {
+    echo '<h1>Veranstaltung</h1>';
+    echo '<p>Die Veranstaltung existiert nicht.</p>';
+    return;
+}
+
 
 if ($row['intern'] && !LibAuth::isLoggedIn()) {
     echo '<p>Für diese Veranstaltung ist eine <a href="index.php?pid=login">Anmeldung im Intranet</a> nötig.</p>';
@@ -85,7 +91,7 @@ if ($row['intern'] && !LibAuth::isLoggedIn()) {
     $eventSchema = LibEvent::getEventSchema($row);
 
     echo '<script type="application/ld+json">';
-    echo str_replace(['<', '>', '&'], ['\u003c', '\u003e', '\u0026'], json_encode($eventSchema));
+    echo json_encode($eventSchema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
     echo '</script>';
 
     echo '<h1>' .LibString::protectXSS($row['titel']). '</h1>';
@@ -190,8 +196,8 @@ if ($row['intern'] && !LibAuth::isLoggedIn()) {
 
 // -----------------------------------------------------------
 
-/** @param array<string, mixed>|false|null $row */
-function printEventDetailDateTime(array|false|null $row): void
+/** @param array<string, mixed> $row */
+function printEventDetailDateTime(array $row): void
 {
     /*
     * date and time
@@ -218,8 +224,8 @@ function printEventDetailDateTime(array|false|null $row): void
     echo '</div>';
 }
 
-/** @param array<string, mixed>|false|null $row */
-function printSocialButtons(array|false|null $row): void
+/** @param array<string, mixed> $row */
+function printSocialButtons(array $row): void
 {
     echo '<hr />';
     echo '<p class="social-buttons">';
@@ -234,8 +240,8 @@ function printSocialButtons(array|false|null $row): void
     echo '</p>';
 }
 
-/** @param array<string, mixed>|false|null $row */
-function printRegistrationStatus(array|false|null $row): void
+/** @param array<string, mixed> $row */
+function printRegistrationStatus(array $row): void
 {
     if (LibAuth::isLoggedin()) {
         $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_veranstaltung_teilnahme WHERE person=:person AND veranstaltung=:veranstaltung");
@@ -267,14 +273,14 @@ function printRegistrationStatus(array|false|null $row): void
     }
 }
 
-/** @param array<string, mixed>|false|null $row */
-function printFacebookEvent(array|false|null $row): void
+/** @param array<string, mixed> $row */
+function printFacebookEvent(array $row): void
 {
     echo '<div class="facebookEventPlugin" data-eventid="' .$row['id']. '"></div>';
 }
 
-/** @param array<string, mixed>|false|null $row */
-function printDescription(array|false|null $row): ?string
+/** @param array<string, mixed> $row */
+function printDescription(array $row): ?string
 {
     $description = (string) $row['beschreibung'];
 
@@ -285,8 +291,8 @@ function printDescription(array|false|null $row): ?string
     return null;
 }
 
-/** @param array<string, mixed>|false|null $row */
-function printMotto(array|false|null $row): ?string
+/** @param array<string, mixed> $row */
+function printMotto(array $row): ?string
 {
     $motto = (string) $row['spruch'];
 
@@ -297,8 +303,8 @@ function printMotto(array|false|null $row): ?string
     return null;
 }
 
-/** @param array<string, mixed>|false|null $row */
-function printRegistrations(array|false|null $row): string
+/** @param array<string, mixed> $row */
+function printRegistrations(array $row): string
 {
     $retstr = '';
 

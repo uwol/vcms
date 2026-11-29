@@ -24,13 +24,24 @@ class LibCalendarEventSet
     /** @var array<mixed> */
     public array $events = [];
 
+    /*
+    * Events are not typed, as modules define event classes of their own; they need the methods
+    * getStartDate() and getEndDate()
+    */
     public function addEvent(object $event): void
     {
-        if ($event->getStartDate() != '' && $event->getStartDate() != '0000-00-00') {
-            if ($event->getEndDate() == '0000-00-00' || $event->getEndDate() == '' || $event->getEndDate() < $event->getStartDate()) {
-                $this->events[$event->getStartDate()][] = $event;
+        if (!method_exists($event, 'getStartDate') || !method_exists($event, 'getEndDate')) {
+            return;
+        }
+
+        $startDate = $event->getStartDate();
+        $endDate = $event->getEndDate();
+
+        if ($startDate != '' && $startDate != '0000-00-00') {
+            if ($endDate == '0000-00-00' || $endDate == '' || $endDate < $startDate) {
+                $this->events[$startDate][] = $event;
             } else {
-                $datesIncludingBetweenDates = $this->getDatesIncludingBetweenDates($event->getStartDate(), $event->getEndDate());
+                $datesIncludingBetweenDates = $this->getDatesIncludingBetweenDates($startDate, $endDate);
 
                 foreach ($datesIncludingBetweenDates as $date) {
                     $this->events[$date][] = $event;
@@ -62,7 +73,15 @@ class LibCalendarEventSet
         $currentDate = $startDate;
 
         while ($currentDate < $endDate) {
-            $currentDate = date('Y-m-d', strtotime('+1 day', strtotime($currentDate)));
+            $timestamp = strtotime($currentDate);
+            $nextTimestamp = $timestamp === false ? false : strtotime('+1 day', $timestamp);
+
+            // An invalid date would otherwise never reach the end date
+            if ($nextTimestamp === false) {
+                break;
+            }
+
+            $currentDate = date('Y-m-d', $nextTimestamp);
             $dates[] = $currentDate;
         }
 

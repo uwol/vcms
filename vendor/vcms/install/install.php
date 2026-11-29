@@ -25,7 +25,7 @@ if (!defined('VCMS')) {
 
 
 echo 'Erstelle Tabelle base_gruppe<br />';
-$sql = "CREATE TABLE base_gruppe (
+$sql = "CREATE TABLE IF NOT EXISTS base_gruppe (
   bezeichnung char(1),
   beschreibung varchar(255),
   PRIMARY KEY (bezeichnung)
@@ -34,7 +34,7 @@ LibDb::query($sql);
 
 
 echo 'Erstelle Tabelle base_status<br />';
-$sql = "CREATE TABLE base_status (
+$sql = "CREATE TABLE IF NOT EXISTS base_status (
   bezeichnung varchar(255),
   beschreibung varchar(255),
   PRIMARY KEY (bezeichnung)
@@ -43,7 +43,7 @@ LibDb::query($sql);
 
 
 echo 'Erstelle Tabelle base_region<br />';
-$sql = "CREATE TABLE base_region (
+$sql = "CREATE TABLE IF NOT EXISTS base_region (
   id int(11) NOT NULL auto_increment,
   bezeichnung varchar(255),
   PRIMARY KEY (id),
@@ -53,7 +53,7 @@ LibDb::query($sql);
 
 
 echo 'Erstelle Tabelle base_person<br />';
-$sql = "CREATE TABLE base_person (
+$sql = "CREATE TABLE IF NOT EXISTS base_person (
   id int(11) NOT NULL auto_increment,
   anrede varchar(255),
   titel varchar(255),
@@ -115,7 +115,7 @@ LibDb::query($sql);
 
 
 echo 'Erstelle Tabelle base_semester<br />';
-$sql = "CREATE TABLE base_semester (
+$sql = "CREATE TABLE IF NOT EXISTS base_semester (
   semester varchar(10),
   senior int(11),
   sen_dech tinyint(1),
@@ -175,7 +175,7 @@ LibDb::query($sql);
 
 
 echo 'Erstelle Tabelle base_veranstaltung<br />';
-$sql = "CREATE TABLE base_veranstaltung (
+$sql = "CREATE TABLE IF NOT EXISTS base_veranstaltung (
   id int(11) NOT NULL auto_increment,
   datum datetime,
   datum_ende datetime,
@@ -193,7 +193,7 @@ LibDb::query($sql);
 
 
 echo 'Erstelle Tabelle base_verein<br />';
-$sql = "CREATE TABLE base_verein (
+$sql = "CREATE TABLE IF NOT EXISTS base_verein (
   id int(11) NOT NULL auto_increment,
   name varchar(255),
   kuerzel varchar(255),
@@ -231,7 +231,7 @@ LibDb::query($sql);
 
 
 echo 'Erstelle Tabelle base_vip<br />';
-$sql = "CREATE TABLE base_vip (
+$sql = "CREATE TABLE IF NOT EXISTS base_vip (
   id int(11) NOT NULL auto_increment,
   praefix varchar(255),
   name varchar(255),
@@ -256,7 +256,7 @@ LibDb::query($sql);
 
 
 echo 'Erstelle Tabelle base_verein_mitgliedschaft<br />';
-$sql = "CREATE TABLE base_verein_mitgliedschaft (
+$sql = "CREATE TABLE IF NOT EXISTS base_verein_mitgliedschaft (
   mitglied int(11) NOT NULL default '0',
   verein int(11) NOT NULL default '0',
   ehrenmitglied tinyint(1),
@@ -269,7 +269,7 @@ LibDb::query($sql);
 
 
 echo 'Erstelle Tabelle base_veranstaltung_teilnahme<br />';
-$sql = "CREATE TABLE base_veranstaltung_teilnahme (
+$sql = "CREATE TABLE IF NOT EXISTS base_veranstaltung_teilnahme (
   veranstaltung int(11) NOT NULL default '0',
   person int(11) NOT NULL default '0',
   PRIMARY KEY (veranstaltung,person),
@@ -279,7 +279,7 @@ LibDb::query($sql);
 
 
 echo 'Erstelle Tabelle sys_genericstorage<br />';
-$sql = "CREATE TABLE sys_genericstorage (
+$sql = "CREATE TABLE IF NOT EXISTS sys_genericstorage (
   moduleid varchar(100),
   array_name varchar(30),
   position int(11) NOT NULL default '0',
@@ -290,7 +290,7 @@ LibDb::query($sql);
 
 
 echo 'Erstelle Tabelle sys_log_intranet<br />';
-$sql = "CREATE TABLE sys_log_intranet (
+$sql = "CREATE TABLE IF NOT EXISTS sys_log_intranet (
   id int(11) NOT NULL auto_increment,
   mitglied int(11) NOT NULL default '0',
   aktion smallint(4),

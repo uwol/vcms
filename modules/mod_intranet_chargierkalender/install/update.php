@@ -43,9 +43,9 @@ if (!function_exists('vcmsMakeDateColumnNullable')) {
         // Relax sql_mode so that existing zero dates survive the table copy
         $previousSqlMode = null;
         $stmt = LibDb::query('SELECT @@SESSION.sql_mode AS sql_mode');
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        if ($stmt !== false) {
-            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (is_array($row)) {
             $previousSqlMode = $row['sql_mode'];
 
             $stmt = LibDb::prepare('SET SESSION sql_mode = :sql_mode');
@@ -67,7 +67,7 @@ if (!function_exists('vcmsMakeDateColumnNullable')) {
             $stmt->execute();
         }
 
-        // Check the result, as PDO runs in ERRMODE_SILENT and errors would otherwise stay invisible
+        // Check the result, as the statements above may succeed without changing the column
         $definition = vcmsGetColumnDefinition($table, $column);
 
         if ($definition !== null && $definition['Null'] != 'YES') {
@@ -82,9 +82,10 @@ if (!function_exists('vcmsMakeDateColumnNullable')) {
     */
     function vcmsGetColumnDefinition(?string $table, ?string $column): ?array
     {
-        $stmt = LibDb::prepare('SHOW COLUMNS FROM ' .$table);
-
-        if ($stmt === false || !$stmt->execute()) {
+        // SHOW COLUMNS fails for a table that does not exist
+        try {
+            $stmt = LibDb::query('SHOW COLUMNS FROM ' .$table);
+        } catch (PDOException $e) {
             return null;
         }
 

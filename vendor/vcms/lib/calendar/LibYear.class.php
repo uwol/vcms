@@ -21,18 +21,14 @@ namespace vcms\calendar;
 
 class LibYear
 {
-    public int|string|null $number = null;
+    public int $number = 0;
     /** @var array<mixed> */
     public array $months = [];
 
-    public function __construct(int|string|null $number, ?string $startDate, ?string $endDate)
+    public function __construct(int $number, ?string $startDate, ?string $endDate)
     {
         $startDate = (string) $startDate;
         $endDate = (string) $endDate;
-
-        if ($number != '0' && $number == '') {
-            $number = @date('Y');
-        }
 
         $this->number = $number;
 
@@ -56,7 +52,7 @@ class LibYear
         }
     }
 
-    public function getNumber(): int|string|null
+    public function getNumber(): int
     {
         return $this->number;
     }

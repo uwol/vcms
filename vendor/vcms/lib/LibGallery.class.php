@@ -219,16 +219,16 @@ class LibGallery
 
             switch ($accessString) {
                 case 'E':
-                    $notificationText = 'Gebe Bild ' .($pictureId + 1). ' für das Internet frei.';
+                    $notificationText = 'Gebe Bild ' .((int) $pictureId + 1). ' für das Internet frei.';
                     break;
                 case 'I':
-                    $notificationText = 'Gebe Bild ' .($pictureId + 1). ' für das Intranet frei.';
+                    $notificationText = 'Gebe Bild ' .((int) $pictureId + 1). ' für das Intranet frei.';
                     break;
                 case 'P':
-                    $notificationText = 'Lege Bild in ' .($pictureId + 1). ' den Pool zurück.';
+                    $notificationText = 'Lege Bild in ' .((int) $pictureId + 1). ' den Pool zurück.';
                     break;
                 case 'M':
-                    $notificationText = 'Gebe Bild ' .($pictureId + 1). ' als Hauptbild für das Internet frei.';
+                    $notificationText = 'Gebe Bild ' .((int) $pictureId + 1). ' als Hauptbild für das Internet frei.';
                     break;
             }
 

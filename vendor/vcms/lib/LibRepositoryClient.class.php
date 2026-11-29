@@ -263,7 +263,13 @@ class LibRepositoryClient
     {
         $state = LibGenericStorage::loadValue('base_core', 'engine_version');
 
-        if ($state === LibGlobal::VERSION || !self::claimUpdateRun($state)) {
+        if ($state === LibGlobal::VERSION) {
+            return;
+        }
+
+        $runningState = self::claimUpdateRun($state);
+
+        if ($runningState === null) {
             return;
         }
 
@@ -272,12 +278,14 @@ class LibRepositoryClient
         @set_time_limit(0);
 
         // The messages of the scripts must not appear on the page of an arbitrary visitor
-        $messages = LibMessages::capture(function (): void {
-            self::runUpdateScript(self::ENGINE_UPDATE_SCRIPT);
+        $allSucceeded = true;
+
+        $messages = LibMessages::capture(function () use (&$allSucceeded): void {
+            $allSucceeded = self::runUpdateScript(self::ENGINE_UPDATE_SCRIPT) && $allSucceeded;
 
             foreach (LibModuleHandler::getModules() as $moduleObject) {
                 if ($moduleObject->getUpdateScript() != '') {
-                    self::runUpdateScript($moduleObject->getPath(). '/' .$moduleObject->getUpdateScript());
+                    $allSucceeded = self::runUpdateScript($moduleObject->getPath(). '/' .$moduleObject->getUpdateScript()) && $allSucceeded;
                 }
             }
         });
@@ -286,37 +294,48 @@ class LibRepositoryClient
             error_log('VCMS update to engine ' .LibGlobal::VERSION. ': ' .$error);
         }
 
-        // Stored only after the run, so that an aborted run is repeated
-        LibGenericStorage::saveValue('base_core', 'engine_version', LibGlobal::VERSION);
+        if ($allSucceeded) {
+            // Stored only after the run, so that an aborted run is repeated
+            LibGenericStorage::saveValue('base_core', 'engine_version', LibGlobal::VERSION);
+        } else {
+            // A failed script, e.g. after a lock wait timeout, is repeated with the whole run on the
+            // next request: the start timestamp 0 marks the run as aborted and keeps its attempt count
+            $attempt = substr($runningState, (int) strrpos($runningState, ':') + 1);
+            self::swapUpdateState($runningState, 'running:0:' .$attempt);
+        }
     }
 
     /*
     * The state in base_core/engine_version is the version whose updates are done, or
     * running:<start timestamp>:<attempt> while a run is in progress. A run that has not finished
-    * after UPDATE_RUN_TIMEOUT seconds was aborted and is repeated, at most UPDATE_RUN_MAX_ATTEMPTS
+    * after UPDATE_RUN_TIMEOUT seconds was aborted and is repeated, as is a run with a failed
+    * script, which is marked with the start timestamp 0; both at most UPDATE_RUN_MAX_ATTEMPTS
     * times. Of several simultaneous requests only the one that swaps the state runs the updates.
+    * Returns the state of the claimed run, or null if this request does not run the updates.
     */
-    private static function claimUpdateRun(mixed $state): bool
+    private static function claimUpdateRun(mixed $state): ?string
     {
         $attempt = 0;
 
         if (is_string($state) && preg_match('/^running:([0-9]+):([0-9]+)$/', $state, $matches)) {
             if ((int) $matches[1] > time() - self::UPDATE_RUN_TIMEOUT) {
-                return false;
+                return null;
             }
 
             $attempt = (int) $matches[2];
 
             if ($attempt >= self::UPDATE_RUN_MAX_ATTEMPTS) {
                 if (self::swapUpdateState($state, LibGlobal::VERSION)) {
-                    error_log('VCMS update to engine ' .LibGlobal::VERSION. ': aborted ' .$attempt. ' times, given up');
+                    error_log('VCMS update to engine ' .LibGlobal::VERSION. ': aborted or failed ' .$attempt. ' times, given up');
                 }
 
-                return false;
+                return null;
             }
         }
 
-        return self::swapUpdateState($state, 'running:' .time(). ':' .($attempt + 1));
+        $runningState = 'running:' .time(). ':' .($attempt + 1);
+
+        return self::swapUpdateState(is_string($state) ? $state : null, $runningState) ? $runningState : null;
     }
 
     /*
@@ -341,13 +360,26 @@ class LibRepositoryClient
         return $stmt->execute() && $stmt->rowCount() == 1;
     }
 
-    private static function runUpdateScript(string $scriptRelativePath): void
+    /*
+    * Returns false if a statement of the script failed. That ends the script, but the update
+    * scripts of the other modules still run.
+    */
+    private static function runUpdateScript(string $scriptRelativePath): bool
     {
         $scriptAbsolutePath = LibFilesystem::getAbsolutePath($scriptRelativePath);
 
-        if (is_file($scriptAbsolutePath)) {
-            include($scriptAbsolutePath);
+        if (!is_file($scriptAbsolutePath)) {
+            return true;
         }
+
+        try {
+            include($scriptAbsolutePath);
+        } catch (\PDOException $e) {
+            LibMessages::addError('Fehler in ' .$scriptRelativePath. ': ' .$e->getMessage());
+            return false;
+        }
+
+        return true;
     }
 
     public static function refreshModuleHandler(): void

@@ -21,11 +21,11 @@ namespace vcms\filesystem;
 
 class File extends FolderElement
 {
-    public int|false|null $size = null;
+    public int $size = 0;
     /** @var array<mixed> */
     public array $readGroups = [];
 
-    public function __construct(\vcms\filesystem\Folder|string|null $nestingFolder, ?string $fileSystemFileName)
+    public function __construct(\vcms\filesystem\Folder $nestingFolder, ?string $fileSystemFileName)
     {
         $metaInfos = $this->getFileMetaInfos($fileSystemFileName);
         $name = $metaInfos['name'];
@@ -34,7 +34,8 @@ class File extends FolderElement
         parent::__construct($nestingFolder, $name, $fileSystemFileName);
 
         $this->type = 2;
-        $this->size = filesize($this->getFileSystemPath());
+        $size = filesize($this->getFileSystemPath());
+        $this->size = $size === false ? 0 : $size;
 
         $this->owningOffice = $nestingFolder->owningOffice;
     }
@@ -59,11 +60,14 @@ class File extends FolderElement
     {
         unlink($this->getFileSystemPath());
 
-        $this->nestingFolder->friend_removeFolderElement($this);
-        $this->nestingFolder = '';
+        if ($this->nestingFolder instanceof Folder) {
+            $this->nestingFolder->friend_removeFolderElement($this);
+        }
+
+        $this->nestingFolder = null;
     }
 
-    public function getSize(): int|bool|null
+    public function getSize(): int
     {
         return $this->size;
     }

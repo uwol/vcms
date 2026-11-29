@@ -97,7 +97,7 @@ function addChargiereventTimelineEvents(\vcms\timeline\LibTimelineEventSet $time
         $form = '';
         $description = '';
 
-        if (isset($row['verein']) && is_numeric($row['verein'])) {
+        if (isset($row['verein']) && LibString::isDigits($row['verein'])) {
             $title .= LibAssociation::getAssociationNameString($row['verein']);
         } else {
             $title .= $row['beschreibung'];

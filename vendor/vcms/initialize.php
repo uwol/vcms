@@ -57,7 +57,11 @@ if ((isset($_POST['logout']) && $_POST['logout'] == 1) ||
         ($_SESSION['session_timeout_timestamp'] == '' || $_SESSION['session_timeout_timestamp'] < time()))) {
     $_SESSION = [];
     session_destroy();
-    setcookie(session_name(), '', time() - 86400);
+    $sessionName = session_name();
+
+    if ($sessionName !== false) {
+        setcookie($sessionName, '', time() - 86400);
+    }
 }
 
 if (isset($_COOKIE[session_name()])) {

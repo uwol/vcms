@@ -45,6 +45,21 @@ class LibString
         return $string;
     }
 
+    /**
+     * True for a non-negative integer and for a string of digits only, as ids from requests and
+     * picture numbers are. Unlike preg_match('/^[0-9]+$/') it rejects a trailing newline.
+     *
+     * @phpstan-assert-if-true int<0, max>|numeric-string $value
+     */
+    public static function isDigits(mixed $value): bool
+    {
+        if (is_int($value)) {
+            return $value >= 0;
+        }
+
+        return is_string($value) && preg_match('/^[0-9]+$/D', $value) === 1;
+    }
+
     public static function isValidEmail(mixed $email): bool
     {
         $email = (string) $email;

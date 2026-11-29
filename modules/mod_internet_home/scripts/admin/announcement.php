@@ -23,6 +23,7 @@ use vcms\LibForm;
 use vcms\LibImage;
 use vcms\LibMessages;
 use vcms\LibModuleHandler;
+use vcms\LibString;
 use vcms\LibTime;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
@@ -33,11 +34,11 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
 // The id only ever selects an integer row id. Blank anything else out up front,
 // in both superglobals read below, so that no non-numeric value can reach an SQL
 // binding, a file path or the HTML output.
-if (isset($_REQUEST['id']) && !preg_match('/^[0-9]+$/', (string) $_REQUEST['id'])) {
+if (isset($_REQUEST['id']) && !LibString::isDigits($_REQUEST['id'])) {
     $_REQUEST['id'] = '';
 }
 
-if (isset($_POST['id']) && !preg_match('/^[0-9]+$/', (string) $_POST['id'])) {
+if (isset($_POST['id']) && !LibString::isDigits($_POST['id'])) {
     $_POST['id'] = '';
 }
 

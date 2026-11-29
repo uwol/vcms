@@ -72,7 +72,7 @@ class LibAuth
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
         //3. no user with that email address given
-        if (!is_array($row) || !isset($row['id']) || !is_numeric($row['id']) || !($row['id'] > 0)) {
+        if (!is_array($row) || !isset($row['id']) || !LibString::isDigits($row['id']) || $row['id'] == 0) {
             //error message has to be imprecise
             LibMessages::addError('E-Mail-Adresse oder Passwort falsch.');
             return false;
@@ -162,7 +162,7 @@ class LibAuth
     {
         self::reset();
 
-        if (!is_numeric($personId) || $personId <= 0) {
+        if (!LibString::isDigits($personId) || $personId == 0) {
             return false;
         }
 

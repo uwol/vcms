@@ -59,7 +59,7 @@ class LibMenuElement
         }
     }
 
-    /** @return string|null */
+    /** @return int|string|null */
     public function getId()
     {
         return $this->id;

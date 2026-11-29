@@ -43,7 +43,7 @@ if (isset($_POST['email']) && $_POST['email'] != '' &&
         $stmt->execute();
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        if (!is_array($row) || $row['id'] == '' || !is_numeric($row['id'])) {
+        if (!is_array($row) || !LibString::isDigits($row['id'])) {
             //burn CPU-cycles
             LibAuth::encryptPassword('dummyPassword');
         } elseif ($row['datum_geburtstag'] == '' || $row['datum_geburtstag'] == '0000-00-00') {

@@ -56,7 +56,12 @@ class LibDb
             LibSystemConfig::get()->mysqlDb
         );
 
-        $options = [Mysql::ATTR_INIT_COMMAND => "SET NAMES utf8"];
+        // Failed statements throw a PDOException, which is the default since PHP 8 and stated here
+        // so that prepare() and query() can promise a statement
+        $options = [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            Mysql::ATTR_INIT_COMMAND => "SET NAMES utf8"
+        ];
 
         try {
             return new PDO($dsn, LibSystemConfig::get()->mysqlUser, LibSystemConfig::get()->mysqlPass, $options);
@@ -65,19 +70,47 @@ class LibDb
         }
     }
 
-    public static function lastInsertId(): string|false
+    public static function lastInsertId(): string
     {
-        return self::connection()->lastInsertId();
+        $lastInsertId = self::connection()->lastInsertId();
+
+        // Only drivers without support for insert ids return false, which MySQL is not
+        if ($lastInsertId === false) {
+            throw new PDOException('The database driver does not support lastInsertId().');
+        }
+
+        return $lastInsertId;
     }
 
-    public static function prepare(string $stmt): PDOStatement|false
+    /*
+    * Throws a PDOException when the statement is invalid; with emulated prepares, as by default
+    * for MySQL, most errors only surface on execute(), which throws as well
+    */
+    public static function prepare(string $stmt): PDOStatement
     {
-        return self::connection()->prepare($stmt);
+        $statement = self::connection()->prepare($stmt);
+
+        // Unreachable in exception mode, which PDO::prepare() does not tell PHPStan
+        if ($statement === false) {
+            throw new PDOException('The statement could not be prepared: ' .$stmt);
+        }
+
+        return $statement;
     }
 
-    public static function query(string $stmt): PDOStatement|false
+    /*
+    * Throws a PDOException when the statement fails
+    */
+    public static function query(string $stmt): PDOStatement
     {
-        return self::connection()->query($stmt);
+        $statement = self::connection()->query($stmt);
+
+        // Unreachable in exception mode, which PDO::query() does not tell PHPStan
+        if ($statement === false) {
+            throw new PDOException('The statement failed: ' .$stmt);
+        }
+
+        return $statement;
     }
 
     /**
@@ -148,9 +181,9 @@ class LibDb
      * @param array<mixed> $fieldsArray
      * @param array<mixed> $idArray
      * @param array<mixed> $valueArray
-     * @return array<mixed>|false
+     * @return array<mixed> The inserted row as stored
      */
-    public static function insertRow(array $fieldsArray, array $valueArray, string $table, array $idArray): array|false
+    public static function insertRow(array $fieldsArray, array $valueArray, string $table, array $idArray): array
     {
         $fieldsString = implode(',', $fieldsArray);
 
@@ -220,7 +253,14 @@ class LibDb
         }
 
         $stmt->execute();
-        return $stmt->fetch(PDO::FETCH_ASSOC);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        // A failed insert has already thrown, so the row can only be missing if the ids do not match it
+        if (!is_array($row)) {
+            throw new PDOException('The inserted row could not be read from ' .$table. '.');
+        }
+
+        return $row;
     }
 
     public static function determinePdoType(mixed $value): int
@@ -232,10 +272,5 @@ class LibDb
         } else {
             return PDO::PARAM_STR;
         }
-    }
-
-    public static function setErrModeWarning(): void
-    {
-        self::connection()->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_WARNING);
     }
 }

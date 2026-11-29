@@ -20,6 +20,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 use vcms\LibAuth;
 use vcms\LibDb;
 use vcms\LibModuleHandler;
+use vcms\LibString;
 use vcms\LibSystemConfig;
 use vcms\LibTime;
 
@@ -75,20 +76,32 @@ if (LibSystemConfig::get()->mysqlPass == '') {
 /*
 * actions
 */
-if (isset($_REQUEST['aktion'])) {
-    LibDb::setErrModeWarning();
+/*
+* Runs an install script. A failed statement throws a PDOException, which ends the script but not
+* the installation, so that the remaining scripts still run. The scripts use CREATE TABLE IF NOT EXISTS
+* and INSERT IGNORE, so that a repeated installation completes missing tables without errors.
+*/
+function runInstallScript(string $scriptPath): void
+{
+    try {
+        include($scriptPath);
+    } catch (PDOException $e) {
+        echo '<p class="ui-alert ui-alert-danger">Fehler in ' .LibString::protectXSS($scriptPath). ': ' .LibString::protectXSS($e->getMessage()). '</p>';
+    }
+}
 
+if (isset($_REQUEST['aktion'])) {
     /*
     * install all modules
     */
     if ($_REQUEST['aktion'] == 'installAllModules') {
         echo '<p class="ui-alert ui-alert-info">Der Installer für die Engine wird gestartet.</p>';
-        include('vendor/vcms/install/install.php');
+        runInstallScript('vendor/vcms/install/install.php');
 
         foreach (LibModuleHandler::getModules() as $module) {
             if ($module->getInstallScript() != '') {
                 echo '<p class="ui-alert ui-alert-info">Der Installer ' .$module->getPath().'/'.$module->getInstallScript(). ' wird gestartet.</p>';
-                include($module->getPath().'/'.$module->getInstallScript());
+                runInstallScript($module->getPath().'/'.$module->getInstallScript());
             }
         }
 
@@ -100,20 +113,27 @@ if (isset($_REQUEST['aktion'])) {
         if (isset($_REQUEST['email']) && trim($_REQUEST['email']) != '' && isset($_REQUEST['pwd1']) && trim($_REQUEST['pwd1']) != '') {
             if ($_REQUEST['pwd1'] == ($_REQUEST['pwd2'] ?? '')) {
                 if (LibAuth::isValidPassword($_REQUEST['pwd1'])) {
-                    echo '<p class="ui-alert ui-alert-info">Datensatz für neuen Benutzer wird angelegt</p>';
-
-                    $stmt = LibDb::prepare('INSERT INTO base_person (name, vorname, email, gruppe) VALUES (:name, :vorname, :email, :gruppe)');
-                    $stmt->bindValue(':name', trim($_REQUEST['name'] ?? ''));
-                    $stmt->bindValue(':vorname', trim($_REQUEST['vorname'] ?? ''));
-                    $stmt->bindValue(':email', trim($_REQUEST['email']));
-                    $stmt->bindValue(':gruppe', 'B');
-                    $stmt->execute();
-
+                    // An existing member with this e-mail address gets the new password and the office,
+                    // so that the installer also restores the access of an Internetwart
                     $stmt = LibDb::prepare('SELECT id FROM base_person WHERE email = :email');
                     $stmt->bindValue(':email', trim($_REQUEST['email']));
                     $stmt->execute();
-                    $stmt->bindColumn('id', $id);
-                    $stmt->fetch();
+                    $id = $stmt->fetchColumn();
+
+                    if ($id === false) {
+                        echo '<p class="ui-alert ui-alert-info">Datensatz für neuen Benutzer wird angelegt</p>';
+
+                        $stmt = LibDb::prepare('INSERT INTO base_person (name, vorname, email, gruppe) VALUES (:name, :vorname, :email, :gruppe)');
+                        $stmt->bindValue(':name', trim($_REQUEST['name'] ?? ''));
+                        $stmt->bindValue(':vorname', trim($_REQUEST['vorname'] ?? ''));
+                        $stmt->bindValue(':email', trim($_REQUEST['email']));
+                        $stmt->bindValue(':gruppe', 'B');
+                        $stmt->execute();
+
+                        $id = LibDb::lastInsertId();
+                    } else {
+                        echo '<p class="ui-alert ui-alert-info">Ein Mitglied mit dieser E-Mail-Adresse existiert bereits und erhält das neue Passwort.</p>';
+                    }
 
                     LibAuth::savePassword($id, $_REQUEST['pwd1']);
 

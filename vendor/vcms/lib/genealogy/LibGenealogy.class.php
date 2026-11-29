@@ -27,7 +27,7 @@ class LibGenealogy
     public ?string $retstr = null;
 
     /** @param array<mixed> $ancestorIds */
-    public function __construct(int|string|null $root, int|string|null $depth, int|string|null $memberId, array $ancestorIds = [])
+    public function __construct(int|string|null $root, int $depth, int|string|null $memberId, array $ancestorIds = [])
     {
         $retstr = '';
         $genealogyRoot = new LibGenealogyElement($root, $memberId);

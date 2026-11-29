@@ -28,7 +28,7 @@ if (!defined('VCMS')) {
 
 echo 'Erstelle Tabelle mod_rundbrief_empfaenger<br />';
 
-$sql = "CREATE TABLE mod_rundbrief_empfaenger (
+$sql = "CREATE TABLE IF NOT EXISTS mod_rundbrief_empfaenger (
 	id int(11) NOT NULL default '0',
 	empfaenger tinyint(1) NOT NULL default '1',
 	interessiert tinyint(1) NOT NULL default '0',

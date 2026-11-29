@@ -119,7 +119,7 @@ if (LibGenericStorage::loadValueInCurrentModule('show_form')) {
 $associationSchema = LibAssociation::getAssociationSchema();
 
 echo '<script type="application/ld+json">';
-echo str_replace(['<', '>', '&'], ['\u003c', '\u003e', '\u0026'], json_encode($associationSchema));
+echo json_encode($associationSchema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
 echo '</script>';
 
 

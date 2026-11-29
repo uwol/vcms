@@ -115,15 +115,19 @@ same files as CI. When adding a new top-level PHP file, add it to `bin/php-files
 ### PHP Language
 
 - `bin/lint` MUST pass.
-- `bin/analyse` MUST pass (PHPStan level 6). There is no baseline and no `ignoreErrors`; fix every
+- `bin/analyse` MUST pass (PHPStan level 7). There is no baseline and no `ignoreErrors`; fix every
   finding in the code instead of suppressing it. Level 6 requires a type for every parameter,
   return value and property, and an element type for every array (`array<mixed>`,
-  `array<string, mixed>` for database rows, as PHPDoc).
+  `array<string, mixed>` for database rows, as PHPDoc). Level 7 also rejects union types of which
+  only a part fits, e.g. a row that may be `false` where an `array` is read, or a `GdImage|false`
+  passed on unchecked: narrow the value first (`is_array($row)`, `=== false`) instead of casting.
 - Types are native and nullable, because values from the database and from requests often are
   `null` and there is no `strict_types`: `?string` for texts and paths (it also accepts numbers),
   `int|string|null` for ids and numbers that arrive as strings, `?bool` for flags, `?array` for
   arrays, `array|false|null` for rows from `fetch()`, which is `false` for an unknown id, and the
-  class for objects.
+  class for objects. A function that only receives rows already checked takes `array`.
+- Ids from requests and from the database are checked with `LibString::isDigits()`, not with
+  `is_numeric()`, which also accepts `1e3`, `-1` and `1.5` and tells PHPStan only `float|int|string`.
 - Validators and escapers (`LibString::protectXSS`, `isValidEmail`, `LibTime::isValidSemesterString`,
   ...) and lookups of raw request values (`LibModuleHandler::getPage`, `LibRequest::setPid`, ...)
   take `mixed`, so that a crafted array in a request is rejected instead of ending in a
@@ -202,6 +206,8 @@ same files as CI. When adding a new top-level PHP file, add it to `bin/php-files
   `install/update.php`. Both start with the guard `if (!defined('VCMS')) { return; }`: `return`
   instead of `exit()`, because an engine before 15.12 includes them in the same request without
   defining `VCMS` and must be able to continue.
+- Install scripts use `CREATE TABLE IF NOT EXISTS` and `INSERT IGNORE`, so that repeating the
+  installation on a partly installed database completes the missing tables instead of failing.
 - After the engine version changed, the first request of the new engine runs
   `vendor/vcms/install/update.php` and the update scripts of all installed modules
   (`LibRepositoryClient::runUpdatesAfterEngineChange()`, called from `index.php` and `api.php`).
@@ -215,8 +221,12 @@ same files as CI. When adding a new top-level PHP file, add it to `bin/php-files
   file they change and only write results that parse, like `vcmsMigrateLegacyLibraryGlobals()`.
 - `date` and `datetime` columns MUST be nullable without a default. Zero dates
   (`0000-00-00`) MUST NOT be introduced; existing ones are migrated to `NULL`.
-- PDO runs in silent error mode, so failures are invisible. Check statement results in install and
-  update scripts and report problems via `LibMessages::addError()`.
+- PDO runs in exception mode: `LibDb::prepare()` and `LibDb::query()` return a statement or throw a
+  `PDOException`, they never return `false`. A failed statement in a page ends the request. A
+  failed statement in an install or update script ends that script; the installer and
+  `LibRepositoryClient::runUpdatesAfterEngineChange()` report it and continue with the next
+  script. Catch the exception only where a failure is expected, such as `SHOW COLUMNS` for a table
+  that may not exist, and report problems via `LibMessages::addError()`.
 - Configuration values that belong to the installation rather than to a file live in
   `sys_genericstorage` and are accessed through `LibGenericStorage` (`loadValue`, `saveValue`,
   `loadArray`, `saveArrayValue`, ...). Do not add new config properties to `LibConfig` for values
