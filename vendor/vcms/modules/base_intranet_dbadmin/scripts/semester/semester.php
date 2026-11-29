@@ -32,8 +32,11 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
 
 $action = '';
 
-if (isset($_REQUEST['action'])) {
-    $action = $_REQUEST['action'];
+// A new record is opened with a link, every change arrives by POST
+if (isset($_POST['action'])) {
+    $action = $_POST['action'];
+} elseif (($_GET['action'] ?? '') == 'blank') {
+    $action = 'blank';
 }
 
 $semester = [];
@@ -99,20 +102,22 @@ elseif ($action == 'insert') {
         die('Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.');
     }
 
-    if (!LibTime::isValidSemesterString($_REQUEST['semester'])) {
-        die('Das Format des Semesters ' . LibString::protectXSS($_REQUEST['semester']) . ' ist nicht korrekt. Erlaubt sind z. B. SS2015 oder WS20152016.');
+    if (!LibTime::isValidSemesterString($_POST['semester'])) {
+        die('Das Format des Semesters ' . LibString::protectXSS($_POST['semester']) . ' ist nicht korrekt. Erlaubt sind z. B. SS2015 oder WS20152016.');
     }
 
     $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM base_semester WHERE semester=:semester');
-    $stmt->bindValue(':semester', $_REQUEST['semester']);
+    $stmt->bindValue(':semester', $_POST['semester']);
     $stmt->execute();
     $count = LibDb::fetchValue($stmt, 'number');
 
     if ($count > 0) {
         LibMessages::addError('Das Semester ist bereits vorhanden.');
-        $semester = $_REQUEST;
+        $semester = $_POST;
+        // Show the form as a new record again, so that saving it cannot overwrite the existing semester
+        $action = 'blank';
     } else {
-        $values = $_REQUEST;
+        $values = $_POST;
 
         // Without the Internetwart office, the administrative offices are copied from the last semester
         if (!$isInternetwart) {
@@ -125,7 +130,7 @@ elseif ($action == 'insert') {
             }
         }
 
-        $semester = LibDb::insertRow($fields, $values, 'base_semester', ['semester' => $_REQUEST['semester']]);
+        $semester = LibDb::insertRow($fields, $values, 'base_semester', ['semester' => $_POST['semester']]);
     }
 }
 // Existing data is being modified
@@ -134,16 +139,16 @@ elseif ($action == 'update') {
         die('Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.');
     }
 
-    if (!LibTime::isValidSemesterString($_REQUEST['semester'])) {
-        die('Das Format des Semesters ' . LibString::protectXSS($_REQUEST['semester']) . ' ist nicht korrekt. Erlaubt sind z. B. SS2015 oder WS20152016.');
+    if (!LibTime::isValidSemesterString($_POST['semester'])) {
+        die('Das Format des Semesters ' . LibString::protectXSS($_POST['semester']) . ' ist nicht korrekt. Erlaubt sind z. B. SS2015 oder WS20152016.');
     }
 
     $stmt = LibDb::prepare('SELECT * FROM base_semester WHERE semester=:semester');
-    $stmt->bindValue(':semester', $_REQUEST['semester']);
+    $stmt->bindValue(':semester', $_POST['semester']);
     $stmt->execute();
     $semester = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    $semester = LibDb::updateRow($editableFields, $_REQUEST, 'base_semester', ['semester' => $_REQUEST['semester']]);
+    $semester = LibDb::updateRow($editableFields, $_POST, 'base_semester', ['semester' => $_POST['semester']]);
 } else {
     $stmt = LibDb::prepare('SELECT * FROM base_semester WHERE semester=:semester');
     $stmt->bindValue(':semester', $_REQUEST['semester']);
@@ -177,7 +182,7 @@ echo LibMessages::getNotificationBoxText();
 echo '<p>Hier können sämtliche Daten eines Semesters bearbeitet werden. Diese Seite ist nur für den Internetwart und den Datenpflegewart zugänglich, weil über die Vergabe von Vorstands- und Wartsposten im Semester die Zugangsberechtigungen geregelt werden. Die Ämter Internetwart und Datenpflegewart kann nur ein Internetwart vergeben.</p>';
 echo '<hr />';
 
-if ($semester['semester'] != '') {
+if ($action != 'blank' && $semester['semester'] != '') {
     echo '<form method="post" action="index.php?pid=intranet_admin_semesters" onsubmit="return confirm(\'Willst Du den Datensatz wirklich löschen?\')">';
     echo '<input type="hidden" name="action" value="delete" />';
     echo '<input type="hidden" name="semester" value="' . LibString::protectXSS($semester['semester']) . '" />';
@@ -188,17 +193,12 @@ if ($semester['semester'] != '') {
 echo '<div class="grid grid-cols-12 gap-6">';
 echo '<div class="col-span-12 sm:col-span-9">';
 
-if ($action == 'blank') {
-    $extraActionParam = '&amp;action=insert';
-} else {
-    $extraActionParam = '&amp;action=update';
-}
-
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
-echo '<form action="index.php?pid=intranet_admin_semester' . $extraActionParam . '" method="post">';
+echo '<form action="index.php?pid=intranet_admin_semester" method="post">';
 echo '<fieldset>';
 echo '<input type="hidden" name="form" value="data" />';
+echo '<input type="hidden" name="action" value="' . ($action == 'blank' ? 'insert' : 'update') . '" />';
 echo '<input type="hidden" name="semester" value="' . LibString::protectXSS($semester['semester']) . '" />';
 
 $semesterDisabled = false;

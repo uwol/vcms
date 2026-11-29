@@ -37,34 +37,42 @@ $fields = ['datum', 'beschreibung', 'verein'];
 
 $id = '';
 
+$action = '';
+// A new record is opened with a link, every change arrives by POST
+if (isset($_POST['action'])) {
+    $action = $_POST['action'];
+} elseif (($_GET['action'] ?? '') == 'blank') {
+    $action = 'blank';
+}
+
 if (isset($_REQUEST['id'])) {
     $id = $_REQUEST['id'];
 }
 
 // New event: an empty record dated now
-if (isset($_REQUEST['action']) && $_REQUEST['action'] == 'blank') {
+if ($action == 'blank') {
     foreach ($fields as $field) {
         $array[$field] = '';
     }
 
     $array['id'] = '';
     $array['datum'] = @date('Y-m-d H:i:s');
-} elseif (isset($_REQUEST['action']) && $_REQUEST['action'] == 'insert') {
+} elseif ($action == 'insert') {
     if (!isset($_POST['complete']) || !$_POST['complete']) {
         die('Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.');
     }
 
-    $values = $_REQUEST;
+    $values = $_POST;
     $values['datum'] = LibTime::assureMysqlDateTime($values['datum']);
 
     $array = LibDb::insertRow($fields, $values, 'mod_chargierkalender_veranstaltung', ['id' => '']);
     LibMessages::addNotification('Die Chargierveranstaltung wurde gespeichert.');
-} elseif (isset($_REQUEST['action']) && $_REQUEST['action'] == 'update') {
+} elseif ($action == 'update') {
     if (!isset($_POST['complete']) || !$_POST['complete']) {
         die('Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.');
     }
 
-    $values = $_REQUEST;
+    $values = $_POST;
     $values['datum'] = LibTime::assureMysqlDateTime($values['datum']);
 
     $array = LibDb::updateRow($fields, $values, 'mod_chargierkalender_veranstaltung', ['id' => $id]);
@@ -99,18 +107,13 @@ if ($array['id'] != '') {
     echo '</form>';
 }
 
-if (isset($_REQUEST['action']) && $_REQUEST['action'] == 'blank') {
-    $extraActionParam = '&amp;action=insert';
-} else {
-    $extraActionParam = '&amp;action=update';
-}
-
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
-echo '<form action="index.php?pid=intranet_chargierkalender_adminveranstaltung' . $extraActionParam . '" method="post">';
+echo '<form action="index.php?pid=intranet_chargierkalender_adminveranstaltung" method="post">';
 echo '<fieldset>';
 
 echo '<input type="hidden" name="form" value="data" />';
+echo '<input type="hidden" name="action" value="' . ($action == 'blank' ? 'insert' : 'update') . '" />';
 echo '<input type="hidden" name="id" value="' . $array['id'] . '" />';
 
 LibForm::printTextInput('id', 'Id', $array['id'], 'text', true);

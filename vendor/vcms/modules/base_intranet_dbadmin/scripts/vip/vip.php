@@ -33,8 +33,11 @@ if (isset($_REQUEST['id'])) {
 }
 
 $action = '';
-if (isset($_REQUEST['action'])) {
-    $action = $_REQUEST['action'];
+// A new record is opened with a link, every change arrives by POST
+if (isset($_POST['action'])) {
+    $action = $_POST['action'];
+} elseif (($_GET['action'] ?? '') == 'blank') {
+    $action = 'blank';
 }
 
 $array = [];
@@ -57,7 +60,7 @@ elseif ($action == 'insert') {
         die('Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.');
     }
 
-    $array = LibDb::insertRow($fields, $_REQUEST, 'base_vip', ['id' => '']);
+    $array = LibDb::insertRow($fields, $_POST, 'base_vip', ['id' => '']);
     updateAddressAsOf('base_vip', 'datum_adresse1_stand', LibValue::id($array['id']));
 }
 // Existing data is being modified
@@ -67,7 +70,7 @@ elseif ($action == 'update') {
     }
 
     $stmt = LibDb::prepare('SELECT * FROM base_vip WHERE id=:id');
-    $stmt->bindValue(':id', $_REQUEST['id'], PDO::PARAM_INT);
+    $stmt->bindValue(':id', $id, PDO::PARAM_INT);
     $stmt->execute();
     $array = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -77,11 +80,11 @@ elseif ($action == 'update') {
     }
 
     // Detect address changes and record them in the as-of field
-    if ($_REQUEST['strasse1'] != $array['strasse1'] || $_REQUEST['ort1'] != $array['ort1'] || $_REQUEST['plz1'] != $array['plz1']) {
+    if ($_POST['strasse1'] != $array['strasse1'] || $_POST['ort1'] != $array['ort1'] || $_POST['plz1'] != $array['plz1']) {
         updateAddressAsOf('base_vip', 'datum_adresse1_stand', LibValue::id($array['id']));
     }
 
-    $array = LibDb::updateRow($fields, $_REQUEST, 'base_vip', ['id' => $id]);
+    $array = LibDb::updateRow($fields, $_POST, 'base_vip', ['id' => $id]);
 } else {
     $stmt = LibDb::prepare('SELECT * FROM base_vip WHERE id=:id');
     $stmt->bindValue(':id', $_REQUEST['id'], PDO::PARAM_INT);
@@ -109,17 +112,12 @@ if ($array['id'] != '') {
     echo '</form>';
 }
 
-if ($action == 'blank') {
-    $extraActionParam = '&amp;action=insert';
-} else {
-    $extraActionParam = '&amp;action=update';
-}
-
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
-echo '<form action="index.php?pid=intranet_admin_vip' . $extraActionParam . '" method="post">';
+echo '<form action="index.php?pid=intranet_admin_vip" method="post">';
 echo '<fieldset>';
 echo '<input type="hidden" name="form" value="data" />';
+echo '<input type="hidden" name="action" value="' . ($action == 'blank' ? 'insert' : 'update') . '" />';
 echo '<input type="hidden" name="id" value="' . $array['id'] . '" />';
 
 LibForm::printTextInput('id', 'Id', $array['id'], 'text', true);

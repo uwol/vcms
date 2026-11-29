@@ -30,8 +30,11 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
 }
 
 $action = '';
-if (isset($_REQUEST['action'])) {
-    $action = $_REQUEST['action'];
+// A new record is opened with a link, every change arrives by POST
+if (isset($_POST['action'])) {
+    $action = $_POST['action'];
+} elseif (($_GET['action'] ?? '') == 'blank') {
+    $action = 'blank';
 }
 
 $association = '';
@@ -62,20 +65,33 @@ elseif ($action == 'insert') {
 
     $error = false;
 
-    if ($_REQUEST['semester_reception'] != '' && !LibTime::isValidSemesterString($_REQUEST['semester_reception'])) {
+    if ($_POST['semester_reception'] != '' && !LibTime::isValidSemesterString($_POST['semester_reception'])) {
         LibMessages::addError('Das Receptionssemester ist falsch formatiert.');
         $error = true;
     }
 
-    if ($_REQUEST['semester_philistrierung'] != '' && !LibTime::isValidSemesterString($_REQUEST['semester_philistrierung'])) {
+    if ($_POST['semester_philistrierung'] != '' && !LibTime::isValidSemesterString($_POST['semester_philistrierung'])) {
         LibMessages::addError('Das Philistrierungssemester ist falsch formatiert.');
         $error = true;
     }
 
+    // Member and association form the primary key, a second insert would fail in the database
+    $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM base_verein_mitgliedschaft WHERE verein=:verein AND mitglied=:mitglied');
+    $stmt->bindValue(':verein', $association, PDO::PARAM_INT);
+    $stmt->bindValue(':mitglied', $member, PDO::PARAM_INT);
+    $stmt->execute();
+
+    if (LibDb::fetchValue($stmt, 'number') > 0) {
+        LibMessages::addError('Das Mitglied ist bereits in diesem Verein eingetragen.');
+        $error = true;
+    }
+
     if ($error) {
-        $membership = $_REQUEST;
+        $membership = $_POST;
+        // Show the form as a new record again, there is no row to update yet
+        $action = 'blank';
     } else {
-        $membership = LibDb::insertRow($fields, $_REQUEST, 'base_verein_mitgliedschaft', ['verein' => $association, 'mitglied' => $member]);
+        $membership = LibDb::insertRow($fields, $_POST, 'base_verein_mitgliedschaft', ['verein' => $association, 'mitglied' => $member]);
     }
 }
 // Existing data is being modified
@@ -86,20 +102,20 @@ elseif ($action == 'update') {
 
     $error = false;
 
-    if ($_REQUEST['semester_reception'] != '' && !LibTime::isValidSemesterString($_REQUEST['semester_reception'])) {
+    if ($_POST['semester_reception'] != '' && !LibTime::isValidSemesterString($_POST['semester_reception'])) {
         LibMessages::addError('Das Receptionssemester ist falsch formatiert.');
         $error = true;
     }
 
-    if ($_REQUEST['semester_philistrierung'] != '' && !LibTime::isValidSemesterString($_REQUEST['semester_philistrierung'])) {
+    if ($_POST['semester_philistrierung'] != '' && !LibTime::isValidSemesterString($_POST['semester_philistrierung'])) {
         LibMessages::addError('Das Philistrierungssemester ist falsch formatiert.');
         $error = true;
     }
 
     if ($error) {
-        $membership = $_REQUEST;
+        $membership = $_POST;
     } else {
-        $membership = LibDb::updateRow($fields, $_REQUEST, 'base_verein_mitgliedschaft', ['verein' => $association, 'mitglied' => $member]);
+        $membership = LibDb::updateRow($fields, $_POST, 'base_verein_mitgliedschaft', ['verein' => $association, 'mitglied' => $member]);
     }
 } else {
     $stmt = LibDb::prepare('SELECT * FROM base_verein_mitgliedschaft WHERE verein=:verein AND mitglied=:mitglied');
@@ -121,7 +137,7 @@ echo '<h1>Vereinsmitgliedschaft</h1>';
 echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();
 
-if ($membership['mitglied'] != '' && $membership['verein'] != '') {
+if ($action != 'blank' && $membership['mitglied'] != '' && $membership['verein'] != '') {
     echo '<form method="post" action="index.php?pid=intranet_admin_memberships" onsubmit="return confirm(\'Willst Du den Datensatz wirklich löschen?\')">';
     echo '<input type="hidden" name="action" value="delete" />';
     echo '<input type="hidden" name="mitglied" value="' . LibString::protectXSS($membership['mitglied']) . '" />';
@@ -130,16 +146,11 @@ if ($membership['mitglied'] != '' && $membership['verein'] != '') {
     echo '</form>';
 }
 
-if ($action == 'blank') {
-    $extraActionParam = '&amp;action=insert';
-} else {
-    $extraActionParam = '&amp;action=update';
-}
-
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
-echo '<form action="index.php?pid=intranet_admin_membership' . $extraActionParam . '" method="post">';
+echo '<form action="index.php?pid=intranet_admin_membership" method="post">';
 echo '<fieldset>';
+echo '<input type="hidden" name="action" value="' . ($action == 'blank' ? 'insert' : 'update') . '" />';
 echo '<input type="hidden" name="verein" value="' . LibString::protectXSS($membership['verein']) . '" />';
 echo '<input type="hidden" name="mitglied" value="' . LibString::protectXSS($membership['mitglied']) . '" />';
 

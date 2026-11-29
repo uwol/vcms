@@ -215,7 +215,10 @@ same files as CI. When adding a new top-level PHP file, add it to `bin/php-files
   output only.
 - SQL MUST use prepared statements: `LibDb::prepare()` plus `bindValue()`, with
   `PDO::PARAM_INT` for numeric ids. Request data MUST NEVER be concatenated into SQL.
-- Mutating actions (insert, update, delete, send) MUST use POST, not GET.
+- Mutating actions (insert, update, delete, send) MUST use POST, not GET. The action and the
+  values are read from `$_POST`; the action is a hidden field, not a parameter of the form URL.
+  `$_GET` serves links that only show something, such as `action=blank` for an empty form.
+  `$_REQUEST` is left for parameters that select what a page shows (`id`, `iid`, `semester`).
 - Access control is declared in `meta.json` via `accessRestriction` and enforced by
   `LibSecurityManager::hasAccess()`. The script guard clause is defense in depth and is required
   in addition, not instead.

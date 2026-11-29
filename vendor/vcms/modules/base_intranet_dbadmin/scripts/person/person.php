@@ -37,8 +37,11 @@ if (isset($_REQUEST['id'])) {
 }
 
 $action = '';
-if (isset($_REQUEST['action'])) {
-    $action = $_REQUEST['action'];
+// A new record is opened with a link, every change arrives by POST
+if (isset($_POST['action'])) {
+    $action = $_POST['action'];
+} elseif (($_GET['action'] ?? '') == 'blank') {
+    $action = 'blank';
 }
 
 $person = [];
@@ -99,7 +102,7 @@ elseif ($action == 'insert') {
         die('Diese Aktion darf nur von einem Internetwart ausgeführt werden.');
     }
 
-    $values = $_REQUEST;
+    $values = $_POST;
     $values['email'] = strtolower(LibValue::string(($values['email'] ?? '')));
     $values['datum_geburtstag'] = LibTime::assureMysqlDate($values['datum_geburtstag'] ?? '');
     $values['heirat_datum'] = LibTime::assureMysqlDate($values['heirat_datum'] ?? '');
@@ -112,7 +115,7 @@ elseif ($action == 'insert') {
     updateGroupAsOf(LibValue::id($person['id']));
 
     // If a spouse is given, this member must also be set as spouse in that person's record
-    updateCorrespondingSpouse(LibValue::id($_REQUEST['heirat_partner']), LibValue::id($person['id']));
+    updateCorrespondingSpouse(LibValue::id($_POST['heirat_partner']), LibValue::id($person['id']));
 }
 // Existing data is being modified
 elseif ($action == 'update') {
@@ -131,24 +134,24 @@ elseif ($action == 'update') {
     }
 
     // Detect address changes and record them in the as-of field
-    if ($_REQUEST['strasse1'] != $person['strasse1'] || $_REQUEST['ort1'] != $person['ort1'] || $_REQUEST['plz1'] != $person['plz1'] || $_REQUEST['land1'] != $person['land1'] || $_REQUEST['telefon1'] != $person['telefon1']) {
+    if ($_POST['strasse1'] != $person['strasse1'] || $_POST['ort1'] != $person['ort1'] || $_POST['plz1'] != $person['plz1'] || $_POST['land1'] != $person['land1'] || $_POST['telefon1'] != $person['telefon1']) {
         updateAddressAsOf('base_person', 'datum_adresse1_stand', LibValue::id($person['id']));
     }
 
-    if ($_REQUEST['strasse2'] != $person['strasse2'] || $_REQUEST['ort2'] != $person['ort2'] || $_REQUEST['plz2'] != $person['plz2'] || $_REQUEST['land2'] != $person['land2'] || $_REQUEST['telefon2'] != $person['telefon2']) {
+    if ($_POST['strasse2'] != $person['strasse2'] || $_POST['ort2'] != $person['ort2'] || $_POST['plz2'] != $person['plz2'] || $_POST['land2'] != $person['land2'] || $_POST['telefon2'] != $person['telefon2']) {
         updateAddressAsOf('base_person', 'datum_adresse2_stand', LibValue::id($person['id']));
     }
 
-    if (in_array('gruppe', $fields) && isset($_REQUEST['gruppe']) && $_REQUEST['gruppe'] != $person['gruppe']) {
+    if (in_array('gruppe', $fields) && isset($_POST['gruppe']) && $_POST['gruppe'] != $person['gruppe']) {
         updateGroupAsOf(LibValue::id($person['id']));
     }
 
     // If a spouse is given, this member must also be set as spouse in that person's record
-    if ($_REQUEST['heirat_partner'] != $person['heirat_partner']) {
-        updateCorrespondingSpouse(LibValue::id($_REQUEST['heirat_partner']), LibValue::id($person['id']));
+    if ($_POST['heirat_partner'] != $person['heirat_partner']) {
+        updateCorrespondingSpouse(LibValue::id($_POST['heirat_partner']), LibValue::id($person['id']));
     }
 
-    $values = $_REQUEST;
+    $values = $_POST;
     $values['email'] = strtolower(LibValue::string(($values['email'] ?? '')));
     $values['datum_geburtstag'] = LibTime::assureMysqlDate($values['datum_geburtstag'] ?? '');
     $values['heirat_datum'] = LibTime::assureMysqlDate($values['heirat_datum'] ?? '');
@@ -211,17 +214,12 @@ if (in_array('internetwart', LibAuth::getOffices()) || in_array('datenpflegewart
 echo '<div class="grid grid-cols-12 gap-6">';
 echo '<div class="col-span-12 sm:col-span-9">';
 
-if ($action == 'blank') {
-    $extraActionParam = '&amp;action=insert';
-} else {
-    $extraActionParam = '&amp;action=update';
-}
-
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
-echo '<form action="index.php?pid=intranet_admin_person' . $extraActionParam . '" method="post">';
+echo '<form action="index.php?pid=intranet_admin_person" method="post">';
 echo '<fieldset>';
 echo '<input type="hidden" name="form" value="data" />';
+echo '<input type="hidden" name="action" value="' . ($action == 'blank' ? 'insert' : 'update') . '" />';
 echo '<input type="hidden" name="id" value="' . $person['id'] . '" />';
 
 LibForm::printTextInput('id', 'Id', $person['id'], 'text', true);
