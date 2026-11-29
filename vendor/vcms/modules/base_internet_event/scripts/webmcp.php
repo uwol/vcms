@@ -40,7 +40,7 @@ if (LibWebMcp::isDefinitionRequest()) {
         'get_event',
         'Veranstaltung',
         'Liefert eine öffentliche Veranstaltung mit Titel, Motto, Beschreibung, Datum, Uhrzeit, Ort, Status, '
-        . 'Semester und Link. Die Id steht in den Ergebnissen von get_semester_programme und im Parameter id '
+        . 'Semester und Link. Die Id steht in den Ergebnissen von get_calendar und im Parameter id '
         . 'der Veranstaltungsseiten (index.php?pid=event&id=...).',
         ['id' => [
             'type' => 'integer',

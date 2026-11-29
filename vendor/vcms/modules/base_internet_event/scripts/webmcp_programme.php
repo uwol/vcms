@@ -28,17 +28,17 @@ if (!defined('VCMS')) {
 }
 
 /*
-* WebMCP tool get_semester_programme. It only serves public events, also for logged-in members,
-* because the result is handed to an external agent.
+* WebMCP tool get_calendar with the semester programme. It only serves public events, also for
+* logged-in members, because the result is handed to an external agent.
 */
 
 if (LibWebMcp::isDefinitionRequest()) {
     $current = LibTime::getSemesterName();
 
     LibWebMcp::printDefinition(
-        'get_semester_programme',
-        'Semesterprogramm',
-        'Liefert die öffentlichen Veranstaltungen eines Semesters mit Datum, Uhrzeit, Ort, Status und Link. '
+        'get_calendar',
+        'Veranstaltungskalender',
+        'Liefert das Semesterprogramm: die öffentlichen Veranstaltungen eines Semesters mit Datum, Uhrzeit, Ort, Status und Link. '
         . 'Ohne Parameter das aktuelle Semester (' . LibWebMcp::getSemesterName($current) . '). '
         . 'Die Antwort nennt auch die Kennungen des vorherigen und des folgenden Semesters zum Weiterblättern. '
         . 'Details und Beschreibung einer Veranstaltung liefert get_event.',
