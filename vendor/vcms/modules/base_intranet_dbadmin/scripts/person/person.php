@@ -69,9 +69,9 @@ if ($isAdmin && !$isInternetwart && $id != '' && isInternetwartPerson(LibValue::
 }
 
 if ($isAdmin) {
-    // Admins also edit the sensitive fields. The e-mail address identifies the account in
-    // login and password reset, so it is as sensitive as the password hash.
-    $fields = array_merge($fields, ['email', 'datum_geburtstag', 'gruppe', 'password_hash']);
+    // Admins also edit the sensitive fields. The e-mail address receives the login links, so
+    // whoever changes it can take over the account.
+    $fields = array_merge($fields, ['email', 'datum_geburtstag', 'gruppe']);
 }
 
 // New person, empty record
@@ -89,7 +89,6 @@ if ($action == 'blank') {
     $person['datum_adresse2_stand'] = '';
     $person['gruppe'] = '';
     $person['datum_gruppe_stand'] = '';
-    $person['password_hash'] = '';
 }
 // Save the form opened with blank as a new record
 elseif ($action == 'insert') {
@@ -166,7 +165,6 @@ elseif ($action == 'update') {
 
     $person = LibDb::updateRow($fields, $values, 'base_person', ['id' => $id]);
 } else {
-    // The password hash is only selected for admins, through $fields
     $stmt = LibDb::prepare('SELECT ' . implode(', ', array_unique(array_merge(['id', 'datum_adresse1_stand', 'datum_adresse2_stand', 'email', 'datum_geburtstag', 'gruppe', 'datum_gruppe_stand'], $fields))) . ' FROM base_person WHERE id=:id');
     $stmt->bindValue(':id', $id, PDO::PARAM_INT);
     $stmt->execute();
@@ -199,7 +197,7 @@ echo '<h1>Person</h1>';
 echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();
 
-echo '<p>Hier können sämtliche Daten einer Person bearbeitet werden. Die Gruppe (Fuchs, Bursch etc.), die E-Mail-Adresse und das Geburtsdatum können nur von einem Internetwart geändert werden. Gruppe und E-Mail-Adresse dienen der Zugangskontrolle und der Anmeldung im VCMS.</p>';
+echo '<p>Hier können sämtliche Daten einer Person bearbeitet werden. Die Gruppe (Fuchs, Bursch etc.), die E-Mail-Adresse und das Geburtsdatum können nur von einem Internetwart geändert werden. Gruppe und E-Mail-Adresse dienen der Zugangskontrolle: Ein Mitglied einer Gruppe mit Intranetzugang meldet sich mit einem Anmeldelink an, der an die eingetragene E-Mail-Adresse geht.</p>';
 echo '<hr />';
 
 if (in_array('internetwart', LibAuth::getOffices()) || in_array('datenpflegewart', LibAuth::getOffices())) {
@@ -289,7 +287,6 @@ LibForm::printTextarea('vita', 'Vita', $person['vita']);
 if ($isAdmin) {
     LibForm::printGroupDropDownBox('gruppe', 'Gruppe', LibValue::text($person['gruppe']), false);
     LibForm::printDateInput('datum_gruppe_stand', 'Stand', $person['datum_gruppe_stand'], true);
-    LibForm::printTextInput('password_hash', 'Passwort-Hash', $person['password_hash']);
 }
 
 echo '<input type="hidden" name="complete" value="1" />';

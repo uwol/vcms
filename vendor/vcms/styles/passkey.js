@@ -1,11 +1,18 @@
 /*
- * Login with a passkey and adding a passkey to the own account. A button with the attribute
- * data-passkey="login" or data-passkey="register" and the include in data-passkey-url starts the
- * ceremony: the include returns the options with base64url-encoded binary values, the browser
- * asks the authenticator, and the response goes back to the include, which answers with a
- * redirect or an error. The surrounding element with data-passkey-container is revealed only in
- * browsers that support passkeys; it holds the element data-passkey-error for messages. For
- * register, data-passkey-name holds the id of the input with the name of the passkey.
+ * Passkeys: login via autofill and adding a passkey to the own account.
+ *
+ * Login: on a page with the element data-passkey-autofill, which names the include, the browser
+ * offers the passkeys of the site in the input with autocomplete="username webauthn" and logs in
+ * as soon as one is chosen. The element shows a rejected login.
+ *
+ * Adding: a button with data-passkey="register" and the include in data-passkey-url starts the
+ * ceremony; data-passkey-name holds the id of the input with the name of the passkey. The
+ * surrounding element with data-passkey-container is revealed only in browsers that support
+ * passkeys; it holds the element data-passkey-error for messages.
+ *
+ * The include returns the options with base64url-encoded binary values, the browser asks the
+ * authenticator, and the response goes back to the include, which answers with a redirect or an
+ * error.
  */
 (function() {
 	"use strict";
@@ -71,16 +78,20 @@
 		return error && error.message ? error.message : "Der Vorgang ist fehlgeschlagen.";
 	}
 
-	function login(url) {
+	/*
+	 * The extra options of navigator.credentials.get(), e.g. mediation "conditional" for the
+	 * autofill
+	 */
+	function login(url, extra) {
 		return post(url, {action: "options"}).then(function(options) {
-			var publicKey = options.publicKey;
-			publicKey.challenge = decode(publicKey.challenge);
+			var request = Object.assign({publicKey: options.publicKey}, extra || {});
+			request.publicKey.challenge = decode(request.publicKey.challenge);
 
-			(publicKey.allowCredentials || []).forEach(function(credential) {
+			(request.publicKey.allowCredentials || []).forEach(function(credential) {
 				credential.id = decode(credential.id);
 			});
 
-			return navigator.credentials.get({publicKey: publicKey});
+			return navigator.credentials.get(request);
 		}).then(function(credential) {
 			var response = credential.response;
 
@@ -116,6 +127,39 @@
 		});
 	}
 
+	function showError(errorBox, error) {
+		if (errorBox) {
+			errorBox.textContent = getMessage(error);
+			errorBox.classList.remove("hidden");
+		}
+	}
+
+	function startAutofill(element) {
+		var url = element.getAttribute("data-passkey-autofill");
+
+		if (!window.PublicKeyCredential || !navigator.credentials
+				|| typeof PublicKeyCredential.isConditionalMediationAvailable !== "function"
+				|| !document.querySelector('input[autocomplete~="webauthn"]')) {
+			return;
+		}
+
+		PublicKeyCredential.isConditionalMediationAvailable().then(function(available) {
+			if (!available) {
+				return;
+			}
+
+			return login(url, {mediation: "conditional"}).then(function(result) {
+				window.location.href = result.redirect;
+			});
+		}).catch(function(error) {
+			// Errors of the browser stay silent, e.g. a browser that ends the autofill; only a
+			// rejected login is shown
+			if (!(error instanceof DOMException)) {
+				showError(element, error);
+			}
+		});
+	}
+
 	function configure(button) {
 		var container = button.closest("[data-passkey-container]");
 		var errorBox = container ? container.querySelector("[data-passkey-error]") : null;
@@ -128,31 +172,23 @@
 		container.classList.remove("hidden");
 
 		button.addEventListener("click", function() {
-			var url = button.getAttribute("data-passkey-url");
-			var ceremony = button.getAttribute("data-passkey") === "register"
-				? register(url, nameInput ? nameInput.value : "")
-				: login(url);
-
 			button.disabled = true;
 
 			if (errorBox) {
 				errorBox.classList.add("hidden");
 			}
 
-			ceremony.then(function(result) {
+			register(button.getAttribute("data-passkey-url"), nameInput ? nameInput.value : "").then(function(result) {
 				window.location.href = result.redirect;
 			}).catch(function(error) {
 				button.disabled = false;
-
-				if (errorBox) {
-					errorBox.textContent = getMessage(error);
-					errorBox.classList.remove("hidden");
-				}
+				showError(errorBox, error);
 			});
 		});
 	}
 
 	document.addEventListener("DOMContentLoaded", function() {
-		document.querySelectorAll("[data-passkey]").forEach(configure);
+		document.querySelectorAll('[data-passkey="register"]').forEach(configure);
+		document.querySelectorAll("[data-passkey-autofill]").forEach(startAutofill);
 	});
 })();

@@ -93,8 +93,11 @@ class LibForm
         }
     }
 
-    /** @param array<string>|null $classes */
-    public static function printTextInput(?string $name, ?string $label, mixed $value, ?string $type = 'text', ?bool $disabled = false, ?bool $required = false, ?array $classes = []): void
+    /**
+     * @param array<string>|null $classes
+     * @param string|null $autocomplete value of the attribute autocomplete, e.g. 'username webauthn'
+     */
+    public static function printTextInput(?string $name, ?string $label, mixed $value, ?string $type = 'text', ?bool $disabled = false, ?bool $required = false, ?array $classes = [], ?string $autocomplete = ''): void
     {
         $value = LibString::protectXSS(LibValue::string($value));
 
@@ -102,6 +105,10 @@ class LibForm
         echo '<label for="' . $name . '" class="' . self::getLabelColumnClasses() . ' ui-col-form-label">' . $label . '</label>';
         echo '<div class="' . self::getInputColumnClasses() . '">';
         echo '<input type="' . $type . '" id="' . $name . '" name="' . $name . '" value="' . $value . '"';
+
+        if ($autocomplete != '') {
+            echo ' autocomplete="' . LibString::protectXSS($autocomplete) . '"';
+        }
 
         self::printDisabledString($disabled);
         self::printRequiredString($required);

@@ -221,8 +221,8 @@ vcmsMakeDateColumnNullable('base_veranstaltung', 'datum', 'datetime');
 vcmsMakeDateColumnNullable('sys_log_intranet', 'datum', 'datetime');
 
 /*
-* Engine 15.29: single-use tokens for the password reset link, attempts for the delay of login and
-* password reset
+* Engine 15.29: login links and passkeys replace the passwords. Single-use tokens of the login
+* links, requests of login links for their delay, passkeys of the members
 */
 LibDb::query('CREATE TABLE IF NOT EXISTS sys_auth_token (
   hash char(64) NOT NULL,
@@ -245,9 +245,6 @@ LibDb::query('CREATE TABLE IF NOT EXISTS sys_auth_attempt (
   KEY ip (ip)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;');
 
-/*
-* Engine 15.30: passkeys of the members
-*/
 LibDb::query('CREATE TABLE IF NOT EXISTS sys_auth_passkey (
   id int(11) NOT NULL auto_increment,
   person int(11) NOT NULL,
@@ -262,6 +259,12 @@ LibDb::query('CREATE TABLE IF NOT EXISTS sys_auth_passkey (
   UNIQUE KEY credential_hash (credential_hash),
   KEY person (person)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;');
+
+/*
+* The password hashes no longer serve any purpose but could be cracked offline after a leak, and
+* many members reuse their passwords elsewhere, so they are deleted
+*/
+LibDb::query('UPDATE base_person SET password_hash = NULL WHERE password_hash IS NOT NULL');
 
 /*
 * Update base_person

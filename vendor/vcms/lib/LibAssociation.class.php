@@ -190,12 +190,12 @@ class LibAssociation
     {
         // A valid Internetwart
         // 1. must have been listed as such in at least one semester
-        // 2. must have an email address and a password hash
+        // 2. must have an email address, to which the login links go
         // 3. must not be in group T, X, C, G or W (deceased, resigned, Couleurdame, Gattin, Witwe)
 
         $internetwarte = [];
 
-        $stmt = LibDb::prepare('SELECT COUNT(*) AS semesters, base_person.id FROM base_person, base_semester WHERE base_semester.internetwart = base_person.id AND gruppe != "X" AND gruppe != "T" AND gruppe != "C" AND gruppe != "W" AND gruppe != "G" AND email IS NOT NULL AND email != "" AND password_hash IS NOT NULL AND password_hash != "" GROUP BY id');
+        $stmt = LibDb::prepare('SELECT COUNT(*) AS semesters, base_person.id FROM base_person, base_semester WHERE base_semester.internetwart = base_person.id AND gruppe != "X" AND gruppe != "T" AND gruppe != "C" AND gruppe != "W" AND gruppe != "G" AND email IS NOT NULL AND email != "" GROUP BY id');
         $stmt->execute();
 
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {

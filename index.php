@@ -37,10 +37,9 @@ LibRepositoryClient::runUpdatesAfterEngineChange();
 
 LibCronjobs::executeDueJobs();
 
-if (isset($_POST['intranet_login_email']) && isset($_POST['intranet_login_password'])) {
-    $isLoggedIn = LibAuth::login($_POST['intranet_login_email'], $_POST['intranet_login_password']);
-
-    if ($isLoggedIn) {
+// Login link, confirmed with a POST, so that mail scanners that open links do not use it up
+if (isset($_POST['intranet_login_token'])) {
+    if (LibAuth::loginWithToken($_POST['intranet_login_token'])) {
         LibAuth::storeInSession();
     }
 }

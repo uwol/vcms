@@ -76,6 +76,12 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         case 10:
             echo 'Cronjobs ausgeführt';
             break;
+        case 11:
+            echo 'Anmeldelink angefordert';
+            break;
+        case 12:
+            echo 'Login mit Anmeldelink erfolgreich';
+            break;
         case 20:
             echo 'Versionsprüfung für Auto-Update ausgeführt';
             break;

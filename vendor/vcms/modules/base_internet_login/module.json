@@ -15,9 +15,9 @@
 		},
 		{
 			"pid": "password",
-			"file": "password.php",
+			"file": "login.php",
 			"directory": "scripts",
-			"title": "Passwort zurücksetzen"
+			"title": "Login"
 		}
 	],
 	"includes": [

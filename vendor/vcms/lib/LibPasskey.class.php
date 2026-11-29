@@ -35,9 +35,12 @@ use PDO;
 class LibPasskey
 {
     /*
-    * Seconds for a ceremony, also the lifetime of its challenge
+    * Seconds for a ceremony, also the lifetime of its challenge; longer for login, as the
+    * passkey autofill waits on the login page until a passkey is chosen
     */
     private const TIMEOUT = 120;
+
+    private const LOGIN_TIMEOUT = 600;
 
     private const SESSION_KEY = 'passkeyChallenge';
 
@@ -58,7 +61,7 @@ class LibPasskey
 
         $webAuthn = self::createWebAuthn();
         $options = $webAuthn->getCreateArgs((string) $id, $email, LibPerson::getNameString($id, 0), self::TIMEOUT, 'required', 'required', null, self::getCredentialIds($id));
-        self::storeChallenge($webAuthn->getChallenge()->getBinaryString(), 'register', $id);
+        self::storeChallenge($webAuthn->getChallenge()->getBinaryString(), 'register', $id, self::TIMEOUT);
 
         return $options;
     }
@@ -126,8 +129,8 @@ class LibPasskey
     public static function getLoginOptions(): \stdClass
     {
         $webAuthn = self::createWebAuthn();
-        $options = $webAuthn->getGetArgs([], self::TIMEOUT, true, true, true, true, true, 'required');
-        self::storeChallenge($webAuthn->getChallenge()->getBinaryString(), 'login', null);
+        $options = $webAuthn->getGetArgs([], self::LOGIN_TIMEOUT, true, true, true, true, true, 'required');
+        self::storeChallenge($webAuthn->getChallenge()->getBinaryString(), 'login', null, self::LOGIN_TIMEOUT);
 
         return $options;
     }
@@ -288,7 +291,7 @@ class LibPasskey
         return is_array($row) ? $row : null;
     }
 
-    private static function storeChallenge(string $challenge, string $purpose, int|string|null $id): void
+    private static function storeChallenge(string $challenge, string $purpose, int|string|null $id, int $lifetime): void
     {
         LibAuth::startSession();
 
@@ -296,7 +299,7 @@ class LibPasskey
             'challenge' => base64_encode($challenge),
             'purpose' => $purpose,
             'person' => (string) $id,
-            'expires' => time() + self::TIMEOUT,
+            'expires' => time() + $lifetime,
         ];
     }
 

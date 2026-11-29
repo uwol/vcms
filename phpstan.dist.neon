@@ -4,7 +4,7 @@
 # Run `bin/analyse` to check the code.
 #
 # Only VCMS' own code is analysed. The third-party libraries in /vendor
-# (httpful, pear, phpass, phpmailer etc.) are merely scanned so that their
+# (httpful, pear, phpmailer, webauthn etc.) are merely scanned so that their
 # classes are known, but they are not reported on.
 #
 parameters:
@@ -27,7 +27,6 @@ parameters:
     scanDirectories:
         - vendor/httpful/src
         - vendor/pear
-        - vendor/phpass
         - vendor/phpmailer
         - vendor/webauthn/src
 

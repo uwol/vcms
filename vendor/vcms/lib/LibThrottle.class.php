@@ -22,11 +22,11 @@ namespace vcms;
 use PDO;
 
 /*
-* Delays attempts at login and password reset against brute force, password spraying and mail
-* bombing. Attempts are counted per e-mail address, per IP address and site-wide. Once a scope
-* exceeds its free attempts within its window, every further attempt has to wait 2^n seconds
-* after the latest one, up to the cap of the scope. There is no hard lock, so an attacker can
-* delay but not lock out a member.
+* Delays requests of login links against mail bombing and the probing of e-mail addresses.
+* Requests are counted per e-mail address, per IP address and site-wide. Once a scope exceeds its
+* free requests within its window, every further request has to wait 2^n seconds after the
+* latest one, up to the cap of the scope. There is no hard lock, so an attacker can delay but not
+* lock out a member.
 *
 * The e-mail address is counted whether an account exists for it or not, so that the delay does
 * not reveal which accounts exist. It is stored as a hash only.
@@ -37,15 +37,10 @@ class LibThrottle
     * Per purpose and scope: window and cap in seconds, free attempts within the window
     */
     private const LIMITS = [
-        'login' => [
+        'link' => [
             'email' => ['window' => 86400, 'free' => 5, 'cap' => 3600],
-            'ip' => ['window' => 86400, 'free' => 10, 'cap' => 3600],
-            'site' => ['window' => 3600, 'free' => 50, 'cap' => 60],
-        ],
-        'reset' => [
-            'email' => ['window' => 86400, 'free' => 3, 'cap' => 3600],
-            'ip' => ['window' => 86400, 'free' => 10, 'cap' => 3600],
-            'site' => ['window' => 3600, 'free' => 30, 'cap' => 60],
+            'ip' => ['window' => 86400, 'free' => 20, 'cap' => 3600],
+            'site' => ['window' => 3600, 'free' => 60, 'cap' => 60],
         ],
     ];
 

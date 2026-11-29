@@ -40,86 +40,9 @@ class LibAuth
     private static bool $isLoggedIn = false;
 
     /*
-    * Bcrypt hash of a random password, checked for unknown accounts, so that the response time
-    * does not reveal whether an account exists
-    */
-    private const DUMMY_HASH = '$2a$12$BHmhONRlzSxgHZ83RaZWZOE7Rg6auyQG42r102VXRenQX566fb11.';
-
-    /*
-    * Minimum password length according to NIST SP 800-63B for passwords as single factor
-    */
-    private const PASSWORD_MIN_LENGTH = 15;
-
-    /*
-    * Tries to login with email and password
-    */
-    public static function login(mixed $email, mixed $password): bool
-    {
-        $email = trim(strtolower(LibValue::string($email)));
-        $password = LibValue::string($password);
-
-        self::reset();
-        self::$possibleGroups = self::loadPossibleGroups();
-
-        // 1. No email address
-        if ($email == '') {
-            LibMessages::addError('Die E-Mail-Adresse fehlt.');
-            return false;
-        }
-
-        // 2. No password
-        if ($password === '') {
-            LibMessages::addError('Das Passwort fehlt.');
-            return false;
-        }
-
-        // 3. Against brute force and password spraying, attempts after failed ones are delayed
-        $delay = LibThrottle::getDelay('login', $email);
-
-        if ($delay > 0) {
-            LibMessages::addError('Es gab zu viele erfolglose Anmeldeversuche. Bitte versuche es in ' . LibThrottle::formatDelay($delay) . ' erneut.');
-            return false;
-        }
-
-        $stmt = LibDb::prepare('SELECT id, gruppe, password_hash FROM base_person WHERE email=:email');
-        $stmt->bindValue(':email', $email);
-        $stmt->execute();
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
-
-        // 4. Only a person with an id, a group that may log in and a password hash has an account
-        $id = 0;
-        $hash = '';
-
-        if (is_array($row) && LibString::isDigits($row['id']) && $row['id'] != 0) {
-            $id = LibValue::id($row['id']) ?? 0;
-
-            if (in_array($row['gruppe'], self::$possibleGroups)) {
-                $hash = trim(LibValue::string($row['password_hash']));
-            }
-        }
-
-        // 5. Check the password, against the dummy hash for an unknown account
-        $isAccount = $hash != '';
-        $isCorrect = self::checkPassword($password, $isAccount ? $hash : self::DUMMY_HASH) && $isAccount;
-
-        if ($isCorrect && self::loadPerson($id)) {
-            self::log($id, 1);
-            LibPerson::setIntranetActivity($id, 1, 1);
-            return true;
-        }
-
-        // 6. Log the failed attempt; 2 for a wrong password, 3 for an unknown or disabled account
-        LibThrottle::record('login', $email);
-        self::log($id, $isAccount ? 2 : 3);
-
-        // Imprecise on purpose, so that it does not reveal whether the account exists
-        LibMessages::addError('E-Mail-Adresse oder Passwort falsch.');
-        return false;
-    }
-
-    /*
-    * Logs in a person whose identity another method has already verified, e.g. a passkey, and
-    * logs the action. Fails for a person in a group that may not log in.
+    * Logs in a person whose identity another method has already verified, a passkey or a login
+    * link, and logs the action. Fails for a person in a group that may not log in. There is no
+    * login with password; the column base_person.password_hash is no longer used.
     */
     public static function loginVerifiedPerson(int|string $id, int $action): bool
     {
@@ -133,6 +56,23 @@ class LibAuth
         self::log($id, $action);
         LibPerson::setIntranetActivity($id, 1, 1);
         return true;
+    }
+
+    /*
+    * Logs in with the token of a login link, which can be used only once
+    */
+    public static function loginWithToken(mixed $token): bool
+    {
+        $id = self::getTokenPerson($token, 'login');
+
+        if ($id === null) {
+            self::reset();
+            LibMessages::addError('Der Anmeldelink ist ungültig oder abgelaufen. Bitte fordere auf der Login-Seite einen neuen an.');
+            return false;
+        }
+
+        self::deleteTokens($id, 'login');
+        return self::loginVerifiedPerson($id, 12);
     }
 
     /*
@@ -169,7 +109,7 @@ class LibAuth
     }
 
     /*
-    * Creates a single-use token for a person, e.g. for a password reset link, and returns it.
+    * Creates a single-use token for a person, e.g. for a login link, and returns it.
     * Only its hash is stored, and it replaces earlier tokens of the person for the same purpose.
     */
     public static function createToken(int|string $id, string $purpose, int $lifetime): string
@@ -363,111 +303,6 @@ class LibAuth
 
         // Remove offices held in several semesters
         return array_values(array_unique($offices));
-    }
-
-    public static function encryptPassword(string $password): string
-    {
-        $hasher = new \phpass\PasswordHash(12, false);
-
-        // phpass declares no types; HashPassword() returns a string, '*' on failure
-        return LibValue::string($hasher->HashPassword($password));
-    }
-
-    public static function savePassword(int|string|null $id, mixed $password, ?bool $quiet = false, ?bool $checkIsValidPassword = true): bool
-    {
-        // 1. Validate the person id
-        if (!LibString::isDigits($id)) {
-            return false;
-        }
-
-        // 2. Validate the password
-        $password = LibValue::string($password);
-
-        // a. Empty password
-        if ($password === '') {
-            if (!$quiet) {
-                LibMessages::addError('Das neue Passwort ist leer.');
-            }
-
-            return false;
-        }
-
-        // b. Too weak password
-        if ($checkIsValidPassword) {
-            if (!self::isValidPassword($password)) {
-                if (!$quiet) {
-                    LibMessages::addError('Das neue Passwort ist nicht lang genug. ' . self::getPasswordRequirements());
-                }
-
-                return false;
-            }
-        }
-
-        // 3. Hash the password
-        $hash = self::encryptPassword($password);
-
-        // 4. Save the hash
-        $stmt = LibDb::prepare('UPDATE base_person SET password_hash = :password_hash WHERE id = :id');
-        $stmt->bindValue(':password_hash', $hash);
-        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
-        $stmt->execute();
-
-        if (!$quiet) {
-            LibMessages::addNotification('Das Passwort wurde gespeichert.');
-        }
-
-        return true;
-    }
-
-    public static function checkPassword(mixed $password, mixed $hash): bool
-    {
-        $password = LibValue::string($password);
-        $hash = trim(LibValue::string($hash));
-
-        if ($password === '' || $hash === '') {
-            return false;
-        }
-
-        // Bcrypt via phpass
-        $hasher = new \phpass\PasswordHash(12, false);
-
-        if ($hasher->CheckPassword($password, $hash) === true) {
-            return true;
-        }
-
-        // Before engine 15.29, login trimmed the password, so older hashes may be of the trimmed one
-        $trimmed = trim($password);
-        return $trimmed !== $password && $trimmed !== '' && $hasher->CheckPassword($trimmed, $hash) === true;
-    }
-
-    public static function checkPasswordForPerson(int|string|null $id, mixed $password): bool
-    {
-        if (!LibString::isDigits($id)) {
-            return false;
-        }
-
-        $stmt = LibDb::prepare('SELECT password_hash FROM base_person WHERE id = :id');
-        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
-        $stmt->execute();
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
-
-        if (!is_array($row)) {
-            return false;
-        }
-
-        return self::checkPassword($password, $row['password_hash']);
-    }
-
-    public static function isValidPassword(mixed $password): bool
-    {
-        // NIST SP 800-63B: a minimum length, but no composition rules; all characters are allowed,
-        // spaces included, and they are counted as Unicode characters
-        return preg_match('/^.{' . self::PASSWORD_MIN_LENGTH . ',}$/su', LibValue::string($password)) === 1;
-    }
-
-    public static function getPasswordRequirements(): string
-    {
-        return 'Das Passwort muss aus mindestens ' . self::PASSWORD_MIN_LENGTH . ' Zeichen bestehen. Alle Zeichen einschließlich Leerzeichen sind erlaubt, gut geeignet ist ein Satz aus mehreren Wörtern.';
     }
 
     // -------------------------------------------------------------------------
