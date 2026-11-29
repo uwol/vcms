@@ -3,8 +3,7 @@
 }
 
 .person-signature-box .img-box {
-	background-color: white;
-	border: 1px solid #333;
+	@apply overflow-hidden rounded-lg border bg-white;
 }
 
 .person-signature-box .person-activity-box {
@@ -38,16 +37,20 @@
 	height: 40px;
 }
 
+/*
+* Photos in the lists have the same height whatever the format of the uploaded file: they
+* are cropped to portrait format, keeping the upper part with the face.
+*/
 .person-img-md {
-	width: 100%;
+	@apply aspect-3/4 w-full object-cover object-top;
 }
 
 .person-img-lg {
-	width: 100%;
+	@apply w-full rounded-lg;
 }
 
 .person-img-dummy {
-	padding-top: 133%;
+	@apply aspect-3/4;
 }
 
 .persons-grid {
