@@ -27,11 +27,9 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
 if (!LibGenericStorage::attributeExistsInCurrentModule('check_file_permissions')) {
     LibGenericStorage::saveValueInCurrentModule('check_file_permissions', 0);
 }
-
 
 if (in_array('internetwart', LibAuth::getOffices())) {
     /*
@@ -49,9 +47,9 @@ if (in_array('internetwart', LibAuth::getOffices())) {
     * php_version
     */
     if (version_compare(PHP_VERSION, '8.4') < 0) {
-        $errors[] = 'Die PHP-Version ist ' .PHP_VERSION. '.';
+        $errors[] = 'Die PHP-Version ist ' . PHP_VERSION . '.';
     } else {
-        $checks[] = 'PHP-Version=' .PHP_VERSION. '.';
+        $checks[] = 'PHP-Version=' . PHP_VERSION . '.';
     }
 
     /*
@@ -63,9 +61,9 @@ if (in_array('internetwart', LibAuth::getOffices())) {
         $directoryAbsolutePath = LibFilesystem::getAbsolutePath($directoryRelativePath);
 
         if (!is_dir($directoryAbsolutePath)) {
-            $errors[] = 'Ordner ' .$directoryRelativePath. ' fehlt.';
+            $errors[] = 'Ordner ' . $directoryRelativePath . ' fehlt.';
         } else {
-            $checks[] = 'Ordner ' .$directoryRelativePath. ' vorhanden.';
+            $checks[] = 'Ordner ' . $directoryRelativePath . ' vorhanden.';
         }
     }
 
@@ -93,7 +91,7 @@ if (in_array('internetwart', LibAuth::getOffices())) {
     $legacyMigratedFiles = array_filter(explode("\n", (string) LibGenericStorage::loadValue('base_core', 'legacy_globals_migrated_files')));
 
     if (count($legacyMigratedFiles) > 0 && is_dir(LibFilesystem::getAbsolutePath($legacyBackupRelativePath))) {
-        LibMessages::addNotification('Das Engine-Update hat diese Dateien auf die statischen Klassen umgestellt: ' .implode(', ', $legacyMigratedFiles). '. Die Originale liegen in ' .$legacyBackupRelativePath. '. Prüfe die betroffenen Seiten und lösche danach den Ordner, dann verschwindet dieser Hinweis.');
+        LibMessages::addNotification('Das Engine-Update hat diese Dateien auf die statischen Klassen umgestellt: ' . implode(', ', $legacyMigratedFiles) . '. Die Originale liegen in ' . $legacyBackupRelativePath . '. Prüfe die betroffenen Seiten und lösche danach den Ordner, dann verschwindet dieser Hinweis.');
     }
 
     $legacyFailedFiles = array_filter(explode("\n", (string) LibGenericStorage::loadValue('base_core', 'legacy_globals_failed_files')), function ($fileRelativePath): bool {
@@ -102,7 +100,7 @@ if (in_array('internetwart', LibAuth::getOffices())) {
     });
 
     if (count($legacyFailedFiles) > 0) {
-        $errors[] = 'Diese Dateien verwenden noch die alten $lib-Variablen und müssen von Hand auf die statischen Klassen umgestellt werden: ' .implode(', ', $legacyFailedFiles). '.';
+        $errors[] = 'Diese Dateien verwenden noch die alten $lib-Variablen und müssen von Hand auf die statischen Klassen umgestellt werden: ' . implode(', ', $legacyFailedFiles) . '.';
     }
 
     /*
@@ -114,7 +112,7 @@ if (in_array('internetwart', LibAuth::getOffices())) {
         }
     }
 
-    //----------------------------------------------------------------------------------------------------------------
+    // ----------------------------------------------------------------------------------------------------------------
 
     /*
     * output
@@ -155,14 +153,14 @@ function searchNotReadAbleFiles(string $dir): array
     $folders = [];
 
     foreach ($files as $file) {
-        if (is_dir($dir. '/' .$file)) {
+        if (is_dir($dir . '/' . $file)) {
             $folders[] = $file;
 
             if (!@posix_access($dir . '/' . $file, POSIX_R_OK | POSIX_W_OK)) {
-                $notReadableFiles[] = $dir. '/' .$file;
+                $notReadableFiles[] = $dir . '/' . $file;
             }
 
-            if ($dir. '/' .$file != 'custom/veranstaltungsfotos') {
+            if ($dir . '/' . $file != 'custom/veranstaltungsfotos') {
                 $notReadableFiles = array_merge($notReadableFiles, searchNotReadAbleFiles($dir . '/' . $file));
             }
         }

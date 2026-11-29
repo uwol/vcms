@@ -25,17 +25,15 @@ if (!defined('VCMS')) {
     return;
 }
 
-
 echo 'Erstelle Tabelle mod_internethome_nachricht<br />';
-$sql = "CREATE TABLE IF NOT EXISTS mod_internethome_nachricht (
+$sql = 'CREATE TABLE IF NOT EXISTS mod_internethome_nachricht (
   id int(11) NOT NULL auto_increment,
   startdatum datetime,
   verfallsdatum datetime,
   text text,
   PRIMARY KEY  (id)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;";
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;';
 LibDb::query($sql);
-
 
 echo 'Speichere Standarddatensätze';
 

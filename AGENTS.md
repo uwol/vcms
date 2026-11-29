@@ -67,11 +67,12 @@ bin/lint
 bin/analyse
 ```
 
-1. `bin/format` formats VCMS' own code according to `.php-cs-fixer.dist.php` (PSR-12).
+1. `bin/format` formats VCMS' own code according to `.php-cs-fixer.dist.php` (PER Coding Style
+   3.0).
 2. `bin/build-css` compiles `vendor/vcms/styles/vcms.css`. Run it after changing classes in the
    markup or any CSS below `vendor/vcms/styles/`.
-3. `bin/lint` checks syntax (`php -l`), code style and that `vcms.css` is up to date, without
-   changing files.
+3. `bin/lint` checks syntax (`php -l`), the GPL header, debug output and `rand()`, code style and
+   that `vcms.css` is up to date, without changing files.
 4. `bin/analyse` checks semantics with PHPStan (`phpstan.dist.neon`).
 5. Bump the affected versions (see *Versioning*).
 
@@ -176,8 +177,10 @@ same files as CI. When adding a new top-level PHP file, add it to `bin/php-files
   that file; optional fields that older files lack are `string|null`.
 - Rector's `typeDeclarations` set, without the rules that add parameter types, is a safe way to
   add return types it can prove. Rector is not part of the repository.
-- Code style beyond PSR-12: short array syntax, explicit visibility on properties, methods and
-  constants, no unused imports, four spaces indentation.
+- Code style beyond PER Coding Style: short array syntax, explicit visibility on properties,
+  methods and constants, no unused imports, single quotes for strings without variables or
+  escapes, `??` instead of `isset()` ternaries, four spaces indentation. Concatenation has one
+  space on each side of the dot (`'<td>' . $value . '</td>'`).
 - The engine is object-oriented, the module scripts are procedural. Engine classes declare
   `namespace vcms;` (or a subnamespace) and are named `Lib*.class.php`; the autoloader maps
   `vcms\foo\LibBar` to `lib/foo/LibBar.class.php`. A new subnamespace needs a new subdirectory.

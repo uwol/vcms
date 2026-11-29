@@ -27,8 +27,6 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
-
 header('Content-Type: application/json; charset=utf-8');
 
 $uploads = LibValue::array($_FILES['files'] ?? null);
@@ -58,8 +56,6 @@ if (isset($_REQUEST['id']) && LibString::isDigits($_REQUEST['id']) && isset($upl
     echo json_encode($result, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 }
 
-
-
 /**
  * @param list<string> $allowedExtensions
  * @param array<mixed> $uploads The entry 'files' of $_FILES, which holds an array per attribute
@@ -73,15 +69,15 @@ function handleFileUpload(int $i, array $allowedExtensions, array $uploads): arr
 
     $pathinfo = pathinfo(LibValue::string($name));
     $filename = $pathinfo['filename'];
-    $ext = isset($pathinfo['extension']) ? $pathinfo['extension'] : '';
+    $ext = $pathinfo['extension'] ?? '';
 
     $result = [];
 
     if (!in_array(strtolower($ext), $allowedExtensions)) {
         $allowedExtensionsString = implode(', ', $allowedExtensions);
-        $result['error'] = 'Die Dateiendung ist nicht korrekt. Erlaubt sind ' .$allowedExtensionsString. '.';
+        $result['error'] = 'Die Dateiendung ist nicht korrekt. Erlaubt sind ' . $allowedExtensionsString . '.';
     } else {
-        LibImage::saveEventPhotoByAjax(LibValue::id($_REQUEST['id']), $filename. '.' .$ext, LibValue::text($tmpName));
+        LibImage::saveEventPhotoByAjax(LibValue::id($_REQUEST['id']), $filename . '.' . $ext, LibValue::text($tmpName));
 
         if (LibMessages::hasErrors()) {
             $result['error'] = implode(' ', LibMessages::getErrors());

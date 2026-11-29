@@ -84,15 +84,15 @@ class LibConfig
     public $chargenVOPxxxx = 'VOPxxxx';
 
     /**
-    * Timezone, normally unchanged
-    * Valid values at http://www.php.net/manual/de/timezones.php
-    */
+     * Timezone, normally unchanged
+     * Valid values at http://www.php.net/manual/de/timezones.php
+     */
     /** @var string|null */
     public $timezone = 'Europe/Berlin';
 
     /**
-    * Optional adjustments
-    */
+     * Optional adjustments
+     */
     /** @var string */
     public $defaultHome = 'home';
 
@@ -110,8 +110,8 @@ class LibConfig
     * Semester prefixes (SS, WS, FT, ST, ...) can be changed, but they may only consist of EXACTLY 2 characters from a-z and A-Z.
     * Each year must also contain EXACTLY 12 months or 12 semester prefixes! Year 0 must be present.
     */
-    //var $semestersConfig = array(
+    // var $semestersConfig = array(
     //	0 		=> array('WS', 'WS', 'WS', 'SS', 'SS', 'SS', 'SS', 'SS', 'SS', 'WS', 'WS', 'WS'),
     //	2008 	=> array('FT', 'FT', 'FT', 'FT', 'FT', 'FT', 'ST', 'ST', 'ST', 'ST', 'ST', 'ST')
-    //);
+    // );
 }

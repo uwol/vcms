@@ -26,11 +26,9 @@ if (!defined('VCMS')) {
     return;
 }
 
-
-
 /**
-* Update table mod_rundbrief_brief
-*/
+ * Update table mod_rundbrief_brief
+ */
 $tableExists = false;
 
 $stmt = LibDb::prepare('SHOW TABLES');
@@ -45,14 +43,13 @@ while ($row = $stmt->fetch(PDO::FETCH_NUM)) {
 if ($tableExists) {
     LibMessages::addNotification('Aktualisiere Tabelle: mod_rundbrief_brief');
 
-    $sql = "DROP TABLE mod_rundbrief_brief";
+    $sql = 'DROP TABLE mod_rundbrief_brief';
     LibDb::query($sql);
 }
 
-
 /**
-* Update table mod_rundbrief_empfaenger
-*/
+ * Update table mod_rundbrief_empfaenger
+ */
 $fieldExistsRecipient = false;
 $fieldExistsInterested = false;
 $fieldExistsShouldReceive = false;

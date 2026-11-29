@@ -27,7 +27,6 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
 $numberOfLoginErrorsThreshold = 14;
 $numberOfLoginErrorDaysThreshold = 14;
 
@@ -39,7 +38,7 @@ if (in_array('internetwart', LibAuth::getOffices()) || in_array('datenpflegewart
     $count = LibDb::fetchValue($stmt, 'errors');
 
     if ($count > 0) {
-        $text = 'Personen mit erfolglosen Intranet-Anmeldungen in den letzten ' .$numberOfLoginErrorDaysThreshold. ' Tagen: ';
+        $text = 'Personen mit erfolglosen Intranet-Anmeldungen in den letzten ' . $numberOfLoginErrorDaysThreshold . ' Tagen: ';
 
         $stmt = LibDb::prepare('SELECT COUNT(mitglied) AS errors, mitglied FROM sys_log_intranet WHERE aktion = 2 AND DATEDIFF(NOW(), datum) < :days GROUP BY mitglied HAVING errors >= :errors ORDER BY errors DESC');
         $stmt->bindValue(':days', $numberOfLoginErrorDaysThreshold, PDO::PARAM_INT);
@@ -51,15 +50,15 @@ if (in_array('internetwart', LibAuth::getOffices()) || in_array('datenpflegewart
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
             $id = (int) $row['mitglied'];
 
-            $members[] =
-                '<span class="ui-badge">' .((int) $row['errors']). '</span> ' .
-                '<a href="index.php?pid=intranet_person&amp;id=' .$id. '">' .
-                LibString::protectXSS(LibPerson::getNameString($id, 4)). '</a>';
+            $members[]
+                = '<span class="ui-badge">' . ((int) $row['errors']) . '</span> '
+                . '<a href="index.php?pid=intranet_person&amp;id=' . $id . '">'
+                . LibString::protectXSS(LibPerson::getNameString($id, 4)) . '</a>';
         }
 
         // The member links make this message markup, so it cannot go through
         // errorTexts, which escapes its entries. Every dynamic part above is
         // escaped or cast to an integer instead.
-        echo LibMessages::getErrorBoxHtml(LibString::protectXSS($text). implode(', ', $members));
+        echo LibMessages::getErrorBoxHtml(LibString::protectXSS($text) . implode(', ', $members));
     }
 }

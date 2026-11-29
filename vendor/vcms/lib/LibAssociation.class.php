@@ -59,7 +59,7 @@ class LibAssociation
         $color = strtolower((string) $color);
 
         if (isset($colors[$color])) {
-            return '#'.$colors[$color];
+            return '#' . $colors[$color];
         } else {
             return '#000000';
         }
@@ -72,11 +72,11 @@ class LibAssociation
 
         if ($date != '') {
             if (substr($date, 8, 2) != '00' && substr($date, 5, 2) != '00') {
-                $result .= substr($date, 8, 2). '.';
+                $result .= substr($date, 8, 2) . '.';
             }
 
             if (substr($date, 5, 2) != '00') {
-                $result .= substr($date, 5, 2). '.';
+                $result .= substr($date, 5, 2) . '.';
             }
 
             if (substr($date, 0, 4) != '0000') {
@@ -89,7 +89,7 @@ class LibAssociation
 
     public static function getAssociationNameString(int|string|null $id): string
     {
-        $stmt = LibDb::prepare("SELECT titel, name FROM base_verein WHERE id = :id");
+        $stmt = LibDb::prepare('SELECT titel, name FROM base_verein WHERE id = :id');
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -98,12 +98,12 @@ class LibAssociation
             return '';
         }
 
-        return $row['titel']. ' ' .$row['name'];
+        return $row['titel'] . ' ' . $row['name'];
     }
 
     public static function getDaughtersString(int|string|null $id, ?string $pid): string
     {
-        $stmt = LibDb::prepare("SELECT daughter.id, daughter.titel, daughter.name FROM base_verein AS mother, base_verein AS daughter WHERE mother.id = daughter.mutterverein AND mother.id = :id");
+        $stmt = LibDb::prepare('SELECT daughter.id, daughter.titel, daughter.name FROM base_verein AS mother, base_verein AS daughter WHERE mother.id = daughter.mutterverein AND mother.id = :id');
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
 
@@ -115,10 +115,10 @@ class LibAssociation
             }
 
             if ($pid != '') {
-                $result .= '<a href="index.php?pid=verein&amp;id=' .$row['id']. '">';
+                $result .= '<a href="index.php?pid=verein&amp;id=' . $row['id'] . '">';
             }
 
-            $result .= LibString::protectXSS($row['titel']). ' ' .LibString::protectXSS($row['name']);
+            $result .= LibString::protectXSS($row['titel']) . ' ' . LibString::protectXSS($row['name']);
 
             if ($pid != '') {
                 $result .= '</a>';
@@ -130,7 +130,7 @@ class LibAssociation
 
     public static function getMergedString(int|string|null $id, ?string $pid): string
     {
-        $stmt = LibDb::prepare("SELECT merging.id, merging.titel, merging.name FROM base_verein AS merging, base_verein AS merged WHERE merged.id = merging.fusioniertin AND merged.id = :id");
+        $stmt = LibDb::prepare('SELECT merging.id, merging.titel, merging.name FROM base_verein AS merging, base_verein AS merged WHERE merged.id = merging.fusioniertin AND merged.id = :id');
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
 
@@ -142,10 +142,10 @@ class LibAssociation
             }
 
             if ($pid != '') {
-                $result .= '<a href="index.php?pid=verein&amp;id=' .$row['id']. '">';
+                $result .= '<a href="index.php?pid=verein&amp;id=' . $row['id'] . '">';
             }
 
-            $result .= LibString::protectXSS($row['titel']). ' ' .LibString::protectXSS($row['name']);
+            $result .= LibString::protectXSS($row['titel']) . ' ' . LibString::protectXSS($row['name']);
 
             if ($pid != '') {
                 $result .= '</a>';
@@ -171,7 +171,7 @@ class LibAssociation
             $semester = LibTime::getSemesterName();
         }
 
-        $stmt = LibDb::prepare("SELECT senior, jubelsenior, consenior, fuchsmajor, fuchsmajor2, scriptor, quaestor FROM base_semester WHERE semester = :semester");
+        $stmt = LibDb::prepare('SELECT senior, jubelsenior, consenior, fuchsmajor, fuchsmajor2, scriptor, quaestor FROM base_semester WHERE semester = :semester');
         $stmt->bindValue(':semester', $semester);
         $stmt->execute();
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -209,11 +209,11 @@ class LibAssociation
     {
         $hostname = LibGlobal::MK_HOSTNAME;
         $path = '/api.php?iid=vereine_json';
-        $url = 'https://' .$hostname.$path;
+        $url = 'https://' . $hostname . $path;
         $json = LibHttp::get($url);
 
         if (empty($json)) {
-            LibMessages::addError('Die Vereinsdaten konnten nicht von ' .$url. ' geladen werden.');
+            LibMessages::addError('Die Vereinsdaten konnten nicht von ' . $url . ' geladen werden.');
         } else {
             if (!is_array($json)) {
                 $json = json_decode(LibValue::string($json), true);
@@ -222,7 +222,7 @@ class LibAssociation
             if (!is_array($json)) {
                 LibMessages::addError('Die Vereinsdaten können nicht verarbeitet werden.');
             } else {
-                LibMessages::addNotification('Importiere ' .count($json). ' Vereins-Datensätze.');
+                LibMessages::addNotification('Importiere ' . count($json) . ' Vereins-Datensätze.');
 
                 foreach ($json as $association) {
                     if (self::isValidKvAssociation($association)) {
@@ -240,16 +240,16 @@ class LibAssociation
      */
     public static function isValidKvAssociation(mixed $association): bool
     {
-        $result = is_array($association) && isset($association['id']) && is_numeric($association['id']) &&
-                isset($association['name']) && !empty($association['name']) &&
-                isset($association['dachverbandnr']) && is_numeric($association['dachverbandnr']);
+        $result = is_array($association) && isset($association['id']) && is_numeric($association['id'])
+                && isset($association['name']) && !empty($association['name'])
+                && isset($association['dachverbandnr']) && is_numeric($association['dachverbandnr']);
         return $result;
     }
 
     /** @param array<string, mixed> $association */
     public static function importAssociation(array $association): void
     {
-        $stmt = LibDb::prepare("SELECT COUNT(*) as number FROM base_verein WHERE name = :name AND dachverbandnr = :dachverbandnr");
+        $stmt = LibDb::prepare('SELECT COUNT(*) as number FROM base_verein WHERE name = :name AND dachverbandnr = :dachverbandnr');
         $stmt->bindValue(':name', $association['name']);
         $stmt->bindValue(':dachverbandnr', $association['dachverbandnr'], PDO::PARAM_INT);
         $stmt->execute();

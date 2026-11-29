@@ -29,7 +29,6 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
 if (isset($_GET['id'])) {
     $stmt = LibDb::prepare('SELECT * FROM base_verein WHERE id=:id');
     $stmt->bindValue(':id', $_GET['id'], PDO::PARAM_INT);
@@ -42,7 +41,7 @@ if (isset($_GET['id'])) {
         return;
     }
 
-    echo '<h1>' .LibString::protectXSS(LibAssociation::getAssociationNameString(LibValue::id($association['id']))). '</h1>';
+    echo '<h1>' . LibString::protectXSS(LibAssociation::getAssociationNameString(LibValue::id($association['id']))) . '</h1>';
 
     echo LibMessages::getErrorBoxText();
     echo LibMessages::getNotificationBoxText();
@@ -55,35 +54,34 @@ if (isset($_GET['id'])) {
     echo '<address>';
 
     if ($association['zusatz1']) {
-        echo LibString::protectXSS($association['zusatz1']). '<br />';
+        echo LibString::protectXSS($association['zusatz1']) . '<br />';
     }
 
     if ($association['strasse1']) {
-        echo LibString::protectXSS($association['strasse1']). '<br />';
+        echo LibString::protectXSS($association['strasse1']) . '<br />';
     }
 
     if ($association['ort1']) {
-        echo LibString::protectXSS($association['plz1']). ' ' .LibString::protectXSS($association['ort1']). '<br />';
+        echo LibString::protectXSS($association['plz1']) . ' ' . LibString::protectXSS($association['ort1']) . '<br />';
     }
 
     if ($association['land1']) {
-        echo LibString::protectXSS($association['land1']). '<br />';
+        echo LibString::protectXSS($association['land1']) . '<br />';
     }
 
     if ($association['telefon1']) {
-        echo LibString::protectXSS($association['telefon1']). '<br />';
+        echo LibString::protectXSS($association['telefon1']) . '<br />';
     }
 
     if ($association['webseite']) {
         $website = LibString::assureHttpScheme($association['webseite']);
 
-        echo '<a href="' .LibString::protectXSS($website). '">' .LibString::protectXSS($website). '</a><br />';
+        echo '<a href="' . LibString::protectXSS($website) . '">' . LibString::protectXSS($website) . '</a><br />';
     }
 
     echo '</address>';
     echo '</div>';
     echo '</div>';
-
 
     echo '<div class="ui-card">';
     echo '<div class="ui-card-body">';
@@ -91,24 +89,24 @@ if (isset($_GET['id'])) {
     if ($association['farbe1']) {
         echo '<div>';
         echo '<div style="width:50px">';
-        echo '<div style="height:10px;background-color:' .LibAssociation::getColor(LibValue::text($association['farbe1'])). '"></div>';
+        echo '<div style="height:10px;background-color:' . LibAssociation::getColor(LibValue::text($association['farbe1'])) . '"></div>';
 
         if ($association['farbe2']) {
-            echo '<div style="height:10px;background-color:' .LibAssociation::getColor(LibValue::text($association['farbe2'])). '"></div>';
+            echo '<div style="height:10px;background-color:' . LibAssociation::getColor(LibValue::text($association['farbe2'])) . '"></div>';
         }
 
         if ($association['farbe3']) {
-            echo '<div style="height:10px;background-color:' .LibAssociation::getColor(LibValue::text($association['farbe3'])). '"></div>';
+            echo '<div style="height:10px;background-color:' . LibAssociation::getColor(LibValue::text($association['farbe3'])) . '"></div>';
         }
 
         if ($association['farbe4']) {
-            echo '<div style="height:10px;background-color:' .LibAssociation::getColor(LibValue::text($association['farbe4'])). '"></div>';
+            echo '<div style="height:10px;background-color:' . LibAssociation::getColor(LibValue::text($association['farbe4'])) . '"></div>';
         }
 
         echo '</div>';
 
         echo '<p>';
-        echo LibString::protectXSS($association['farbe1']). ' ' .LibString::protectXSS($association['farbe2']). ' ' .LibString::protectXSS($association['farbe3']);
+        echo LibString::protectXSS($association['farbe1']) . ' ' . LibString::protectXSS($association['farbe2']) . ' ' . LibString::protectXSS($association['farbe3']);
         echo '</p>';
         echo '</div>';
     }
@@ -122,11 +120,11 @@ if (isset($_GET['id'])) {
     }
 
     if ($association['dachverband']) {
-        echo 'Dachverband: ' .LibString::protectXSS($association['dachverband']). '<br />';
+        echo 'Dachverband: ' . LibString::protectXSS($association['dachverband']) . '<br />';
     }
 
     if ($association['dachverbandnr']) {
-        echo 'Nr.: ' .LibString::protectXSS($association['dachverbandnr']). '<br />';
+        echo 'Nr.: ' . LibString::protectXSS($association['dachverbandnr']) . '<br />';
     }
 
     $activeString = '';
@@ -136,7 +134,7 @@ if (isset($_GET['id'])) {
     }
 
     if ($association['kuerzel']) {
-        echo 'Kürzel: ' .LibString::protectXSS($association['kuerzel']) . $activeString. '<br />';
+        echo 'Kürzel: ' . LibString::protectXSS($association['kuerzel']) . $activeString . '<br />';
     }
 
     if ($association['aktivitas'] == 1) {
@@ -153,38 +151,37 @@ if (isset($_GET['id'])) {
 
     if ($association['mutterverein']) {
         echo 'Mutter: ';
-        echo '<a href="index.php?pid=verein&amp;id=' .$association['mutterverein']. '">';
-        echo LibString::protectXSS(LibAssociation::getAssociationNameString(LibValue::id($association['mutterverein']))). '</a>';
+        echo '<a href="index.php?pid=verein&amp;id=' . $association['mutterverein'] . '">';
+        echo LibString::protectXSS(LibAssociation::getAssociationNameString(LibValue::id($association['mutterverein']))) . '</a>';
         echo '<br />';
     }
 
     if ($association['fusioniertin']) {
         echo 'Fusioniert in: ';
-        echo '<a href="index.php?pid=verein&amp;id=' .$association['fusioniertin']. '">';
-        echo LibString::protectXSS(LibAssociation::getAssociationNameString(LibValue::id($association['fusioniertin']))). '</a>';
+        echo '<a href="index.php?pid=verein&amp;id=' . $association['fusioniertin'] . '">';
+        echo LibString::protectXSS(LibAssociation::getAssociationNameString(LibValue::id($association['fusioniertin']))) . '</a>';
         echo '<br />';
     }
 
     $daughters = LibAssociation::getDaughtersString(LibValue::id($association['id']), 'verein');
 
     if ($daughters) {
-        echo 'Töchter: ' .$daughters. '<br />';
+        echo 'Töchter: ' . $daughters . '<br />';
     }
 
     $merged = LibAssociation::getMergedString(LibValue::id($association['id']), 'verein');
 
     if ($merged) {
-        echo 'Fusioniert aus: ' .$merged. '<br />';
+        echo 'Fusioniert aus: ' . $merged . '<br />';
     }
 
     if ($association['wahlspruch']) {
-        echo 'Wahlspruch: ' .LibString::protectXSS($association['wahlspruch']). '<br />';
+        echo 'Wahlspruch: ' . LibString::protectXSS($association['wahlspruch']) . '<br />';
     }
 
     echo '</p>';
     echo '</div>';
     echo '</div>';
-
 
     if ($association['farbenstrophe']) {
         echo '<section class="flex flex-col gap-4">';
@@ -256,8 +253,8 @@ if (isset($_GET['id'])) {
 
     $images = [];
 
-    $filePathZirkelSvg = 'custom/vereine/zirkel/' .$association['id']. '.svg';
-    $filePathZirkelGif = 'custom/vereine/zirkel/' .$association['id']. '.gif';
+    $filePathZirkelSvg = 'custom/vereine/zirkel/' . $association['id'] . '.svg';
+    $filePathZirkelGif = 'custom/vereine/zirkel/' . $association['id'] . '.gif';
 
     if (is_file($filePathZirkelSvg)) {
         $images['Zirkel'] = $filePathZirkelSvg;
@@ -265,8 +262,8 @@ if (isset($_GET['id'])) {
         $images['Zirkel'] = $filePathZirkelGif;
     }
 
-    $filePathWappenSvg = 'custom/vereine/wappen/' .$association['id']. '.svg';
-    $filePathWappenJpg = 'custom/vereine/wappen/' .$association['id']. '.jpg';
+    $filePathWappenSvg = 'custom/vereine/wappen/' . $association['id'] . '.svg';
+    $filePathWappenJpg = 'custom/vereine/wappen/' . $association['id'] . '.jpg';
 
     if (is_file($filePathWappenSvg)) {
         $images['Wappen'] = $filePathWappenSvg;
@@ -274,14 +271,14 @@ if (isset($_GET['id'])) {
         $images['Wappen'] = $filePathWappenJpg;
     }
 
-    $filePathHausJpg = 'custom/vereine/haus/' .$association['id']. '.jpg';
+    $filePathHausJpg = 'custom/vereine/haus/' . $association['id'] . '.jpg';
 
     if (is_file($filePathHausJpg)) {
         $images['Haus'] = $filePathHausJpg;
     }
 
     foreach ($images as $alt => $path) {
-        echo '<img src="' .$path. '" alt="' .$alt. '" class="max-w-full h-auto block mx-auto" />';
+        echo '<img src="' . $path . '" alt="' . $alt . '" class="max-w-full h-auto block mx-auto" />';
     }
 
     echo '</div>';
@@ -289,7 +286,6 @@ if (isset($_GET['id'])) {
     echo '</div>';
 
     echo '</div>';
-
 
     $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM base_verein_mitgliedschaft, base_person WHERE base_verein_mitgliedschaft.verein = :verein AND base_verein_mitgliedschaft.mitglied = base_person.id');
     $stmt->bindValue(':verein', $association['id'], PDO::PARAM_INT);

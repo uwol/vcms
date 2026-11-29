@@ -27,7 +27,6 @@ require_once('vendor/vcms/initialize.php');
 
 LibRepositoryClient::runUpdatesAfterEngineChange();
 
-
 if (isset($_REQUEST['iid'])) {
     LibRequest::setIid($_REQUEST['iid']);
     LibRequest::setInclude(LibModuleHandler::getInclude(LibRequest::getIid()));

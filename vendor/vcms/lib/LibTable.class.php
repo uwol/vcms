@@ -62,42 +62,42 @@ class LibTable
 
     public function writeContentAsHtmlTable(?string $filename): void
     {
-        $br = chr(13).chr(10);
+        $br = chr(13) . chr(10);
 
         header('Content-Type: application/octet-stream');
         header('Content-Type: application/force-download');
         header('Content-Type: application/download');
-        header('Content-Disposition: attachment; filename="' .$filename. '"');
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
         header('Content-Transfer-Encoding: binary');
         header('Pragma: no-cache');
         header('Expires: 0');
 
-        echo "<?xml version=\"1.0\" encoding=\"UTF-8\"?".">\n";
+        echo '<?xml version="1.0" encoding="UTF-8"?' . ">\n";
         echo '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
 
-       "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">'."\n";
+       "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">' . "\n";
 
-        echo '<html xmlns="http://www.w3.org/1999/xhtml">'."\n".'<head>'."\n".'<title>Tabelle</title>'."\n".'<meta http-equiv="content-type" content="text/xhtml; charset=UTF-8" />'."\n".'</head>'."\n";
+        echo '<html xmlns="http://www.w3.org/1999/xhtml">' . "\n" . '<head>' . "\n" . '<title>Tabelle</title>' . "\n" . '<meta http-equiv="content-type" content="text/xhtml; charset=UTF-8" />' . "\n" . '</head>' . "\n";
         echo '<body><table>';
 
-        //header
+        // header
         if (count($this->header) > 0) {
             $cells = array_map([LibString::class, 'xmlentities'], $this->header);
 
-            echo '<tr>'.$br.'<td>' .implode('</td>'.$br.'<td>', $cells). '</td>'.$br.'</tr>'.$br;
+            echo '<tr>' . $br . '<td>' . implode('</td>' . $br . '<td>', $cells) . '</td>' . $br . '</tr>' . $br;
         }
 
-        //rows
+        // rows
         foreach ($this->tableRows as $key => $row) {
             // The property is public, so a row may be anything else
             if (is_array($row) && count($row) > 0) {
-                echo '<tr>'.$br;
+                echo '<tr>' . $br;
 
                 foreach ($row as $column => $field) {
-                    echo '<td>'.LibString::xmlentities($field).'</td>'.$br;
+                    echo '<td>' . LibString::xmlentities($field) . '</td>' . $br;
                 }
 
-                echo '</tr>'.$br;
+                echo '</tr>' . $br;
             }
         }
 
@@ -109,7 +109,7 @@ class LibTable
         header('Content-Type: application/csv');
         header('Content-Type: application/force-download');
         header('Content-Type: application/download');
-        header('Content-Disposition: attachment; filename="' .$filename. '"');
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
         header('Content-Transfer-Encoding: binary');
         header('Pragma: no-cache');
         header('Expires: 0');
@@ -117,12 +117,12 @@ class LibTable
         $fp = fopen('php://output', 'w');
 
         if ($fp) {
-            //header
+            // header
             if (count($this->header) > 0) {
                 fputcsv($fp, $this->header);
             }
 
-            //rows
+            // rows
             foreach ($this->tableRows as $key => $row) {
                 // The property is public, so a row may be anything else
                 if (is_array($row) && count($row) > 0) {

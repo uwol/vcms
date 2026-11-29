@@ -80,9 +80,9 @@ class LibGallery
             exit();
         }
 
-        $path = 'custom/veranstaltungsfotos/' .$eventId;
+        $path = 'custom/veranstaltungsfotos/' . $eventId;
 
-        //escape prevention
+        // escape prevention
         if (preg_match("/\.\./", $path)) {
             exit();
         }
@@ -136,7 +136,7 @@ class LibGallery
         $accessSuffix = substr($filename, -2);
 
         foreach (self::VALID_ACCESS_STRINGS as $validAccessString) {
-            $validAccessSuffix = '-' .$validAccessString;
+            $validAccessSuffix = '-' . $validAccessString;
 
             if ($accessSuffix == $validAccessSuffix) {
                 return $validAccessString;
@@ -181,10 +181,10 @@ class LibGallery
             $filename = substr($filename, 0, -2);
         }
 
-        $result = $filename. '-' .$access;
+        $result = $filename . '-' . $access;
 
         if ($extension != '') {
-            $result .= '.' .$extension;
+            $result .= '.' . $extension;
         }
 
         return $result;
@@ -221,23 +221,23 @@ class LibGallery
 
             switch ($access) {
                 case 'E':
-                    $notification = 'Gebe Bild ' .((int) $pictureId + 1). ' für das Internet frei.';
+                    $notification = 'Gebe Bild ' . ((int) $pictureId + 1) . ' für das Internet frei.';
                     break;
                 case 'I':
-                    $notification = 'Gebe Bild ' .((int) $pictureId + 1). ' für das Intranet frei.';
+                    $notification = 'Gebe Bild ' . ((int) $pictureId + 1) . ' für das Intranet frei.';
                     break;
                 case 'P':
-                    $notification = 'Lege Bild in ' .((int) $pictureId + 1). ' den Pool zurück.';
+                    $notification = 'Lege Bild in ' . ((int) $pictureId + 1) . ' den Pool zurück.';
                     break;
                 case 'M':
-                    $notification = 'Gebe Bild ' .((int) $pictureId + 1). ' als Hauptbild für das Internet frei.';
+                    $notification = 'Gebe Bild ' . ((int) $pictureId + 1) . ' als Hauptbild für das Internet frei.';
                     break;
             }
 
             LibMessages::addNotification($notification);
 
             $publicityFilename = self::getPublicityFilename(LibValue::text($filename), $access);
-            rename('custom/veranstaltungsfotos/' .$eventId. '/' .$filename, 'custom/veranstaltungsfotos/' .$eventId. '/' .$publicityFilename);
+            rename('custom/veranstaltungsfotos/' . $eventId . '/' . $filename, 'custom/veranstaltungsfotos/' . $eventId . '/' . $publicityFilename);
         }
     }
 
@@ -258,7 +258,7 @@ class LibGallery
         $stmt->bindValue(':semester_ende', $period[1]);
         $stmt->execute();
 
-        LibMessages::addNotification('Gebe Bilder aller Veranstaltungen bis ' .$semester. ' für das Intranet frei.');
+        LibMessages::addNotification('Gebe Bilder aller Veranstaltungen bis ' . $semester . ' für das Intranet frei.');
 
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
             self::setPublicityLevels(LibValue::id($row['id']), $access);

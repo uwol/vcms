@@ -26,7 +26,7 @@ use PDO;
 */
 final class LibGlobal
 {
-    public const VERSION = '15.18';
+    public const VERSION = '15.19';
 
     public const VCMS_HOSTNAME = 'ver' . 'bin' . 'dung' . 'scms' . '.' . 'de';
     public const MK_HOSTNAME = 'www' . '.' . 'mar' . 'kom' . 'ann' . 'ia' . '.' . 'org';
@@ -36,11 +36,11 @@ final class LibGlobal
         $result = '';
 
         if (LibRequest::getPid() == LibSystemConfig::get()->defaultHome) {
-            $result = self::getSiteUrl(). '/';
+            $result = self::getSiteUrl() . '/';
         } elseif (self::isEventPage()) {
             $result = LibEvent::getEventUrl(LibValue::id($_REQUEST['id']));
         } else {
-            $result = self::getSiteUrl(). '/index.php?pid=' .LibRequest::getPid();
+            $result = self::getSiteUrl() . '/index.php?pid=' . LibRequest::getPid();
         }
 
         return $result;
@@ -51,9 +51,9 @@ final class LibGlobal
         $result = '';
 
         if (self::isEventPage()) {
-            $result = self::getSiteUrl(). '/index.php?pid=' .LibRequest::getPid(). '&amp;id=' .LibValue::string($_REQUEST['id']);
+            $result = self::getSiteUrl() . '/index.php?pid=' . LibRequest::getPid() . '&amp;id=' . LibValue::string($_REQUEST['id']);
         } else {
-            $result = self::getSiteUrl(). '/';
+            $result = self::getSiteUrl() . '/';
         }
 
         return $result;
@@ -61,7 +61,7 @@ final class LibGlobal
 
     public static function getPageOgImageUrl(): string
     {
-        return self::getSiteUrl(). '/custom/styles/og_image.jpg';
+        return self::getSiteUrl() . '/custom/styles/og_image.jpg';
     }
 
     public static function getPageTitle(): string
@@ -71,18 +71,18 @@ final class LibGlobal
         if (LibRequest::getPid() == LibSystemConfig::get()->defaultHome) {
             $result = LibSystemConfig::get()->verbindungName;
         } elseif (self::isEventPage()) {
-            $stmt = LibDb::prepare("SELECT titel, datum, intern FROM base_veranstaltung WHERE id=:id");
+            $stmt = LibDb::prepare('SELECT titel, datum, intern FROM base_veranstaltung WHERE id=:id');
             $stmt->bindValue(':id', $_REQUEST['id'], PDO::PARAM_INT);
             $stmt->execute();
             $event = $stmt->fetch(PDO::FETCH_ASSOC);
 
             if (is_array($event) && $event['titel'] != '' && $event['intern'] == 0) {
-                $result = LibSystemConfig::get()->verbindungName. ' - ' .$event['titel']. ' am ' .LibTime::formatDateString(LibValue::text($event['datum']));
+                $result = LibSystemConfig::get()->verbindungName . ' - ' . $event['titel'] . ' am ' . LibTime::formatDateString(LibValue::text($event['datum']));
             } else {
-                $result = LibSystemConfig::get()->verbindungName. ' - ' .LibRequest::getPage()?->getTitle();
+                $result = LibSystemConfig::get()->verbindungName . ' - ' . LibRequest::getPage()?->getTitle();
             }
         } else {
-            $result = LibSystemConfig::get()->verbindungName. ' - ' .LibRequest::getPage()?->getTitle();
+            $result = LibSystemConfig::get()->verbindungName . ' - ' . LibRequest::getPage()?->getTitle();
         }
 
         return $result;

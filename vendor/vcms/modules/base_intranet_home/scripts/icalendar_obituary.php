@@ -27,16 +27,14 @@ if (!defined('VCMS')) {
     exit();
 }
 
+$calendarId = LibGlobal::getSiteUrlAuthority() . '_todestage_';
 
-
-$calendarId = LibGlobal::getSiteUrlAuthority().'_todestage_';
-
-if (isset($_GET['user']) &&
-        $_GET['user'] == LibGenericStorage::loadValueInCurrentModule('icalendar_username') &&
-        isset($_GET['pass']) &&
-        $_GET['pass'] == LibGenericStorage::loadValueInCurrentModule('icalendar_password') &&
-        LibGenericStorage::loadValueInCurrentModule('icalendar_username') != '' &&
-        LibGenericStorage::loadValueInCurrentModule('icalendar_password') != '') {
+if (isset($_GET['user'])
+        && $_GET['user'] == LibGenericStorage::loadValueInCurrentModule('icalendar_username')
+        && isset($_GET['pass'])
+        && $_GET['pass'] == LibGenericStorage::loadValueInCurrentModule('icalendar_password')
+        && LibGenericStorage::loadValueInCurrentModule('icalendar_username') != ''
+        && LibGenericStorage::loadValueInCurrentModule('icalendar_password') != '') {
 
     $calendar = new vcms\LibICalendar();
 
@@ -50,8 +48,8 @@ if (isset($_GET['user']) &&
         $e = new vcms\LibICalendarEvent();
         $e->summary = $name;
         $e->setStartAndEndDateTime(LibValue::text($row['tod_datum']), '');
-        $e->description = $name. ' - ' .$row['tod_datum'];
-        $e->uid = $calendarId.$row['id'];
+        $e->description = $name . ' - ' . $row['tod_datum'];
+        $e->uid = $calendarId . $row['id'];
         $e->rrule = 'FREQ=YEARLY';
         $calendar->addEvent($e);
     }

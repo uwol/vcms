@@ -49,7 +49,7 @@ class FolderElement
     public function getFileSystemPath()
     {
         if (is_object($this->nestingFolder)) {
-            return $this->nestingFolder->getFileSystemPath(). '/' .$this->fileSystemFileName;
+            return $this->nestingFolder->getFileSystemPath() . '/' . $this->fileSystemFileName;
         } else {
             return (string) $this->fileSystemFileName;
         }
@@ -68,7 +68,7 @@ class FolderElement
 
         $parts = explode('-', (string) $filename);
 
-        //group prefix
+        // group prefix
         if (count($parts) > 1) {
             $groupPrefix = $parts[0];
         } else {
@@ -84,7 +84,7 @@ class FolderElement
 
         sort($result['readgroups']);
 
-        //filename
+        // filename
         $filenameParts = [];
 
         for ($i = 1; $i < count($parts); $i++) {
@@ -97,9 +97,9 @@ class FolderElement
     }
 
     /**
-    * @return string
-    * @param array<mixed>|null $groups
-    */
+     * @return string
+     * @param array<mixed>|null $groups
+     */
     public function getMetaFileSystemName(?string $name, ?array $groups)
     {
         // Group codes are single letters; anything else could inject path segments

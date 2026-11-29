@@ -35,9 +35,7 @@ require_once('vendor/vcms/initialize.php');
 
 LibRepositoryClient::runUpdatesAfterEngineChange();
 
-
 LibCronjobs::executeDueJobs();
-
 
 if (isset($_POST['intranet_login_email']) && isset($_POST['intranet_login_password'])) {
     $isLoggedIn = LibAuth::login($_POST['intranet_login_email'], $_POST['intranet_login_password']);
@@ -48,7 +46,6 @@ if (isset($_POST['intranet_login_email']) && isset($_POST['intranet_login_passwo
         $_SESSION['authPersonId'] = LibAuth::getId();
     }
 }
-
 
 if (!isset($_GET['pid']) || $_GET['pid'] == '') {
     $defaultHomeExists = LibModuleHandler::pageExists(LibSystemConfig::get()->defaultHome);
@@ -62,7 +59,6 @@ if (!isset($_GET['pid']) || $_GET['pid'] == '') {
     LibRequest::setPid($_GET['pid']);
 }
 
-
 if (!LibModuleHandler::pageExists(LibRequest::getPid())) {
     http_response_code(404);
     die('HTTP-Fehler 404: Seite nicht gefunden.');
@@ -70,10 +66,8 @@ if (!LibModuleHandler::pageExists(LibRequest::getPid())) {
     http_response_code(403);
 }
 
-
 LibRequest::setPage(LibModuleHandler::getPage(LibRequest::getPid()));
 LibRequest::setModule(LibModuleHandler::getModuleByPageid(LibRequest::getPid()));
-
 
 require_once('vendor/vcms/layout/header.php');
 

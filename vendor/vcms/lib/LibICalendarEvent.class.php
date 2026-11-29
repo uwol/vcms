@@ -60,50 +60,49 @@ class LibICalendarEvent
             $endMinute = (int) substr($endDateTime, 14, 2);
             $endSecond = (int) substr($endDateTime, 17, 2);
 
-
             if ($startHour == 0 && $startMinute == 0 && $startSecond == 0) { // Start date without time?
                 $this->allDay = true;
 
-                //shortened start date
-                $this->dtstart = str_pad((string) $startYear, 4, '0', STR_PAD_LEFT).str_pad((string) $startMonth, 2, '0', STR_PAD_LEFT).str_pad((string) $startDay, 2, '0', STR_PAD_LEFT);
+                // shortened start date
+                $this->dtstart = str_pad((string) $startYear, 4, '0', STR_PAD_LEFT) . str_pad((string) $startMonth, 2, '0', STR_PAD_LEFT) . str_pad((string) $startDay, 2, '0', STR_PAD_LEFT);
 
-                //end date given?
+                // end date given?
                 if ($endDateTime != '' && $endDateTime != '0000-00-00 00:00:00') {
                     $endDateTime = new DateTime(substr($endDateTime, 0, 10));
                     $endDateTime->modify('+1 day');
-                    //no change to UTC, as otherwise the day may be shiftet
-                    //shortened end date
+                    // no change to UTC, as otherwise the day may be shiftet
+                    // shortened end date
                     $this->dtend = $endDateTime->format('Ymd');
                 }
-                //end date not given
+                // end date not given
                 else {
-                    //whole day
+                    // whole day
                     $this->duration = 'P1D';
                 }
             }
-            //start date with time
+            // start date with time
             else {
-                //complete start date
+                // complete start date
                 $startDateTime = new DateTime($startDateTime);
                 $startDateTime->setTimezone(new DateTimeZone('UTC'));
-                $this->dtstart = $startDateTime->format('Ymd').'T'.$startDateTime->format('His').'Z';
+                $this->dtstart = $startDateTime->format('Ymd') . 'T' . $startDateTime->format('His') . 'Z';
 
-                //end date given?
+                // end date given?
                 if ($endDateTime != '' && $endDateTime != '0000-00-00 00:00:00') {
-                    //end date without time
+                    // end date without time
                     if ($endHour == 0 && $endMinute == 0 && $endSecond == 0) {
-                        //shortened end date
-                        $this->dtend = str_pad((string) $endYear, 4, '0', STR_PAD_LEFT).str_pad((string) $endMonth, 2, '0', STR_PAD_LEFT).str_pad((string) $endDay, 2, '0', STR_PAD_LEFT);
+                        // shortened end date
+                        $this->dtend = str_pad((string) $endYear, 4, '0', STR_PAD_LEFT) . str_pad((string) $endMonth, 2, '0', STR_PAD_LEFT) . str_pad((string) $endDay, 2, '0', STR_PAD_LEFT);
                     } else {
-                        //complete end date
+                        // complete end date
                         $endDateTime = new DateTime($endDateTime);
                         $endDateTime->setTimezone(new DateTimeZone('UTC'));
-                        $this->dtend = $endDateTime->format('Ymd').'T'.$endDateTime->format('His').'Z';
+                        $this->dtend = $endDateTime->format('Ymd') . 'T' . $endDateTime->format('His') . 'Z';
                     }
                 }
-                //no end date
+                // no end date
                 else {
-                    //duration of 2 hours
+                    // duration of 2 hours
                     $this->duration = 'PT2H';
                 }
             }
@@ -112,63 +111,63 @@ class LibICalendarEvent
 
     public function getEvent(): string
     {
-        $br = chr(13).chr(10); //define line break, RFC 5545 chapter 3.1
+        $br = chr(13) . chr(10); // define line break, RFC 5545 chapter 3.1
 
         $result = '';
 
-        $result .= 'BEGIN:VEVENT'.$br;
+        $result .= 'BEGIN:VEVENT' . $br;
 
         if ($this->uid) {
-            $result .= 'UID:'.$this->uid.$br;
+            $result .= 'UID:' . $this->uid . $br;
         }
 
         if ($this->summary) {
-            $result .= $this->format('SUMMARY:'.$this->summary).$br;
+            $result .= $this->format('SUMMARY:' . $this->summary) . $br;
         }
 
         $dateTime = new DateTime('now', new DateTimeZone('UTC'));
-        $result .= 'DTSTAMP:'.$dateTime->format('Ymd').'T'.$dateTime->format('His').'Z'.$br;
+        $result .= 'DTSTAMP:' . $dateTime->format('Ymd') . 'T' . $dateTime->format('His') . 'Z' . $br;
 
         if ($this->dtstart) {
             $result .= 'DTSTART';
 
-            if ($this->allDay) { //because of RFC 5545 chapter 3.8.2.4.
+            if ($this->allDay) { // because of RFC 5545 chapter 3.8.2.4.
                 $result .= ';VALUE=DATE';
             }
 
-            $result .= ':'.$this->dtstart.$br;
+            $result .= ':' . $this->dtstart . $br;
         }
 
-        //either DTEND or DURATION, but not both on the same time, RFC 5545 chapter 3.6.1
+        // either DTEND or DURATION, but not both on the same time, RFC 5545 chapter 3.6.1
         if ($this->dtend) {
             $result .= 'DTEND';
 
-            if ($this->allDay) { //because of RFC 5545 chapter 3.8.2.2.
+            if ($this->allDay) { // because of RFC 5545 chapter 3.8.2.2.
                 $result .= ';VALUE=DATE';
             }
 
-            $result .= ':'.$this->dtend.$br;
+            $result .= ':' . $this->dtend . $br;
         } elseif ($this->duration) {
-            $result .= 'DURATION:'.$this->duration.$br;
+            $result .= 'DURATION:' . $this->duration . $br;
         }
 
         if ($this->location) {
-            $result .= $this->format('LOCATION:'.$this->location).$br;
+            $result .= $this->format('LOCATION:' . $this->location) . $br;
         }
 
         if ($this->description) {
-            $result .= $this->format('DESCRIPTION:'.$this->description).$br;
+            $result .= $this->format('DESCRIPTION:' . $this->description) . $br;
         }
 
         if ($this->url) {
-            $result .= $this->format('URL:'.$this->url).$br;
+            $result .= $this->format('URL:' . $this->url) . $br;
         }
 
         if ($this->rrule) {
-            $result .= 'RRULE:'.$this->rrule.$br;
+            $result .= 'RRULE:' . $this->rrule . $br;
         }
 
-        $result .= 'END:VEVENT'.$br;
+        $result .= 'END:VEVENT' . $br;
         return $result;
     }
 
@@ -178,12 +177,12 @@ class LibICalendarEvent
         // stored unencoded in the database. Entities would be literal user text.
         $string = (string) $string;
 
-        $string = str_replace('\\', '\\\\', $string); //RFC 5545 chapter 3.3.11
-        $string = str_replace(',', '\,', $string); //RFC 5545 chapter 3.3.11
-        $string = str_replace(';', '\;', $string); //RFC 5545 chapter 3.3.11
+        $string = str_replace('\\', '\\\\', $string); // RFC 5545 chapter 3.3.11
+        $string = str_replace(',', '\,', $string); // RFC 5545 chapter 3.3.11
+        $string = str_replace(';', '\;', $string); // RFC 5545 chapter 3.3.11
 
-        $string = str_replace([chr(13).chr(10), chr(10), chr(13)], '\n', $string); // \n is correct!
-        $string = wordwrap($string, 73, chr(13).chr(10).'  '); //RFC 5545 chapter 3.1
+        $string = str_replace([chr(13) . chr(10), chr(10), chr(13)], '\n', $string); // \n is correct!
+        $string = wordwrap($string, 73, chr(13) . chr(10) . '  '); // RFC 5545 chapter 3.1
         return $string;
     }
 }

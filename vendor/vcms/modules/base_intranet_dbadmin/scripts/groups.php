@@ -27,7 +27,6 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
 if (isset($_POST['action']) && $_POST['action'] == 'create') {
     if (isset($_POST['bezeichnung']) && $_POST['bezeichnung'] != '') {
         $stmt = LibDb::prepare('INSERT INTO base_gruppe (bezeichnung, beschreibung) VALUES (:bezeichnung, :beschreibung)');
@@ -77,14 +76,14 @@ $stmt->execute();
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     echo '<tr>';
-    echo '<td>' .LibString::protectXSS($row['bezeichnung']). '</td>';
-    echo '<td>' .LibString::protectXSS((string) $row['beschreibung']). '</td>';
+    echo '<td>' . LibString::protectXSS($row['bezeichnung']) . '</td>';
+    echo '<td>' . LibString::protectXSS((string) $row['beschreibung']) . '</td>';
     echo '<td class="tool-column">';
 
     if ($row['bezeichnung'] != 'F' && $row['bezeichnung'] != 'B' && $row['bezeichnung'] != 'P' && $row['bezeichnung'] != 'X' && $row['bezeichnung'] != 'T' && $row['bezeichnung'] != 'C' && $row['bezeichnung'] != 'G' && $row['bezeichnung'] != 'W' && $row['bezeichnung'] != 'V' && $row['bezeichnung'] != 'Y') {
         echo '<form method="post" action="index.php?pid=intranet_admin_groups" class="inline" onsubmit="return confirm(\'Willst Du den Datensatz wirklich löschen?\')">';
         echo '<input type="hidden" name="action" value="delete" />';
-        echo '<input type="hidden" name="bezeichnung" value="' .LibString::protectXSS($row['bezeichnung']). '" />';
+        echo '<input type="hidden" name="bezeichnung" value="' . LibString::protectXSS($row['bezeichnung']) . '" />';
         echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i></button>';
         echo '</form>';
     }
@@ -97,7 +96,6 @@ echo '</table>';
 
 echo '</div>';
 echo '</div>';
-
 
 echo '<section class="flex flex-col gap-4">';
 echo '<h2>Neue Gruppe anlegen</h2>';

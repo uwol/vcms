@@ -27,7 +27,6 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
 class LibWeddingTimelineEvent extends \vcms\timeline\LibTimelineEvent
 {
     public function getBadgeClass(): string
@@ -41,7 +40,6 @@ class LibWeddingTimelineEvent extends \vcms\timeline\LibTimelineEvent
     }
 }
 
-
 /** @param array<mixed> $period */
 function addWeddingTimelineEvents(\vcms\timeline\LibTimelineEventSet $timeline, array $period): void
 {
@@ -52,7 +50,7 @@ function addWeddingTimelineEvents(\vcms\timeline\LibTimelineEventSet $timeline, 
     $stmt->execute();
 
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        $title = 'Trauung von ' .LibPerson::getNameString(LibValue::id($row['id']), 0);
+        $title = 'Trauung von ' . LibPerson::getNameString(LibValue::id($row['id']), 0);
 
         $description = '<p>';
         $description .= LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['id']), 0));
@@ -61,17 +59,17 @@ function addWeddingTimelineEvents(\vcms\timeline\LibTimelineEventSet $timeline, 
         $description .= '<i class="fa fa-circle-o" aria-hidden="true" style="margin-left:-0.2em"></i>';
 
         if (LibString::isDigits($row['heirat_partner'])) {
-            $urlPartner = 'index.php?pid=intranet_person&amp;id=' .$row['heirat_partner'];
+            $urlPartner = 'index.php?pid=intranet_person&amp;id=' . $row['heirat_partner'];
 
             $description .= ' ';
-            $description .= '<a href="' .$urlPartner. '">';
+            $description .= '<a href="' . $urlPartner . '">';
             $description .= LibString::protectXSS(LibPerson::getNameString($row['heirat_partner'], 0));
             $description .= '</a>';
         }
 
         $description .= '</p>';
 
-        $url = 'index.php?pid=intranet_person&amp;id=' .$row['id'];
+        $url = 'index.php?pid=intranet_person&amp;id=' . $row['id'];
 
         $event = new LibWeddingTimelineEvent();
 

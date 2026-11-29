@@ -47,7 +47,6 @@ if (isset($_POST['action']) && $_POST['action'] == 'delete') {
     }
 }
 
-
 /*
 * output
 */
@@ -57,7 +56,6 @@ echo '<h1>Ankündigungen auf der Startseite</h1>';
 echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();
 
-
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
 echo '<div class="flex flex-wrap justify-start gap-2">';
@@ -65,7 +63,6 @@ echo '<a href="index.php?pid=intranet_admin_announcement&amp;action=blank" class
 echo '</div>';
 echo '</div>';
 echo '</div>';
-
 
 /*
 * semester selection
@@ -80,7 +77,6 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
 }
 
 echo LibTime::getSemesterMenu(LibTime::getSemestersFromDates($data), LibRequest::getSemester());
-
 
 echo '<table class="ui-table ui-table-sm ui-table-striped ui-table-hover">';
 echo '<thead>';
@@ -99,19 +95,19 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     echo '<tr>';
     echo '<td class="img-column">';
 
-    $image = LibModuleHandler::getModuleDirectory(). '/custom/img/' .$row['id']. '.jpg';
+    $image = LibModuleHandler::getModuleDirectory() . '/custom/img/' . $row['id'] . '.jpg';
 
     if (is_file($image)) {
-        echo '<a href="index.php?pid=intranet_admin_announcement&amp;id=' .$row['id']. '">';
-        echo '<img src="'.$image.'" class="max-w-full h-auto block mx-auto" alt="" />';
+        echo '<a href="index.php?pid=intranet_admin_announcement&amp;id=' . $row['id'] . '">';
+        echo '<img src="' . $image . '" class="max-w-full h-auto block mx-auto" alt="" />';
         echo '</a>';
     }
 
     echo '</td>';
-    echo '<td>' .$row['startdatum']. '</td>';
-    echo '<td>' .LibString::protectXSS((string) $row['text']). '</td>';
+    echo '<td>' . $row['startdatum'] . '</td>';
+    echo '<td>' . LibString::protectXSS((string) $row['text']) . '</td>';
     echo '<td class="tool-column">';
-    echo '<a href="index.php?pid=intranet_admin_announcement&amp;id=' .$row['id']. '">';
+    echo '<a href="index.php?pid=intranet_admin_announcement&amp;id=' . $row['id'] . '">';
     echo '<i class="fa fa-cog" aria-hidden="true"></i>';
     echo '</a>';
     echo '</td>';

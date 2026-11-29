@@ -29,7 +29,6 @@ if (!defined('VCMS')) {
     exit();
 }
 
-
 $stmtCount = LibDb::prepare('SELECT COUNT(*) AS number FROM base_veranstaltung WHERE intern = 0 AND datum > NOW()');
 $stmtCount->execute();
 $count = LibDb::fetchValue($stmtCount, 'number');
@@ -60,7 +59,7 @@ if ($semesterCoverAvailable || $count > 0) {
             $limit = 3;
         }
 
-        $stmt = LibDb::prepare('SELECT id, titel, datum, ort, fb_eventid, intern FROM base_veranstaltung WHERE intern = 0 AND datum > NOW() ORDER BY datum LIMIT 0,' .$limit);
+        $stmt = LibDb::prepare('SELECT id, titel, datum, ort, fb_eventid, intern FROM base_veranstaltung WHERE intern = 0 AND datum > NOW() ORDER BY datum LIMIT 0,' . $limit);
         $stmt->execute();
 
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
@@ -70,7 +69,7 @@ if ($semesterCoverAvailable || $count > 0) {
             echo '<div class="ui-card ui-card-img">';
 
             echo '<div class="ui-card-body">';
-            echo '<h3><a href="index.php?pid=event&amp;id=' .$row['id']. '">';
+            echo '<h3><a href="index.php?pid=event&amp;id=' . $row['id'] . '">';
 
             printEventTitle($row);
 
@@ -82,7 +81,7 @@ if ($semesterCoverAvailable || $count > 0) {
 
             // No empty address, it would add a gap
             if ($row['ort'] != '') {
-                echo '<address>' .LibString::protectXSS($row['ort']). '</address>';
+                echo '<address>' . LibString::protectXSS($row['ort']) . '</address>';
             }
 
             echo '<p class="social-buttons">';
@@ -108,14 +107,14 @@ if ($semesterCoverAvailable || $count > 0) {
         echo '<div class="ui-card ui-card-img">';
 
         echo '<div class="semestercover-box block mx-auto">';
-        echo '<a href="index.php?pid=semesterprogramm&amp;semester=' .LibRequest::getSemester(). '">';
+        echo '<a href="index.php?pid=semesterprogramm&amp;semester=' . LibRequest::getSemester() . '">';
         echo $cover;
         echo '</a>';
         echo '</div>';
 
         echo '<div class="ui-card-body">';
-        echo '<h3><i class="fa fa-calendar" aria-hidden="true"></i> <a href="index.php?pid=semesterprogramm&amp;semester=' .LibRequest::getSemester(). '">Semesterprogramm</a></h3>';
-        echo '<p>Weitere Veranstaltungen im <a href="index.php?pid=semesterprogramm&amp;semester=' .LibRequest::getSemester(). '">Semesterprogramm ' .LibTime::getSemesterString(LibRequest::getSemester()). '</a></p>';
+        echo '<h3><i class="fa fa-calendar" aria-hidden="true"></i> <a href="index.php?pid=semesterprogramm&amp;semester=' . LibRequest::getSemester() . '">Semesterprogramm</a></h3>';
+        echo '<p>Weitere Veranstaltungen im <a href="index.php?pid=semesterprogramm&amp;semester=' . LibRequest::getSemester() . '">Semesterprogramm ' . LibTime::getSemesterString(LibRequest::getSemester()) . '</a></p>';
         echo '</div>';
 
         echo '</div>';

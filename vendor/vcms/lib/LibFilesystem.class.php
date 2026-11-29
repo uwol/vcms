@@ -31,7 +31,7 @@ class LibFilesystem
 
     public static function getAbsolutePath(?string $relativePath): string
     {
-        return self::getBaseDir(). '/' .$relativePath;
+        return self::getBaseDir() . '/' . $relativePath;
     }
 
     public static function deleteDirectory(?string $relativePath): void
@@ -42,8 +42,8 @@ class LibFilesystem
             $files = array_diff(scandir($absolutePath), ['.', '..']);
 
             foreach ($files as $file) {
-                $relativeFilePath = $relativePath. '/' .$file;
-                $absoluteFilePath = $absolutePath. '/' .$file;
+                $relativeFilePath = $relativePath . '/' . $file;
+                $absoluteFilePath = $absolutePath . '/' . $file;
 
                 if (is_dir($absoluteFilePath)) {
                     self::deleteDirectory($relativeFilePath);
@@ -70,11 +70,11 @@ class LibFilesystem
         $files = array_diff(scandir($absoluteSourcePath), ['.', '..']);
 
         foreach ($files as $file) {
-            $relativeFileSourcePath = $relativeSourcePath. '/' .$file;
-            $absoluteFileSourcePath = $absoluteSourcePath. '/' .$file;
+            $relativeFileSourcePath = $relativeSourcePath . '/' . $file;
+            $absoluteFileSourcePath = $absoluteSourcePath . '/' . $file;
 
-            $relativeFileDestPath = $relativeDestPath. '/' .$file;
-            $absoluteFileDestPath = $absoluteDestPath. '/' .$file;
+            $relativeFileDestPath = $relativeDestPath . '/' . $file;
+            $absoluteFileDestPath = $absoluteDestPath . '/' . $file;
 
             if (is_dir($absoluteFileSourcePath)) {
                 self::copyDirectory($relativeFileSourcePath, $relativeFileDestPath);
@@ -96,11 +96,11 @@ class LibFilesystem
         $files = array_diff(scandir($absoluteSourcePath), ['.', '..']);
 
         foreach ($files as $file) {
-            $relativeFileSourcePath = $relativeSourcePath. '/' .$file;
-            $absoluteFileSourcePath = $absoluteSourcePath. '/' .$file;
+            $relativeFileSourcePath = $relativeSourcePath . '/' . $file;
+            $absoluteFileSourcePath = $absoluteSourcePath . '/' . $file;
 
-            $relativeFileDestPath = $relativeDestPath. '/' .$file;
-            $absoluteFileDestPath = $absoluteDestPath. '/' .$file;
+            $relativeFileDestPath = $relativeDestPath . '/' . $file;
+            $absoluteFileDestPath = $absoluteDestPath . '/' . $file;
 
             if (is_dir($absoluteFileSourcePath)) {
                 self::mergeDirectory($relativeFileSourcePath, $relativeFileDestPath);

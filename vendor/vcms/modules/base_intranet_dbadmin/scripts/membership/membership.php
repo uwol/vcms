@@ -29,7 +29,6 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
 $action = '';
 if (isset($_REQUEST['action'])) {
     $action = $_REQUEST['action'];
@@ -50,11 +49,9 @@ $membership = [];
 $fields = ['mitglied', 'verein', 'ehrenmitglied', 'semester_reception', 'semester_philistrierung'];
 
 /**
-*
-* Perform different actions on the database, depending on the context
-* defined by action
-*
-*/
+ * Perform different actions on the database, depending on the context
+ * defined by action
+ */
 
 // New member, empty record
 if ($action == 'blank') {
@@ -125,10 +122,8 @@ if (!is_array($membership)) {
 }
 
 /**
-*
-* Introductory text
-*
-*/
+ * Introductory text
+ */
 
 echo '<h1>Vereinsmitgliedschaft</h1>';
 
@@ -136,24 +131,20 @@ echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();
 
 /**
-*
-* Deletion option
-*
-*/
+ * Deletion option
+ */
 if ($membership['mitglied'] != '' && $membership['verein'] != '') {
     echo '<form method="post" action="index.php?pid=intranet_admin_memberships" onsubmit="return confirm(\'Willst Du den Datensatz wirklich löschen?\')">';
     echo '<input type="hidden" name="action" value="delete" />';
-    echo '<input type="hidden" name="mitglied" value="' .LibString::protectXSS($membership['mitglied']). '" />';
-    echo '<input type="hidden" name="verein" value="' .LibString::protectXSS($membership['verein']). '" />';
+    echo '<input type="hidden" name="mitglied" value="' . LibString::protectXSS($membership['mitglied']) . '" />';
+    echo '<input type="hidden" name="verein" value="' . LibString::protectXSS($membership['verein']) . '" />';
     echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i> Datensatz löschen</button>';
     echo '</form>';
 }
 
 /**
-*
-* Start form output
-*
-*/
+ * Start form output
+ */
 if ($action == 'blank') {
     $extraActionParam = '&amp;action=insert';
 } else {
@@ -162,10 +153,10 @@ if ($action == 'blank') {
 
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
-echo '<form action="index.php?pid=intranet_admin_membership' .$extraActionParam. '" method="post">';
+echo '<form action="index.php?pid=intranet_admin_membership' . $extraActionParam . '" method="post">';
 echo '<fieldset>';
-echo '<input type="hidden" name="verein" value="' .LibString::protectXSS($membership['verein']). '" />';
-echo '<input type="hidden" name="mitglied" value="' .LibString::protectXSS($membership['mitglied']). '" />';
+echo '<input type="hidden" name="verein" value="' . LibString::protectXSS($membership['verein']) . '" />';
+echo '<input type="hidden" name="mitglied" value="' . LibString::protectXSS($membership['mitglied']) . '" />';
 
 if ($action == 'blank') {
     LibForm::printMembersDropDownBox('mitglied', 'Mitglied', LibValue::id($membership['mitglied']), false, false);

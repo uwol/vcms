@@ -32,7 +32,6 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
 /*
 * deletion
 */
@@ -49,7 +48,6 @@ if (isset($_POST['action']) && $_POST['action'] == 'delete') {
         }
     }
 }
-
 
 echo '<h1>Foto-Verwaltung</h1>';
 
@@ -72,7 +70,6 @@ echo '</div>';
 echo '</div>';
 echo '</section>';
 
-
 echo '<section class="flex flex-col gap-4">';
 echo '<h2>Bestehende Galerien</h2>';
 
@@ -82,7 +79,7 @@ $files = array_diff(scandir($directory), ['.', '..']);
 $folders = [];
 
 foreach ($files as $file) {
-    if (is_dir($directory. '/' .$file)) {
+    if (is_dir($directory . '/' . $file)) {
         $folders[] = $file;
     }
 }
@@ -104,8 +101,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
 
 echo LibTime::getSemesterMenu(LibTime::getSemestersFromDates($data), LibRequest::getSemester());
 
-
-//list events
+// list events
 echo '<table class="ui-table ui-table-sm ui-table-striped ui-table-hover">';
 echo '<thead>';
 echo '<tr><th>Bild</th><th>Titel</th><th>Datum</th><th></th></tr>';
@@ -125,29 +121,29 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         echo '<tr>';
         echo '<td class="img-column">';
 
-        //are there images?
+        // are there images?
         if (LibGallery::hasPictures(LibValue::id($row['id']), 2)) {
             echo '<div class="ui-card ui-card-img">';
             echo '<div class="img-frame">';
-            echo '<a href="index.php?pid=event_admin_galerie&amp;id=' .$row['id']. '">';
+            echo '<a href="index.php?pid=event_admin_galerie&amp;id=' . $row['id'] . '">';
             echo '<img ';
 
-            //are there pooled images?
+            // are there pooled images?
             if (LibGallery::getPictures(LibValue::id($row['id']), 2) > LibGallery::getPictures(LibValue::id($row['id']), 1)) {
                 echo 'class="private"';
             }
 
-            echo ' src="api.php?iid=event_picture&amp;eventid=' .$row['id']. '&amp;id=' .LibGallery::getFirstVisiblePictureId(LibValue::id($row['id']), 2). '" alt="Foto" />';
+            echo ' src="api.php?iid=event_picture&amp;eventid=' . $row['id'] . '&amp;id=' . LibGallery::getFirstVisiblePictureId(LibValue::id($row['id']), 2) . '" alt="Foto" />';
             echo '</a>';
             echo '</div>';
             echo '</div>';
         }
 
         echo '</td>';
-        echo '<td>' .LibString::protectXSS((string) $row['titel']). '</td>';
-        echo '<td>' .$row['datum']. '</td>';
+        echo '<td>' . LibString::protectXSS((string) $row['titel']) . '</td>';
+        echo '<td>' . $row['datum'] . '</td>';
         echo '<td class="tool-column">';
-        echo '<a href="index.php?pid=event_admin_galerie&amp;id=' .$row['id']. '">';
+        echo '<a href="index.php?pid=event_admin_galerie&amp;id=' . $row['id'] . '">';
         echo '<i class="fa fa-cog" aria-hidden="true"></i>';
         echo '</a>';
         echo '</td>';

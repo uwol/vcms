@@ -31,12 +31,10 @@ if (!defined('VCMS')) {
     exit();
 }
 
-
-echo '<h1>Semesterprogramm ' .LibTime::getSemesterString(LibRequest::getSemester()). '</h1>';
+echo '<h1>Semesterprogramm ' . LibTime::getSemesterString(LibRequest::getSemester()) . '</h1>';
 
 echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();
-
 
 echo '<div class="grid grid-cols-12 gap-6">';
 echo '<div class="col-span-12 sm:col-span-6 max-sm:empty:hidden">';
@@ -58,14 +56,13 @@ echo '<div class="col-span-12 sm:col-span-6">';
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
 echo '<div class="flex flex-wrap justify-start gap-2">';
-echo '<a href="webcal://' .LibString::protectXSS(LibGlobal::getSiteUrlAuthority()). '/api.php?iid=semesterprogramm_icalendar" class="ui-btn ui-btn-outline-secondary"><i class="fa fa-calendar" aria-hidden="true"></i> Semesterprogramm abonnieren</a>';
+echo '<a href="webcal://' . LibString::protectXSS(LibGlobal::getSiteUrlAuthority()) . '/api.php?iid=semesterprogramm_icalendar" class="ui-btn ui-btn-outline-secondary"><i class="fa fa-calendar" aria-hidden="true"></i> Semesterprogramm abonnieren</a>';
 echo '</div>';
 echo '</div>';
 echo '</div>';
 echo '</div>';
 
 echo '</div>';
-
 
 echo '<div>';
 
@@ -73,7 +70,7 @@ $period = LibTime::getPeriod(LibRequest::getSemester());
 $calendar = new \vcms\calendar\LibCalendar(LibValue::text($period[0]), LibValue::text($period[1]));
 $intern = LibAuth::isLoggedin() ? 1 : 0;
 
-$stmt = LibDb::prepare("SELECT * FROM base_veranstaltung WHERE intern <= :intern AND ((DATEDIFF(datum, :startdatum1) >= 0 AND DATEDIFF(datum, :startdatum2) <= 0) OR (DATEDIFF(datum_ende, :enddatum1) >= 0 AND DATEDIFF(datum_ende, :enddatum2) <= 0)) ORDER BY datum");
+$stmt = LibDb::prepare('SELECT * FROM base_veranstaltung WHERE intern <= :intern AND ((DATEDIFF(datum, :startdatum1) >= 0 AND DATEDIFF(datum, :startdatum2) <= 0) OR (DATEDIFF(datum_ende, :enddatum1) >= 0 AND DATEDIFF(datum_ende, :enddatum2) <= 0)) ORDER BY datum');
 $stmt->bindValue(':startdatum1', $period[0]);
 $stmt->bindValue(':startdatum2', $period[1]);
 $stmt->bindValue(':enddatum1', $period[0]);
@@ -84,15 +81,15 @@ $stmt->execute();
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     $level = LibAuth::isLoggedin() ? 1 : 0;
 
-    //build event
+    // build event
     $event = new \vcms\calendar\LibCalendarEvent(LibValue::text($row['datum']));
     $event->setId(LibValue::id($row['id']));
     $event->setLocation(LibValue::text($row['ort']));
     $event->setSummary(LibValue::text($row['titel']));
-    $event->setLinkUrl('index.php?pid=event&amp;id=' .$row['id']);
+    $event->setLinkUrl('index.php?pid=event&amp;id=' . $row['id']);
     $event->setStatus(LibValue::text($row['status']));
 
-    if (substr((string) $row['datum'], 11, 8) == "00:00:00") {
+    if (substr((string) $row['datum'], 11, 8) == '00:00:00') {
         $event->isAllDay(true);
     }
 
@@ -100,14 +97,14 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         $event->setEndDateTime(LibValue::text($row['datum_ende']));
     }
 
-    $description = "";
+    $description = '';
     $pictureId = LibGallery::getMainPictureId(LibValue::id($row['id']));
 
     if ($pictureId > -1) {
-        $event->setImageUrl('api.php?iid=event_picture&amp;eventid=' .$row['id']. '&amp;id=' .$pictureId);
+        $event->setImageUrl('api.php?iid=event_picture&amp;eventid=' . $row['id'] . '&amp;id=' . $pictureId);
     }
 
-    $stmt2 = LibDb::prepare("SELECT COUNT(*) AS number FROM base_veranstaltung_teilnahme WHERE person=:person AND veranstaltung=:veranstaltung");
+    $stmt2 = LibDb::prepare('SELECT COUNT(*) AS number FROM base_veranstaltung_teilnahme WHERE person=:person AND veranstaltung=:veranstaltung');
     $stmt2->bindValue(':person', LibAuth::getId(), PDO::PARAM_INT);
     $stmt2->bindValue(':veranstaltung', $row['id'], PDO::PARAM_INT);
     $stmt2->execute();

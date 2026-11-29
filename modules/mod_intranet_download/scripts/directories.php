@@ -29,11 +29,9 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
 if (!LibGenericStorage::attributeExistsInCurrentModule('preselect_rights')) {
     LibGenericStorage::saveValueInCurrentModule('preselect_rights', 1);
 }
-
 
 if (!isset($_SESSION['openFolders']) || !is_array($_SESSION['openFolders'])) {
     $_SESSION['openFolders'] = [];
@@ -46,8 +44,8 @@ $absolutePath = LibFilesystem::getAbsolutePath($relativePath);
 * pre scan actions
 */
 foreach (LibAuth::getOffices() as $office) {
-    if (!is_dir($absolutePath. '/' .$office)) {
-        mkdir($absolutePath. '/' .$office);
+    if (!is_dir($absolutePath . '/' . $office)) {
+        mkdir($absolutePath . '/' . $office);
     }
 }
 
@@ -65,7 +63,6 @@ if (isset($_GET['action']) && is_string($hash)) {
     $_SESSION['openFolders'] = $openFolders;
 }
 
-
 $root = new \vcms\filesystem\Folder('', '/', $absolutePath);
 $hashes = $root->getHashMap();
 
@@ -80,7 +77,7 @@ if (isset($_POST['hash']) && is_string($_POST['hash'])) {
 * actions
 */
 
-//delete file
+// delete file
 if (isset($_POST['action']) && $_POST['action'] == 'delete'
         && ($element instanceof \vcms\filesystem\File || $element instanceof \vcms\filesystem\Folder)) {
     if (in_array($element->owningOffice, LibAuth::getOffices())) {
@@ -90,7 +87,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'delete'
         LibMessages::addError('Du hast keine Löschberechtigung.');
     }
 }
-//upload file
+// upload file
 elseif (isset($_POST['action']) && $_POST['action'] == 'upload' && $element instanceof \vcms\filesystem\Folder) {
     $folder = $element;
 
@@ -134,7 +131,7 @@ elseif (isset($_POST['action']) && $_POST['action'] == 'upload' && $element inst
     }
 }
 // new folder
-elseif (isset($_POST['action']) && $_POST['action'] == "create" && $element instanceof \vcms\filesystem\Folder) {
+elseif (isset($_POST['action']) && $_POST['action'] == 'create' && $element instanceof \vcms\filesystem\Folder) {
     $folder = $element;
 
     if (in_array($folder->owningOffice, LibAuth::getOffices())) {
@@ -144,7 +141,6 @@ elseif (isset($_POST['action']) && $_POST['action'] == "create" && $element inst
         LibMessages::addError('Du darfst in diesem Ordner keinen Unterordner anlegen.');
     }
 }
-
 
 /*
 * output
@@ -159,7 +155,6 @@ echo '<div class="grid grid-cols-12 gap-6 empty:hidden">';
 listFolderContentRec($root, true);
 
 echo '</div>';
-
 
 if (!empty(LibAuth::getOffices())) {
     /*
@@ -179,31 +174,30 @@ if (!empty(LibAuth::getOffices())) {
 
     foreach ($root->getNestedFoldersRec() as $folderElement) {
         if (in_array($folderElement->owningOffice, LibAuth::getOffices())) {
-            echo '<option value="' .$folderElement->getHash(). '">' .LibString::protectXSS(LibValue::string($folderElement->name)). '</option>';
+            echo '<option value="' . $folderElement->getHash() . '">' . LibString::protectXSS(LibValue::string($folderElement->name)) . '</option>';
         }
     }
 
     echo '</select></div>';
     echo '</div>';
 
-
     echo '<div class="grid grid-cols-12 gap-x-6">';
     echo '<label class="ui-col-form-label col-span-12 sm:col-span-3">mit Leserecht für</label>';
     echo '<div class="col-span-12 sm:col-span-9 flex flex-col gap-0.5">';
 
-    $stmt = LibDb::prepare("SELECT * FROM base_gruppe ORDER BY bezeichnung");
+    $stmt = LibDb::prepare('SELECT * FROM base_gruppe ORDER BY bezeichnung');
     $stmt->execute();
 
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        if ($row['bezeichnung'] != "X" && $row['bezeichnung'] != "T" && $row['bezeichnung'] != "V") {
-            echo '<div class="ui-form-check"><input class="ui-form-check-input" type="checkbox" name="groups[]" value="' .LibString::protectXSS($row['bezeichnung']). '"';
+        if ($row['bezeichnung'] != 'X' && $row['bezeichnung'] != 'T' && $row['bezeichnung'] != 'V') {
+            echo '<div class="ui-form-check"><input class="ui-form-check-input" type="checkbox" name="groups[]" value="' . LibString::protectXSS($row['bezeichnung']) . '"';
 
             if (LibGenericStorage::loadValueInCurrentModule('preselect_rights') == 1) {
                 echo ' checked="checked"';
             }
 
             echo '/><label class="ui-form-check-label">';
-            echo LibString::protectXSS($row['bezeichnung']). ' - ' .LibString::protectXSS((string) $row['beschreibung']);
+            echo LibString::protectXSS($row['bezeichnung']) . ' - ' . LibString::protectXSS((string) $row['beschreibung']);
             echo '</label></div>';
         }
     }
@@ -223,7 +217,6 @@ if (!empty(LibAuth::getOffices())) {
     echo '</div>';
     echo '</div>';
     echo '</section>';
-
 
     /*
     * new folder form
@@ -247,7 +240,7 @@ if (!empty(LibAuth::getOffices())) {
 
     foreach ($root->getNestedFoldersRec() as $folderElement) {
         if (in_array($folderElement->owningOffice, LibAuth::getOffices())) {
-            echo '<option value="' .$folderElement->getHash(). '">' .LibString::protectXSS(LibValue::string($folderElement->name)). '</option>';
+            echo '<option value="' . $folderElement->getHash() . '">' . LibString::protectXSS(LibValue::string($folderElement->name)) . '</option>';
         }
     }
 
@@ -267,8 +260,6 @@ if (!empty(LibAuth::getOffices())) {
     echo '</section>';
 }
 
-
-
 /*
 * functions
 */
@@ -281,7 +272,7 @@ function listFolderContentRec(\vcms\filesystem\Folder &$folder, ?bool $firstLeve
     }
 
     foreach ($folder->nestedFolderElements as $folderElement) {
-        //folder?
+        // folder?
         if ($folderElement->type == 1 && $folderElement instanceof \vcms\filesystem\Folder) {
             if (!$folderElement->isOfficeRootFolder() || $folderElement->hasNestedFolderElements()) {
                 if ($firstLevel) {
@@ -294,10 +285,10 @@ function listFolderContentRec(\vcms\filesystem\Folder &$folder, ?bool $firstLeve
 
                 if ($folderElement->isOpen) {
                     echo '<i class="fa fa-lg fa-fw fa-folder-open-o" aria-hidden="true"></i> ';
-                    echo '<a href="index.php?pid=intranet_directories&amp;action=close&amp;hash=' .$folderElement->getHash(). '">';
+                    echo '<a href="index.php?pid=intranet_directories&amp;action=close&amp;hash=' . $folderElement->getHash() . '">';
                 } else {
                     echo '<i class="fa fa-lg fa-fw fa-folder-o" aria-hidden="true"></i> ';
-                    echo '<a href="index.php?pid=intranet_directories&amp;action=open&amp;hash=' .$folderElement->getHash(). '">';
+                    echo '<a href="index.php?pid=intranet_directories&amp;action=open&amp;hash=' . $folderElement->getHash() . '">';
                 }
 
                 echo LibString::protectXSS(LibValue::string($folderElement->name));
@@ -306,13 +297,13 @@ function listFolderContentRec(\vcms\filesystem\Folder &$folder, ?bool $firstLeve
                 $size = $folderElement->getSize();
 
                 if ($size > 0) {
-                    echo ' <span class="text-muted"><small>' .getSizeString($folderElement->getSize()). '</small></span>';
+                    echo ' <span class="text-muted"><small>' . getSizeString($folderElement->getSize()) . '</small></span>';
                 }
 
                 if ($folderElement->isDeleteable() && in_array($folderElement->owningOffice, LibAuth::getOffices())) {
                     echo ' <form method="post" action="index.php?pid=intranet_directories" class="inline" onsubmit="return confirm(\'Willst Du den Ordner wirklich löschen?\')">';
                     echo '<input type="hidden" name="action" value="delete" />';
-                    echo '<input type="hidden" name="hash" value="' .$folderElement->getHash(). '" />';
+                    echo '<input type="hidden" name="hash" value="' . $folderElement->getHash() . '" />';
                     echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i></button>';
                     echo '</form>';
                 }
@@ -331,7 +322,7 @@ function listFolderContentRec(\vcms\filesystem\Folder &$folder, ?bool $firstLeve
                 }
             }
         }
-        //file & readable?
+        // file & readable?
         elseif ($folderElement->type == 2 && $folderElement instanceof \vcms\filesystem\File && in_array(LibAuth::getGroup(), $folderElement->readGroups)) {
             $extension = $folderElement->getExtension();
 
@@ -382,14 +373,14 @@ function listFolderContentRec(\vcms\filesystem\Folder &$folder, ?bool $firstLeve
 
             $filename = $folderElement->getFilename();
 
-            echo ' <a href="api.php?iid=intranet_download&amp;hash=' .$folderElement->getHash(). '">' .LibString::protectXSS(LibValue::string($filename)). '</a>';
-            echo ' <span class="text-muted"><small>' .implode('', array_map([LibString::class, 'protectXSS'], (array) $folderElement->readGroups)). '</small></span>';
-            echo ' <span class="text-muted"><small>' .getSizeString($folderElement->getSize()). '</small></span>';
+            echo ' <a href="api.php?iid=intranet_download&amp;hash=' . $folderElement->getHash() . '">' . LibString::protectXSS(LibValue::string($filename)) . '</a>';
+            echo ' <span class="text-muted"><small>' . implode('', array_map([LibString::class, 'protectXSS'], (array) $folderElement->readGroups)) . '</small></span>';
+            echo ' <span class="text-muted"><small>' . getSizeString($folderElement->getSize()) . '</small></span>';
 
             if (in_array($folderElement->owningOffice, LibAuth::getOffices())) {
                 echo ' <form method="post" action="index.php?pid=intranet_directories" class="inline" onsubmit="return confirm(\'Willst Du die Datei wirklich löschen?\')">';
                 echo '<input type="hidden" name="action" value="delete" />';
-                echo '<input type="hidden" name="hash" value="' .$folderElement->getHash(). '" />';
+                echo '<input type="hidden" name="hash" value="' . $folderElement->getHash() . '" />';
                 echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i></button>';
                 echo '</form>';
             }
@@ -406,8 +397,8 @@ function listFolderContentRec(\vcms\filesystem\Folder &$folder, ?bool $firstLeve
 function getSizeString(int|float $size): string
 {
     if ($size > 1000000) {
-        return round($size / 1000000, 1). ' MB';
+        return round($size / 1000000, 1) . ' MB';
     } else {
-        return round($size / 1000, 0). ' KB';
+        return round($size / 1000, 0) . ' KB';
     }
 }

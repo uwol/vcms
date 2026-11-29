@@ -26,12 +26,11 @@ if (!defined('VCMS')) {
     return;
 }
 
-
 if (!function_exists('vcmsMakeDateColumnNullable')) {
     /**
-    * Makes a date or datetime column nullable without a default and converts
-    * existing zero dates to NULL. Can be run any number of times.
-    */
+     * Makes a date or datetime column nullable without a default and converts
+     * existing zero dates to NULL. Can be run any number of times.
+     */
     function vcmsMakeDateColumnNullable(?string $table, ?string $column, ?string $type): void
     {
         $definition = vcmsGetColumnDefinition($table, $column);
@@ -54,12 +53,12 @@ if (!function_exists('vcmsMakeDateColumnNullable')) {
         }
 
         if ($definition['Null'] != 'YES' || $definition['Default'] !== null) {
-            LibMessages::addNotification('Aktualisiere Spalte ' .$table. '.' .$column);
-            LibDb::query('ALTER TABLE ' .$table. ' MODIFY ' .$column. ' ' .$type. ' NULL DEFAULT NULL');
+            LibMessages::addNotification('Aktualisiere Spalte ' . $table . '.' . $column);
+            LibDb::query('ALTER TABLE ' . $table . ' MODIFY ' . $column . ' ' . $type . ' NULL DEFAULT NULL');
         }
 
         // Convert zero dates to NULL; the comparison avoids the zero literal
-        LibDb::query('UPDATE ' .$table. ' SET ' .$column. ' = NULL WHERE ' .$column. " < '1000-01-01'");
+        LibDb::query('UPDATE ' . $table . ' SET ' . $column . ' = NULL WHERE ' . $column . " < '1000-01-01'");
 
         if ($previousSqlMode !== null) {
             $stmt = LibDb::prepare('SET SESSION sql_mode = :sql_mode');
@@ -71,20 +70,20 @@ if (!function_exists('vcmsMakeDateColumnNullable')) {
         $definition = vcmsGetColumnDefinition($table, $column);
 
         if ($definition !== null && $definition['Null'] != 'YES') {
-            LibMessages::addError('Spalte ' .$table. '.' .$column. ' konnte nicht auf NULL umgestellt werden.');
+            LibMessages::addError('Spalte ' . $table . '.' . $column . ' konnte nicht auf NULL umgestellt werden.');
         }
     }
 
     /**
-    * Returns the definition of a column (Field, Type, Null, Key, Default, Extra)
-    * or null if the table or the column does not exist.
-    * @return array<mixed>|null
-    */
+     * Returns the definition of a column (Field, Type, Null, Key, Default, Extra)
+     * or null if the table or the column does not exist.
+     * @return array<mixed>|null
+     */
     function vcmsGetColumnDefinition(?string $table, ?string $column): ?array
     {
         // SHOW COLUMNS fails for a table that does not exist
         try {
-            $stmt = LibDb::query('SHOW COLUMNS FROM ' .$table);
+            $stmt = LibDb::query('SHOW COLUMNS FROM ' . $table);
         } catch (PDOException $e) {
             return null;
         }
@@ -100,6 +99,5 @@ if (!function_exists('vcmsMakeDateColumnNullable')) {
         return $result;
     }
 }
-
 
 vcmsMakeDateColumnNullable('mod_chargierkalender_veranstaltung', 'datum', 'datetime');

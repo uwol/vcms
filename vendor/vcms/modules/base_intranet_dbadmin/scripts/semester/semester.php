@@ -30,7 +30,6 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
 $action = '';
 
 if (isset($_REQUEST['action'])) {
@@ -66,11 +65,9 @@ $isInternetwart = in_array('internetwart', LibAuth::getOffices());
 $editableFields = $isInternetwart ? $fields : array_values(array_diff($fields, $adminOffices));
 
 /**
-*
-* Perform different actions on the database, depending on the context
-* defined by action
-*
-*/
+ * Perform different actions on the database, depending on the context
+ * defined by action
+ */
 
 // New semester, empty record
 if ($action == 'blank') {
@@ -108,7 +105,7 @@ elseif ($action == 'insert') {
     }
 
     if (!LibTime::isValidSemesterString($_REQUEST['semester'])) {
-        die('Das Format des Semesters '.LibString::protectXSS($_REQUEST['semester']).' ist nicht korrekt. Erlaubt sind z. B. SS2015 oder WS20152016.');
+        die('Das Format des Semesters ' . LibString::protectXSS($_REQUEST['semester']) . ' ist nicht korrekt. Erlaubt sind z. B. SS2015 oder WS20152016.');
     }
 
     $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM base_semester WHERE semester=:semester');
@@ -143,7 +140,7 @@ elseif ($action == 'update') {
     }
 
     if (!LibTime::isValidSemesterString($_REQUEST['semester'])) {
-        die('Das Format des Semesters '.LibString::protectXSS($_REQUEST['semester']).' ist nicht korrekt. Erlaubt sind z. B. SS2015 oder WS20152016.');
+        die('Das Format des Semesters ' . LibString::protectXSS($_REQUEST['semester']) . ' ist nicht korrekt. Erlaubt sind z. B. SS2015 oder WS20152016.');
     }
 
     $stmt = LibDb::prepare('SELECT * FROM base_semester WHERE semester=:semester');
@@ -180,12 +177,9 @@ if (isset($_POST['form']) && $_POST['form'] == 'cover') {
     }
 }
 
-
 /**
-*
-* Introductory text
-*
-*/
+ * Introductory text
+ */
 echo '<h1>Semester</h1>';
 
 echo LibMessages::getErrorBoxText();
@@ -195,14 +189,12 @@ echo '<p>Hier können sämtliche Daten eines Semesters bearbeitet werden. Diese 
 echo '<hr />';
 
 /**
-*
-* Deletion option
-*
-*/
+ * Deletion option
+ */
 if ($semester['semester'] != '') {
     echo '<form method="post" action="index.php?pid=intranet_admin_semesters" onsubmit="return confirm(\'Willst Du den Datensatz wirklich löschen?\')">';
     echo '<input type="hidden" name="action" value="delete" />';
-    echo '<input type="hidden" name="semester" value="' .LibString::protectXSS($semester['semester']). '" />';
+    echo '<input type="hidden" name="semester" value="' . LibString::protectXSS($semester['semester']) . '" />';
     echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i> Datensatz löschen</button>';
     echo '</form>';
 }
@@ -210,24 +202,21 @@ if ($semester['semester'] != '') {
 echo '<div class="grid grid-cols-12 gap-6">';
 echo '<div class="col-span-12 sm:col-span-9">';
 
-
 /**
-*
-* Start form output
-*
-*/
+ * Start form output
+ */
 if ($action == 'blank') {
-    $extraActionParam = "&amp;action=insert";
+    $extraActionParam = '&amp;action=insert';
 } else {
-    $extraActionParam = "&amp;action=update";
+    $extraActionParam = '&amp;action=update';
 }
 
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
-echo '<form action="index.php?pid=intranet_admin_semester' .$extraActionParam. '" method="post">';
+echo '<form action="index.php?pid=intranet_admin_semester' . $extraActionParam . '" method="post">';
 echo '<fieldset>';
 echo '<input type="hidden" name="form" value="data" />';
-echo '<input type="hidden" name="semester" value="' .LibString::protectXSS($semester['semester']). '" />';
+echo '<input type="hidden" name="semester" value="' . LibString::protectXSS($semester['semester']) . '" />';
 
 $semesterDisabled = false;
 
@@ -312,10 +301,8 @@ echo '</div>';
 echo '<div class="col-span-12 sm:col-span-3 flex flex-col gap-4 empty:hidden">';
 
 /**
-*
-* Show photo form
-*
-*/
+ * Show photo form
+ */
 if ($action != 'blank' && $semester['semester'] != '') {
     echo '<div class="block mx-auto">';
     echo '<div class="img-box">';
@@ -326,7 +313,7 @@ if ($action != 'blank' && $semester['semester'] != '') {
         echo '<span class="delete-icon-box">';
         echo '<form method="post" action="index.php?pid=intranet_admin_semester" class="inline" onsubmit="return confirm(\'Willst Du das Semestercover wirklich löschen?\')">';
         echo '<input type="hidden" name="action" value="semesterCoverDelete" />';
-        echo '<input type="hidden" name="semester" value="' .LibString::protectXSS($semester['semester']). '" />';
+        echo '<input type="hidden" name="semester" value="' . LibString::protectXSS($semester['semester']) . '" />';
         echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i></button>';
         echo '</form>';
         echo '</span>';
@@ -336,8 +323,8 @@ if ($action != 'blank' && $semester['semester'] != '') {
     echo '</div>';
     echo '</div>';
 
-    //image upload form
-    echo '<form method="post" enctype="multipart/form-data" action="index.php?pid=intranet_admin_semester&amp;semester='. LibString::protectXSS($semester['semester']) .'" class="text-center">';
+    // image upload form
+    echo '<form method="post" enctype="multipart/form-data" action="index.php?pid=intranet_admin_semester&amp;semester=' . LibString::protectXSS($semester['semester']) . '" class="text-center">';
     echo '<input type="hidden" name="form" value="cover" />';
     LibForm::printFileUpload('semestercover', 'Semestercover hochladen', false, false, [], ['image/jpeg']);
     echo '</form>';

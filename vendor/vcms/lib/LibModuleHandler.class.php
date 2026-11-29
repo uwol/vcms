@@ -90,11 +90,11 @@ class LibModuleHandler
         $relativePaths = [];
 
         foreach ($modModuleFiles as $file) {
-            $relativePaths[$file] = self::MOD_MODULES_RELATIVE_PATH. '/' .$file;
+            $relativePaths[$file] = self::MOD_MODULES_RELATIVE_PATH . '/' . $file;
         }
 
         foreach ($baseModuleFiles as $file) {
-            $relativePaths[$file] = self::BASE_MODULES_RELATIVE_PATH. '/' .$file;
+            $relativePaths[$file] = self::BASE_MODULES_RELATIVE_PATH . '/' . $file;
         }
 
         foreach ($relativePaths as $file => $relativePath) {
@@ -110,7 +110,7 @@ class LibModuleHandler
     {
         $absolutePath = LibFilesystem::getAbsolutePath($relativePath);
 
-        if (file_exists($absolutePath. '/meta.json')) {
+        if (file_exists($absolutePath . '/meta.json')) {
             $module = LibModuleParser::parseMetaJson($directory, $relativePath);
 
             // An unreadable meta.json, e.g. from a broken upload, disables only this module; the parser
@@ -141,11 +141,11 @@ class LibModuleHandler
                 if ($restriction->hasOfficesRestriction()) {
                     $impossibleOffices = array_diff(
                         $restriction->getOffices() ?? [],
-                        LibSecurityManager::getPossibleOffices()
+                        LibSecurityManager::getPossibleOffices(),
                     );
 
                     if (count($impossibleOffices) > 0) {
-                        LibMessages::addError('Seite ' .$page->getPid(). ' in Modul ' .$module->name. ' hat eine Restriktion mit den folgenden nicht vorgesehenen Ämtern: ' .implode(', ', $impossibleOffices));
+                        LibMessages::addError('Seite ' . $page->getPid() . ' in Modul ' . $module->name . ' hat eine Restriktion mit den folgenden nicht vorgesehenen Ämtern: ' . implode(', ', $impossibleOffices));
                         $result = false;
                     }
                 }
@@ -161,11 +161,11 @@ class LibModuleHandler
                 if ($restriction->hasOfficesRestriction()) {
                     $impossibleOffices = array_diff(
                         $restriction->getOffices() ?? [],
-                        LibSecurityManager::getPossibleOffices()
+                        LibSecurityManager::getPossibleOffices(),
                     );
 
                     if (count($impossibleOffices) > 0) {
-                        LibMessages::addError('Include ' .$include->getIid(). ' in Modul ' . $module->name. ' hat eine Restriktion mit den folgenden nicht vorgesehenen Ämtern: ' .implode(', ', $impossibleOffices));
+                        LibMessages::addError('Include ' . $include->getIid() . ' in Modul ' . $module->name . ' hat eine Restriktion mit den folgenden nicht vorgesehenen Ämtern: ' . implode(', ', $impossibleOffices));
                         $result = false;
                     }
                 }
@@ -187,21 +187,21 @@ class LibModuleHandler
 
         foreach ($module->menuElementsInternet as $element) {
             if (!self::menuElementHasValidPid($element, $module->pages)) {
-                LibMessages::addError('Die Seiten-Id ' .$element->getPid(). ' in Modul ' .$module->name. ' existiert nicht für eine Seite, ist aber in einem Menüeintrag angegeben.');
+                LibMessages::addError('Die Seiten-Id ' . $element->getPid() . ' in Modul ' . $module->name . ' existiert nicht für eine Seite, ist aber in einem Menüeintrag angegeben.');
                 $result = false;
             }
         }
 
         foreach ($module->menuElementsIntranet as $element) {
             if (!self::menuElementHasValidPid($element, $module->pages)) {
-                LibMessages::addError('Die Seiten-Id ' .$element->getPid(). ' in Modul ' .$module->name. ' existiert nicht für eine Seite, ist aber in einem Menüeintrag angegeben.');
+                LibMessages::addError('Die Seiten-Id ' . $element->getPid() . ' in Modul ' . $module->name . ' existiert nicht für eine Seite, ist aber in einem Menüeintrag angegeben.');
                 $result = false;
             }
         }
 
         foreach ($module->menuElementsAdministration as $element) {
             if (!self::menuElementHasValidPid($element, $module->pages)) {
-                LibMessages::addError('Die Seiten-Id ' .$element->getPid(). ' in Modul ' .$module->name. ' existiert nicht für eine Seite, ist aber in einem Menüeintrag angegeben.');
+                LibMessages::addError('Die Seiten-Id ' . $element->getPid() . ' in Modul ' . $module->name . ' existiert nicht für eine Seite, ist aber in einem Menüeintrag angegeben.');
                 $result = false;
             }
         }
@@ -212,11 +212,11 @@ class LibModuleHandler
     public static function registerModule(\vcms\module\LibModule $module, ?string $path): void
     {
         foreach ($module->pages as $page) {
-            $page->setDirectory($path. '/' .$page->getDirectory());
+            $page->setDirectory($path . '/' . $page->getDirectory());
         }
 
         foreach ($module->includes as $include) {
-            $include->setDirectory($path .'/'. $include->getDirectory());
+            $include->setDirectory($path . '/' . $include->getDirectory());
         }
 
         foreach ($module->pages as $pid => $page) {
@@ -266,13 +266,13 @@ class LibModuleHandler
     /** @param array<int|string, \vcms\module\LibPage> $pages */
     public static function menuElementAddAccessRestriction(\vcms\menu\LibMenuElement $element, array $pages): void
     {
-        //for all menu entries except external links
+        // for all menu entries except external links
         if ($element->getType() != 3) {
             if ($element->getPid() != '') {
                 $found = false;
 
                 foreach ($pages as $page) {
-                    //select the page for the pid
+                    // select the page for the pid
                     if ($page->getPid() == $element->getPid()) {
                         $element->setAccessRestriction($page->getAccessRestriction());
                         $found = true;
@@ -280,12 +280,12 @@ class LibModuleHandler
                 }
 
                 if (!$found) {
-                    LibMessages::addError('Für das Menüelement ' .$element->getPid(). ' existiert keine Seite.');
+                    LibMessages::addError('Für das Menüelement ' . $element->getPid() . ' existiert keine Seite.');
                 }
             }
         }
 
-        //a menu folder?
+        // a menu folder?
         if ($element->getType() == 2 && $element instanceof \vcms\menu\LibMenuFolder) {
             $elements = $element->getElements();
 
@@ -316,7 +316,7 @@ class LibModuleHandler
     public static function getPage(mixed $pid): ?\vcms\module\LibPage
     {
         if (!self::isKnownId($pid, self::$pidToModulePointer)) {
-            LibMessages::addError('Angeforderte Page-Id ' .self::idForMessage($pid). ' unbekannt.');
+            LibMessages::addError('Angeforderte Page-Id ' . self::idForMessage($pid) . ' unbekannt.');
         } else {
             $pages = self::$pidToModulePointer[$pid]->getPages();
             return $pages[$pid];
@@ -333,7 +333,7 @@ class LibModuleHandler
     public static function getInclude(mixed $iid): ?\vcms\module\LibInclude
     {
         if (!self::isKnownId($iid, self::$iidToModulePointer)) {
-            LibMessages::addError('Angeforderte Include-Id ' .self::idForMessage($iid). ' unbekannt.');
+            LibMessages::addError('Angeforderte Include-Id ' . self::idForMessage($iid) . ' unbekannt.');
         } else {
             $includes = self::$iidToModulePointer[$iid]->getIncludes();
             return $includes[$iid];
@@ -350,7 +350,7 @@ class LibModuleHandler
     public static function getModuleByPageid(mixed $pid): ?\vcms\module\LibModule
     {
         if (!self::isKnownId($pid, self::$pidToModulePointer)) {
-            LibMessages::addError('Angeforderte Page-Id ' .self::idForMessage($pid). ' unbekannt.');
+            LibMessages::addError('Angeforderte Page-Id ' . self::idForMessage($pid) . ' unbekannt.');
         } else {
             return self::$pidToModulePointer[$pid];
         }
@@ -361,7 +361,7 @@ class LibModuleHandler
     public static function getModuleByIncludeid(mixed $iid): ?\vcms\module\LibModule
     {
         if (!self::isKnownId($iid, self::$iidToModulePointer)) {
-            LibMessages::addError('Angeforderte Include-Id ' .self::idForMessage($iid). ' unbekannt.');
+            LibMessages::addError('Angeforderte Include-Id ' . self::idForMessage($iid) . ' unbekannt.');
         } else {
             return self::$iidToModulePointer[$iid];
         }
@@ -372,7 +372,7 @@ class LibModuleHandler
     public static function getModuleByModuleid(?string $id): ?\vcms\module\LibModule
     {
         if (!self::isKnownId($id, self::$modules)) {
-            LibMessages::addError('Angeforderte Modul-Id ' .$id. ' unbekannt.');
+            LibMessages::addError('Angeforderte Modul-Id ' . $id . ' unbekannt.');
         } else {
             return self::$modules[$id];
         }

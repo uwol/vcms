@@ -32,21 +32,21 @@ class LibYear
 
         $this->number = $number;
 
-        //is start of year restricted?
+        // is start of year restricted?
         if (substr($startDate, 0, 4) == $number) {
             $startMonth = max(intval(substr($startDate, 5, 2)), 1);
         } else {
             $startMonth = 1;
         }
 
-        //is end of year restricted?
+        // is end of year restricted?
         if (substr($endDate, 0, 4) == $number) {
             $endMonth = intval(substr($endDate, 5, 2));
         } else {
             $endMonth = 12;
         }
 
-        //generate months
+        // generate months
         for ($i = $startMonth; $i <= $endMonth; $i++) {
             $this->months[$i] = new LibMonth($this, $i, $startDate, $endDate);
         }
@@ -62,14 +62,14 @@ class LibYear
         $monthNames = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 
         $retstr = '';
-        $retstr .= '<div class="calendar">'.PHP_EOL;
+        $retstr .= '<div class="calendar">' . PHP_EOL;
 
         foreach ($this->months as $month) {
             $hasEvents = $month->hasEvents($eventSet);
             $hiddenClass = $hasEvents ? '' : ' hidden sm:block';
 
-            $retstr .= '<div class="calendar-month-name reveal' .$hiddenClass. '">';
-            $retstr .= '<h2>' . $monthNames[$month->getNumber() - 1]. ' ' .$this->number. '</h2>';
+            $retstr .= '<div class="calendar-month-name reveal' . $hiddenClass . '">';
+            $retstr .= '<h2>' . $monthNames[$month->getNumber() - 1] . ' ' . $this->number . '</h2>';
             $retstr .= '</div>';
             $retstr .= $month->toString($eventSet);
         }

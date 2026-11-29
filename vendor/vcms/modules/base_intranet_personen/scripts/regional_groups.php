@@ -26,7 +26,6 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
 require('lib/persons.php');
 
 echo '<h1>Regionalzirkel</h1>';
@@ -34,12 +33,11 @@ echo '<h1>Regionalzirkel</h1>';
 echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();
 
-
-$stmt = LibDb::prepare("SELECT id, bezeichnung FROM base_region ORDER BY bezeichnung");
+$stmt = LibDb::prepare('SELECT id, bezeichnung FROM base_region ORDER BY bezeichnung');
 $stmt->execute();
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-    $stmt2 = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person WHERE (base_person.region1 = :region1 OR base_person.region2 = :region2)");
+    $stmt2 = LibDb::prepare('SELECT COUNT(*) AS number FROM base_person WHERE (base_person.region1 = :region1 OR base_person.region2 = :region2)');
     $stmt2->bindValue(':region1', $row['id'], PDO::PARAM_INT);
     $stmt2->bindValue(':region2', $row['id'], PDO::PARAM_INT);
     $stmt2->execute();
@@ -47,7 +45,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
 
     if ($count > 0) {
         echo '<section class="flex flex-col gap-4">';
-        echo '<h2>'.LibString::protectXSS($row['bezeichnung']).'</h2>';
+        echo '<h2>' . LibString::protectXSS($row['bezeichnung']) . '</h2>';
 
         $stmt2 = LibDb::prepare("SELECT * FROM base_person WHERE (base_person.region1 = :region1 OR base_person.region2 = :region2) AND gruppe != 'X' AND gruppe != 'T' AND gruppe != 'V' ORDER BY name");
         $stmt2->bindValue(':region1', $row['id'], PDO::PARAM_INT);

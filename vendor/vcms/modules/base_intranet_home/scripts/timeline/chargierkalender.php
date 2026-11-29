@@ -30,33 +30,31 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
 /*
 * actions
 */
 
-if (isset($_POST["registration"]) && $_POST["registration"] != "" && isset($_POST['chargierveranstaltung']) && $_POST['chargierveranstaltung'] != "") {
-    $stmt = LibDb::prepare("SELECT * FROM mod_chargierkalender_veranstaltung WHERE id=:id");
+if (isset($_POST['registration']) && $_POST['registration'] != '' && isset($_POST['chargierveranstaltung']) && $_POST['chargierveranstaltung'] != '') {
+    $stmt = LibDb::prepare('SELECT * FROM mod_chargierkalender_veranstaltung WHERE id=:id');
     $stmt->bindValue(':id', $_POST['chargierveranstaltung'], PDO::PARAM_INT);
     $stmt->execute();
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
     // event in future?
-    if (is_array($row) && @date("Y-m-d H:i:s") <= $row["datum"]) {
-        if ($_POST["registration"] == "register") {
-            $stmt = LibDb::prepare("INSERT IGNORE INTO mod_chargierkalender_teilnahme (chargierveranstaltung, mitglied) VALUES (:chargierveranstaltung, :mitglied)");
+    if (is_array($row) && @date('Y-m-d H:i:s') <= $row['datum']) {
+        if ($_POST['registration'] == 'register') {
+            $stmt = LibDb::prepare('INSERT IGNORE INTO mod_chargierkalender_teilnahme (chargierveranstaltung, mitglied) VALUES (:chargierveranstaltung, :mitglied)');
             $stmt->bindValue(':chargierveranstaltung', $_POST['chargierveranstaltung'], PDO::PARAM_INT);
             $stmt->bindValue(':mitglied', LibAuth::getId(), PDO::PARAM_INT);
             $stmt->execute();
         } else {
-            $stmt = LibDb::prepare("DELETE FROM mod_chargierkalender_teilnahme WHERE chargierveranstaltung=:chargierveranstaltung AND mitglied=:mitglied");
+            $stmt = LibDb::prepare('DELETE FROM mod_chargierkalender_teilnahme WHERE chargierveranstaltung=:chargierveranstaltung AND mitglied=:mitglied');
             $stmt->bindValue(':chargierveranstaltung', $_POST['chargierveranstaltung'], PDO::PARAM_INT);
             $stmt->bindValue(':mitglied', LibAuth::getId(), PDO::PARAM_INT);
             $stmt->execute();
         }
     }
 }
-
 
 /*
 * output
@@ -75,7 +73,6 @@ class LibChargiereventTimelineEvent extends \vcms\timeline\LibTimelineEvent
     }
 }
 
-
 /** @param array<mixed> $period */
 function addChargiereventTimelineEvents(\vcms\timeline\LibTimelineEventSet $timeline, array $period, int|string|null $limit): void
 {
@@ -86,14 +83,14 @@ function addChargiereventTimelineEvents(\vcms\timeline\LibTimelineEventSet $time
     $stmt->execute();
 
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        $stmt2 = LibDb::prepare("SELECT COUNT(*) AS number FROM mod_chargierkalender_teilnahme WHERE mitglied=:mitglied AND chargierveranstaltung=:chargierveranstaltung");
+        $stmt2 = LibDb::prepare('SELECT COUNT(*) AS number FROM mod_chargierkalender_teilnahme WHERE mitglied=:mitglied AND chargierveranstaltung=:chargierveranstaltung');
         $stmt2->bindValue(':mitglied', LibAuth::getId(), PDO::PARAM_INT);
         $stmt2->bindValue(':chargierveranstaltung', $row['id'], PDO::PARAM_INT);
         $stmt2->execute();
         $isRegistered = LibDb::fetchValue($stmt2, 'number');
 
         $title = 'Chargieren bei ';
-        $url = 'index.php?pid=intranet_chargierkalender&amp;semester=' .LibTime::getSemesterNameAtDate(LibValue::text($row['datum'])). '#t' .$row['id'];
+        $url = 'index.php?pid=intranet_chargierkalender&amp;semester=' . LibTime::getSemesterNameAtDate(LibValue::text($row['datum'])) . '#t' . $row['id'];
         $form = '';
         $description = '';
 
@@ -105,8 +102,8 @@ function addChargiereventTimelineEvents(\vcms\timeline\LibTimelineEventSet $time
 
         if (date('Y-m-d H:i:s') < $row['datum']) {
             $form .= '<form action="index.php?pid=intranet_home" method="post">';
-            $form .= '<input type="hidden" name="chargierveranstaltung" value="' .$row['id']. '" />';
-            $form .= '<input type="hidden" name="semester" value="' .LibRequest::getSemester(). '" />';
+            $form .= '<input type="hidden" name="chargierveranstaltung" value="' . $row['id'] . '" />';
+            $form .= '<input type="hidden" name="semester" value="' . LibRequest::getSemester() . '" />';
 
             if ($isRegistered) {
                 $form .= '<input type="hidden" name="registration" value="unregister" />';
@@ -130,14 +127,14 @@ function addChargiereventTimelineEvents(\vcms\timeline\LibTimelineEventSet $time
         /*
         * attendees
         */
-        $stmt3 = LibDb::prepare("SELECT mitglied FROM mod_chargierkalender_teilnahme WHERE chargierveranstaltung=:chargierveranstaltung");
+        $stmt3 = LibDb::prepare('SELECT mitglied FROM mod_chargierkalender_teilnahme WHERE chargierveranstaltung=:chargierveranstaltung');
         $stmt3->bindValue(':chargierveranstaltung', $row['id'], PDO::PARAM_INT);
         $stmt3->execute();
 
         $attendees = [];
 
         while ($row3 = $stmt3->fetch(PDO::FETCH_ASSOC)) {
-            $attendee = '<a href="index.php?pid=intranet_person&amp;id=' .$row3['mitglied']. '">';
+            $attendee = '<a href="index.php?pid=intranet_person&amp;id=' . $row3['mitglied'] . '">';
             $attendee .= LibString::protectXSS(LibPerson::getNameString(LibValue::id($row3['mitglied']), 8));
             $attendee .= '</a>';
 
@@ -145,7 +142,7 @@ function addChargiereventTimelineEvents(\vcms\timeline\LibTimelineEventSet $time
         }
 
         if (count($attendees) > 0) {
-            $description .= '<p>' .implode(', ', $attendees). '</p>';
+            $description .= '<p>' . implode(', ', $attendees) . '</p>';
         }
 
         $event = new LibChargiereventTimelineEvent();

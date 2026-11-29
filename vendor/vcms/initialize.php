@@ -32,12 +32,10 @@ require_once(__DIR__ . '/../phpass/autoload.php');
 require_once(__DIR__ . '/../pear/autoload.php');
 require_once(__DIR__ . '/../httpful/bootstrap.php');
 
-
 /*
 * append parameter PHPSESSID to the URL by &amp; instead of & for XHTML compatibility
 */
 ini_set('arg_separator.output', '&amp;');
-
 
 /*
 * set up session
@@ -45,16 +43,16 @@ ini_set('arg_separator.output', '&amp;');
 session_set_cookie_params([
     'samesite' => 'Strict',
     'httponly' => true,
-    'secure' => true
+    'secure' => true,
 ]);
 
 if (isset($_COOKIE[session_name()])) {
     session_start();
 }
 
-if ((isset($_POST['logout']) && $_POST['logout'] == 1) ||
-        (isset($_SESSION) && isset($_SESSION['session_timeout_timestamp']) &&
-        ($_SESSION['session_timeout_timestamp'] == '' || $_SESSION['session_timeout_timestamp'] < time()))) {
+if ((isset($_POST['logout']) && $_POST['logout'] == 1)
+        || (isset($_SESSION) && isset($_SESSION['session_timeout_timestamp'])
+        && ($_SESSION['session_timeout_timestamp'] == '' || $_SESSION['session_timeout_timestamp'] < time()))) {
     $_SESSION = [];
     session_destroy();
     $sessionName = session_name();
@@ -68,18 +66,15 @@ if (isset($_COOKIE[session_name()])) {
     $_SESSION['session_timeout_timestamp'] = time() + (3 * 24 * 60 * 60);
 }
 
-
 /*
 * Mark the engine as initialized; module scripts exit without it, see their guard clause
 */
 define('VCMS', true);
 
-
 /*
 * init modules
 */
 LibModuleHandler::initModules();
-
 
 /*
 * set timezone
@@ -90,7 +85,6 @@ if (isset(LibSystemConfig::get()->timezone) && LibSystemConfig::get()->timezone 
     date_default_timezone_set('Europe/Berlin');
 }
 
-
 /*
 * set the current semester
 */
@@ -99,7 +93,6 @@ if (isset($_REQUEST['semester']) && LibTime::isValidSemesterString($_REQUEST['se
 } else {
     LibRequest::setSemester(LibTime::getSemesterName());
 }
-
 
 /*
 * restore authentication context

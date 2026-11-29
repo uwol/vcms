@@ -26,8 +26,6 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
-
 if (!is_numeric($_GET['jahr'])) {
     die('Das angegebene Jahr ist keine Zahl.');
 }
@@ -49,7 +47,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
 }
 
 if (isset($_GET['type']) && $_GET['type'] == 'csv') {
-    $table->writeContentAsCSV('rundegeburtstage' .LibValue::string($_GET['jahr']). '.csv');
+    $table->writeContentAsCSV('rundegeburtstage' . LibValue::string($_GET['jahr']) . '.csv');
 } else {
-    $table->writeContentAsHtmlTable('rundegeburtstage' .LibValue::string($_GET['jahr']). '.html');
+    $table->writeContentAsHtmlTable('rundegeburtstage' . LibValue::string($_GET['jahr']) . '.html');
 }

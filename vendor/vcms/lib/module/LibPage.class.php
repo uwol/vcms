@@ -55,7 +55,7 @@ class LibPage extends LibRestrictableElement
 
     public function getPath(): string
     {
-        return $this->directory. '/' .$this->file;
+        return $this->directory . '/' . $this->file;
     }
 
     public function getPid(): ?string

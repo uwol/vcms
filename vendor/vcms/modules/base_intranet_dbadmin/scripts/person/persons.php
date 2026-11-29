@@ -30,7 +30,6 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
 $order = 0;
 
 if (isset($_POST['order'])) {
@@ -68,7 +67,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'delete') {
 
             // Delete semester offices
             foreach (LibSecurityManager::getPossibleOffices() as $office) {
-                $stmt = LibDb::prepare('UPDATE base_semester SET '.$office.' = NULL WHERE '.$office.'=:id');
+                $stmt = LibDb::prepare('UPDATE base_semester SET ' . $office . ' = NULL WHERE ' . $office . '=:id');
                 $stmt->bindValue(':id', $_POST['id'], PDO::PARAM_INT);
                 $stmt->execute();
             }
@@ -172,7 +171,6 @@ echo '</form>';
 echo '</div>';
 echo '</div>';
 
-
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
 
@@ -181,21 +179,21 @@ echo '<thead>';
 echo '<tr><th>Id</th><th>Präfix</th><th>Name</th><th>Suffix</th><th>Vorname</th><th>Gruppe</th><th>Status</th><th>Reception</th><th></th></tr>';
 echo '</thead>';
 
-$stmt = LibDb::prepare('SELECT * FROM base_person ORDER BY ' .$order);
+$stmt = LibDb::prepare('SELECT * FROM base_person ORDER BY ' . $order);
 $stmt->execute();
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     echo '<tr>';
-    echo '<td>' .$row['id']. '</td>';
-    echo '<td>' .LibString::protectXSS($row['praefix']). '</td>';
-    echo '<td>' .LibString::protectXSS($row['name']). '</td>';
-    echo '<td>' .LibString::protectXSS($row['suffix']). '</td>';
-    echo '<td>' .LibString::protectXSS($row['vorname']). '</td>';
-    echo '<td>' .LibString::protectXSS($row['gruppe']). '</td>';
-    echo '<td>' .LibString::protectXSS($row['status']). '</td>';
-    echo '<td>' .LibString::protectXSS((string) $row['semester_reception']). '</td>';
+    echo '<td>' . $row['id'] . '</td>';
+    echo '<td>' . LibString::protectXSS($row['praefix']) . '</td>';
+    echo '<td>' . LibString::protectXSS($row['name']) . '</td>';
+    echo '<td>' . LibString::protectXSS($row['suffix']) . '</td>';
+    echo '<td>' . LibString::protectXSS($row['vorname']) . '</td>';
+    echo '<td>' . LibString::protectXSS($row['gruppe']) . '</td>';
+    echo '<td>' . LibString::protectXSS($row['status']) . '</td>';
+    echo '<td>' . LibString::protectXSS((string) $row['semester_reception']) . '</td>';
     echo '<td class="tool-column">';
-    echo '<a href="index.php?pid=intranet_admin_person&amp;id=' .$row['id']. '">';
+    echo '<a href="index.php?pid=intranet_admin_person&amp;id=' . $row['id'] . '">';
     echo '<i class="fa fa-cog" aria-hidden="true"></i>';
     echo '</a>';
     echo '</td>';

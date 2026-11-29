@@ -29,14 +29,13 @@ if (!defined('VCMS')) {
     return;
 }
 
-
 if (!function_exists('getColumns')) {
     /**
      * @return mixed[]
      */
     function getColumns(?string $table): array
     {
-        $stmt = LibDb::prepare('SHOW COLUMNS FROM ' .$table);
+        $stmt = LibDb::prepare('SHOW COLUMNS FROM ' . $table);
         $stmt->execute();
 
         $result = [];
@@ -53,7 +52,7 @@ if (!function_exists('getColumns')) {
      */
     function getIndexes(?string $table): array
     {
-        $stmt = LibDb::prepare('SHOW INDEX FROM ' .$table);
+        $stmt = LibDb::prepare('SHOW INDEX FROM ' . $table);
         $stmt->execute();
 
         $result = [];
@@ -75,12 +74,11 @@ if (!function_exists('getColumns')) {
     }
 }
 
-
 if (!function_exists('vcmsMakeDateColumnNullable')) {
     /**
-    * Makes a date or datetime column nullable without a default and converts
-    * existing zero dates to NULL. Can be run any number of times.
-    */
+     * Makes a date or datetime column nullable without a default and converts
+     * existing zero dates to NULL. Can be run any number of times.
+     */
     function vcmsMakeDateColumnNullable(?string $table, ?string $column, ?string $type): void
     {
         $definition = vcmsGetColumnDefinition($table, $column);
@@ -103,12 +101,12 @@ if (!function_exists('vcmsMakeDateColumnNullable')) {
         }
 
         if ($definition['Null'] != 'YES' || $definition['Default'] !== null) {
-            LibMessages::addNotification('Aktualisiere Spalte ' .$table. '.' .$column);
-            LibDb::query('ALTER TABLE ' .$table. ' MODIFY ' .$column. ' ' .$type. ' NULL DEFAULT NULL');
+            LibMessages::addNotification('Aktualisiere Spalte ' . $table . '.' . $column);
+            LibDb::query('ALTER TABLE ' . $table . ' MODIFY ' . $column . ' ' . $type . ' NULL DEFAULT NULL');
         }
 
         // Convert zero dates to NULL; the comparison avoids the zero literal
-        LibDb::query('UPDATE ' .$table. ' SET ' .$column. ' = NULL WHERE ' .$column. " < '1000-01-01'");
+        LibDb::query('UPDATE ' . $table . ' SET ' . $column . ' = NULL WHERE ' . $column . " < '1000-01-01'");
 
         if ($previousSqlMode !== null) {
             $stmt = LibDb::prepare('SET SESSION sql_mode = :sql_mode');
@@ -120,20 +118,20 @@ if (!function_exists('vcmsMakeDateColumnNullable')) {
         $definition = vcmsGetColumnDefinition($table, $column);
 
         if ($definition !== null && $definition['Null'] != 'YES') {
-            LibMessages::addError('Spalte ' .$table. '.' .$column. ' konnte nicht auf NULL umgestellt werden.');
+            LibMessages::addError('Spalte ' . $table . '.' . $column . ' konnte nicht auf NULL umgestellt werden.');
         }
     }
 
     /**
-    * Returns the definition of a column (Field, Type, Null, Key, Default, Extra)
-    * or null if the table or the column does not exist.
-    * @return array<mixed>|null
-    */
+     * Returns the definition of a column (Field, Type, Null, Key, Default, Extra)
+     * or null if the table or the column does not exist.
+     * @return array<mixed>|null
+     */
     function vcmsGetColumnDefinition(?string $table, ?string $column): ?array
     {
         // SHOW COLUMNS fails for a table that does not exist
         try {
-            $stmt = LibDb::query('SHOW COLUMNS FROM ' .$table);
+            $stmt = LibDb::query('SHOW COLUMNS FROM ' . $table);
         } catch (PDOException $e) {
             return null;
         }
@@ -149,7 +147,6 @@ if (!function_exists('vcmsMakeDateColumnNullable')) {
         return $result;
     }
 }
-
 
 /*
 * Update base_veranstaltung
@@ -173,12 +170,10 @@ if (!in_array('intern', $eventColumns)) {
 
 vcmsMakeDateColumnNullable('base_veranstaltung', 'datum', 'datetime');
 
-
 /*
 * Update sys_log_intranet
 */
 vcmsMakeDateColumnNullable('sys_log_intranet', 'datum', 'datetime');
-
 
 /*
 * Update base_person
@@ -235,7 +230,6 @@ if (!in_array('email', $indexesBasePerson)) {
     LibMessages::addNotification('Aktualisiere Index auf Tabelle base_person');
     LibDb::query('ALTER TABLE base_person ADD UNIQUE email (email)');
 }
-
 
 /*
 * Update base_semester
@@ -316,7 +310,6 @@ renameStorageKey('mod_intranet_download', 'rightsPreselection', 'preselect_right
 
 renameStorageKey('mod_intranet_rundbrief', 'preselectInteressierteAHAH', 'preselect_int_ahah');
 
-
 if (!function_exists('vcmsMigrateLegacyLibraryGlobals')) {
     /**
      * Engine 15.12 replaced the $lib* globals by static classes. Rewrites code in the modules and
@@ -346,10 +339,10 @@ if (!function_exists('vcmsMigrateLegacyLibraryGlobals')) {
                     continue;
                 }
 
-                $fileRelativePath = $directoryRelativePath. '/' .substr($file->getPathname(), strlen($directoryAbsolutePath) + 1);
+                $fileRelativePath = $directoryRelativePath . '/' . substr($file->getPathname(), strlen($directoryAbsolutePath) + 1);
 
                 if (!$file->isFile() || !in_array(strtolower($file->getExtension()), ['php', 'html', 'htm'])
-                        || str_starts_with($fileRelativePath, $backupRelativePath. '/')) {
+                        || str_starts_with($fileRelativePath, $backupRelativePath . '/')) {
                     continue;
                 }
 
@@ -366,20 +359,20 @@ if (!function_exists('vcmsMigrateLegacyLibraryGlobals')) {
                 }
 
                 if ($migratedCode === null || !vcmsIsParsablePhp($migratedCode)) {
-                    LibMessages::addError('Die Datei ' .$fileRelativePath. ' konnte nicht auf die statischen Klassen umgestellt werden und muss von Hand angepasst werden.');
+                    LibMessages::addError('Die Datei ' . $fileRelativePath . ' konnte nicht auf die statischen Klassen umgestellt werden und muss von Hand angepasst werden.');
                     $failedFiles[] = $fileRelativePath;
                     continue;
                 }
 
-                $backupAbsolutePath = LibFilesystem::getAbsolutePath($backupRelativePath. '/' .$fileRelativePath);
-                @mkdir(dirname($backupAbsolutePath), 0777, true);
-                file_put_contents(LibFilesystem::getAbsolutePath($backupRelativePath. '/.htaccess'), 'deny from all');
+                $backupAbsolutePath = LibFilesystem::getAbsolutePath($backupRelativePath . '/' . $fileRelativePath);
+                @mkdir(dirname($backupAbsolutePath), 0o777, true);
+                file_put_contents(LibFilesystem::getAbsolutePath($backupRelativePath . '/.htaccess'), 'deny from all');
 
                 // An existing backup comes from an earlier, aborted run and holds the original
                 $isBackedUp = is_file($backupAbsolutePath) || copy($file->getPathname(), $backupAbsolutePath);
 
                 if (!$isBackedUp || file_put_contents($file->getPathname(), $migratedCode) === false) {
-                    LibMessages::addError('Die Datei ' .$fileRelativePath. ' konnte nicht geschrieben werden.');
+                    LibMessages::addError('Die Datei ' . $fileRelativePath . ' konnte nicht geschrieben werden.');
                     $failedFiles[] = $fileRelativePath;
                     continue;
                 }
@@ -389,7 +382,7 @@ if (!function_exists('vcmsMigrateLegacyLibraryGlobals')) {
         }
 
         if (count($migratedFiles) > 0) {
-            LibMessages::addNotification('Auf die statischen Klassen umgestellt, Sicherung in ' .$backupRelativePath. ': ' .implode(', ', $migratedFiles));
+            LibMessages::addNotification('Auf die statischen Klassen umgestellt, Sicherung in ' . $backupRelativePath . ': ' . implode(', ', $migratedFiles));
         }
 
         // Kept for the system check on the intranet home, which shows them to the Internetwart; the
@@ -417,7 +410,7 @@ if (!function_exists('vcmsMigrateLegacyLibraryGlobals')) {
             'iid' => 'Iid', 'libInclude' => 'Include'];
         $boundary = '(?![A-Za-z0-9_])';
         // Only the variables of the engine libraries, not other variables whose name starts with lib
-        $libraryVariable = '\\$lib(Config|' .implode('|', array_keys($classes)). ')' .$boundary;
+        $libraryVariable = '\\$lib(Config|' . implode('|', array_keys($classes)) . ')' . $boundary;
 
         // Guard clauses
         $code = vcmsReplacePattern('/!is_object\(\$libGlobal\)\s*\|\|\s*!\$libAuth->isLoggedin\(\)/i', "!defined('VCMS') || !\\vcms\\LibAuth::isLoggedin()", $code);
@@ -427,10 +420,10 @@ if (!function_exists('vcmsMigrateLegacyLibraryGlobals')) {
         // Global statements and explicit connects
         $code = vcmsReplacePatternCallback('/^([ \t]*)global\s+([^;]*);[ \t]*\r?\n/m', function ($match) use ($libraryVariable): string {
             $variables = array_filter(array_map('trim', explode(',', LibValue::string($match[2]))), function ($variable) use ($libraryVariable): bool {
-                return !preg_match('/^' .$libraryVariable. '$/', $variable);
+                return !preg_match('/^' . $libraryVariable . '$/', $variable);
             });
 
-            return count($variables) > 0 ? $match[1]. 'global ' .implode(', ', $variables). ";\n" : '';
+            return count($variables) > 0 ? $match[1] . 'global ' . implode(', ', $variables) . ";\n" : '';
         }, $code);
         $code = vcmsReplacePattern('/^[ \t]*\$libDb->connect\(\);[ \t]*\r?\n/m', '', $code);
 
@@ -440,27 +433,27 @@ if (!function_exists('vcmsMigrateLegacyLibraryGlobals')) {
         $code = vcmsReplacePattern('/count\(\$libGlobal->errorTexts\)\s*>\s*0/', '\\vcms\\LibMessages::hasErrors()', $code);
         $code = vcmsReplaceString('$libGlobal->errorTexts', '\\vcms\\LibMessages::getErrors()', $code);
         $code = vcmsReplacePatternCallback('/\$libGlobal->(semester|pid|page|module|iid|libInclude)\s*=\s*(.*);/', function ($match) use ($properties): string {
-            return '\\vcms\\LibRequest::set' .$properties[$match[1]]. '(' .$match[2]. ');';
+            return '\\vcms\\LibRequest::set' . $properties[$match[1]] . '(' . $match[2] . ');';
         }, $code);
-        $code = vcmsReplacePatternCallback('/\$libGlobal->(semester|pid|page|module|iid|libInclude)' .$boundary. '(?!\s*\()/', function ($match) use ($properties): string {
-            return '\\vcms\\LibRequest::get' .$properties[$match[1]]. '()';
+        $code = vcmsReplacePatternCallback('/\$libGlobal->(semester|pid|page|module|iid|libInclude)' . $boundary . '(?!\s*\()/', function ($match) use ($properties): string {
+            return '\\vcms\\LibRequest::get' . $properties[$match[1]] . '()';
         }, $code);
         $code = vcmsReplaceString(
             ['$libGlobal->version', '$libGlobal->vcmsHostname', '$libGlobal->mkHostname'],
             ['\\vcms\\LibGlobal::VERSION', '\\vcms\\LibGlobal::VCMS_HOSTNAME', '\\vcms\\LibGlobal::MK_HOSTNAME'],
-            $code
+            $code,
         );
         $code = vcmsReplacePattern('/\$libString->(getErrorBoxText|getNotificationBoxText|getErrorBoxHtml)\(/', '\\vcms\\LibMessages::$1(', $code);
 
         // Libraries passed as values
         $code = vcmsReplacePattern('/,\s*\$libAuth\s*\)/', ')', $code);
         $code = vcmsReplacePattern('/LibTable\(\s*\$libDb\s*\)/', 'LibTable()', $code);
-        $code = vcmsReplacePattern('/\[\s*\$lib(' .implode('|', array_keys($classes)). ')' .$boundary. '\s*,/', '[\\vcms\\Lib$1::class,', $code);
+        $code = vcmsReplacePattern('/\[\s*\$lib(' . implode('|', array_keys($classes)) . ')' . $boundary . '\s*,/', '[\\vcms\\Lib$1::class,', $code);
 
         // Configuration and the remaining method calls
-        $code = vcmsReplacePattern('/\$libConfig' .$boundary. '/', '\\vcms\\LibSystemConfig::get()', $code);
-        $code = vcmsReplacePatternCallback('/\$lib(' .implode('|', array_keys($classes)). ')' .$boundary. '\s*->\s*([A-Za-z_][A-Za-z0-9_]*)\s*\(/', function ($match) use ($classes): string {
-            return '\\vcms\\' .$classes[$match[1]]. '::' .$match[2]. '(';
+        $code = vcmsReplacePattern('/\$libConfig' . $boundary . '/', '\\vcms\\LibSystemConfig::get()', $code);
+        $code = vcmsReplacePatternCallback('/\$lib(' . implode('|', array_keys($classes)) . ')' . $boundary . '\s*->\s*([A-Za-z_][A-Za-z0-9_]*)\s*\(/', function ($match) use ($classes): string {
+            return '\\vcms\\' . $classes[$match[1]] . '::' . $match[2] . '(';
         }, $code);
 
         return $code;
@@ -502,7 +495,6 @@ if (!function_exists('vcmsMigrateLegacyLibraryGlobals')) {
         }
     }
 }
-
 
 /*
 * Engine 15.12: static classes instead of the $lib* globals

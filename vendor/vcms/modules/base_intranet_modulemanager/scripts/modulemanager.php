@@ -31,9 +31,7 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
 echo '<h1>Module</h1>';
-
 
 if (isset($_POST['action'])) {
     if ($_POST['action'] == 'update') {
@@ -96,17 +94,17 @@ if (isset($_POST['action'])) {
     foreach ($modules as $key => $value) {
         echo '<tr>';
 
-        //module id
+        // module id
         echo '<td>';
 
         if ($value) {
             if ($key != 'engine') {
-                $url = $gitHubRepoUrl. '/modules/' .$key;
+                $url = $gitHubRepoUrl . '/modules/' . $key;
             } else {
                 $url = $gitHubRepoUrl;
             }
 
-            echo '<a href="' .LibString::protectXSS($url). '">';
+            echo '<a href="' . LibString::protectXSS($url) . '">';
         }
 
         echo LibString::protectXSS((string) $key);
@@ -117,7 +115,7 @@ if (isset($_POST['action'])) {
 
         echo '</td>';
 
-        //status
+        // status
         echo '<td>';
 
         if ($key != 'engine') {
@@ -132,7 +130,7 @@ if (isset($_POST['action'])) {
 
         echo '</td>';
 
-        //version of installed module
+        // version of installed module
         echo '<td>';
 
         if ($key != 'engine') {
@@ -146,7 +144,7 @@ if (isset($_POST['action'])) {
 
         echo '</td>';
 
-        //version of module in repo
+        // version of module in repo
         echo '<td>';
 
         if ($value != '') {
@@ -164,7 +162,7 @@ if (isset($_POST['action'])) {
             if (!$engineIsOld && !LibModuleHandler::moduleIsAvailable($key)) {
                 echo '<form method="post" action="index.php?pid=modules" class="inline" onsubmit="return confirm(\'Willst Du das Modul wirklich installieren?\')">';
                 echo '<input type="hidden" name="action" value="install" />';
-                echo '<input type="hidden" name="module" value="' .LibString::protectXSS((string) $key). '" />';
+                echo '<input type="hidden" name="module" value="' . LibString::protectXSS((string) $key) . '" />';
                 echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-plus-circle" aria-hidden="true"></i></button>';
                 echo '</form>';
             }
@@ -189,7 +187,7 @@ if (isset($_POST['action'])) {
                 if (!$engineIsOld && $newVersion > $actualVersion) {
                     echo '<form method="post" action="index.php?pid=modules" class="inline" onsubmit="return confirm(\'Willst Du das Modul wirklich aktualisieren?\')">';
                     echo '<input type="hidden" name="action" value="install" />';
-                    echo '<input type="hidden" name="module" value="' .LibString::protectXSS((string) $key). '" />';
+                    echo '<input type="hidden" name="module" value="' . LibString::protectXSS((string) $key) . '" />';
                     echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-cloud-download" aria-hidden="true"></i></button>';
                     echo '</form>';
                 }
@@ -197,7 +195,6 @@ if (isset($_POST['action'])) {
         }
 
         echo '</td>';
-
 
         // delete action
         echo '<td class="tool-column">';
@@ -210,7 +207,7 @@ if (isset($_POST['action'])) {
 
                 echo '<form method="post" action="index.php?pid=modules" class="inline" onsubmit="return confirm(\'Willst Du das Modul wirklich deinstallieren?\')">';
                 echo '<input type="hidden" name="action" value="uninstall" />';
-                echo '<input type="hidden" name="module" value="' .LibString::protectXSS((string) $key). '" />';
+                echo '<input type="hidden" name="module" value="' . LibString::protectXSS((string) $key) . '" />';
                 echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i></button>';
                 echo '</form>';
             }

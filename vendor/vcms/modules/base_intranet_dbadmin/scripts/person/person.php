@@ -30,8 +30,6 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
-
 $id = '';
 if (isset($_REQUEST['id'])) {
     $id = $_REQUEST['id'];
@@ -73,11 +71,9 @@ if ($isAdmin) {
 }
 
 /**
-*
-* Perform different actions on the database, depending on the context
-* defined by action
-*
-*/
+ * Perform different actions on the database, depending on the context
+ * defined by action
+ */
 
 // New person, empty record
 if ($action == 'blank') {
@@ -152,7 +148,7 @@ elseif ($action == 'update') {
         updateGroupAsOf(LibValue::id($person['id']));
     }
 
-    //if a spouse is given, this member must also be set as spouse in that person's record
+    // if a spouse is given, this member must also be set as spouse in that person's record
     if ($_REQUEST['heirat_partner'] != $person['heirat_partner']) {
         updateCorrespondingSpouse(LibValue::id($_REQUEST['heirat_partner']), LibValue::id($person['id']));
     }
@@ -200,12 +196,9 @@ if (isset($_POST['form']) && $_POST['form'] == 'photo') {
     }
 }
 
-
 /**
-*
-* Introductory text
-*
-*/
+ * Introductory text
+ */
 
 echo '<h1>Person</h1>';
 
@@ -216,15 +209,13 @@ echo '<p>Hier können sämtliche Daten einer Person bearbeitet werden. Die Grupp
 echo '<hr />';
 
 /**
-*
-* Deletion option
-*
-*/
+ * Deletion option
+ */
 if (in_array('internetwart', LibAuth::getOffices()) || in_array('datenpflegewart', LibAuth::getOffices())) {
     if ($person['id'] != '') {
         echo '<form method="post" action="index.php?pid=intranet_admin_persons" onsubmit="return confirm(\'Willst Du den Datensatz wirklich löschen?\')">';
         echo '<input type="hidden" name="action" value="delete" />';
-        echo '<input type="hidden" name="id" value="' .$person['id']. '" />';
+        echo '<input type="hidden" name="id" value="' . $person['id'] . '" />';
         echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i> Datensatz löschen</button>';
         echo '</form>';
     }
@@ -233,12 +224,9 @@ if (in_array('internetwart', LibAuth::getOffices()) || in_array('datenpflegewart
 echo '<div class="grid grid-cols-12 gap-6">';
 echo '<div class="col-span-12 sm:col-span-9">';
 
-
 /**
-*
-* Start form output
-*
-*/
+ * Start form output
+ */
 
 if ($action == 'blank') {
     $extraActionParam = '&amp;action=insert';
@@ -248,10 +236,10 @@ if ($action == 'blank') {
 
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
-echo '<form action="index.php?pid=intranet_admin_person' .$extraActionParam. '" method="post">';
+echo '<form action="index.php?pid=intranet_admin_person' . $extraActionParam . '" method="post">';
 echo '<fieldset>';
 echo '<input type="hidden" name="form" value="data" />';
-echo '<input type="hidden" name="id" value="' .$person['id']. '" />';
+echo '<input type="hidden" name="id" value="' . $person['id'] . '" />';
 
 LibForm::printTextInput('id', 'Id', $person['id'], 'text', true);
 LibForm::printTextInput('anrede', 'Anrede', $person['anrede']);
@@ -343,7 +331,7 @@ if ($person['id'] != '') {
     echo '<span class="delete-icon-box">';
     echo '<form method="post" action="index.php?pid=intranet_admin_person" class="inline" onsubmit="return confirm(\'Willst Du das Foto wirklich löschen?\')">';
     echo '<input type="hidden" name="action" value="photoDelete" />';
-    echo '<input type="hidden" name="id" value="' .$person['id']. '" />';
+    echo '<input type="hidden" name="id" value="' . $person['id'] . '" />';
     echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i></button>';
     echo '</form>';
     echo '</span>';
@@ -352,8 +340,8 @@ if ($person['id'] != '') {
     echo '</div>';
     echo '</div>';
 
-    //image upload form
-    echo '<form action="index.php?pid=intranet_admin_person&amp;id='. $person['id'] .'" method="post" enctype="multipart/form-data" class="text-center">';
+    // image upload form
+    echo '<form action="index.php?pid=intranet_admin_person&amp;id=' . $person['id'] . '" method="post" enctype="multipart/form-data" class="text-center">';
     echo '<input type="hidden" name="form" value="photo" />';
     LibForm::printFileUpload('image', 'Foto (4x3) hochladen', false, false, [], ['image/jpeg']);
     echo '</form>';
@@ -381,7 +369,7 @@ function updateGroupAsOf(int|string|null $id): void
 
 function updateAddressAsOf(?string $table, ?string $field, int|string|null $id): void
 {
-    $stmt = LibDb::prepare('UPDATE '.$table.' SET ' .$field. '=NOW() WHERE id=:id');
+    $stmt = LibDb::prepare('UPDATE ' . $table . ' SET ' . $field . '=NOW() WHERE id=:id');
     $stmt->bindValue(':id', $id, PDO::PARAM_INT);
     $stmt->execute();
 }

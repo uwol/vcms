@@ -164,19 +164,19 @@ class LibCronjobs
         $files = array_diff(scandir('modules'), ['.', '..']);
 
         foreach ($files as $file) {
-            if (is_dir('modules/' .$file)) {
-                $relativePath = 'modules/' .$file;
+            if (is_dir('modules/' . $file)) {
+                $relativePath = 'modules/' . $file;
                 $absolutePath = LibFilesystem::getAbsolutePath($relativePath);
 
-                if (is_dir($absolutePath. '/scripts')) {
-                    if (!self::hasHtaccessDenyFile($absolutePath. '/scripts')) {
-                        self::generateHtaccessDenyFile($absolutePath. '/scripts');
+                if (is_dir($absolutePath . '/scripts')) {
+                    if (!self::hasHtaccessDenyFile($absolutePath . '/scripts')) {
+                        self::generateHtaccessDenyFile($absolutePath . '/scripts');
                     }
                 }
 
-                if (is_dir($absolutePath. '/install')) {
-                    if (!self::hasHtaccessDenyFile($absolutePath. '/install')) {
-                        self::generateHtaccessDenyFile($absolutePath. '/install');
+                if (is_dir($absolutePath . '/install')) {
+                    if (!self::hasHtaccessDenyFile($absolutePath . '/install')) {
+                        self::generateHtaccessDenyFile($absolutePath . '/install');
                     }
                 }
             }
@@ -203,15 +203,15 @@ class LibCronjobs
     }
 
     /**
-    * One-time data migration: Until the switch to escaping on output, all values were
-    * passed through protectXSS() on write and are therefore stored HTML-encoded in the
-    * database. Since output is now escaped as well, they would appear double-encoded
-    * ("Müller &amp;amp; Sohn"). This method undoes the old encoding exactly once.
-    *
-    * It must not run more than once, because a second pass would shorten text a user
-    * literally entered like "&amp;amp;" to "&amp;". Hence the switch in the Generic
-    * Storage.
-    */
+     * One-time data migration: Until the switch to escaping on output, all values were
+     * passed through protectXSS() on write and are therefore stored HTML-encoded in the
+     * database. Since output is now escaped as well, they would appear double-encoded
+     * ("Müller &amp;amp; Sohn"). This method undoes the old encoding exactly once.
+     *
+     * It must not run more than once, because a second pass would shorten text a user
+     * literally entered like "&amp;amp;" to "&amp;". Hence the switch in the Generic
+     * Storage.
+     */
     public static function migrateLegacyHtmlEntities(): void
     {
         if (LibGenericStorage::attributeExists('base_core', 'legacy_entities_decoded')) {
@@ -232,19 +232,19 @@ class LibCronjobs
     }
 
     /**
-    * Reverts htmlspecialchars($value, ENT_NOQUOTES) for a single column. The old
-    * encoding only replaced & < >, so only that is reverted here and not e.g.
-    * html_entity_decode() used: VCMS never produced entities like &auml;; they are
-    * literal user text and must remain untouched.
-    *
-    * The order matters. &lt; and &gt; are resolved first, &amp; last, so that a
-    * literally entered "&lt;" (stored as "&amp;lt;") becomes "&lt;" again and not "<".
-    */
+     * Reverts htmlspecialchars($value, ENT_NOQUOTES) for a single column. The old
+     * encoding only replaced & < >, so only that is reverted here and not e.g.
+     * html_entity_decode() used: VCMS never produced entities like &auml;; they are
+     * literal user text and must remain untouched.
+     *
+     * The order matters. &lt; and &gt; are resolved first, &amp; last, so that a
+     * literally entered "&lt;" (stored as "&amp;lt;") becomes "&lt;" again and not "<".
+     */
     public static function decodeLegacyHtmlEntitiesInColumn(?string $table, ?string $column): void
     {
-        $sql = 'UPDATE ' .$table. ' SET ' .$column. ' = '
-            . "REPLACE(REPLACE(REPLACE(" .$column. ", '&lt;', '<'), '&gt;', '>'), '&amp;', '&') "
-            . 'WHERE ' .$column. " LIKE '%&lt;%' OR " .$column. " LIKE '%&gt;%' OR " .$column. " LIKE '%&amp;%'";
+        $sql = 'UPDATE ' . $table . ' SET ' . $column . ' = '
+            . 'REPLACE(REPLACE(REPLACE(' . $column . ", '&lt;', '<'), '&gt;', '>'), '&amp;', '&') "
+            . 'WHERE ' . $column . " LIKE '%&lt;%' OR " . $column . " LIKE '%&gt;%' OR " . $column . " LIKE '%&amp;%'";
 
         LibDb::query($sql);
     }
@@ -340,7 +340,7 @@ class LibCronjobs
         }
     }
 
-    //------------------------------------------------------
+    // ------------------------------------------------------
 
     public static function generateHtaccessAllowFile(?string $directory): void
     {
@@ -356,7 +356,7 @@ class LibCronjobs
 
     public static function generateHtaccessFile(?string $directory, string $content): void
     {
-        $path = $directory. '/.htaccess';
+        $path = $directory . '/.htaccess';
         $handle = @fopen($path, 'w');
 
         if ($handle === false) {
@@ -369,7 +369,7 @@ class LibCronjobs
 
     public static function hasHtaccessDenyFile(?string $directory): bool
     {
-        $path = $directory. '/.htaccess';
+        $path = $directory . '/.htaccess';
 
         if (!is_file($path)) {
             return false;
@@ -392,7 +392,7 @@ class LibCronjobs
         }
     }
 
-    //------------------------------------------------------
+    // ------------------------------------------------------
 
     public static function getCurrentSiteUrl(): string
     {
@@ -401,7 +401,7 @@ class LibCronjobs
         $port = LibValue::string($_SERVER['SERVER_PORT'] ?? '');
 
         if ($port != '80' && $port != '443') {
-            $result .= ':' .$port;
+            $result .= ':' . $port;
         }
 
         return $result;

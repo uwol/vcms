@@ -25,17 +25,15 @@ if (!defined('VCMS')) {
     return;
 }
 
-
 echo 'Erstelle Tabelle mod_chargierkalender_veranstaltung<br />';
-$sql = "CREATE TABLE IF NOT EXISTS mod_chargierkalender_veranstaltung (
+$sql = 'CREATE TABLE IF NOT EXISTS mod_chargierkalender_veranstaltung (
   id int(11) NOT NULL auto_increment,
   datum datetime,
   beschreibung text,
   verein int(11),
   PRIMARY KEY  (id)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;";
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;';
 LibDb::query($sql);
-
 
 echo 'Erstelle Tabelle mod_chargierkalender_teilnahme<br />';
 $sql = "CREATE TABLE IF NOT EXISTS mod_chargierkalender_teilnahme (
@@ -45,7 +43,6 @@ $sql = "CREATE TABLE IF NOT EXISTS mod_chargierkalender_teilnahme (
   KEY mitglied (mitglied)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;";
 LibDb::query($sql);
-
 
 echo 'Speichere Demo-Datensätze<br />';
 

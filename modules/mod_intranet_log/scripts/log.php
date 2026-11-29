@@ -27,8 +27,6 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
-
 echo '<h1>System-Protokoll</h1>';
 
 echo '<div class="ui-card">';
@@ -39,13 +37,12 @@ echo '<thead>';
 echo '<tr><th>Datum</th><th>Meldung</th><th>Person</th><th>IP-Adresse</th></tr>';
 echo '</thead>';
 
-
 $stmt = LibDb::prepare('SELECT aktion, datum, mitglied, ipadresse FROM sys_log_intranet WHERE datum >= DATE_SUB(CURDATE(), INTERVAL 1 MONTH) AND aktion IS NOT NULL ORDER BY datum DESC');
 $stmt->execute();
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     echo '<tr>';
-    echo '<td>' .$row['datum']. '</td>';
+    echo '<td>' . $row['datum'] . '</td>';
     echo '<td>';
 
     switch ($row['aktion']) {
@@ -67,8 +64,8 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     }
 
     echo '</td>';
-    echo '<td>' .LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['mitglied']), $mode = 4)). '</td>';
-    echo '<td>' .LibString::protectXSS((string) $row['ipadresse']). '</td>';
+    echo '<td>' . LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['mitglied']), $mode = 4)) . '</td>';
+    echo '<td>' . LibString::protectXSS((string) $row['ipadresse']) . '</td>';
     echo '</tr>';
 }
 

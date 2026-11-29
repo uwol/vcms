@@ -29,10 +29,9 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
 /**
-* perform deletion
-*/
+ * perform deletion
+ */
 if (isset($_POST['action']) && $_POST['action'] == 'delete') {
     if (isset($_POST['semester']) && $_POST['semester'] != '') {
         $stmt = LibDb::prepare('SELECT internetwart FROM base_semester WHERE semester=:semester');
@@ -62,7 +61,6 @@ echo '<h1>Semester</h1>';
 echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();
 
-
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
 echo '<div class="flex flex-wrap justify-start gap-2">';
@@ -70,7 +68,6 @@ echo '<a href="index.php?pid=intranet_admin_semester&amp;action=blank" class="ui
 echo '</div>';
 echo '</div>';
 echo '</div>';
-
 
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
@@ -85,12 +82,12 @@ $stmt->execute();
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     echo '<tr>';
-    echo '<td>' .$row['semester']. '</td>';
-    echo '<td>' .LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['senior']), 5)). '</td>';
-    echo '<td>' .LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['fuchsmajor']), 5)). '</td>';
-    echo '<td>' .LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['internetwart']), 5)). '</td>';
+    echo '<td>' . $row['semester'] . '</td>';
+    echo '<td>' . LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['senior']), 5)) . '</td>';
+    echo '<td>' . LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['fuchsmajor']), 5)) . '</td>';
+    echo '<td>' . LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['internetwart']), 5)) . '</td>';
     echo '<td class="tool-column">';
-    echo '<a href="index.php?pid=intranet_admin_semester&amp;semester=' .$row['semester']. '">';
+    echo '<a href="index.php?pid=intranet_admin_semester&amp;semester=' . $row['semester'] . '">';
     echo '<i class="fa fa-cog" aria-hidden="true"></i>';
     echo '</a>';
     echo '</td>';

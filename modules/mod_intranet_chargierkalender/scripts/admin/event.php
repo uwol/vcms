@@ -28,14 +28,13 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
 /*
 * actions
 */
 
 $array = [];
-//table fields
-$fields = ["datum", "beschreibung", "verein"];
+// table fields
+$fields = ['datum', 'beschreibung', 'verein'];
 
 $id = '';
 
@@ -43,49 +42,46 @@ if (isset($_REQUEST['id'])) {
     $id = $_REQUEST['id'];
 }
 
-//new event, empty row
-if (isset($_REQUEST['action']) && $_REQUEST['action'] == "blank") {
+// new event, empty row
+if (isset($_REQUEST['action']) && $_REQUEST['action'] == 'blank') {
     foreach ($fields as $field) {
         $array[$field] = '';
     }
 
     $array['id'] = '';
-    $array['datum'] = @date("Y-m-d H:i:s");
+    $array['datum'] = @date('Y-m-d H:i:s');
 }
-//blank data to save
-elseif (isset($_REQUEST['action']) && $_REQUEST['action'] == "insert") {
+// blank data to save
+elseif (isset($_REQUEST['action']) && $_REQUEST['action'] == 'insert') {
     if (!isset($_POST['complete']) || !$_POST['complete']) {
-        die("Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.");
+        die('Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.');
     }
 
     $values = $_REQUEST;
     $values['datum'] = LibTime::assureMysqlDateTime($values['datum']);
 
-    $array = LibDb::insertRow($fields, $values, "mod_chargierkalender_veranstaltung", ["id" => '']);
+    $array = LibDb::insertRow($fields, $values, 'mod_chargierkalender_veranstaltung', ['id' => '']);
     LibMessages::addNotification('Die Chargierveranstaltung wurde gespeichert.');
 }
-//data modification
-elseif (isset($_REQUEST['action']) && $_REQUEST['action'] == "update") {
+// data modification
+elseif (isset($_REQUEST['action']) && $_REQUEST['action'] == 'update') {
     if (!isset($_POST['complete']) || !$_POST['complete']) {
-        die("Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.");
+        die('Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.');
     }
 
     $values = $_REQUEST;
     $values['datum'] = LibTime::assureMysqlDateTime($values['datum']);
 
-    $array = LibDb::updateRow($fields, $values, "mod_chargierkalender_veranstaltung", ["id" => $id]);
+    $array = LibDb::updateRow($fields, $values, 'mod_chargierkalender_veranstaltung', ['id' => $id]);
     LibMessages::addNotification('Die Chargierveranstaltung wurde gespeichert.');
 }
 // select
 else {
-    $stmt = LibDb::prepare("SELECT * FROM mod_chargierkalender_veranstaltung WHERE id=:id");
+    $stmt = LibDb::prepare('SELECT * FROM mod_chargierkalender_veranstaltung WHERE id=:id');
     $stmt->bindValue(':id', $id, PDO::PARAM_INT);
     $stmt->execute();
     $array = $stmt->fetch(PDO::FETCH_ASSOC);
 }
-
-
-
 
 /*
 * output
@@ -108,7 +104,7 @@ echo LibMessages::getNotificationBoxText();
 if ($array['id'] != '') {
     echo '<form method="post" action="index.php?pid=intranet_chargierkalender_adminliste" onsubmit="return confirm(\'Willst Du den Datensatz wirklich löschen?\')">';
     echo '<input type="hidden" name="action" value="delete" />';
-    echo '<input type="hidden" name="id" value="' .$array['id']. '" />';
+    echo '<input type="hidden" name="id" value="' . $array['id'] . '" />';
     echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i> Datensatz löschen</button>';
     echo '</form>';
 }
@@ -116,23 +112,23 @@ if ($array['id'] != '') {
 /*
 * form
 */
-if (isset($_REQUEST['action']) && $_REQUEST['action'] == "blank") {
-    $extraActionParam = "&amp;action=insert";
+if (isset($_REQUEST['action']) && $_REQUEST['action'] == 'blank') {
+    $extraActionParam = '&amp;action=insert';
 } else {
-    $extraActionParam = "&amp;action=update";
+    $extraActionParam = '&amp;action=update';
 }
 
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
-echo '<form action="index.php?pid=intranet_chargierkalender_adminveranstaltung' .$extraActionParam. '" method="post">';
+echo '<form action="index.php?pid=intranet_chargierkalender_adminveranstaltung' . $extraActionParam . '" method="post">';
 echo '<fieldset>';
 
 echo '<input type="hidden" name="form" value="data" />';
-echo '<input type="hidden" name="id" value="' .$array['id']. '" />';
+echo '<input type="hidden" name="id" value="' . $array['id'] . '" />';
 
 LibForm::printTextInput('id', 'Id', $array['id'], 'text', true);
 LibForm::printDateTimeInput('datum', 'Datum und Uhrzeit (00:00 = ganztägig)', $array['datum']);
-LibForm::printAssociationsDropDownBox("verein", "Verein", LibValue::id($array['verein']), true, false);
+LibForm::printAssociationsDropDownBox('verein', 'Verein', LibValue::id($array['verein']), true, false);
 LibForm::printTextInput('beschreibung', 'Beschreibung', $array['beschreibung']);
 
 echo '<input type="hidden" name="complete" value="1" />';

@@ -49,7 +49,7 @@ if (!defined('VCMS')) {
         if (!isset($pictures[$pictureId]) || $pictures[$pictureId] == '') {
             http_response_code(404);
         } else {
-            $path = 'custom/veranstaltungsfotos/' .$eventId. '/' .$pictures[$pictureId];
+            $path = 'custom/veranstaltungsfotos/' . $eventId . '/' . $pictures[$pictureId];
 
             if (!is_file($path)) {
                 http_response_code(404);
@@ -58,11 +58,11 @@ if (!defined('VCMS')) {
 
                 header('Content-type: image/jpeg');
                 header('Content-transfer-encoding: binary');
-                header('Content-length: ' .filesize($path));
+                header('Content-length: ' . filesize($path));
 
                 header('Pragma: private');
                 if ($lastModified !== false) {
-                    header('Last-Modified: ' .gmdate('D, d M Y H:i:s T', $lastModified));
+                    header('Last-Modified: ' . gmdate('D, d M Y H:i:s T', $lastModified));
                 }
 
                 if (isset($_SERVER['HTTP_IF_MODIFIED_SINCE']) && $lastModified !== false && $lastModified < strtotime(LibValue::string($_SERVER['HTTP_IF_MODIFIED_SINCE']))) {

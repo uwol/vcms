@@ -40,7 +40,7 @@ class LibDb
     {
         $port = 3306;
 
-        if (LibSystemConfig::get()->mysqlPort != "") {
+        if (LibSystemConfig::get()->mysqlPort != '') {
             $port = LibSystemConfig::get()->mysqlPort;
 
             if (LibSystemConfig::get()->mysqlServer == 'localhost') {
@@ -53,14 +53,14 @@ class LibDb
             'mysql:host=%s;port=%s;dbname=%s;charset=utf8',
             LibSystemConfig::get()->mysqlServer,
             $port,
-            LibSystemConfig::get()->mysqlDb
+            LibSystemConfig::get()->mysqlDb,
         );
 
         // Failed statements throw a PDOException, which is the default since PHP 8 and stated here
         // so that prepare() and query() can promise a statement
         $options = [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            Mysql::ATTR_INIT_COMMAND => "SET NAMES utf8"
+            Mysql::ATTR_INIT_COMMAND => 'SET NAMES utf8',
         ];
 
         try {
@@ -92,7 +92,7 @@ class LibDb
 
         // Unreachable in exception mode, which PDO::prepare() does not tell PHPStan
         if ($statement === false) {
-            throw new PDOException('The statement could not be prepared: ' .$stmt);
+            throw new PDOException('The statement could not be prepared: ' . $stmt);
         }
 
         return $statement;
@@ -107,7 +107,7 @@ class LibDb
 
         // Unreachable in exception mode, which PDO::query() does not tell PHPStan
         if ($statement === false) {
-            throw new PDOException('The statement failed: ' .$stmt);
+            throw new PDOException('The statement failed: ' . $stmt);
         }
 
         return $statement;
@@ -129,7 +129,7 @@ class LibDb
                 $assignments .= ',';
             }
 
-            $assignments .= $field.' = :'.$field;
+            $assignments .= $field . ' = :' . $field;
         }
 
         // build string of ids
@@ -140,11 +140,11 @@ class LibDb
                 $condition .= ' AND ';
             }
 
-            $condition .= $key.'=:id_'.$key;
+            $condition .= $key . '=:id_' . $key;
         }
 
         // build update command
-        $stmt = self::prepare('UPDATE '.$table.' SET ' .$assignments. ' WHERE '.$condition);
+        $stmt = self::prepare('UPDATE ' . $table . ' SET ' . $assignments . ' WHERE ' . $condition);
 
         // bind values
         foreach ($fields as $field) {
@@ -154,22 +154,22 @@ class LibDb
                 $value = $values[$field];
             }
 
-            $stmt->bindValue(':'.$field, $value, self::determinePdoType($value));
+            $stmt->bindValue(':' . $field, $value, self::determinePdoType($value));
         }
 
         // bind ids
         foreach ($ids as $key => $value) {
-            $stmt->bindValue(':id_'.$key, $value, self::determinePdoType($value));
+            $stmt->bindValue(':id_' . $key, $value, self::determinePdoType($value));
         }
 
         // execute
         $stmt->execute();
 
         // fetch new data
-        $stmt = self::prepare('SELECT * FROM '.$table.' WHERE '.$condition);
+        $stmt = self::prepare('SELECT * FROM ' . $table . ' WHERE ' . $condition);
 
         foreach ($ids as $key => $value) {
-            $stmt->bindValue(':id_'.$key, $value, self::determinePdoType($value));
+            $stmt->bindValue(':id_' . $key, $value, self::determinePdoType($value));
         }
 
         $stmt->execute();
@@ -195,11 +195,11 @@ class LibDb
                 $placeholders .= ', ';
             }
 
-            $placeholders .= ':'.$field;
+            $placeholders .= ':' . $field;
         }
 
         // build insert command
-        $stmt = self::prepare('INSERT INTO '.$table.' (' .$columns. ') VALUES ('.$placeholders.')');
+        $stmt = self::prepare('INSERT INTO ' . $table . ' (' . $columns . ') VALUES (' . $placeholders . ')');
 
         // bind values
         foreach ($fields as $field) {
@@ -209,7 +209,7 @@ class LibDb
                 $value = $values[$field];
             }
 
-            $stmt->bindValue(':'.$field, $value, self::determinePdoType($value));
+            $stmt->bindValue(':' . $field, $value, self::determinePdoType($value));
         }
 
         // execute
@@ -221,7 +221,7 @@ class LibDb
 
         $valueBased = true;
 
-        //are there values for ids?
+        // are there values for ids?
         foreach ($ids as $key => $value) {
             if ($value == '') {
                 $valueBased = false;
@@ -236,19 +236,19 @@ class LibDb
                     $condition .= ' AND ';
                 }
 
-                $condition .= $key.'=:id_'.$key;
+                $condition .= $key . '=:id_' . $key;
             }
 
-            $stmt = self::prepare('SELECT * FROM '.$table.' WHERE '.$condition);
+            $stmt = self::prepare('SELECT * FROM ' . $table . ' WHERE ' . $condition);
 
             foreach ($ids as $key => $value) {
-                $stmt->bindValue(':id_'.$key, $value, self::determinePdoType($value));
+                $stmt->bindValue(':id_' . $key, $value, self::determinePdoType($value));
             }
         } else {
             $keys = array_keys($ids);
             $lastInsertId = self::lastInsertId();
 
-            $stmt = self::prepare('SELECT * FROM '.$table.' WHERE '.$keys[0].'=:lastinsert');
+            $stmt = self::prepare('SELECT * FROM ' . $table . ' WHERE ' . $keys[0] . '=:lastinsert');
             $stmt->bindValue(':lastinsert', $lastInsertId, PDO::PARAM_INT);
         }
 
@@ -257,7 +257,7 @@ class LibDb
 
         // A failed insert has already thrown, so the row can only be missing if the ids do not match it
         if (!is_array($row)) {
-            throw new PDOException('The inserted row could not be read from ' .$table. '.');
+            throw new PDOException('The inserted row could not be read from ' . $table . '.');
         }
 
         return $row;

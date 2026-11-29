@@ -25,13 +25,12 @@ if (!defined('VCMS')) {
     return;
 }
 
-
 echo 'Erstelle Tabelle mod_zipfelranking_anzahl<br />';
 
-$sql = "CREATE TABLE IF NOT EXISTS mod_zipfelranking_anzahl (
+$sql = 'CREATE TABLE IF NOT EXISTS mod_zipfelranking_anzahl (
 	id int(11) NOT NULL,
 	anzahlzipfel smallint(2),
 	PRIMARY KEY (id)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;";
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;';
 
 LibDb::query($sql);

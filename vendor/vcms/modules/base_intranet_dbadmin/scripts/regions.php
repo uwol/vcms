@@ -27,7 +27,6 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
 if (isset($_POST['action']) && $_POST['action'] == 'create') {
     if ($_POST['bezeichnung'] != '') {
         $stmt = LibDb::prepare('INSERT INTO base_region (bezeichnung) VALUES (:bezeichnung)');
@@ -81,12 +80,12 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     $count = LibDb::fetchValue($stmt2, 'number');
 
     echo '<tr>';
-    echo '<td>' .LibString::protectXSS($row['bezeichnung']). '</td>';
-    echo '<td>' .$count. ' Personen</td>';
+    echo '<td>' . LibString::protectXSS($row['bezeichnung']) . '</td>';
+    echo '<td>' . $count . ' Personen</td>';
     echo '<td class="tool-column">';
     echo '<form method="post" action="index.php?pid=intranet_admin_regions" class="inline" onsubmit="return confirm(\'Willst Du den Datensatz wirklich löschen?\')">';
     echo '<input type="hidden" name="action" value="delete" />';
-    echo '<input type="hidden" name="id" value="' .$row['id']. '" />';
+    echo '<input type="hidden" name="id" value="' . $row['id'] . '" />';
     echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i></button>';
     echo '</form>';
     echo '</td>';
@@ -97,7 +96,6 @@ echo '</table>';
 
 echo '</div>';
 echo '</div>';
-
 
 echo '<section class="flex flex-col gap-4">';
 echo '<h2>Neue Region anlegen</h2>';

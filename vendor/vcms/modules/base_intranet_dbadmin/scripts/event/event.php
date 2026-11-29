@@ -30,8 +30,6 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
-
 $id = '';
 
 if (isset($_REQUEST['id'])) {
@@ -49,11 +47,9 @@ $event = [];
 $fields = ['titel', 'datum', 'datum_ende', 'spruch', 'beschreibung', 'status', 'ort', 'fb_eventid', 'intern'];
 
 /**
-*
-* Perform different actions on the database, depending on the context
-* defined by action
-*
-*/
+ * Perform different actions on the database, depending on the context
+ * defined by action
+ */
 
 // New event, empty record
 if ($action == 'blank') {
@@ -78,9 +74,9 @@ elseif ($action == 'insert') {
     $values['datum'] = LibTime::assureMysqlDateTime($values['datum']);
     $values['datum_ende'] = LibTime::assureMysqlDateTime($values['datum_ende']);
 
-    if ($values['datum_ende'] != '0000-00-00 00:00:00' &&
-            $values['datum_ende'] != '' &&
-            $values['datum_ende'] < $values['datum']) {
+    if ($values['datum_ende'] != '0000-00-00 00:00:00'
+            && $values['datum_ende'] != ''
+            && $values['datum_ende'] < $values['datum']) {
         $values['datum_ende'] = '';
         LibMessages::addError('Das Enddatum liegt vor dem Startdatum.');
     }
@@ -97,9 +93,9 @@ elseif ($action == 'update') {
     $values['datum'] = LibTime::assureMysqlDateTime($values['datum']);
     $values['datum_ende'] = LibTime::assureMysqlDateTime($values['datum_ende']);
 
-    if ($values['datum_ende'] != '0000-00-00 00:00:00' &&
-            $values['datum_ende'] != '' &&
-            $values['datum_ende'] < $values['datum']) {
+    if ($values['datum_ende'] != '0000-00-00 00:00:00'
+            && $values['datum_ende'] != ''
+            && $values['datum_ende'] < $values['datum']) {
         $values['datum_ende'] = '';
         LibMessages::addError('Das Enddatum liegt vor dem Startdatum.');
     }
@@ -124,10 +120,8 @@ if (!is_array($event)) {
 }
 
 /**
-*
-* Introductory text
-*
-*/
+ * Introductory text
+ */
 
 echo '<h1>Veranstaltung</h1>';
 
@@ -138,23 +132,19 @@ echo '<p>Hier können sämtliche Daten einer Veranstaltung bearbeitet werden.</p
 echo '<hr />';
 
 /**
-*
-* Deletion option
-*
-*/
+ * Deletion option
+ */
 if ($event['id'] != '') {
     echo '<form method="post" action="index.php?pid=intranet_admin_events" onsubmit="return confirm(\'Willst Du den Datensatz wirklich löschen?\')">';
     echo '<input type="hidden" name="action" value="delete" />';
-    echo '<input type="hidden" name="id" value="' .$event['id']. '" />';
+    echo '<input type="hidden" name="id" value="' . $event['id'] . '" />';
     echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i> Datensatz löschen</button>';
     echo '</form>';
 }
 
 /**
-*
-* Start form output
-*
-*/
+ * Start form output
+ */
 
 if ($action == 'blank') {
     $extraActionParam = '&amp;action=insert';
@@ -164,10 +154,10 @@ if ($action == 'blank') {
 
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
-echo '<form action="index.php?pid=intranet_admin_event' .$extraActionParam. '" method="post">';
+echo '<form action="index.php?pid=intranet_admin_event' . $extraActionParam . '" method="post">';
 echo '<fieldset>';
 echo '<input type="hidden" name="form" value="data" />';
-echo '<input type="hidden" name="id" value="' .$event['id']. '" />';
+echo '<input type="hidden" name="id" value="' . $event['id'] . '" />';
 
 LibForm::printTextInput('id', 'Id', $event['id'], 'text', true);
 LibForm::printDateTimeInput('datum', 'Beginn (Uhrzeit 00:00 = ganztägig)', $event['datum']);

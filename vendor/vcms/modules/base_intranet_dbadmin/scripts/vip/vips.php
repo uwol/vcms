@@ -26,7 +26,6 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
 if (isset($_POST['action']) && $_POST['action'] == 'delete') {
     if (isset($_POST['id']) && $_POST['id'] != '') {
         // Delete from the database
@@ -43,7 +42,6 @@ echo '<h1>Vips</h1>';
 echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();
 
-
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
 echo '<div class="flex flex-wrap justify-start gap-2">';
@@ -51,7 +49,6 @@ echo '<a href="index.php?pid=intranet_admin_vip&amp;action=blank" class="ui-btn 
 echo '</div>';
 echo '</div>';
 echo '</div>';
-
 
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
@@ -66,13 +63,13 @@ $stmt->execute();
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     echo '<tr>';
-    echo '<td>' .$row['id']. '</td>';
-    echo '<td>' .LibString::protectXSS($row['praefix']). '</td>';
-    echo '<td>' .LibString::protectXSS($row['name']). '</td>';
-    echo '<td>' .LibString::protectXSS($row['suffix']). '</td>';
-    echo '<td>' .LibString::protectXSS($row['vorname']). '</td>';
+    echo '<td>' . $row['id'] . '</td>';
+    echo '<td>' . LibString::protectXSS($row['praefix']) . '</td>';
+    echo '<td>' . LibString::protectXSS($row['name']) . '</td>';
+    echo '<td>' . LibString::protectXSS($row['suffix']) . '</td>';
+    echo '<td>' . LibString::protectXSS($row['vorname']) . '</td>';
     echo '<td class="tool-column">';
-    echo '<a href="index.php?pid=intranet_admin_vip&amp;id=' .$row['id']. '">';
+    echo '<a href="index.php?pid=intranet_admin_vip&amp;id=' . $row['id'] . '">';
     echo '<i class="fa fa-cog" aria-hidden="true"></i>';
     echo '</a>';
     echo '</td>';

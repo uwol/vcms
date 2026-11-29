@@ -25,7 +25,7 @@ spl_autoload_register(function ($class): void {
     $prefix = 'vcms\\';
 
     // base directory for the namespace prefix
-    $directory = __DIR__  . '/lib/';
+    $directory = __DIR__ . '/lib/';
 
     // does the class use the namespace prefix?
     $len = strlen($prefix);

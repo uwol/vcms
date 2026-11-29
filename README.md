@@ -65,7 +65,7 @@ Die Installationsanleitung ist in der Datei INSTALL.md gespeichert. Die technisc
 Entwicklung
 -----------
 
-Der PHP-Code folgt PSR-12 und wird mit [PHP-CS-Fixer](https://cs.symfony.com) formatiert. Das Stylesheet basiert auf [Tailwind CSS](https://tailwindcss.com) und wird mit der Tailwind-CLI kompiliert:
+Der PHP-Code folgt PER Coding Style 3.0 und wird mit [PHP-CS-Fixer](https://cs.symfony.com) formatiert. Das Stylesheet basiert auf [Tailwind CSS](https://tailwindcss.com) und wird mit der Tailwind-CLI kompiliert:
 
 ```
 brew install php-cs-fixer tailwindcss

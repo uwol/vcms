@@ -53,9 +53,9 @@ if (!defined('VCMS')) {
                 header('Cache-Control: no-cache, no-store, must-revalidate');
                 header('Expires: 0');
 
-                header('Content-Type: ' .$mime);
-                header('Content-Disposition: attachment; filename="' .$filename. '"');
-                header('Content-Length: ' .$file->size);
+                header('Content-Type: ' . $mime);
+                header('Content-Disposition: attachment; filename="' . $filename . '"');
+                header('Content-Length: ' . $file->size);
 
                 readfile($path);
             }

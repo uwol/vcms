@@ -26,9 +26,7 @@ if (!defined('VCMS')) {
     exit();
 }
 
-
-
-$calendarId = LibGlobal::getSiteUrlAuthority(). '_semesterprogramm_';
+$calendarId = LibGlobal::getSiteUrlAuthority() . '_semesterprogramm_';
 
 $calendar = new vcms\LibICalendar();
 
@@ -45,8 +43,8 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     $e->setStartAndEndDateTime(LibValue::text($row['datum']), LibValue::text($row['datum_ende']));
     $e->description = LibValue::text($row['beschreibung']);
     $e->location = LibValue::text($row['ort']);
-    $e->url = LibGlobal::getSiteUrl(). '/index.php?pid=event&id='. $row['id'];
-    $e->uid = $calendarId.$row['id'];
+    $e->url = LibGlobal::getSiteUrl() . '/index.php?pid=event&id=' . $row['id'];
+    $e->uid = $calendarId . $row['id'];
     $calendar->addEvent($e);
 }
 

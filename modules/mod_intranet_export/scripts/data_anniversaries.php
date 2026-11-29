@@ -26,8 +26,6 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
-
 if (!LibTime::isValidSemesterString($_GET['semester'])) {
     die('Das angegebene Semester ist nicht valide.');
 }
@@ -44,7 +42,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
 }
 
 if (isset($_GET['type']) && $_GET['type'] == 'csv') {
-    $table->writeContentAsCSV('jubilaeen_' .LibValue::string($_GET['semester']). '.csv');
+    $table->writeContentAsCSV('jubilaeen_' . LibValue::string($_GET['semester']) . '.csv');
 } else {
-    $table->writeContentAsHtmlTable('jubilaeen_' .LibValue::string($_GET['semester']). '.html');
+    $table->writeContentAsHtmlTable('jubilaeen_' . LibValue::string($_GET['semester']) . '.html');
 }

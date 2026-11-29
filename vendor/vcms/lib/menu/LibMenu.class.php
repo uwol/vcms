@@ -36,7 +36,7 @@ class LibMenu
     public function applyMinAccessRestriction(): void
     {
         $this->rootMenuFolder->applyMinAccessRestriction();
-        //public main folder
+        // public main folder
         $this->rootMenuFolder->setAccessRestriction(null);
     }
 

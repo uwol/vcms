@@ -24,7 +24,6 @@ if (!defined('VCMS')) {
     exit();
 }
 
-
 $schema = LibAssociation::getAssociationSchema();
 
 echo '<script type="application/ld+json">';
@@ -42,11 +41,11 @@ echo '<p>Interesse geweckt? Großartig! Melde Dich bei uns und wir antworten Dir
 echo '</div>';
 echo '<div class="text-center col-span-12 lg:col-span-4 lg:col-start-3">';
 echo '<i class="fa fa-phone fa-3x sr-contact reveal"></i>';
-echo '<p>' .LibSystemConfig::get()->verbindungTelefon. '</p>';
+echo '<p>' . LibSystemConfig::get()->verbindungTelefon . '</p>';
 echo '</div>';
 echo '<div class="text-center col-span-12 lg:col-span-4">';
 echo '<i class="fa fa-envelope-o fa-3x sr-contact reveal"></i>';
-echo '<p>' .LibSystemConfig::get()->emailInfo. '</p>';
+echo '<p>' . LibSystemConfig::get()->emailInfo . '</p>';
 
 echo '</div>';
 echo '</div>';

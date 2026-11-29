@@ -28,8 +28,6 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-
-
 if (isset($_POST['action']) && $_POST['action'] == 'delete') {
     if (isset($_POST['verein']) && $_POST['verein'] != '' && isset($_POST['mitglied']) && $_POST['mitglied'] != '') {
         // Delete the membership from the database
@@ -47,7 +45,6 @@ echo '<h1>Vereinsmitgliedschaften</h1>';
 echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();
 
-
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
 echo '<div class="flex flex-wrap justify-start gap-2">';
@@ -55,7 +52,6 @@ echo '<a href="index.php?pid=intranet_admin_membership&amp;action=blank" class="
 echo '</div>';
 echo '</div>';
 echo '</div>';
-
 
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
@@ -70,10 +66,10 @@ $stmt->execute();
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     echo '<tr>';
-    echo '<td>' .LibString::protectXSS($row['titel']). ' ' .LibString::protectXSS($row['name']). '</td>';
-    echo '<td>' .LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['mitglied']), 7)). '</td>';
+    echo '<td>' . LibString::protectXSS($row['titel']) . ' ' . LibString::protectXSS($row['name']) . '</td>';
+    echo '<td>' . LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['mitglied']), 7)) . '</td>';
     echo '<td class="tool-column">';
-    echo '<a href="index.php?pid=intranet_admin_membership&amp;verein=' .$row['verein']. '&amp;mitglied=' .$row['mitglied']. '">';
+    echo '<a href="index.php?pid=intranet_admin_membership&amp;verein=' . $row['verein'] . '&amp;mitglied=' . $row['mitglied'] . '">';
     echo '<i class="fa fa-cog" aria-hidden="true"></i>';
     echo '</a>';
     echo '</td>';

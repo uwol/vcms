@@ -38,11 +38,11 @@ if (!defined('VCMS')) {
 
         header('Content-type: image/jpeg');
         header('Content-transfer-encoding: binary');
-        header('Content-length: ' .filesize($path));
+        header('Content-length: ' . filesize($path));
 
         header('Pragma: private');
         if ($lastModified !== false) {
-            header('Last-Modified: ' .gmdate('D, d M Y H:i:s T', $lastModified));
+            header('Last-Modified: ' . gmdate('D, d M Y H:i:s T', $lastModified));
         }
 
         if (isset($_SERVER['HTTP_IF_MODIFIED_SINCE']) && $lastModified !== false && $lastModified < strtotime(LibValue::string($_SERVER['HTTP_IF_MODIFIED_SINCE']))) {

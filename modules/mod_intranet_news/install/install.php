@@ -25,7 +25,6 @@ if (!defined('VCMS')) {
     return;
 }
 
-
 echo 'Erstelle Tabelle mod_news_kategorie<br />';
 $sql = "CREATE TABLE IF NOT EXISTS mod_news_kategorie (
 	id int(11) NOT NULL auto_increment,
@@ -34,9 +33,8 @@ $sql = "CREATE TABLE IF NOT EXISTS mod_news_kategorie (
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;";
 LibDb::query($sql);
 
-
 echo 'Erstelle Tabelle mod_news_news<br />';
-$sql = "CREATE TABLE IF NOT EXISTS mod_news_news (
+$sql = 'CREATE TABLE IF NOT EXISTS mod_news_news (
 	id int(11) NOT NULL auto_increment,
 	kategorieid int(11),
 	eingabedatum datetime,
@@ -44,14 +42,12 @@ $sql = "CREATE TABLE IF NOT EXISTS mod_news_news (
 	betroffenesmitglied int(11),
 	autor int(11),
 	PRIMARY KEY  (id)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;";
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;';
 LibDb::query($sql);
-
 
 echo 'Speichere Standarddatensätze<br />';
 $sql = "INSERT IGNORE INTO mod_news_kategorie (id, bezeichnung) VALUES (1, 'Todesfall'), (2, 'Geburt'), (3, 'Hochzeit'), (4, 'Klatsch und Tratsch'), (5, 'Austritt'), (6, 'Eintritt'), (8, 'Veranstaltung'), (9, 'Adressänderung'), (10, 'Allgemeiner Hinweis'), (11, 'Philistrierung'), (12, 'Neuerung'), (13, 'Kritik'), (15, 'Frage'), (16, 'Chargieren'), (17, 'Gratulation');";
 LibDb::query($sql);
-
 
 echo 'Speichere Demo-Datensätze<br />';
 
