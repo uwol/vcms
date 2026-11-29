@@ -38,14 +38,33 @@ $finder = PhpCsFixer\Finder::create()
     ->append(array_map(fn ($file) => __DIR__ . '/' . $file, $files));
 
 return (new PhpCsFixer\Config())
+    // The code targets PHP 8.4 (composer.json, CI). Homebrew may install a newer PHP than
+    // PHP-CS-Fixer supports; the fixer only reads PHP 8.4 syntax here, so it may run on it.
+    ->setUnsupportedPhpVersionAllowed(true)
+    ->setRiskyAllowed(true)
     ->setRules([
-        '@PSR12' => true,
+        // PER Coding Style, the successor of PSR-12
+        '@PER-CS3x0' => true,
         'array_syntax' => ['syntax' => 'short'],
         'visibility_required' => ['elements' => ['property', 'method', 'const']],
         'control_structure_braces' => true,
         'no_multiple_statements_per_line' => false, // keeps compact switch tables like LibMime readable
         'no_unused_imports' => true,
         'no_trailing_comma_in_singleline' => true,
+
+        // `// Comment`, as AGENTS.md requires; # comments become //
+        'single_line_comment_spacing' => true,
+        'single_line_comment_style' => ['comment_types' => ['hash']],
+
+        'no_extra_blank_lines' => true,
+        'single_quote' => true,
+        'phpdoc_indent' => true,
+        'phpdoc_trim' => true,
+
+        // From @PHP8x4Migration: behaviour-preserving rewrites to current syntax
+        'ternary_to_null_coalescing' => true,
+        'assign_null_coalescing_to_coalesce_equal' => true,
+        'octal_notation' => true,
     ])
     ->setIndent('    ')
     ->setLineEnding("\n")
