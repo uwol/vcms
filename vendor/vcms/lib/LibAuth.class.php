@@ -296,7 +296,7 @@ class LibAuth
     public static function savePassword(int|string|null $id, mixed $password, ?bool $quiet = false, ?bool $checkIsValidPassword = true): bool
     {
         // 1. Validate the person id
-        if (!is_numeric($id)) {
+        if (!LibString::isDigits($id)) {
             return false;
         }
 
@@ -355,7 +355,7 @@ class LibAuth
 
     public static function checkPasswordForPerson(int|string|null $id, mixed $password): bool
     {
-        if (!is_numeric($id)) {
+        if (!LibString::isDigits($id)) {
             return false;
         }
 
@@ -432,7 +432,7 @@ class LibAuth
 
     public static function isLoggedin(): bool
     {
-        if (self::$isLoggedIn && is_numeric(self::$id)
+        if (self::$isLoggedIn && LibString::isDigits(self::$id)
                 && self::$id > 0 && self::$group != ''
                 && in_array(self::$group, self::$possibleGroups)) {
             return true;

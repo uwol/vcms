@@ -76,7 +76,7 @@ class LibGallery
      */
     public static function getPictures(int|string|null $eventId, int|string|null $level): array
     {
-        if ($eventId != '' && !is_numeric($eventId)) {
+        if ($eventId != '' && !LibString::isDigits($eventId)) {
             exit();
         }
 

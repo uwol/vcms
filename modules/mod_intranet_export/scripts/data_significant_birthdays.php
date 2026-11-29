@@ -19,6 +19,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 
 use vcms\LibAuth;
 use vcms\LibDb;
+use vcms\LibString;
 use vcms\LibTime;
 use vcms\LibValue;
 
@@ -26,7 +27,7 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-if (!is_numeric($_GET['jahr'])) {
+if (!LibString::isDigits($_GET['jahr'])) {
     die('Das angegebene Jahr ist keine Zahl.');
 }
 

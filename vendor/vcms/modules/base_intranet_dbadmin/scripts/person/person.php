@@ -23,6 +23,7 @@ use vcms\LibForm;
 use vcms\LibImage;
 use vcms\LibMessages;
 use vcms\LibPerson;
+use vcms\LibString;
 use vcms\LibTime;
 use vcms\LibValue;
 
@@ -355,7 +356,7 @@ function updateAddressAsOf(?string $table, ?string $field, int|string|null $id):
 
 function updateCorrespondingSpouse(int|string|null $spouseId, int|string|null $memberId): void
 {
-    if (is_numeric($memberId) && is_numeric($spouseId)) {
+    if (LibString::isDigits($memberId) && LibString::isDigits($spouseId)) {
         $stmt = LibDb::prepare('UPDATE base_person SET heirat_partner=:heirat_partner WHERE id=:id');
         $stmt->bindValue(':heirat_partner', $memberId, PDO::PARAM_INT);
         $stmt->bindValue(':id', $spouseId, PDO::PARAM_INT);
