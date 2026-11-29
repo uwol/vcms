@@ -39,6 +39,11 @@
 			"accessRestriction": {
 				"gruppen": ["F", "B", "P"]
 			}
+		},
+		{
+			"iid": "webmcp_event",
+			"file": "webmcp.php",
+			"directory": "scripts"
 		}
 	],
 	"menuElementsIntranet": [

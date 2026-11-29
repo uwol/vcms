@@ -338,7 +338,7 @@ class LibTime
 
     // --------------------------- Operations on semester string giving semester array --------------------------------------------
 
-    /** @phpstan-assert-if-true string $semester */
+    /** @phpstan-assert-if-true =string $semester */
     public static function isValidSemesterString(mixed $semester): bool
     {
         $semester = LibValue::string($semester);

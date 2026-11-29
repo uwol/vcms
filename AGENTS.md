@@ -302,6 +302,13 @@ Rules:
   same module, otherwise the module is rejected with an error message.
 - New pages and includes MUST be registered in `module.json`; there is no automatic scanning of the
   `scripts` directory.
+- An include whose `iid` starts with `webmcp_` is a WebMCP tool. `header.php` lists the ones the
+  visitor may use, and `styles/webmcp.js` registers them with the model context of the browser.
+  The include answers through `LibWebMcp`: with the GET parameter `definition` it prints name,
+  description and JSON Schema (`printDefinition`), otherwise the result (`printResult`) or an error
+  that tells the agent how to correct its arguments (`printError`). Tools are read-only. Their
+  results go to an external agent, so public tools serve no internal data, also not to logged-in
+  members.
 - A module's own `custom/` directory is preserved across updates, everything else in the module
   directory is replaced. Installation-specific files (header images, texts) belong there.
 - Deleting a module directory removes the module. The intranet module manager

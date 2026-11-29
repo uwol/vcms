@@ -15,7 +15,7 @@
 		{
 			"name": "System",
 			"type": "menu_folder",
-			"position": 200, 
+			"position": 200,
 			"elements": [
 				{
 					"pid": "configuration",
@@ -24,6 +24,13 @@
 					"position": 3
 				}
 			]
+		}
+	],
+	"includes": [
+		{
+			"iid": "webmcp_association",
+			"file": "webmcp.php",
+			"directory": "scripts"
 		}
 	]
 }
