@@ -29,6 +29,7 @@ parameters:
         - vendor/pear
         - vendor/phpass
         - vendor/phpmailer
+        - vendor/webauthn/src
 
     # installer.txt is PHP code that is renamed to installer.php on installation.
     # It is covered by bin/lint (php -l and PHP-CS-Fixer) but not by PHPStan,

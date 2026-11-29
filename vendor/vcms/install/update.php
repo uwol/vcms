@@ -246,6 +246,24 @@ LibDb::query('CREATE TABLE IF NOT EXISTS sys_auth_attempt (
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;');
 
 /*
+* Engine 15.30: passkeys of the members
+*/
+LibDb::query('CREATE TABLE IF NOT EXISTS sys_auth_passkey (
+  id int(11) NOT NULL auto_increment,
+  person int(11) NOT NULL,
+  credential_hash char(64) NOT NULL,
+  credential_id text NOT NULL,
+  public_key text NOT NULL,
+  sign_count int(11) unsigned NOT NULL default 0,
+  name varchar(255),
+  created datetime,
+  last_used datetime,
+  PRIMARY KEY (id),
+  UNIQUE KEY credential_hash (credential_hash),
+  KEY person (person)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;');
+
+/*
 * Update base_person
 */
 $columnsBasePerson = getColumns('base_person');

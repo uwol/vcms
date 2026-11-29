@@ -24,6 +24,7 @@ use vcms\LibForm;
 use vcms\LibImage;
 use vcms\LibMessages;
 use vcms\LibModuleHandler;
+use vcms\LibPasskey;
 use vcms\LibPerson;
 use vcms\LibString;
 use vcms\LibTime;
@@ -169,6 +170,10 @@ if ($ownprofile) {
         } else {
             LibAuth::savePassword(LibAuth::getId(), $newPassword1);
         }
+    } elseif (isset($_POST['form']) && $_POST['form'] == 'passkey_delete') {
+        if (LibPasskey::deletePasskey(LibAuth::getId() ?? 0, $_POST['passkey'] ?? '')) {
+            LibMessages::addNotification('Der Passkey wurde gelöscht.');
+        }
     } elseif (isset($_POST['action']) && $_POST['action'] == 'delete') {
         LibImage::deletePersonPhoto(LibAuth::getId());
     }
@@ -266,6 +271,59 @@ if ($ownprofile) {
     echo '</div>';
     echo '</div>';
     echo '</section>';
+
+    /*
+    * Passkeys of the own account; the form to add one is revealed by passkey.js in browsers that
+    * support passkeys
+    */
+    if (LibPasskey::isAvailable()) {
+        $passkeys = LibPasskey::getPasskeys(LibAuth::getId() ?? 0);
+
+        echo '<section class="flex flex-col gap-4">';
+        echo '<h2>Passkeys</h2>';
+        echo '<p>Mit einem Passkey meldest Du Dich ohne Passwort an, per Fingerabdruck, Gesichtserkennung oder Geräte-PIN. Der Passkey liegt auf Deinem Gerät oder in Deinem Passwortmanager, die Seite speichert nur seinen öffentlichen Schlüssel.</p>';
+        echo '<div class="ui-card">';
+        echo '<div class="ui-card-body">';
+
+        if (count($passkeys) == 0) {
+            echo '<p>Du hast noch keinen Passkey angelegt.</p>';
+        }
+
+        foreach ($passkeys as $passkey) {
+            $created = LibTime::formatDateString(LibValue::text($passkey['created']));
+            $used = $passkey['last_used'] != '' ? 'zuletzt verwendet am ' . LibTime::formatDateString(LibValue::text($passkey['last_used'])) : 'noch nicht verwendet';
+
+            echo '<div class="flex flex-row items-center justify-between gap-4">';
+            echo '<div><strong>' . LibString::protectXSS((string) $passkey['name']) . '</strong><br />angelegt am ' . $created . ', ' . $used . '</div>';
+            echo '<form action="index.php?pid=intranet_person&amp;id=' . $id . '" method="post" onsubmit="return confirm(\'Willst Du den Passkey wirklich löschen? Du kannst Dich dann nicht mehr damit anmelden.\')">';
+            echo '<input type="hidden" name="form" value="passkey_delete" />';
+            echo '<input type="hidden" name="passkey" value="' . LibString::protectXSS((string) $passkey['id']) . '" />';
+            echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" title="Passkey löschen" aria-label="Passkey löschen"><i class="fa fa-trash" aria-hidden="true"></i></button>';
+            echo '</form>';
+            echo '</div>';
+        }
+
+        echo '<div class="hidden" data-passkey-container>';
+        echo '<div class="flex flex-col gap-4">';
+        echo '<div class="ui-alert ui-alert-danger hidden" role="alert" data-passkey-error></div>';
+        echo '<fieldset>';
+
+        LibForm::printTextInput('passkey_name', 'Bezeichnung', '', 'text');
+
+        echo '<div class="grid grid-cols-12 gap-x-6">';
+        echo '<div class="col-span-12 sm:col-span-3"></div>';
+        echo '<div class="col-span-12 sm:col-span-9"><button type="button" class="ui-btn ui-btn-outline-secondary" data-passkey="register" data-passkey-url="api.php?iid=passkey_register" data-passkey-name="passkey_name"><i class="fa fa-key" aria-hidden="true"></i> Passkey hinzufügen</button></div>';
+        echo '</div>';
+
+        echo '</fieldset>';
+        echo '</div>';
+        echo '</div>';
+
+        echo '</div>';
+        echo '</div>';
+        echo '</section>';
+        echo '<script src="' . LibString::addCacheVersion('vendor/vcms/styles/passkey.js') . '"></script>';
+    }
 
     echo '<section class="flex flex-col gap-4">';
     echo '<h2>Stammdaten ändern</h2>';

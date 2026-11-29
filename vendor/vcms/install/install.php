@@ -316,6 +316,23 @@ $sql = 'CREATE TABLE IF NOT EXISTS sys_auth_attempt (
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;';
 LibDb::query($sql);
 
+echo 'Erstelle Tabelle sys_auth_passkey<br />';
+$sql = 'CREATE TABLE IF NOT EXISTS sys_auth_passkey (
+  id int(11) NOT NULL auto_increment,
+  person int(11) NOT NULL,
+  credential_hash char(64) NOT NULL,
+  credential_id text NOT NULL,
+  public_key text NOT NULL,
+  sign_count int(11) unsigned NOT NULL default 0,
+  name varchar(255),
+  created datetime,
+  last_used datetime,
+  PRIMARY KEY (id),
+  UNIQUE KEY credential_hash (credential_hash),
+  KEY person (person)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;';
+LibDb::query($sql);
+
 echo 'Speichere Standarddatensätze<br />';
 
 $sql = "INSERT IGNORE INTO base_gruppe (bezeichnung, beschreibung) VALUES ('F', 'Fuchs'),

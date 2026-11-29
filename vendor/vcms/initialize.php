@@ -28,6 +28,7 @@ require_once(__DIR__ . '/../phpmailer/autoload.php');
 require_once(__DIR__ . '/../phpass/autoload.php');
 require_once(__DIR__ . '/../pear/autoload.php');
 require_once(__DIR__ . '/../httpful/bootstrap.php');
+require_once(__DIR__ . '/../webauthn/autoload.php');
 
 /*
 * Append the parameter PHPSESSID to URLs with &amp; instead of & for XHTML compatibility

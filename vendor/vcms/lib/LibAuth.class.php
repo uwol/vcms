@@ -118,6 +118,44 @@ class LibAuth
     }
 
     /*
+    * Logs in a person whose identity another method has already verified, e.g. a passkey, and
+    * logs the action. Fails for a person in a group that may not log in.
+    */
+    public static function loginVerifiedPerson(int|string $id, int $action): bool
+    {
+        self::reset();
+        self::$possibleGroups = self::loadPossibleGroups();
+
+        if (!self::loadPerson($id)) {
+            return false;
+        }
+
+        self::log($id, $action);
+        LibPerson::setIntranetActivity($id, 1, 1);
+        return true;
+    }
+
+    /*
+    * Starts the session if it is not running yet, e.g. to keep a passkey challenge before login
+    */
+    public static function startSession(): void
+    {
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            session_start();
+        }
+    }
+
+    /*
+    * Keeps the logged-in person in the session, with a new session id against session fixation
+    */
+    public static function storeInSession(): void
+    {
+        self::startSession();
+        session_regenerate_id(true);
+        $_SESSION['authPersonId'] = self::$id;
+    }
+
+    /*
     * Writes an action of a person to sys_log_intranet, see mod_intranet_log for the codes
     */
     public static function log(int|string $id, int $action): void

@@ -41,9 +41,7 @@ if (isset($_POST['intranet_login_email']) && isset($_POST['intranet_login_passwo
     $isLoggedIn = LibAuth::login($_POST['intranet_login_email'], $_POST['intranet_login_password']);
 
     if ($isLoggedIn) {
-        session_start();
-        session_regenerate_id(true);
-        $_SESSION['authPersonId'] = LibAuth::getId();
+        LibAuth::storeInSession();
     }
 }
 

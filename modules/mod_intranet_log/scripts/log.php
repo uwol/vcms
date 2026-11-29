@@ -61,6 +61,18 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         case 5:
             echo 'Neues Passwort über Link gespeichert';
             break;
+        case 6:
+            echo 'Login mit Passkey erfolgreich';
+            break;
+        case 7:
+            echo 'Login mit Passkey fehlgeschlagen';
+            break;
+        case 8:
+            echo 'Passkey angelegt';
+            break;
+        case 9:
+            echo 'Passkey gelöscht';
+            break;
         case 10:
             echo 'Cronjobs ausgeführt';
             break;

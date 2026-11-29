@@ -19,6 +19,8 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 
 use vcms\LibForm;
 use vcms\LibMessages;
+use vcms\LibPasskey;
+use vcms\LibString;
 
 if (!defined('VCMS')) {
     exit();
@@ -42,6 +44,21 @@ echo '</fieldset>';
 echo '</form>';
 echo '</div>';
 echo '</div>';
+
+/*
+* Login with a passkey, revealed by passkey.js in browsers that support passkeys
+*/
+if (LibPasskey::isAvailable()) {
+    echo '<div class="hidden" data-passkey-container>';
+    echo '<section class="flex flex-col gap-4">';
+    echo '<h2>Mit Passkey anmelden</h2>';
+    echo '<p>Mit einem Passkey meldest Du Dich ohne Passwort an, per Fingerabdruck, Gesichtserkennung oder Geräte-PIN. Einen Passkey legst Du nach der Anmeldung in Deinem Profil an.</p>';
+    echo '<div class="ui-alert ui-alert-danger hidden" role="alert" data-passkey-error></div>';
+    echo '<div><button type="button" class="ui-btn ui-btn-outline-secondary" data-passkey="login" data-passkey-url="api.php?iid=passkey_login"><i class="fa fa-key" aria-hidden="true"></i> Mit Passkey anmelden</button></div>';
+    echo '</section>';
+    echo '</div>';
+    echo '<script src="' . LibString::addCacheVersion('vendor/vcms/styles/passkey.js') . '"></script>';
+}
 
 echo '<section class="flex flex-col gap-4">';
 echo '<h2>Registrierung</h2>';
