@@ -44,6 +44,11 @@
 			"iid": "webmcp_event",
 			"file": "webmcp.php",
 			"directory": "scripts"
+		},
+		{
+			"iid": "webmcp_programme",
+			"file": "webmcp_programme.php",
+			"directory": "scripts"
 		}
 	],
 	"menuElementsIntranet": [
