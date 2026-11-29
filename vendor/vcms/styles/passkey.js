@@ -1,14 +1,19 @@
 /*
  * Passkeys: login via autofill and adding a passkey to the own account.
  *
- * Login: on a page with the element data-passkey-autofill, which names the include, the browser
- * offers the passkeys of the site in the input with autocomplete="username webauthn" and logs in
- * as soon as one is chosen. The element shows a rejected login.
+ * Autofill: on a page with the element data-passkey-autofill, which names the include, the
+ * browser offers the passkeys of the site in the input with autocomplete="username webauthn" and
+ * logs in as soon as one is chosen. The element shows a rejected login.
+ *
+ * Login to an account: a button with data-passkey="login", the include in data-passkey-url and
+ * the e-mail address in data-passkey-email asks for one of the passkeys of that account, also a
+ * security key. It starts once when the page has loaded and again on every click.
  *
  * Adding: a button with data-passkey="register" and the include in data-passkey-url starts the
- * ceremony; data-passkey-name holds the id of the input with the name of the passkey. The
- * surrounding element with data-passkey-container is revealed only in browsers that support
- * passkeys; it holds the element data-passkey-error for messages.
+ * ceremony; data-passkey-name holds the id of the input with the name of the passkey.
+ *
+ * The surrounding element of a button with data-passkey-container is revealed only in browsers
+ * that support passkeys; it holds the element data-passkey-error for messages.
  *
  * The include returns the options with base64url-encoded binary values, the browser asks the
  * authenticator, and the response goes back to the include, which answers with a redirect or an
@@ -79,11 +84,13 @@
 	}
 
 	/*
-	 * The extra options of navigator.credentials.get(), e.g. mediation "conditional" for the
-	 * autofill
+	 * The e-mail address selects the passkeys of an account; the extra options of
+	 * navigator.credentials.get() are e.g. mediation "conditional" for the autofill
 	 */
-	function login(url, extra) {
-		return post(url, {action: "options"}).then(function(options) {
+	function login(url, email, extra) {
+		var data = email ? {action: "options", email: email} : {action: "options"};
+
+		return post(url, data).then(function(options) {
 			var request = Object.assign({publicKey: options.publicKey}, extra || {});
 			request.publicKey.challenge = decode(request.publicKey.challenge);
 
@@ -148,7 +155,7 @@
 				return;
 			}
 
-			return login(url, {mediation: "conditional"}).then(function(result) {
+			return login(url, "", {mediation: "conditional"}).then(function(result) {
 				window.location.href = result.redirect;
 			});
 		}).catch(function(error) {
@@ -164,31 +171,46 @@
 		var container = button.closest("[data-passkey-container]");
 		var errorBox = container ? container.querySelector("[data-passkey-error]") : null;
 		var nameInput = document.getElementById(button.getAttribute("data-passkey-name") || "");
+		var url = button.getAttribute("data-passkey-url");
+		var isLogin = button.getAttribute("data-passkey") === "login";
 
 		if (!container || !window.PublicKeyCredential || !navigator.credentials) {
+			showError(errorBox, new Error("Dieser Browser unterstützt keine Passkeys."));
 			return;
 		}
 
 		container.classList.remove("hidden");
 
-		button.addEventListener("click", function() {
+		// A start without click shows no error of the browser, as some browsers require a click
+		function start(isClick) {
 			button.disabled = true;
 
 			if (errorBox) {
 				errorBox.classList.add("hidden");
 			}
 
-			register(button.getAttribute("data-passkey-url"), nameInput ? nameInput.value : "").then(function(result) {
+			(isLogin ? login(url, button.getAttribute("data-passkey-email") || "") : register(url, nameInput ? nameInput.value : "")).then(function(result) {
 				window.location.href = result.redirect;
 			}).catch(function(error) {
 				button.disabled = false;
-				showError(errorBox, error);
+
+				if (isClick || !(error instanceof DOMException)) {
+					showError(errorBox, error);
+				}
 			});
+		}
+
+		button.addEventListener("click", function() {
+			start(true);
 		});
+
+		if (isLogin) {
+			start(false);
+		}
 	}
 
 	document.addEventListener("DOMContentLoaded", function() {
-		document.querySelectorAll('[data-passkey="register"]').forEach(configure);
+		document.querySelectorAll('[data-passkey="register"], [data-passkey="login"]').forEach(configure);
 		document.querySelectorAll("[data-passkey-autofill]").forEach(startAutofill);
 	});
 })();

@@ -72,6 +72,14 @@ class LibAuth
         }
 
         self::deleteTokens($id, 'login');
+
+        // An account with passkeys logs in with a passkey, also with a link sent before the first one
+        if (LibPasskey::hasPasskeys($id)) {
+            self::reset();
+            LibMessages::addError('Für dieses Konto ist ein Passkey hinterlegt. Bitte melde Dich auf der Login-Seite mit Deinem Passkey an.');
+            return false;
+        }
+
         return self::loginVerifiedPerson($id, 12);
     }
 

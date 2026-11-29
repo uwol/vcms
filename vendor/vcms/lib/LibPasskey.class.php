@@ -72,11 +72,13 @@ class LibPasskey
     */
     public static function register(int|string $id, mixed $clientDataJson, mixed $attestationObject, mixed $name): ?string
     {
-        $challenge = self::takeChallenge('register', $id);
+        $stored = self::takeChallenge(['register']);
 
-        if ($challenge === null) {
+        if ($stored === null || $stored['person'] !== (string) $id) {
             return 'Die Anfrage ist abgelaufen. Bitte versuche es erneut.';
         }
+
+        $challenge = $stored['challenge'];
 
         $clientDataJson = self::decode($clientDataJson);
 
@@ -136,17 +138,69 @@ class LibPasskey
     }
 
     /*
-    * Verifies the response of navigator.credentials.get() and logs in the owner of the passkey
+    * Options for navigator.credentials.get() to log in to the account with the e-mail address, with
+    * its passkeys as allowed credentials, so that the browser also asks for a security key that
+    * the autofill does not offer; null if the address belongs to no account with passkeys
+    */
+    public static function getLoginOptionsForEmail(mixed $email): ?\stdClass
+    {
+        $id = self::getPersonWithPasskeys($email);
+
+        if ($id === null) {
+            return null;
+        }
+
+        $webAuthn = self::createWebAuthn();
+        $options = $webAuthn->getGetArgs(self::getCredentialIds($id), self::LOGIN_TIMEOUT, true, true, true, true, true, 'required');
+        self::storeChallenge($webAuthn->getChallenge()->getBinaryString(), 'login_person', $id, self::LOGIN_TIMEOUT);
+
+        return $options;
+    }
+
+    /*
+    * The id of the person with the e-mail address, if the person may log in and has passkeys
+    */
+    public static function getPersonWithPasskeys(mixed $email): int|string|null
+    {
+        $stmt = LibDb::prepare("SELECT id FROM base_person WHERE email = :email AND gruppe != 'T' AND gruppe != 'X' AND gruppe != 'V' AND gruppe != ''");
+        $stmt->bindValue(':email', trim(strtolower(LibValue::string($email))));
+        $stmt->execute();
+        $id = LibDb::fetchValue($stmt, 'id');
+
+        if (!LibString::isDigits($id) || $id == 0 || !self::hasPasskeys(LibValue::id($id) ?? 0)) {
+            return null;
+        }
+
+        return LibValue::id($id);
+    }
+
+    /*
+    * An account with passkeys has to log in with one of them; the login link is not available
+    */
+    public static function hasPasskeys(int|string $id): bool
+    {
+        $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM sys_auth_passkey WHERE person = :person');
+        $stmt->bindValue(':person', $id, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return LibValue::int(LibDb::fetchValue($stmt, 'number')) > 0;
+    }
+
+    /*
+    * Verifies the response of navigator.credentials.get() and logs in the owner of the passkey.
+    * After options for an account, the passkey has to belong to that account.
     */
     public static function login(mixed $credentialId, mixed $clientDataJson, mixed $authenticatorData, mixed $signature, mixed $userHandle): bool
     {
-        $challenge = self::takeChallenge('login', null);
+        $stored = self::takeChallenge(['login', 'login_person']);
         $passkey = self::findPasskey(self::decode($credentialId));
 
-        if ($challenge === null || $passkey === null) {
+        if ($stored === null || $passkey === null
+                || ($stored['purpose'] === 'login_person' && $stored['person'] !== (string) $passkey['person'])) {
             return false;
         }
 
+        $challenge = $stored['challenge'];
         $person = LibValue::id($passkey['person']) ?? 0;
         $userHandle = self::decode($userHandle);
         $clientDataJson = self::decode($clientDataJson);
@@ -218,6 +272,19 @@ class LibPasskey
 
         LibAuth::log($id, 9);
         return true;
+    }
+
+    /*
+    * Deletes all passkeys of a person, e.g. by the Internetwart after a lost security key, so that
+    * the person logs in with a login link again; returns the number of deleted passkeys
+    */
+    public static function deleteAllPasskeys(int|string $id): int
+    {
+        $stmt = LibDb::prepare('DELETE FROM sys_auth_passkey WHERE person = :person');
+        $stmt->bindValue(':person', $id, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->rowCount();
     }
 
     private static function createWebAuthn(): WebAuthn
@@ -303,22 +370,32 @@ class LibPasskey
         ];
     }
 
-    /*
-    * Returns the challenge of the running ceremony and removes it from the session, so that it
-    * cannot be used again; null if there is none for the purpose and person or it has expired
-    */
-    private static function takeChallenge(string $purpose, int|string|null $id): ?string
+    /**
+     * Returns the challenge of the running ceremony with its purpose and person, and removes it
+     * from the session, so that it cannot be used again; null if there is none for one of the
+     * purposes or it has expired
+     *
+     * @param list<string> $purposes
+     * @return array{challenge: string, purpose: string, person: string}|null
+     */
+    private static function takeChallenge(array $purposes): ?array
     {
         $stored = LibValue::array($_SESSION[self::SESSION_KEY] ?? null);
         unset($_SESSION[self::SESSION_KEY]);
 
-        if (($stored['purpose'] ?? null) !== $purpose || ($stored['person'] ?? null) !== (string) $id
-                || LibValue::int($stored['expires'] ?? 0) < time()) {
+        $purpose = LibValue::string($stored['purpose'] ?? '');
+
+        if (!in_array($purpose, $purposes, true) || LibValue::int($stored['expires'] ?? 0) < time()) {
             return null;
         }
 
         $challenge = base64_decode(LibValue::string($stored['challenge'] ?? ''), true);
-        return $challenge === false || $challenge === '' ? null : $challenge;
+
+        if ($challenge === false || $challenge === '') {
+            return null;
+        }
+
+        return ['challenge' => $challenge, 'purpose' => $purpose, 'person' => LibValue::string($stored['person'] ?? '')];
     }
 
     private static function encode(string $binary): string
