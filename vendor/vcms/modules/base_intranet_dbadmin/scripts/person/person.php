@@ -47,8 +47,16 @@ if($libAuth->isLoggedin()){
 		'bemerkung', 'vita',
 		'studium', 'linkedin', 'xing');
 
-	//Ist der Bearbeiter ein Internetwart oder Datenpflegewart? Dann need-to-know
-    $isAdmin = in_array('internetwart', $libAuth->getAemter()) || in_array('datenpflegewart', $libAuth->getAemter());
+    // Is the editor an Internetwart or Datenpflegewart?
+    $isInternetwart = in_array('internetwart', $libAuth->getAemter());
+    $isAdmin = $isInternetwart || in_array('datenpflegewart', $libAuth->getAemter());
+
+    // The account data of an Internetwart may only be changed by an Internetwart,
+    // otherwise a Datenpflegewart could take over the Internetwart account
+    if ($isAdmin && !$isInternetwart && $id != '' && isInternetwartPerson($id)) {
+        $isAdmin = false;
+    }
+
     if ($isAdmin) {
         // Then also edit the sensitive fields. Email and birthday identify the account
         // in login and password reset, so they are as sensitive as the password hash.
@@ -139,7 +147,7 @@ if($libAuth->isLoggedin()){
 			updateAdresseStand('base_person', 'datum_adresse2_stand', $mgarray['id']);
 		}
 
-		if(isset($_REQUEST['gruppe']) && $_REQUEST['gruppe'] != $mgarray['gruppe']){
+		if(in_array('gruppe', $fields) && isset($_REQUEST['gruppe']) && $_REQUEST['gruppe'] != $mgarray['gruppe']){
 			updateGruppeStand($mgarray['id']);
 		}
 
@@ -302,8 +310,8 @@ if($libAuth->isLoggedin()){
 		$libForm->printBoolSelectBox('einzugsermaechtigung_erteilt', 'Einzugsermächtigung erteilt', $mgarray['einzugsermaechtigung_erteilt']);
 	}
 
-	//nur Internetwart darf an sensible Daten
-	if(in_array('internetwart', $libAuth->getAemter()) || in_array('datenpflegewart', $libAuth->getAemter())){
+    // Only the Internetwart and the Datenpflegewart may access sensitive data
+    if ($isAdmin) {
 		$libForm->printGruppeDropDownBox('gruppe', 'Gruppe', $mgarray['gruppe'], false);
 		$libForm->printTextInput('datum_gruppe_stand', 'Stand', $mgarray['datum_gruppe_stand'], 'date', true);
 		$libForm->printTextInput('password_hash', 'Passwort-Hash', $mgarray['password_hash']);
@@ -344,6 +352,18 @@ if($libAuth->isLoggedin()){
 
 	echo '</div>';
 	echo '</div>';
+}
+
+function isInternetwartPerson($id)
+{
+    global $libDb;
+
+    // LibAuth also grants the office to the last Internetwart of previous semesters, so every semester counts
+    $stmt = $libDb->prepare('SELECT COUNT(*) AS number FROM base_semester WHERE internetwart=:id');
+    $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+    $stmt->execute();
+
+    return $stmt->fetchColumn() > 0;
 }
 
 function updateGruppeStand($id){

@@ -50,6 +50,11 @@ if($libAuth->isLoggedin()){
 	$vorort = array('vop', 'vvop', 'vopxx', 'vopxxx', 'vopxxxx');
 	$felder = array_merge(array('semester'), $vorstand, $ahv, $hv, $warte, $vorort);
 
+    // The administrative offices grant access to all accounts, so only an Internetwart may assign them
+    $adminOffices = ['internetwart', 'datenpflegewart'];
+    $isInternetwart = in_array('internetwart', $libAuth->getAemter());
+    $editableFields = $isInternetwart ? $felder : array_values(array_diff($felder, $adminOffices));
+
 	/**
 	*
 	* Verschiedene Aktionen auf der Datenbank durchführen, je nach Kontext
@@ -106,7 +111,20 @@ if($libAuth->isLoggedin()){
 			$libGlobal->errorTexts[] = 'Das Semester ist bereits vorhanden.';
 			$semesterarray = $_REQUEST;
 		} else {
-			$semesterarray = $libDb->insertRow($felder, $_REQUEST, 'base_semester', array('semester' => $_REQUEST['semester']));
+            $valueArray = $_REQUEST;
+
+            // Without the Internetwart office, the administrative offices are copied from the last semester
+            if (!$isInternetwart) {
+                $stmt = $libDb->prepare('SELECT * FROM base_semester ORDER BY SUBSTRING(semester,3) DESC LIMIT 0,1');
+                $stmt->execute();
+                $lastSemester = $stmt->fetch(PDO::FETCH_ASSOC);
+
+                foreach ($adminOffices as $office) {
+                    $valueArray[$office] = is_array($lastSemester) ? $lastSemester[$office] : '';
+                }
+            }
+
+            $semesterarray = $libDb->insertRow($felder, $valueArray, 'base_semester', ['semester' => $_REQUEST['semester']]);
 		}
 	}
 	//bestehende Mitgliedsdaten werden modifiziert: UPDATE
@@ -124,7 +142,7 @@ if($libAuth->isLoggedin()){
 		$stmt->execute();
 		$semesterarray = $stmt->fetch(PDO::FETCH_ASSOC);
 
-		$semesterarray = $libDb->updateRow($felder,$_REQUEST, 'base_semester', array('semester' => $_REQUEST['semester']));
+		$semesterarray = $libDb->updateRow($editableFields,$_REQUEST, 'base_semester', array('semester' => $_REQUEST['semester']));
 	}
 	//keine Aktion
 	else {
@@ -157,7 +175,7 @@ if($libAuth->isLoggedin()){
 	echo $libString->getErrorBoxText();
 	echo $libString->getNotificationBoxText();
 
-	echo '<p class="mb-4">Hier können sämtliche Daten eines Semesters bearbeitet werden. Diese Seite ist nur für den Internetwart zugänglich, weil über die Vergabe von Vorstands- und Wartsposten im Semester die Zugangsberechtigungen geregelt werden.</p>';
+	echo '<p class="mb-4">Hier können sämtliche Daten eines Semesters bearbeitet werden. Diese Seite ist nur für den Internetwart und den Datenpflegewart zugänglich, weil über die Vergabe von Vorstands- und Wartsposten im Semester die Zugangsberechtigungen geregelt werden. Die Ämter Internetwart und Datenpflegewart kann nur ein Internetwart vergeben.</p>';
 	echo '<hr />';
 
 	/**
@@ -238,13 +256,13 @@ if($libAuth->isLoggedin()){
 	$libForm->printMitgliederDropDownBox('bootshauswart', 'Bootshauswart', $semesterarray['bootshauswart']);
 	$libForm->printMitgliederDropDownBox('couleurartikelwart', 'Couleurartikelwart', $semesterarray['couleurartikelwart']);
 	$libForm->printMitgliederDropDownBox('dachverbandsberichterstatter', 'Dachverbandsberichterstatter', $semesterarray['dachverbandsberichterstatter']);
-	$libForm->printMitgliederDropDownBox('datenpflegewart', 'Datenpflegewart', $semesterarray['datenpflegewart']);
+	$libForm->printMitgliederDropDownBox('datenpflegewart', 'Datenpflegewart', $semesterarray['datenpflegewart'], true, !$isInternetwart);
 	$libForm->printMitgliederDropDownBox('fechtwart', 'Fechtwart', $semesterarray['fechtwart']);
 	$libForm->printMitgliederDropDownBox('ferienordner', 'Ferienordner', $semesterarray['ferienordner']);
 	$libForm->printMitgliederDropDownBox('fotowart', 'Fotowart', $semesterarray['fotowart']);
 	$libForm->printMitgliederDropDownBox('hauswart', 'Hauswart', $semesterarray['hauswart']);
 	$libForm->printMitgliederDropDownBox('huettenwart', 'Hüttenwart', $semesterarray['huettenwart']);
-	$libForm->printMitgliederDropDownBox('internetwart', 'Internetwart', $semesterarray['internetwart']);
+	$libForm->printMitgliederDropDownBox('internetwart', 'Internetwart', $semesterarray['internetwart'], true, !$isInternetwart);
 	$libForm->printMitgliederDropDownBox('kuehlschrankwart', 'Kühlschrankwart', $semesterarray['kuehlschrankwart']);
 	$libForm->printMitgliederDropDownBox('musikwart', 'Musikwart', $semesterarray['musikwart']);
 	$libForm->printMitgliederDropDownBox('redaktionswart', 'Redaktionswart', $semesterarray['redaktionswart']);
