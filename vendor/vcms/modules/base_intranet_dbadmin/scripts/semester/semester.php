@@ -20,6 +20,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 use vcms\LibAuth;
 use vcms\LibDb;
 use vcms\LibForm;
+use vcms\LibIcon;
 use vcms\LibImage;
 use vcms\LibMessages;
 use vcms\LibString;
@@ -186,7 +187,7 @@ if ($action != 'blank' && $semester['semester'] != '') {
     echo '<form method="post" action="index.php?pid=intranet_admin_semesters" onsubmit="return confirm(\'Willst Du den Datensatz wirklich löschen?\')">';
     echo '<input type="hidden" name="action" value="delete" />';
     echo '<input type="hidden" name="semester" value="' . LibString::protectXSS($semester['semester']) . '" />';
-    echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i> Datensatz löschen</button>';
+    echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer">' . LibIcon::get('trash-2') . ' Datensatz löschen</button>';
     echo '</form>';
 }
 
@@ -293,7 +294,7 @@ if ($action != 'blank' && $semester['semester'] != '') {
         echo '<form method="post" action="index.php?pid=intranet_admin_semester" class="inline" onsubmit="return confirm(\'Willst Du das Semestercover wirklich löschen?\')">';
         echo '<input type="hidden" name="action" value="semesterCoverDelete" />';
         echo '<input type="hidden" name="semester" value="' . LibString::protectXSS($semester['semester']) . '" />';
-        echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i></button>';
+        echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer">' . LibIcon::get('trash-2') . '</button>';
         echo '</form>';
         echo '</span>';
     }

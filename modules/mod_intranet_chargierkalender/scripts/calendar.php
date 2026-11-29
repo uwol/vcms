@@ -20,6 +20,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 use vcms\LibAssociation;
 use vcms\LibAuth;
 use vcms\LibDb;
+use vcms\LibIcon;
 use vcms\LibMessages;
 use vcms\LibPerson;
 use vcms\LibRequest;
@@ -286,12 +287,12 @@ class LibChargierCalendarEvent
             if ($this->isRegistered) {
                 $retstr .= '<input type="hidden" name="registration" value="unregister" />';
                 $retstr .= '<button type="submit" class="ui-btn ui-btn-outline-secondary ui-btn-sm">';
-                $retstr .= '<i class="fa fa-check-square-o" aria-hidden="true"></i> Abmelden';
+                $retstr .= LibIcon::get('square-check-big') . ' Abmelden';
                 $retstr .= '</button>';
             } else {
                 $retstr .= '<input type="hidden" name="registration" value="register" />';
                 $retstr .= '<button type="submit" class="ui-btn ui-btn-outline-secondary ui-btn-sm">';
-                $retstr .= '<i class="fa fa-square-o" aria-hidden="true"></i> Anmelden';
+                $retstr .= LibIcon::get('square') . ' Anmelden';
                 $retstr .= '</button>';
             }
 

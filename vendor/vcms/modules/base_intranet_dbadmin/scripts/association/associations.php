@@ -21,6 +21,7 @@ use vcms\LibAssociation;
 use vcms\LibAuth;
 use vcms\LibDb;
 use vcms\LibGlobal;
+use vcms\LibIcon;
 use vcms\LibMessages;
 use vcms\LibString;
 
@@ -66,7 +67,7 @@ echo '<div class="ui-card-body">';
 echo '<div class="flex flex-wrap justify-start gap-2">';
 echo '<form method="post" action="index.php?pid=intranet_admin_associations" onsubmit="return confirm(\'Willst den Import wirklich durchführen?\')">';
 echo '<input type="hidden" name="action" value="import" />';
-echo '<button type="submit" class="ui-btn ui-btn-outline-secondary"><i class="fa fa-cloud-download" aria-hidden="true"></i> KV-Vereine von ' . LibGlobal::MK_HOSTNAME . ' importieren</button>';
+echo '<button type="submit" class="ui-btn ui-btn-outline-secondary">' . LibIcon::get('cloud-download') . ' KV-Vereine von ' . LibGlobal::MK_HOSTNAME . ' importieren</button>';
 echo '</form>';
 echo '<a href="index.php?pid=intranet_admin_association&amp;action=blank" class="ui-btn ui-btn-outline-secondary">Einen neuen Verein anlegen</a>';
 echo '</div>';
@@ -92,7 +93,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     echo '<td>' . LibString::protectXSS($row['ort1']) . '</td>';
     echo '<td class="tool-column">';
     echo '<a href="index.php?pid=intranet_admin_association&amp;id=' . $row['id'] . '">';
-    echo '<i class="fa fa-cog" aria-hidden="true"></i>';
+    echo LibIcon::get('settings');
     echo '</a>';
     echo '</td>';
     echo '</tr>';

@@ -737,7 +737,7 @@ class LibTime
             }
 
             $html .= '</select> ';
-            $html .= '<button type="submit" class="hidden sm:inline-block ui-btn ui-btn-outline-secondary"><i class="fa fa-calendar-o" aria-hidden="true"></i> Semester wählen</button>';
+            $html .= '<button type="submit" class="hidden sm:inline-block ui-btn ui-btn-outline-secondary">' . LibIcon::get('calendar') . ' Semester wählen</button>';
             $html .= '</fieldset>';
             $html .= '</form>';
             $html .= '</div>';

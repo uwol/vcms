@@ -19,6 +19,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 
 use vcms\LibAuth;
 use vcms\LibDb;
+use vcms\LibIcon;
 use vcms\LibMessages;
 use vcms\LibString;
 use vcms\LibTime;
@@ -136,13 +137,13 @@ echo '<table class="ui-table ui-table-bordered ui-table-sm">';
 
 foreach ($semesters as $key1 => $value1) {
     if ($key1 == $physikumSemester) {
-        echo '<tr><td colspan="20" style="text-align: center"><i class="fa fa-graduation-cap" aria-hidden="true"></i> 1. Staatsexamen Medizin</td></tr>';
+        echo '<tr><td colspan="20" style="text-align: center">' . LibIcon::get('graduation-cap') . ' 1. Staatsexamen Medizin</td></tr>';
     }
 
     if ($key1 == $bachelorSemester) {
-        echo '<tr><td colspan="20" style="text-align: center"><i class="fa fa-graduation-cap" aria-hidden="true"></i> Bachelor</td></tr>';
+        echo '<tr><td colspan="20" style="text-align: center">' . LibIcon::get('graduation-cap') . ' Bachelor</td></tr>';
     } elseif ($key1 == $masterSemester) {
-        echo '<tr><td colspan="20" style="text-align: center"><i class="fa fa-graduation-cap" aria-hidden="true"></i> Master / 1. Staatsexamen Jura / 2. Staatsexamen Medizin</td></tr>';
+        echo '<tr><td colspan="20" style="text-align: center">' . LibIcon::get('graduation-cap') . ' Master / 1. Staatsexamen Jura / 2. Staatsexamen Medizin</td></tr>';
     }
 
     echo '<tr>';

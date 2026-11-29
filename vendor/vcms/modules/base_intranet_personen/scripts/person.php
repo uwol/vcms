@@ -21,6 +21,7 @@ use vcms\LibAssociation;
 use vcms\LibAuth;
 use vcms\LibDb;
 use vcms\LibForm;
+use vcms\LibIcon;
 use vcms\LibImage;
 use vcms\LibMessages;
 use vcms\LibModuleHandler;
@@ -260,7 +261,7 @@ if ($ownprofile) {
             echo '<form action="index.php?pid=intranet_person&amp;id=' . $id . '" method="post" onsubmit="return confirm(\'Willst Du den Passkey wirklich löschen? Du kannst Dich dann nicht mehr damit anmelden.\')">';
             echo '<input type="hidden" name="form" value="passkey_delete" />';
             echo '<input type="hidden" name="passkey" value="' . LibString::protectXSS((string) $passkey['id']) . '" />';
-            echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" title="Passkey löschen" aria-label="Passkey löschen"><i class="fa fa-trash" aria-hidden="true"></i></button>';
+            echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" title="Passkey löschen" aria-label="Passkey löschen">' . LibIcon::get('trash-2') . '</button>';
             echo '</form>';
             echo '</div>';
         }
@@ -274,7 +275,7 @@ if ($ownprofile) {
 
         echo '<div class="grid grid-cols-12 gap-x-6">';
         echo '<div class="col-span-12 sm:col-span-3"></div>';
-        echo '<div class="col-span-12 sm:col-span-9"><button type="button" class="ui-btn ui-btn-outline-secondary" data-passkey="register" data-passkey-url="api.php?iid=passkey_register" data-passkey-name="passkey_name"><i class="fa fa-key" aria-hidden="true"></i> Passkey hinzufügen</button></div>';
+        echo '<div class="col-span-12 sm:col-span-9"><button type="button" class="ui-btn ui-btn-outline-secondary" data-passkey="register" data-passkey-url="api.php?iid=passkey_register" data-passkey-name="passkey_name">' . LibIcon::get('key-round') . ' Passkey hinzufügen</button></div>';
         echo '</div>';
 
         echo '</fieldset>';
@@ -370,7 +371,7 @@ if ($ownprofile) {
     }
 
     LibForm::printTextarea('vita', 'Vita', $row['vita']);
-    LibForm::printSubmitButton('<i class="fa fa-pencil-square-o" aria-hidden="true"></i> Speichern');
+    LibForm::printSubmitButton(LibIcon::get('square-pen') . ' Speichern');
 
     echo '</fieldset>';
     echo '</form>';
@@ -491,7 +492,7 @@ function printPersonSignature(array $row, ?bool $ownprofile): void
         echo '<span class="delete-icon-box">';
         echo '<form method="post" action="index.php?pid=intranet_person" class="inline" onsubmit="return confirm(\'Willst Du Dein Foto wirklich löschen?\')">';
         echo '<input type="hidden" name="action" value="delete" />';
-        echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i></button>';
+        echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer">' . LibIcon::get('trash-2') . '</button>';
         echo '</form>';
         echo '</span>';
     }
@@ -580,13 +581,13 @@ function printPersonData(array $row): void
     }
 
     if ($row['datum_geburtstag'] != '') {
-        echo '<div><i class="fa fa-birthday-cake fa-fw" aria-hidden="true"></i> ';
+        echo '<div>' . LibIcon::get('cake') . ' ';
         echo LibTime::formatDateString(LibValue::text($row['datum_geburtstag']));
         echo '</div>';
     }
 
     if ($row['tod_datum'] != '') {
-        echo '<div><i class="fa fa-fw">&dagger;</i> ';
+        echo '<div>' . LibIcon::get('cross') . ' ';
         echo LibTime::formatDateString(LibValue::text($row['tod_datum']));
         echo '</div>';
     }
@@ -619,7 +620,7 @@ function printPrimaryAddress(array $row): void
         }
 
         if ($row['telefon1'] != '') {
-            echo '<div><i class="fa fa-phone fa-fw" aria-hidden="true"></i> ' . LibString::protectXSS($row['telefon1']) . '</div>';
+            echo '<div>' . LibIcon::get('phone') . ' ' . LibString::protectXSS($row['telefon1']) . '</div>';
         }
 
         if ($row['datum_adresse1_stand'] != '') {
@@ -656,7 +657,7 @@ function printSecondaryAddress(array $row): void
         }
 
         if ($row['telefon2'] != '') {
-            echo '<div><i class="fa fa-phone fa-fw" aria-hidden="true"></i> ' . LibString::protectXSS($row['telefon2']) . '</div>';
+            echo '<div>' . LibIcon::get('phone') . ' ' . LibString::protectXSS($row['telefon2']) . '</div>';
         }
 
         if ($row['datum_adresse2_stand'] != '') {
@@ -676,11 +677,11 @@ function printCommunication(array $row): void
         echo '<div>';
 
         if ($row['email'] != '') {
-            echo '<div><i class="fa fa-envelope-o fa-fw" aria-hidden="true"></i> <a href="mailto:' . LibString::protectXSS($row['email']) . '">' . LibString::protectXSS($row['email']) . '</a></div>';
+            echo '<div>' . LibIcon::get('mail') . ' <a href="mailto:' . LibString::protectXSS($row['email']) . '">' . LibString::protectXSS($row['email']) . '</a></div>';
         }
 
         if ($row['mobiltelefon'] != '') {
-            echo '<div><i class="fa fa-mobile fa-fw" aria-hidden="true"></i> ' . LibString::protectXSS($row['mobiltelefon']) . '</div>';
+            echo '<div>' . LibIcon::get('smartphone') . ' ' . LibString::protectXSS($row['mobiltelefon']) . '</div>';
         }
 
         if ($row['webseite'] != '') {
@@ -689,21 +690,21 @@ function printCommunication(array $row): void
             $icon = '';
 
             if (strstr($website, 'linkedin')) {
-                $icon = '<i class="fa fa-linkedin-square fa-fw" aria-hidden="true"></i>';
+                $icon = LibIcon::get('briefcase-business');
             } elseif (strstr($website, 'xing')) {
-                $icon = '<i class="fa fa-xing-square fa-fw" aria-hidden="true"></i>';
-            } elseif (strstr($website, 'twitter')) {
-                $icon = '<i class="fa fa-twitter-square fa-fw" aria-hidden="true"></i>';
+                $icon = LibIcon::get('xing');
+            } elseif (strstr($website, 'twitter') || preg_match('/^(www\.)?x\.com$/i', (string) parse_url($website, PHP_URL_HOST))) {
+                $icon = LibIcon::get('x');
             } elseif (strstr($website, 'facebook')) {
-                $icon = '<i class="fa fa-facebook-official fa-fw" aria-hidden="true"></i>';
+                $icon = LibIcon::get('facebook');
             } elseif (strstr($website, 'wikipedia')) {
-                $icon = '<i class="fa fa-wikipedia-w fa-fw" aria-hidden="true"></i>';
+                $icon = LibIcon::get('wikipedia');
             } elseif (strstr($website, 'instagram')) {
-                $icon = '<i class="fa fa-instagram fa-fw" aria-hidden="true"></i>';
+                $icon = LibIcon::get('instagram');
             } elseif (strstr($website, 'github')) {
-                $icon = '<i class="fa fa-github fa-fw" aria-hidden="true"></i>';
+                $icon = LibIcon::get('github');
             } else {
-                $icon = '<i class="fa fa-globe fa-fw" aria-hidden="true"></i>';
+                $icon = LibIcon::get('globe');
             }
 
             echo '<div>';
@@ -713,7 +714,7 @@ function printCommunication(array $row): void
 
         if ($row['skype'] != '') {
             echo '<div>';
-            echo '<i class="fa fa-skype fa-fw" aria-hidden="true"></i> <a href="skype:' . LibString::protectXSS($row['skype']) . '">' . LibString::protectXSS($row['skype']) . '</a>';
+            echo LibIcon::get('message-circle') . ' <a href="skype:' . LibString::protectXSS($row['skype']) . '">' . LibString::protectXSS($row['skype']) . '</a>';
             echo '</div>';
         }
 

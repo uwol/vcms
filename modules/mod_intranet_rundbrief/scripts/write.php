@@ -21,6 +21,7 @@ use vcms\LibAuth;
 use vcms\LibDb;
 use vcms\LibForm;
 use vcms\LibGenericStorage;
+use vcms\LibIcon;
 use vcms\LibMessages;
 use vcms\LibPerson;
 use vcms\LibString;
@@ -155,7 +156,7 @@ LibForm::printStaticText('Absender', $sender);
 LibForm::printTextInput('subject', 'Betreff', '');
 LibForm::printFileInput('attachment', 'Anhang');
 LibForm::printTextarea('message', 'Nachricht', '');
-LibForm::printSubmitButton('<i class="fa fa-envelope-o" aria-hidden="true"></i> Nachricht verschicken');
+LibForm::printSubmitButton(LibIcon::get('mail') . ' Nachricht verschicken');
 
 echo '</fieldset>';
 echo '</form>';

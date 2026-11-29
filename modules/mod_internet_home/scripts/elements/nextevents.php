@@ -19,6 +19,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 
 use vcms\LibDb;
 use vcms\LibEvent;
+use vcms\LibIcon;
 use vcms\LibModuleHandler;
 use vcms\LibRequest;
 use vcms\LibString;
@@ -113,7 +114,7 @@ if ($semesterCoverAvailable || $count > 0) {
         echo '</div>';
 
         echo '<div class="ui-card-body">';
-        echo '<h3><i class="fa fa-calendar" aria-hidden="true"></i> <a href="index.php?pid=semesterprogramm&amp;semester=' . LibRequest::getSemester() . '">Semesterprogramm</a></h3>';
+        echo '<h3>' . LibIcon::get('calendar') . ' <a href="index.php?pid=semesterprogramm&amp;semester=' . LibRequest::getSemester() . '">Semesterprogramm</a></h3>';
         echo '<p>Weitere Veranstaltungen im <a href="index.php?pid=semesterprogramm&amp;semester=' . LibRequest::getSemester() . '">Semesterprogramm ' . LibTime::getSemesterString(LibRequest::getSemester()) . '</a></p>';
         echo '</div>';
 

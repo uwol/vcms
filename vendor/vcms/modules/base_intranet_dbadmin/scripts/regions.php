@@ -20,6 +20,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 use vcms\LibAuth;
 use vcms\LibDb;
 use vcms\LibForm;
+use vcms\LibIcon;
 use vcms\LibMessages;
 use vcms\LibString;
 
@@ -85,7 +86,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     echo '<form method="post" action="index.php?pid=intranet_admin_regions" class="inline" onsubmit="return confirm(\'Willst Du den Datensatz wirklich löschen?\')">';
     echo '<input type="hidden" name="action" value="delete" />';
     echo '<input type="hidden" name="id" value="' . $row['id'] . '" />';
-    echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i></button>';
+    echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer">' . LibIcon::get('trash-2') . '</button>';
     echo '</form>';
     echo '</td>';
     echo '</tr>';

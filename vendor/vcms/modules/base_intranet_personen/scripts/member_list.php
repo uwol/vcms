@@ -20,6 +20,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 use vcms\LibAuth;
 use vcms\LibDb;
 use vcms\LibGenericStorage;
+use vcms\LibIcon;
 use vcms\LibMessages;
 use vcms\LibPerson;
 use vcms\LibSystemConfig;
@@ -48,7 +49,7 @@ echo '<div>';
 echo '<label for="search" class="sr-only">Suchbegriff</label>';
 echo '<input type="text" id="search" name="search" class="ui-form-control w-auto" placeholder="Suchbegriff" />';
 echo '</div> ';
-echo '<button type="submit" class="ui-btn ui-btn-outline-secondary"><i class="fa fa-search" aria-hidden="true"></i> Suchen</button>';
+echo '<button type="submit" class="ui-btn ui-btn-outline-secondary">' . LibIcon::get('search') . ' Suchen</button>';
 echo '</fieldset>';
 echo '</form>';
 echo '</div>';

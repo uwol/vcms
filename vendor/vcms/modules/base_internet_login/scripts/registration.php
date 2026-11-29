@@ -19,6 +19,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 
 use vcms\LibForm;
 use vcms\LibGlobal;
+use vcms\LibIcon;
 use vcms\LibMail;
 use vcms\LibMessages;
 use vcms\LibString;
@@ -143,7 +144,7 @@ if ($formSent && !$formError) {
     LibForm::printTextInput('phone', 'Telefonnummer', $phone, 'tel', false, true);
     LibForm::printTextInput('email', 'E-Mail-Adresse', $email, 'email', false, true);
     LibForm::printDateInput('birthdate', 'Geburtsdatum', $birthdate, false, true, [], '', date('Y-m-d'));
-    LibForm::printSubmitButton('<i class="fa fa-pencil-square-o" aria-hidden="true"></i> Abschicken');
+    LibForm::printSubmitButton(LibIcon::get('square-pen') . ' Abschicken');
 
     echo '</fieldset>';
     echo '</form>';

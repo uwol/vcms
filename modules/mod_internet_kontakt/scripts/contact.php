@@ -21,6 +21,7 @@ use vcms\LibAssociation;
 use vcms\LibForm;
 use vcms\LibGenericStorage;
 use vcms\LibGlobal;
+use vcms\LibIcon;
 use vcms\LibMail;
 use vcms\LibMessages;
 use vcms\LibModuleHandler;
@@ -140,8 +141,8 @@ if (LibSystemConfig::get()->verbindungZusatz != '') {
 echo '<span>' . LibSystemConfig::get()->verbindungStrasse . '</span><br />';
 echo '<span>' . LibSystemConfig::get()->verbindungPlz . '</span> <span>' . LibSystemConfig::get()->verbindungOrt . '</span><br />';
 echo '<span>' . LibSystemConfig::get()->verbindungLand . '</span><br />';
-echo '<i class="fa fa-phone fa-fw" aria-hidden="true"></i> <span>' . LibSystemConfig::get()->verbindungTelefon . '</span><br />';
-echo '<i class="fa fa-envelope-o fa-fw" aria-hidden="true"></i> <span>' . LibSystemConfig::get()->emailInfo . '</span><br />';
+echo LibIcon::get('phone') . ' <span>' . LibSystemConfig::get()->verbindungTelefon . '</span><br />';
+echo LibIcon::get('mail') . ' <span>' . LibSystemConfig::get()->emailInfo . '</span><br />';
 echo '</address>';
 
 echo '<p class="contact-vorstand">';
@@ -230,7 +231,7 @@ if (LibGenericStorage::loadValueInCurrentModule('show_form')) {
         LibForm::printTextInput('email', 'E-Mail-Adresse', $email, 'email', false, true);
         LibForm::printTextInput('phone', 'Telefonnummer', $phone, 'tel', false, true);
         LibForm::printTextarea('message', 'Nachricht', $message, false, true);
-        LibForm::printSubmitButton('<i class="fa fa-envelope-o" aria-hidden="true"></i> Abschicken');
+        LibForm::printSubmitButton(LibIcon::get('mail') . ' Abschicken');
 
         echo '</fieldset>';
         echo '</form>';

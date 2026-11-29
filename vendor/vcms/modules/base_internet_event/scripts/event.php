@@ -22,6 +22,7 @@ use vcms\LibDb;
 use vcms\LibEvent;
 use vcms\LibForm;
 use vcms\LibGallery;
+use vcms\LibIcon;
 use vcms\LibMessages;
 use vcms\LibPerson;
 use vcms\LibString;
@@ -117,14 +118,14 @@ if ($row['intern'] && !LibAuth::isLoggedIn()) {
 
     if ($row['ort'] != '') {
         echo '<address>';
-        echo '<i class="fa fa-fw fa-map-marker" aria-hidden="true"></i> ' . LibString::protectXSS($row['ort']);
+        echo LibIcon::get('map-pin') . ' ' . LibString::protectXSS($row['ort']);
         echo '</address>';
     }
 
     $status = LibEvent::getStatusString(LibValue::text($row['status']));
 
     if ($status) {
-        echo '<div><i class="fa fa-fw fa-info" aria-hidden="true"></i> ' . LibString::protectXSS($status) . '</div>';
+        echo '<div>' . LibIcon::get('info') . ' ' . LibString::protectXSS($status) . '</div>';
     }
 
     printRegistrationStatus($row);
@@ -224,18 +225,18 @@ function printRegistrationStatus(array $row): void
 
             if ($isRegistered) {
                 echo '<input type="hidden" name="registration" value="unregister" />';
-                LibForm::printSubmitButtonInline('<i class="fa fa-fw fa-check-square-o" aria-hidden="true"></i> Abmelden', ['ui-btn-sm']);
+                LibForm::printSubmitButtonInline(LibIcon::get('square-check-big') . ' Abmelden', ['ui-btn-sm']);
             } else {
                 echo '<input type="hidden" name="registration" value="register" />';
-                LibForm::printSubmitButtonInline('<i class="fa fa-fw fa-square-o" aria-hidden="true"></i> Anmelden', ['ui-btn-sm']);
+                LibForm::printSubmitButtonInline(LibIcon::get('square') . ' Anmelden', ['ui-btn-sm']);
             }
 
             echo '</form>';
         } else {
             if ($isRegistered) {
-                echo '<p><i class="fa fa-fw fa-check-square-o" aria-hidden="true"></i> angemeldet</p>';
+                echo '<p>' . LibIcon::get('square-check-big') . ' angemeldet</p>';
             } else {
-                echo '<p><i class="fa fa-fw fa-square-o" aria-hidden="true"></i> nicht angemeldet</p>';
+                echo '<p>' . LibIcon::get('square') . ' nicht angemeldet</p>';
             }
         }
     }

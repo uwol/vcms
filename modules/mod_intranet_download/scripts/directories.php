@@ -21,6 +21,7 @@ use vcms\LibAuth;
 use vcms\LibDb;
 use vcms\LibFilesystem;
 use vcms\LibGenericStorage;
+use vcms\LibIcon;
 use vcms\LibMessages;
 use vcms\LibString;
 use vcms\LibValue;
@@ -198,7 +199,7 @@ if (!empty(LibAuth::getOffices())) {
 
     echo '<div class="grid grid-cols-12 gap-x-6">';
     echo '<div class="col-span-12 sm:col-start-4 sm:col-span-3">';
-    echo '<label class="ui-btn ui-btn-outline-secondary"><i class="fa fa-upload" aria-hidden="true"></i> Datei hochladen';
+    echo '<label class="ui-btn ui-btn-outline-secondary">' . LibIcon::get('upload') . ' Datei hochladen';
     echo '<input type="file" name="file" onchange="this.form.submit()" style="display:none">';
     echo '</label>';
     echo '</div>';
@@ -238,7 +239,7 @@ if (!empty(LibAuth::getOffices())) {
 
     echo '<div class="grid grid-cols-12 gap-x-6">';
     echo '<div class="col-span-12 sm:col-start-4 sm:col-span-3">';
-    echo '<button type="submit" class="ui-btn ui-btn-outline-secondary"><i class="fa fa-plus" aria-hidden="true"></i> anlegen</button>';
+    echo '<button type="submit" class="ui-btn ui-btn-outline-secondary">' . LibIcon::get('plus') . ' anlegen</button>';
     echo '</div>';
     echo '</div>';
 
@@ -269,10 +270,10 @@ function listFolderContentRec(\vcms\filesystem\Folder &$folder, ?bool $firstLeve
                 }
 
                 if ($folderElement->isOpen) {
-                    echo '<i class="fa fa-lg fa-fw fa-folder-open-o" aria-hidden="true"></i> ';
+                    echo LibIcon::get('folder-open', 'size-[1.25em]') . ' ';
                     echo '<a href="index.php?pid=intranet_directories&amp;action=close&amp;hash=' . $folderElement->getHash() . '">';
                 } else {
-                    echo '<i class="fa fa-lg fa-fw fa-folder-o" aria-hidden="true"></i> ';
+                    echo LibIcon::get('folder', 'size-[1.25em]') . ' ';
                     echo '<a href="index.php?pid=intranet_directories&amp;action=open&amp;hash=' . $folderElement->getHash() . '">';
                 }
 
@@ -289,7 +290,7 @@ function listFolderContentRec(\vcms\filesystem\Folder &$folder, ?bool $firstLeve
                     echo ' <form method="post" action="index.php?pid=intranet_directories" class="inline" onsubmit="return confirm(\'Willst Du den Ordner wirklich löschen?\')">';
                     echo '<input type="hidden" name="action" value="delete" />';
                     echo '<input type="hidden" name="hash" value="' . $folderElement->getHash() . '" />';
-                    echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i></button>';
+                    echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer">' . LibIcon::get('trash-2') . '</button>';
                     echo '</form>';
                 }
 
@@ -312,18 +313,18 @@ function listFolderContentRec(\vcms\filesystem\Folder &$folder, ?bool $firstLeve
             switch ($extension) {
                 case 'doc':
                 case 'docx':
-                    echo '<i class="fa fa-lg fa-fw fa-file-word-o" aria-hidden="true"></i>';
+                    echo LibIcon::get('file-text', 'size-[1.25em]');
                     break;
                 case 'xls':
                 case 'xlsx':
-                    echo '<i class="fa fa-lg fa-fw fa-file-excel-o" aria-hidden="true"></i>';
+                    echo LibIcon::get('file-spreadsheet', 'size-[1.25em]');
                     break;
                 case 'ppt':
                 case 'pptx':
-                    echo '<i class="fa fa-lg fa-fw fa-file-powerpoint-o" aria-hidden="true"></i>';
+                    echo LibIcon::get('presentation', 'size-[1.25em]');
                     break;
                 case 'pdf':
-                    echo '<i class="fa fa-lg fa-fw fa-file-pdf-o" aria-hidden="true"></i>';
+                    echo LibIcon::get('file-text', 'size-[1.25em]');
                     break;
                 case 'cdr':
                 case 'jpg':
@@ -331,27 +332,27 @@ function listFolderContentRec(\vcms\filesystem\Folder &$folder, ?bool $firstLeve
                 case 'gif':
                 case 'png':
                 case 'svg':
-                    echo '<i class="fa fa-lg fa-fw fa-file-image-o" aria-hidden="true"></i>';
+                    echo LibIcon::get('file-image', 'size-[1.25em]');
                     break;
                 case 'txt':
-                    echo '<i class="fa fa-lg fa-fw fa-file-text-o" aria-hidden="true"></i>';
+                    echo LibIcon::get('file-text', 'size-[1.25em]');
                     break;
                 case 'aac':
                 case 'mp3':
                 case 'wav':
-                    echo '<i class="fa fa-lg fa-fw fa-file-audio-o" aria-hidden="true"></i>';
+                    echo LibIcon::get('file-music', 'size-[1.25em]');
                     break;
                 case 'mp4':
                 case 'xvid':
-                    echo '<i class="fa fa-lg fa-fw fa-file-video-o" aria-hidden="true"></i>';
+                    echo LibIcon::get('file-play', 'size-[1.25em]');
                     break;
                 case 'html':
                 case 'htm':
                 case 'css':
-                    echo '<i class="fa fa-lg fa-fw fa-file-code-o" aria-hidden="true"></i>';
+                    echo LibIcon::get('file-code', 'size-[1.25em]');
                     break;
                 default:
-                    echo '<i class="fa fa-lg fa-fw fa-file-o" aria-hidden="true"></i>';
+                    echo LibIcon::get('file', 'size-[1.25em]');
             }
 
             $filename = $folderElement->getFilename();
@@ -364,7 +365,7 @@ function listFolderContentRec(\vcms\filesystem\Folder &$folder, ?bool $firstLeve
                 echo ' <form method="post" action="index.php?pid=intranet_directories" class="inline" onsubmit="return confirm(\'Willst Du die Datei wirklich löschen?\')">';
                 echo '<input type="hidden" name="action" value="delete" />';
                 echo '<input type="hidden" name="hash" value="' . $folderElement->getHash() . '" />';
-                echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i></button>';
+                echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer">' . LibIcon::get('trash-2') . '</button>';
                 echo '</form>';
             }
 

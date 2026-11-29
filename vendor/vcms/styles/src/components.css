@@ -14,6 +14,15 @@
 
 
 /*
+* Icon, rendered by LibIcon::get() as an <svg> that references a symbol of icons.svg. It is as
+* large as the font and sits on the baseline like a letter; size utilities override the size.
+*/
+.ui-icon {
+	@apply inline-block size-[1em] shrink-0 align-[-0.125em];
+}
+
+
+/*
 * Button
 */
 .ui-btn {

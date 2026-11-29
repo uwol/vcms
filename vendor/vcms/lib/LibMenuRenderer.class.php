@@ -150,7 +150,7 @@ class LibMenuRenderer
 
                 $this->printLinkTag($element, $depth, $pid, $url);
 
-                echo '<i class="fa fa-external-link" aria-hidden="true"></i> ';
+                echo LibIcon::get('external-link') . ' ';
                 echo LibString::protectXSS($element->getName());
                 echo '</a></li>' . PHP_EOL;
             }

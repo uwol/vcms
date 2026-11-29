@@ -29,7 +29,8 @@ and a download area.
     - `modules/base_*` -- Base modules shipped with the engine; they cannot be uninstalled
     - `layout/` -- `header.php` and `footer.php`, wrapped around every page by `index.php`
     - `styles/` -- Engine CSS and JS. `src/tailwind.css` is the Tailwind entry point, compiled by
-      `bin/build-css` into the committed `vcms.css`
+      `bin/build-css` into the committed `vcms.css`. `icons.svg` is the icon sprite, built by
+      `bin/build-icons`
     - `install/` -- Engine install and update scripts
   - all other directories (`phpmailer`, `pear`, `httpful`, `webauthn`,
     `chart`, `fonts`) -- third-party code.
@@ -47,11 +48,13 @@ and a download area.
 - **PHP**: 8.4+
 - **MySQL**: 5+
 - **ImageMagick or GDlib**: required for photo galleries
-- **Tooling**: `brew install php php-cs-fixer phpstan tailwindcss`
+- **Tooling**: `brew install php php-cs-fixer phpstan tailwindcss`, plus `node` for
+  `bin/build-icons`
 
-Installations have no build step. The only build artifact is the stylesheet
-`vendor/vcms/styles/vcms.css`, which `bin/build-css` compiles with the Tailwind CLI and which is
-committed. There is no dependency installation and no automated test suite. Verification is
+Installations have no build step. The build artifacts are the stylesheet
+`vendor/vcms/styles/vcms.css`, which `bin/build-css` compiles with the Tailwind CLI, and the icon
+sprite `vendor/vcms/styles/icons.svg`, which `bin/build-icons` assembles from the npm packages
+`lucide-static` and `simple-icons`; both are committed. There is no dependency installation and no automated test suite. Verification is
 `bin/lint`, `bin/analyse` and manual testing in the browser against a local installation. The
 GitHub Actions workflow `.github/workflows/ci.yml` runs `bin/lint` and `bin/analyse` on every push
 to `main` and on every pull request, with the tool versions pinned to the local ones; raise them
@@ -71,8 +74,9 @@ bin/analyse
    3.0).
 2. `bin/build-css` compiles `vendor/vcms/styles/vcms.css`. Run it after changing classes in the
    markup or any CSS below `vendor/vcms/styles/`.
-3. `bin/lint` checks syntax (`php -l`), the GPL header, debug output and `rand()`, code style and
-   that `vcms.css` is up to date, without changing files.
+3. `bin/lint` checks syntax (`php -l`), the GPL header, debug output and `rand()`, that every
+   icon of `LibIcon::get()` is in the sprite, code style and that `vcms.css` is up to date,
+   without changing files.
 4. `bin/analyse` checks semantics with PHPStan (`phpstan.dist.neon`).
 5. Bump the affected versions (see *Versioning*).
 
@@ -336,9 +340,16 @@ A typical module is structured as follows:
 
 ### Frontend
 
-- Tailwind CSS 4 utilities for layout, spacing and typography, Font Awesome 4 for icons.
+- Tailwind CSS 4 utilities for layout, spacing and typography.
+- Icons are Lucide, brand logos Simple Icons, both as symbols of the SVG sprite
+  `vendor/vcms/styles/icons.svg`. They are rendered with `LibIcon::get('trash-2')` (a second
+  argument adds utilities, e.g. `'size-[1.25em]'`, `'text-success'`) and are as large as the
+  font. A new icon is added to the lists in `bin/build-icons`, which rebuilds the sprite; the name
+  is the file name in the package. Icons are decorative (`aria-hidden`); a button that shows only
+  an icon needs a `title` or `aria-label`. There is no icon font: markup outside the repository
+  that still uses Font Awesome classes renders no icon.
 - Components that consist of several states or child elements are `ui-*` classes in
-  `vendor/vcms/styles/src/components.css`: `ui-container`, `ui-btn` (`ui-btn-outline-secondary`,
+  `vendor/vcms/styles/src/components.css`: `ui-container`, `ui-icon`, `ui-btn` (`ui-btn-outline-secondary`,
   `ui-btn-secondary`, `ui-btn-sm`), `ui-card` (`ui-card-body`, `ui-card-header`, `ui-card-title`,
   `ui-card-img`), `ui-alert-*`, `ui-badge`, `ui-table-*`, `ui-form-control`, `ui-form-select`,
   `ui-form-check-*`, `ui-col-form-label`, `ui-progress`, `ui-dropdown-*`, `ui-collapse`,

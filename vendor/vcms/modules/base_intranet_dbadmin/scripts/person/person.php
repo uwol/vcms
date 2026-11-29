@@ -20,6 +20,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 use vcms\LibAuth;
 use vcms\LibDb;
 use vcms\LibForm;
+use vcms\LibIcon;
 use vcms\LibImage;
 use vcms\LibMessages;
 use vcms\LibPasskey;
@@ -213,7 +214,7 @@ if (in_array('internetwart', LibAuth::getOffices()) || in_array('datenpflegewart
         echo '<form method="post" action="index.php?pid=intranet_admin_persons" onsubmit="return confirm(\'Willst Du den Datensatz wirklich löschen?\')">';
         echo '<input type="hidden" name="action" value="delete" />';
         echo '<input type="hidden" name="id" value="' . $person['id'] . '" />';
-        echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i> Datensatz löschen</button>';
+        echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer">' . LibIcon::get('trash-2') . ' Datensatz löschen</button>';
         echo '</form>';
     }
 }
@@ -225,7 +226,7 @@ if ($isAdmin && $person['id'] != '' && LibPasskey::hasPasskeys(LibValue::id($per
     echo '<form method="post" action="index.php?pid=intranet_admin_person&amp;id=' . $person['id'] . '" class="flex flex-row flex-wrap items-center gap-4" onsubmit="return confirm(\'Willst Du alle Passkeys der Person löschen? Sie meldet sich dann wieder mit einem Anmeldelink an.\')">';
     echo '<input type="hidden" name="action" value="passkeysDelete" />';
     echo '<span>Für diese Person ' . ($passkeyCount == 1 ? 'ist 1 Passkey' : 'sind ' . $passkeyCount . ' Passkeys') . ' hinterlegt, sie meldet sich nur damit an.</span>';
-    echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-key" aria-hidden="true"></i> Passkeys zurücksetzen</button>';
+    echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer">' . LibIcon::get('key-round') . ' Passkeys zurücksetzen</button>';
     echo '</form>';
 }
 
@@ -328,7 +329,7 @@ if ($person['id'] != '') {
     echo '<form method="post" action="index.php?pid=intranet_admin_person" class="inline" onsubmit="return confirm(\'Willst Du das Foto wirklich löschen?\')">';
     echo '<input type="hidden" name="action" value="photoDelete" />';
     echo '<input type="hidden" name="id" value="' . $person['id'] . '" />';
-    echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i></button>';
+    echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer">' . LibIcon::get('trash-2') . '</button>';
     echo '</form>';
     echo '</span>';
 

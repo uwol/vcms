@@ -19,6 +19,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 
 use vcms\LibAuth;
 use vcms\LibDb;
+use vcms\LibIcon;
 use vcms\LibString;
 use vcms\LibTime;
 use vcms\LibValue;
@@ -36,7 +37,7 @@ class LibNewsTimelineEvent extends \vcms\timeline\LibTimelineEvent
 
     public function getBadgeIcon(): string
     {
-        return '<i class="fa fa-newspaper-o" aria-hidden="true"></i>';
+        return LibIcon::get('newspaper');
     }
 }
 

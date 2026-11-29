@@ -21,6 +21,7 @@ use vcms\LibAuth;
 use vcms\LibDb;
 use vcms\LibGallery;
 use vcms\LibGlobal;
+use vcms\LibIcon;
 use vcms\LibMessages;
 use vcms\LibRequest;
 use vcms\LibString;
@@ -56,7 +57,7 @@ echo '<div class="col-span-12 sm:col-span-6">';
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
 echo '<div class="flex flex-wrap justify-start gap-2">';
-echo '<a href="webcal://' . LibString::protectXSS(LibGlobal::getSiteUrlAuthority()) . '/api.php?iid=semesterprogramm_icalendar" class="ui-btn ui-btn-outline-secondary"><i class="fa fa-calendar" aria-hidden="true"></i> Semesterprogramm abonnieren</a>';
+echo '<a href="webcal://' . LibString::protectXSS(LibGlobal::getSiteUrlAuthority()) . '/api.php?iid=semesterprogramm_icalendar" class="ui-btn ui-btn-outline-secondary">' . LibIcon::get('calendar') . ' Semesterprogramm abonnieren</a>';
 echo '</div>';
 echo '</div>';
 echo '</div>';
@@ -111,7 +112,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
 
     if (LibAuth::isloggedin() == true && $count > 0) {
         $event->isAttended(true);
-        $event->setAttendedIcon('<i class="fa fa-check-square-o" aria-hidden="true"></i>');
+        $event->setAttendedIcon(LibIcon::get('square-check-big'));
     }
 
     $event->setDescription($description);

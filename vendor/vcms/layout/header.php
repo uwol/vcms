@@ -22,13 +22,11 @@ echo '    <link rel="stylesheet" href="' . LibString::addCacheVersion('vendor/fo
 echo '    <link rel="stylesheet" href="' . LibString::addCacheVersion('vendor/vcms/styles/vcms.css') . '" />' . PHP_EOL;
 
 /*
-* Unlayered styles would win over all layers of vcms.css. Font Awesome is therefore imported
-* into the layer base, so that the components can adjust the icons, and the installation
-* styles into the layer components, so that they override the components but not the
+* Unlayered styles would win over all layers of vcms.css. The installation styles are therefore
+* imported into the layer components, so that they override the components but not the
 * utilities.
 */
 echo '    <style>' . PHP_EOL;
-echo '      @import url("' . LibString::addCacheVersion('vendor/fonts/font-awesome/css/font-awesome.min.css') . '") layer(base);' . PHP_EOL;
 echo '      @import url("' . LibString::addCacheVersion('custom/styles/screen.css') . '") layer(components);' . PHP_EOL;
 echo '    </style>' . PHP_EOL;
 echo '    <link rel="canonical" href="' . LibString::protectXSS(LibGlobal::getPageCanonicalUrl()) . '"/>' . PHP_EOL;
