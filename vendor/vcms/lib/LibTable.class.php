@@ -21,14 +21,17 @@ namespace vcms;
 
 use PDO;
 
+/**
+ * @phpstan-type Cell bool|int|float|string|null
+ */
 class LibTable
 {
-    /** @var array<mixed> */
+    /** @var array<int|string, Cell> */
     public array $header = [];
-    /** @var array<mixed> */
+    /** @var array<int, array<int|string, Cell>> */
     public array $tableRows = [];
 
-    /** @param array<mixed> $header */
+    /** @param array<int|string, Cell> $header */
     public function addHeader(array $header): void
     {
         $this->header = $header;
@@ -45,13 +48,13 @@ class LibTable
         }
     }
 
-    /** @param array<mixed> $array */
+    /** @param array<int|string, Cell> $array */
     public function addRowByArray(array $array): void
     {
         $this->tableRows[count($this->tableRows)] = $array;
     }
 
-    /** @param array<string, mixed> $row */
+    /** @param array<string, Cell> $row */
     public function addRow(array $row): void
     {
         $this->tableRows[count($this->tableRows)] = $row;
@@ -86,7 +89,7 @@ class LibTable
 
         //rows
         foreach ($this->tableRows as $rowKey => $row) {
-            if (is_array($row) && count($row) > 0) {
+            if (count($row) > 0) {
                 echo '<tr>'.$br;
 
                 foreach ($row as $fieldKey => $field) {
@@ -120,7 +123,7 @@ class LibTable
 
             //rows
             foreach ($this->tableRows as $rowKey => $row) {
-                if (is_array($row) && count($row) > 0) {
+                if (count($row) > 0) {
                     fputcsv($fp, array_values($row));
                 }
             }

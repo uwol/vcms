@@ -24,6 +24,7 @@ use vcms\LibGlobal;
 use vcms\LibPerson;
 use vcms\LibString;
 use vcms\LibTime;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -47,8 +48,8 @@ class LibBirthdayTimelineEvent extends \vcms\timeline\LibTimelineEvent
 /** @param array<mixed> $period */
 function addBirthdayTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEventSet, array $period): void
 {
-    $dateTimeStart = new DateTime($period[0]);
-    $dateTimeEnd = new DateTime($period[1]);
+    $dateTimeStart = new DateTime(LibValue::string($period[0]));
+    $dateTimeEnd = new DateTime(LibValue::string($period[1]));
 
     $datePeriod = new DatePeriod($dateTimeStart, new DateInterval('P1Y'), $dateTimeEnd);
     $years = [];
@@ -70,11 +71,11 @@ function addBirthdayTimelineEventsOfYear(\vcms\timeline\LibTimelineEventSet $tim
     $stmt->execute();
 
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        $birtdayYear = LibTime::formatYearString($row['datum_geburtstag']);
+        $birtdayYear = LibTime::formatYearString(LibValue::text($row['datum_geburtstag']));
         $age = LibTime::checkSignificantBirthdayYear($birtdayYear, $year);
 
         if ($age) {
-            $dateObject = new DateTime($row['datum_geburtstag']);
+            $dateObject = new DateTime(LibValue::string($row['datum_geburtstag']));
             $dateObject->add(new DateInterval('P' .$age. 'Y'));
             $date = $dateObject->format('Y-m-d');
 
@@ -85,10 +86,10 @@ function addBirthdayTimelineEventsOfYear(\vcms\timeline\LibTimelineEventSet $tim
     }
 }
 
-/** @param array<string, mixed> $row */
+/** @param array<string, int|float|string|null> $row */
 function addBirthdayTimelineEvent(\vcms\timeline\LibTimelineEventSet $timelineEventSet, array $row, ?string $date, int|string|null $age): void
 {
-    $title = $age. '. Geburtstag von ' .LibPerson::getNameString($row['id'], 0);
+    $title = $age. '. Geburtstag von ' .LibPerson::getNameString(LibValue::id($row['id']), 0);
 
     $description = '<p>';
     $description .= '<i class="fa fa-calendar" aria-hidden="true"></i> ';
@@ -104,7 +105,7 @@ function addBirthdayTimelineEvent(\vcms\timeline\LibTimelineEventSet $timelineEv
     $timelineEvent->setTitle($title);
     $timelineEvent->setDatetime($date);
     $timelineEvent->setDescription($description);
-    $timelineEvent->setReferencedPersonId($row['id']);
+    $timelineEvent->setReferencedPersonId(LibValue::id($row['id']));
     $timelineEvent->setUrl($url);
 
     // $timelineEvent->hideReferencedPersonSignature();

@@ -19,6 +19,8 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 
 namespace vcms\calendar;
 
+use vcms\LibValue;
+
 class LibDay
 {
     public \vcms\calendar\LibMonth $month;
@@ -73,7 +75,7 @@ class LibDay
         return $yearNumber.'-'.$monthNumber.'-'.$dayNumber;
     }
 
-    /** @return array<mixed> */
+    /** @return list<object> */
     public function getEvents(\vcms\calendar\LibCalendarEventSet $eventSet): array
     {
         return $eventSet->getEventsOfDate($this->getDate());
@@ -115,8 +117,11 @@ class LibDay
         $retstr .= '<div>' .$this->number. '</div>';
 
         if ($hasEvents) {
+            // The events are objects of the modules, see LibCalendarEventSet::addEvent()
             foreach ($events as $event) {
-                $retstr .= $event->toString($this->getDate());
+                if (method_exists($event, 'toString')) {
+                    $retstr .= LibValue::string($event->toString($this->getDate()));
+                }
             }
         }
 

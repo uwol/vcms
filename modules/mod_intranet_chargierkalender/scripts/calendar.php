@@ -25,13 +25,14 @@ use vcms\LibPerson;
 use vcms\LibRequest;
 use vcms\LibString;
 use vcms\LibTime;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
 
-echo '<h1>Chargierkalender ' .LibTime::getSemesterString(LibRequest::getSemester()). '</h1>';
+echo '<h1>Chargierkalender ' .LibTime::getSemesterString(LibValue::text(LibRequest::getSemester())). '</h1>';
 
 echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();
@@ -67,10 +68,10 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     $data[] = $row['datum'];
 }
 
-echo LibTime::getSemesterMenu(LibTime::getSemestersFromDates($data), LibRequest::getSemester());
+echo LibTime::getSemesterMenu(LibTime::getSemestersFromDates($data), LibValue::text(LibRequest::getSemester()));
 
-$period = LibTime::getPeriod(LibRequest::getSemester());
-$calendar = new \vcms\calendar\LibCalendar($period[0], $period[1]);
+$period = LibTime::getPeriod(LibValue::text(LibRequest::getSemester()));
+$calendar = new \vcms\calendar\LibCalendar(LibValue::text($period[0]), LibValue::text($period[1]));
 
 $stmt = LibDb::prepare("SELECT * FROM mod_chargierkalender_veranstaltung WHERE DATEDIFF(datum, :semester_start) > 0 AND DATEDIFF(datum, :semester_ende) < 0 ORDER BY datum");
 $stmt->bindValue(':semester_start', $period[0]);
@@ -79,8 +80,8 @@ $stmt->execute();
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     //build event
-    $event = new LibChargierCalendarEvent($row['datum']);
-    $event->setId($row['id']);
+    $event = new LibChargierCalendarEvent(LibValue::text($row['datum']));
+    $event->setId(LibValue::id($row['id']));
 
     if (LibString::isDigits($row['verein'])) {
         $event->setLinkUrl('index.php?pid=verein&amp;id=' .$row['verein']);
@@ -91,7 +92,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         $event->isAllDay(true);
     }
 
-    $event->setDescription($row['beschreibung']);
+    $event->setDescription(LibValue::text($row['beschreibung']));
 
     //registered members
     $stmt2 = LibDb::prepare("SELECT mitglied FROM mod_chargierkalender_teilnahme WHERE chargierveranstaltung=:chargierveranstaltung");
@@ -101,7 +102,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     $members = [];
 
     while ($row2 = $stmt2->fetch(PDO::FETCH_ASSOC)) {
-        $members[$row2['mitglied']] = LibPerson::getNameString($row2['mitglied'], 8);
+        $members[LibValue::id($row2['mitglied']) ?? ''] = LibPerson::getNameString(LibValue::id($row2['mitglied']), 8);
     }
 
     $event->setRegisteredMembers($members);
@@ -114,8 +115,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         $stmt3->bindValue(':mitglied', LibAuth::getId(), PDO::PARAM_INT);
         $stmt3->bindValue(':chargierveranstaltung', $row['id'], PDO::PARAM_INT);
         $stmt3->execute();
-        $stmt3->bindColumn('number', $registrationsCount);
-        $stmt3->fetch();
+        $registrationsCount = LibDb::fetchValue($stmt3, 'number');
 
         if ($registrationsCount > 0) {
             $event->setRegistered(true);
@@ -276,7 +276,7 @@ class LibChargierCalendarEvent
             $memberLinks = [];
 
             foreach ($this->registeredMembers as $key => $value) {
-                $memberLinks[] = '<a href="index.php?pid=intranet_person&amp;id=' .(int) $key. '">' .LibString::protectXSS((string) $value). '</a>';
+                $memberLinks[] = '<a href="index.php?pid=intranet_person&amp;id=' .(int) $key. '">' .LibString::protectXSS(LibValue::string($value)). '</a>';
             }
 
             $retstr .= '<div>';

@@ -48,19 +48,20 @@ class LibRepositoryClient
         $modules = LibHttp::get($manifestUrl);
 
         if (!is_array($modules)) {
-            $modules = json_decode($modules, true);
+            $modules = json_decode(LibValue::string($modules), true);
         }
 
         if (!is_array($modules)) {
             $modules = [];
         }
 
-        foreach (LibModuleHandler::getModules() as $module) {
-            $isBaseModule = substr($module->getId(), 0, 5) == 'base_';
+        // The modules are keyed by their id
+        foreach (array_keys(LibModuleHandler::getModules()) as $moduleId) {
+            $isBaseModule = substr((string) $moduleId, 0, 5) == 'base_';
 
             if (!$isBaseModule) {
-                if (!array_key_exists($module->getId(), $modules)) {
-                    $modules[$module->getId()] = '';
+                if (!array_key_exists($moduleId, $modules)) {
+                    $modules[$moduleId] = '';
                 }
             }
         }
@@ -80,10 +81,10 @@ class LibRepositoryClient
 
         foreach ($moduleVersions as $key => $newVersion) {
             if ($key == 'engine') {
-                $result['engine'] = ((float) $newVersion) > ((float) LibGlobal::VERSION);
+                $result['engine'] = ((float) LibValue::number($newVersion)) > ((float) LibGlobal::VERSION);
             } elseif (LibModuleHandler::moduleIsAvailable($key)) {
                 $module = LibModuleHandler::getModuleByModuleid($key);
-                $result[$key] = ((float) $newVersion) > ((float) $module?->getVersion());
+                $result[$key] = ((float) LibValue::number($newVersion)) > ((float) $module?->getVersion());
             }
         }
 

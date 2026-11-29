@@ -23,7 +23,7 @@ class LibMonth
 {
     public \vcms\calendar\LibYear $year;
     public int $number = 0;
-    /** @var array<mixed> */
+    /** @var array<int, \vcms\calendar\LibDay> */
     public array $days = [];
 
     public function __construct(\vcms\calendar\LibYear $year, int $number, ?string $startDate, ?string $endDate)

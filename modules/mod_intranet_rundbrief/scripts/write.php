@@ -39,13 +39,11 @@ LibDb::query("INSERT INTO mod_rundbrief_empfaenger (id, empfaenger) SELECT id, 1
 */
 $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person, mod_rundbrief_empfaenger WHERE base_person.id = mod_rundbrief_empfaenger.id AND email != '' AND email IS NOT NULL AND empfaenger=1 AND gruppe='F'");
 $stmt->execute();
-$stmt->bindColumn('number', $countFuechse);
-$stmt->fetch();
+$countFuechse = LibDb::fetchValue($stmt, 'number');
 
 $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person, mod_rundbrief_empfaenger WHERE base_person.id = mod_rundbrief_empfaenger.id AND email != '' AND email IS NOT NULL AND empfaenger=1 AND gruppe='B'");
 $stmt->execute();
-$stmt->bindColumn('number', $countBurschen);
-$stmt->fetch();
+$countBurschen = LibDb::fetchValue($stmt, 'number');
 
 $streetNormalized = LibString::normalizeStreet(LibSystemConfig::get()->verbindungStrasse);
 
@@ -53,33 +51,27 @@ $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person, mod_rundbrie
 $stmt->bindValue(':plz', LibSystemConfig::get()->verbindungPlz);
 $stmt->bindValue(':street', '%' .$streetNormalized. '%');
 $stmt->execute();
-$stmt->bindColumn('number', $countResidents);
-$stmt->fetch();
+$countResidents = LibDb::fetchValue($stmt, 'number');
 
 $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person, mod_rundbrief_empfaenger WHERE base_person.id = mod_rundbrief_empfaenger.id AND email != '' AND email IS NOT NULL AND empfaenger=1 AND gruppe='P'");
 $stmt->execute();
-$stmt->bindColumn('number', $countAhah);
-$stmt->fetch();
+$countAhah = LibDb::fetchValue($stmt, 'number');
 
 $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person, mod_rundbrief_empfaenger WHERE base_person.id = mod_rundbrief_empfaenger.id AND email != '' AND email IS NOT NULL AND empfaenger=1 AND gruppe='P' AND interessiert= 1");
 $stmt->execute();
-$stmt->bindColumn('number', $countParticularlyInterestedAhah);
-$stmt->fetch();
+$countParticularlyInterestedAhah = LibDb::fetchValue($stmt, 'number');
 
 $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person, mod_rundbrief_empfaenger WHERE base_person.id = mod_rundbrief_empfaenger.id AND email != '' AND email IS NOT NULL AND empfaenger=1 AND gruppe='C'");
 $stmt->execute();
-$stmt->bindColumn('number', $countCouleurdamen);
-$stmt->fetch();
+$countCouleurdamen = LibDb::fetchValue($stmt, 'number');
 
 $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person, mod_rundbrief_empfaenger WHERE base_person.id = mod_rundbrief_empfaenger.id AND email != '' AND email IS NOT NULL AND empfaenger=1 AND (gruppe='G' OR gruppe='W')");
 $stmt->execute();
-$stmt->bindColumn('number', $countGattinnen);
-$stmt->fetch();
+$countGattinnen = LibDb::fetchValue($stmt, 'number');
 
 $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person, mod_rundbrief_empfaenger WHERE base_person.id = mod_rundbrief_empfaenger.id AND email != '' AND email IS NOT NULL AND empfaenger=1 AND (gruppe='G' OR gruppe='W') AND interessiert=1");
 $stmt->execute();
-$stmt->bindColumn('number', $countParticularlyInterestedGattinnen);
-$stmt->fetch();
+$countParticularlyInterestedGattinnen = LibDb::fetchValue($stmt, 'number');
 
 
 /*
@@ -158,8 +150,7 @@ $formattedMemberNameString = LibPerson::formatNameString(LibAuth::getSalutation(
 $stmt = LibDb::prepare("SELECT email FROM base_person WHERE id=:id");
 $stmt->bindValue(':id', LibAuth::getId(), PDO::PARAM_INT);
 $stmt->execute();
-$stmt->bindColumn('email', $email);
-$stmt->fetch();
+$email = LibDb::fetchValue($stmt, 'email');
 
 // printStaticText escapes itself, therefore the special characters are passed through unescaped
 $formattedSenderString = $formattedMemberNameString. ' <' .$email. '>';

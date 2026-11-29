@@ -19,6 +19,8 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 
 namespace vcms\genealogy;
 
+use vcms\LibValue;
+
 class LibGenealogy
 {
     /**
@@ -42,7 +44,7 @@ class LibGenealogy
                 continue;
             }
 
-            $genealogy = new LibGenealogy($leibsoehne[$i], $depth + 1, $memberId, $ancestorIds);
+            $genealogy = new LibGenealogy(LibValue::id($leibsoehne[$i]), $depth + 1, $memberId, $ancestorIds);
             $retstr .= $genealogy->getString();
         }
 

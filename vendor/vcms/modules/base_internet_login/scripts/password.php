@@ -26,6 +26,7 @@ use vcms\LibMessages;
 use vcms\LibString;
 use vcms\LibSystemConfig;
 use vcms\LibTime;
+use vcms\LibValue;
 
 if (!defined('VCMS')) {
     exit();
@@ -39,7 +40,7 @@ if (isset($_POST['email']) && $_POST['email'] != '' &&
         LibMessages::addError('Die angegebene Adresse ist keine E-Mail-Adresse.');
     } else {
         $stmt = LibDb::prepare("SELECT id, email, datum_geburtstag FROM base_person WHERE email=:email AND gruppe != 'T' AND gruppe != 'X' AND gruppe != 'V' AND gruppe != '' LIMIT 0,1");
-        $stmt->bindValue(':email', strtolower($_POST['email']));
+        $stmt->bindValue(':email', strtolower(LibValue::string($_POST['email'])));
         $stmt->execute();
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -71,7 +72,7 @@ if (isset($_POST['email']) && $_POST['email'] != '' &&
 
             $mail = LibMail::createPHPMailer();
 
-            $mail->addAddress($row['email']);
+            $mail->addAddress(LibValue::string($row['email']));
             $mail->Subject = '[' .LibSystemConfig::get()->verbindungName. '] Passwortänderung';
             $mail->Body = $text;
             $mail->addReplyTo(LibSystemConfig::get()->emailWebmaster);

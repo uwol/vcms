@@ -31,8 +31,7 @@ if (!defined('VCMS')) {
 if (LibGenericStorage::loadValue('base_core', 'auto_update')) {
     $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM sys_log_intranet WHERE aktion = 20 AND DATEDIFF(NOW(), datum) < 1');
     $stmt->execute();
-    $stmt->bindColumn('number', $numberOfAutoUpdateExecutionsToday);
-    $stmt->fetch();
+    $numberOfAutoUpdateExecutionsToday = LibDb::fetchValue($stmt, 'number');
 
     if ($numberOfAutoUpdateExecutionsToday == 0) {
         LibDb::query('INSERT INTO sys_log_intranet (aktion, datum) VALUES (20, NOW())');

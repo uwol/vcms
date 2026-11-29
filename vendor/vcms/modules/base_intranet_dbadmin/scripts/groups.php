@@ -42,8 +42,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'create') {
         $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM base_person WHERE gruppe = :gruppe');
         $stmt->bindValue(':gruppe', $_POST['bezeichnung']);
         $stmt->execute();
-        $stmt->bindColumn('number', $count);
-        $stmt->fetch();
+        $count = LibDb::fetchValue($stmt, 'number');
 
         // Is this group still used in base_person?
         if ($count > 0) {

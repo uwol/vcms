@@ -23,6 +23,7 @@ use vcms\LibEvent;
 use vcms\LibGenericStorage;
 use vcms\LibString;
 use vcms\LibTime;
+use vcms\LibValue;
 
 if (!defined('VCMS')) {
     exit();
@@ -51,7 +52,7 @@ if (is_array($row) && $row['intern'] && !LibAuth::isLoggedin()) {
     exit;
 }
 
-if (LibEvent::isFacebookEvent($row)) {
+if (is_array($row) && LibEvent::isFacebookEvent($row)) {
     $facebookAppid = LibGenericStorage::loadValue('base_core', 'facebook_appid');
     $facebookSecretKey = LibGenericStorage::loadValue('base_core', 'facebook_secret_key');
     $fbAccessToken = $facebookAppid. '|' .$facebookSecretKey;
@@ -72,7 +73,7 @@ if (LibEvent::isFacebookEvent($row)) {
             return;
         }
 
-        $eventCoverSource = isset($eventObject['cover']['source']) ? $eventObject['cover']['source'] : '';
+        $eventCoverSource = LibValue::array($eventObject['cover'] ?? null)['source'] ?? '';
         $eventAttendingCount = isset($eventObject['attending_count']) ? $eventObject['attending_count'] : 0;
         $eventInterestedCount = isset($eventObject['interested_count']) ? $eventObject['interested_count'] : 0;
 
@@ -90,9 +91,9 @@ if (LibEvent::isFacebookEvent($row)) {
         echo '<div class="flex items-start gap-4">';
 
         echo '<div class="shrink-0" style="text-align:center">';
-        echo '<span style="font-size:32px;line-height:32px">' .LibTime::formatDayString($row['datum']). '</span><br />';
+        echo '<span style="font-size:32px;line-height:32px">' .LibTime::formatDayString(LibValue::text($row['datum'])). '</span><br />';
 
-        $monatName = LibTime::getMonth(LibTime::formatMonthString($row['datum']));
+        $monatName = LibTime::getMonth(LibTime::formatMonthString(LibValue::text($row['datum'])));
         $monatNameSubstr = substr($monatName, 0, 3);
         $monatNameUpper = strtoupper($monatNameSubstr);
 

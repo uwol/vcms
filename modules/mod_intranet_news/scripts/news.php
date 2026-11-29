@@ -24,6 +24,7 @@ use vcms\LibPerson;
 use vcms\LibRequest;
 use vcms\LibString;
 use vcms\LibTime;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -32,7 +33,7 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
 
 $lastInsertId = '';
 
-if (isset($_POST['category']) && isset($_POST['betroffenesmitglied']) && isset($_POST['text']) && trim($_POST['text']) != '') {
+if (isset($_POST['category']) && isset($_POST['betroffenesmitglied']) && isset($_POST['text']) && trim(LibValue::string($_POST['text'])) != '') {
     $affectedMember = null;
 
     if (is_numeric($_POST['betroffenesmitglied']) && $_POST['betroffenesmitglied'] > 0) {
@@ -41,7 +42,7 @@ if (isset($_POST['category']) && isset($_POST['betroffenesmitglied']) && isset($
 
     $stmt = LibDb::prepare('INSERT INTO mod_news_news (kategorieid, eingabedatum, text, betroffenesmitglied, autor) VALUES (:kategorieid, NOW(), :text, :betroffenesmitglied, :autor)');
     $stmt->bindValue(':kategorieid', $_POST['category'], PDO::PARAM_INT);
-    $stmt->bindValue(':text', trim($_POST['text']));
+    $stmt->bindValue(':text', trim(LibValue::string($_POST['text'])));
     $stmt->bindValue(':betroffenesmitglied', $affectedMember, PDO::PARAM_INT);
     $stmt->bindValue(':autor', LibAuth::getId(), PDO::PARAM_INT);
     $stmt->execute();
@@ -60,7 +61,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'delete' && isset($_POST['id'
 
     //can the news be deleted?
     if ((in_array('internetwart', LibAuth::getOffices()) || in_array('datenpflegewart', LibAuth::getOffices()))
-        || ($newsRows['autor'] == LibAuth::getId() && $newsRows['datediff'] < 7)) {
+        || (is_array($newsRows) && $newsRows['autor'] == LibAuth::getId() && $newsRows['datediff'] < 7)) {
 
         $stmt = LibDb::prepare('DELETE FROM mod_news_news WHERE id = :id');
         $stmt->bindValue(':id', $_POST['id'], PDO::PARAM_INT);
@@ -75,7 +76,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'delete' && isset($_POST['id'
 * output
 */
 
-echo '<h1>Neuigkeiten im ' .LibTime::getSemesterString(LibRequest::getSemester()). '</h1>';
+echo '<h1>Neuigkeiten im ' .LibTime::getSemesterString(LibValue::text(LibRequest::getSemester())). '</h1>';
 
 echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();
@@ -93,7 +94,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     $data[] = $row['eingabedatum'];
 }
 
-echo LibTime::getSemesterMenu(LibTime::getSemestersFromDates($data), LibRequest::getSemester());
+echo LibTime::getSemesterMenu(LibTime::getSemestersFromDates($data), LibValue::text(LibRequest::getSemester()));
 
 echo '</div>';
 echo '<div class="col-span-12 md:col-span-6">';
@@ -110,7 +111,7 @@ echo '</div>';
 echo '</div>';
 
 
-$period = LibTime::getPeriod(LibRequest::getSemester());
+$period = LibTime::getPeriod(LibValue::text(LibRequest::getSemester()));
 
 $stmt = LibDb::prepare('SELECT mod_news_news.eingabedatum, mod_news_news.id, mod_news_kategorie.bezeichnung, mod_news_news.text, mod_news_news.betroffenesmitglied, mod_news_news.autor, DATEDIFF(NOW(), mod_news_news.eingabedatum) AS datediff FROM mod_news_news LEFT JOIN mod_news_kategorie ON mod_news_news.kategorieid = mod_news_kategorie.id WHERE DATEDIFF(mod_news_news.eingabedatum, :semesterstart) >= 0 AND DATEDIFF(mod_news_news.eingabedatum, :semesterende) <= 0 ORDER BY eingabedatum DESC');
 $stmt->bindValue(':semesterstart', $period[0]);
@@ -134,10 +135,10 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         $lastSetMonth = substr($inputDate, 0, 7);
     }
 
-    echo '<div id="' .$row['id']. '" class="ui-card' .LibString::getLastInsertId($lastInsertId, $row['id']). '">';
+    echo '<div id="' .$row['id']. '" class="ui-card' .LibString::getLastInsertId($lastInsertId, LibValue::id($row['id'])). '">';
     echo '<div class="ui-card-header">';
     echo '<h3 class="ui-card-title inline">';
-    echo LibTime::formatDateString($row['eingabedatum']);
+    echo LibTime::formatDateString(LibValue::text($row['eingabedatum']));
     echo ' ';
     echo LibString::protectXSS($row['bezeichnung']);
     echo '</h3>';
@@ -165,11 +166,11 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         echo '<div class="hidden sm:flex sm:flex-col gap-4 col-span-12 sm:col-span-3 md:col-span-2">';
 
         if ($row['autor'] != '' && $row['autor'] > 0) {
-            echo LibPerson::getSignature($row['autor']);
+            echo LibPerson::getSignature(LibValue::id($row['autor']));
         }
 
         if ($row['betroffenesmitglied'] != '' && $row['betroffenesmitglied'] > 0) {
-            echo LibPerson::getSignature($row['betroffenesmitglied']);
+            echo LibPerson::getSignature(LibValue::id($row['betroffenesmitglied']));
         }
 
         echo '</div>';

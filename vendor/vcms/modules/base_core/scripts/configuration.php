@@ -22,6 +22,7 @@ use vcms\LibForm;
 use vcms\LibGenericStorage;
 use vcms\LibMessages;
 use vcms\LibString;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -30,7 +31,7 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
 
 //the delete buttons are part of the surrounding save form, so deletion has to be checked first
 if (isset($_POST['delete_target']) && $_POST['delete_target'] != '') {
-    $target = explode('#', $_POST['delete_target']);
+    $target = explode('#', LibValue::string($_POST['delete_target']));
 
     if (count($target) == 3 && $target[0] != '' && $target[1] != '' && $target[2] != '') {
         LibGenericStorage::deleteArrayValue($target[0], $target[1], $target[2]);

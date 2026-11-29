@@ -21,6 +21,7 @@ use vcms\LibAuth;
 use vcms\LibDb;
 use vcms\LibGallery;
 use vcms\LibRequest;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -38,7 +39,7 @@ if (isset($_POST['eventsChangeRegistrationState']) && $_POST['eventsChangeRegist
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
     //event in future?
-    if (date('Y-m-d H:i:s') < $row['datum']) {
+    if (is_array($row) && date('Y-m-d H:i:s') < $row['datum']) {
         if ($_POST['eventsChangeRegistrationState'] == 'register') {
             $stmt = LibDb::prepare('INSERT IGNORE INTO base_veranstaltung_teilnahme (veranstaltung, person) VALUES (:veranstaltung, :person)');
             $stmt->bindValue(':veranstaltung', $_POST['eventid'], PDO::PARAM_INT);
@@ -86,8 +87,7 @@ function addEventTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEven
         $stmt2->bindValue(':person', LibAuth::getId(), PDO::PARAM_INT);
         $stmt2->bindValue(':veranstaltung', $row['id'], PDO::PARAM_INT);
         $stmt2->execute();
-        $stmt2->bindColumn('number', $isRegistered);
-        $stmt2->fetch();
+        $isRegistered = LibDb::fetchValue($stmt2, 'number');
 
         $title = $row['titel'];
         $url = 'index.php?pid=event&amp;id=' .$row['id'];
@@ -97,11 +97,11 @@ function addEventTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEven
         /*
         * card card-img
         */
-        if (LibGallery::hasPictures($row['id'], 1)) {
+        if (LibGallery::hasPictures(LibValue::id($row['id']), 1)) {
             $description .= '<div class="ui-card ui-card-img">';
             $description .= '<div class="img-frame">';
             $description .= '<a href="index.php?pid=event&amp;id=' .$row['id']. '">';
-            $description .= '<img src="api.php?iid=event_picture&amp;eventid=' .$row['id']. '&amp;id=' .LibGallery::getFirstVisiblePictureId($row['id'], 1). '" alt="" />';
+            $description .= '<img src="api.php?iid=event_picture&amp;eventid=' .$row['id']. '&amp;id=' .LibGallery::getFirstVisiblePictureId(LibValue::id($row['id']), 1). '" alt="" />';
             $description .= '</a>';
             $description .= '</div>';
             $description .= '</div>';
@@ -137,8 +137,8 @@ function addEventTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEven
         }
 
         $timelineEvent = new LibEventTimelineEvent();
-        $timelineEvent->setTitle($title);
-        $timelineEvent->setDatetime($row['datum']);
+        $timelineEvent->setTitle(LibValue::text($title));
+        $timelineEvent->setDatetime(LibValue::text($row['datum']));
         $timelineEvent->setUrl($url);
         $timelineEvent->setDescription($description);
         $timelineEvent->setForm($form);

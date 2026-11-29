@@ -22,6 +22,7 @@ namespace vcms\genealogy;
 use PDO;
 use vcms\LibDb;
 use vcms\LibString;
+use vcms\LibValue;
 
 class LibGenealogyElement
 {
@@ -49,13 +50,13 @@ class LibGenealogyElement
             return;
         }
 
-        $this->leibvater = $row['leibmitglied'];
-        $this->title = $row['titel'];
-        $this->firstName = $row['vorname'];
-        $this->prefix = $row['praefix'];
-        $this->lastName = $row['name'];
-        $this->suffix = $row['suffix'];
-        $this->group = $row['gruppe'];
+        $this->leibvater = LibValue::id($row['leibmitglied']);
+        $this->title = LibValue::text($row['titel']);
+        $this->firstName = LibValue::text($row['vorname']);
+        $this->prefix = LibValue::text($row['praefix']);
+        $this->lastName = LibValue::text($row['name']);
+        $this->suffix = LibValue::text($row['suffix']);
+        $this->group = LibValue::text($row['gruppe']);
     }
 
     public function searchFirstLeibvater(): int|string|null

@@ -21,6 +21,7 @@ use vcms\LibDb;
 use vcms\LibGenericStorage;
 use vcms\LibGlobal;
 use vcms\LibPerson;
+use vcms\LibValue;
 
 if (!defined('VCMS')) {
     exit();
@@ -44,11 +45,11 @@ if (isset($_GET['user']) &&
     $stmt->execute();
 
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        $name = LibPerson::getNameString($row['id'], 0);
+        $name = LibPerson::getNameString(LibValue::id($row['id']), 0);
 
         $e = new vcms\LibICalendarEvent();
         $e->summary = $name;
-        $e->setStartAndEndDateTime($row['tod_datum'], '');
+        $e->setStartAndEndDateTime(LibValue::text($row['tod_datum']), '');
         $e->description = $name. ' - ' .$row['tod_datum'];
         $e->uid = $calendarId.$row['id'];
         $e->rrule = 'FREQ=YEARLY';

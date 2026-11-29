@@ -77,7 +77,7 @@ class LibImage
         $method = LibGenericStorage::loadValue('base_core', 'image_lib');
 
         if ($method == 1 || $method == 2) {
-            return $method;
+            return (int) $method;
         }
 
         return 1;
@@ -279,14 +279,15 @@ class LibImage
             return;
         }
 
+        $uploadedFile = LibValue::array($_FILES[$tmpFileVarName] ?? null);
+
         //no file uploaded?
-        if (!isset($_FILES[$tmpFileVarName]) || !isset($_FILES[$tmpFileVarName]['tmp_name']) ||
-                $_FILES[$tmpFileVarName]['tmp_name'] == '') {
+        if (!isset($uploadedFile['tmp_name']) || $uploadedFile['tmp_name'] == '') {
             return;
         }
 
-        $tmpFilename = $_FILES[$tmpFileVarName]['tmp_name'];
-        self::saveImage($tmpFilename, $targetDirectory, $targetFilename, $maxWidth, $maxHeight, $copy);
+        $tmpFilename = $uploadedFile['tmp_name'];
+        self::saveImage(LibValue::text($tmpFilename), $targetDirectory, $targetFilename, $maxWidth, $maxHeight, $copy);
     }
 
     public static function saveImage(?string $tmpFilename, ?string $targetDirectory, ?string $targetFilename, int $maxWidth, int $maxHeight, ?bool $copy = false): void
@@ -465,13 +466,15 @@ class LibImage
     public static function saveEventPhotoByFilesArray(int|string|null $eventId, ?string $tmpFileVarName): void
     {
         //parameter check
+        $uploadedFile = LibValue::array($_FILES[(string) $tmpFileVarName] ?? null);
+
         if (!LibString::isDigits($eventId) ||
-                $tmpFileVarName == '' || !isset($_FILES[$tmpFileVarName]['name']) ||
-                substr((string) $_FILES[$tmpFileVarName]['name'], 0, 1) == '.') {
+                $tmpFileVarName == '' || !isset($uploadedFile['name']) ||
+                substr(LibValue::string($uploadedFile['name']), 0, 1) == '.') {
             return;
         }
 
-        $photoFileName = preg_replace('/[^A-Za-z0-9\._]/', '', (string) $_FILES[$tmpFileVarName]['name']);
+        $photoFileName = preg_replace('/[^A-Za-z0-9\._]/', '', LibValue::string($uploadedFile['name']));
 
         if (!self::hasEventPhotoExtension($photoFileName)) {
             return;

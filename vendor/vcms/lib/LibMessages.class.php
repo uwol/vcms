@@ -24,9 +24,9 @@ namespace vcms;
 */
 final class LibMessages
 {
-    /** @var array<mixed> */
+    /** @var list<string> */
     private static array $errors = [];
-    /** @var array<mixed> */
+    /** @var list<string> */
     private static array $notifications = [];
 
     public static function addError(string $text): void
@@ -39,7 +39,7 @@ final class LibMessages
         self::$notifications[] = $text;
     }
 
-    /** @return array<mixed> */
+    /** @return list<string> */
     public static function getErrors(): array
     {
         return self::$errors;

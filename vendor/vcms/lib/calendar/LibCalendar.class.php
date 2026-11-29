@@ -21,7 +21,7 @@ namespace vcms\calendar;
 
 class LibCalendar
 {
-    /** @var array<mixed> */
+    /** @var list<\vcms\calendar\LibYear> */
     public array $years = [];
     public \vcms\calendar\LibCalendarEventSet $eventSet;
 

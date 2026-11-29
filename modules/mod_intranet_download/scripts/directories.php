@@ -23,6 +23,7 @@ use vcms\LibFilesystem;
 use vcms\LibGenericStorage;
 use vcms\LibMessages;
 use vcms\LibString;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -50,10 +51,18 @@ foreach (LibAuth::getOffices() as $office) {
     }
 }
 
-if (isset($_GET['action']) && isset($_GET['hash']) && $_GET['action'] == 'open') {
-    $_SESSION['openFolders'][$_GET['hash']] = 1;
-} elseif (isset($_GET['action']) && isset($_GET['hash']) && $_GET['action'] == 'close') {
-    unset($_SESSION['openFolders'][$_GET['hash']]);
+$requestedHash = $_GET['hash'] ?? null;
+
+if (isset($_GET['action']) && is_string($requestedHash)) {
+    $openFolders = LibValue::array($_SESSION['openFolders'] ?? null);
+
+    if ($_GET['action'] == 'open') {
+        $openFolders[$requestedHash] = 1;
+    } elseif ($_GET['action'] == 'close') {
+        unset($openFolders[$requestedHash]);
+    }
+
+    $_SESSION['openFolders'] = $openFolders;
 }
 
 
@@ -106,9 +115,11 @@ elseif (isset($_POST['action']) && $_POST['action'] == 'upload' && $element inst
         }
 
         if (count($requestedGroups) > 0) {
-            if (isset($_FILES['file']['tmp_name']) && $_FILES['file']['tmp_name'] != '') {
+            $uploadedFile = LibValue::array($_FILES['file'] ?? null);
+
+            if (isset($uploadedFile['tmp_name']) && $uploadedFile['tmp_name'] != '') {
                 $groupArray = array_merge($requestedGroups, [LibAuth::getGroup()]);
-                if ($folder->addFile($_FILES['file']['tmp_name'], $_FILES['file']['name'], $groupArray)) {
+                if ($folder->addFile(LibValue::text($uploadedFile['tmp_name']), LibValue::text($uploadedFile['name'] ?? null), $groupArray)) {
                     LibMessages::addNotification('Die Datei wurde hochgeladen.');
                     $rootFolderObject->scanFileSystem();
                 } else {
@@ -127,7 +138,7 @@ elseif (isset($_POST['action']) && $_POST['action'] == "newFolder" && $element i
     $folder = $element;
 
     if (in_array($folder->owningOffice, LibAuth::getOffices())) {
-        $folder->addFolder($_POST['foldername'] ?? '');
+        $folder->addFolder(LibValue::text($_POST['foldername'] ?? ''));
         LibMessages::addNotification('Der Ordner wurde angelegt.');
     } else {
         LibMessages::addError('Du darfst in diesem Ordner keinen Unterordner anlegen.');
@@ -168,7 +179,7 @@ if (!empty(LibAuth::getOffices())) {
 
     foreach ($rootFolderObject->getNestedFoldersRec() as $folderElement) {
         if (in_array($folderElement->owningOffice, LibAuth::getOffices())) {
-            echo '<option value="' .$folderElement->getHash(). '">' .LibString::protectXSS((string) $folderElement->name). '</option>';
+            echo '<option value="' .$folderElement->getHash(). '">' .LibString::protectXSS(LibValue::string($folderElement->name)). '</option>';
         }
     }
 
@@ -236,7 +247,7 @@ if (!empty(LibAuth::getOffices())) {
 
     foreach ($rootFolderObject->getNestedFoldersRec() as $folderElement) {
         if (in_array($folderElement->owningOffice, LibAuth::getOffices())) {
-            echo '<option value="' .$folderElement->getHash(). '">' .LibString::protectXSS((string) $folderElement->name). '</option>';
+            echo '<option value="' .$folderElement->getHash(). '">' .LibString::protectXSS(LibValue::string($folderElement->name)). '</option>';
         }
     }
 
@@ -271,7 +282,7 @@ function listFolderContentRec(\vcms\filesystem\Folder &$rootFolderObject, ?bool 
 
     foreach ($rootFolderObject->nestedFolderElements as $folderElement) {
         //folder?
-        if ($folderElement->type == 1) {
+        if ($folderElement->type == 1 && $folderElement instanceof \vcms\filesystem\Folder) {
             if (!$folderElement->isOfficeRootFolder() || $folderElement->hasNestedFolderElements()) {
                 if ($firstLevel) {
                     echo '<div class="col-span-12 md:col-span-6">';
@@ -289,7 +300,7 @@ function listFolderContentRec(\vcms\filesystem\Folder &$rootFolderObject, ?bool 
                     echo '<a href="index.php?pid=intranet_directories&amp;action=open&amp;hash=' .$folderElement->getHash(). '">';
                 }
 
-                echo LibString::protectXSS((string) $folderElement->name);
+                echo LibString::protectXSS(LibValue::string($folderElement->name));
                 echo '</a>';
 
                 $size = $folderElement->getSize();
@@ -321,7 +332,7 @@ function listFolderContentRec(\vcms\filesystem\Folder &$rootFolderObject, ?bool 
             }
         }
         //file & readable?
-        elseif ($folderElement->type == 2 && in_array(LibAuth::getGroup(), $folderElement->readGroups)) {
+        elseif ($folderElement->type == 2 && $folderElement instanceof \vcms\filesystem\File && in_array(LibAuth::getGroup(), $folderElement->readGroups)) {
             $extension = $folderElement->getExtension();
 
             switch ($extension) {
@@ -371,7 +382,7 @@ function listFolderContentRec(\vcms\filesystem\Folder &$rootFolderObject, ?bool 
 
             $fileName = $folderElement->getFilename();
 
-            echo ' <a href="api.php?iid=intranet_download&amp;hash=' .$folderElement->getHash(). '">' .LibString::protectXSS((string) $fileName). '</a>';
+            echo ' <a href="api.php?iid=intranet_download&amp;hash=' .$folderElement->getHash(). '">' .LibString::protectXSS(LibValue::string($fileName)). '</a>';
             echo ' <span class="text-muted"><small>' .implode('', array_map([LibString::class, 'protectXSS'], (array) $folderElement->readGroups)). '</small></span>';
             echo ' <span class="text-muted"><small>' .getSizeString($folderElement->getSize()). '</small></span>';
 

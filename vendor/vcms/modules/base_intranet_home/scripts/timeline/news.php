@@ -21,6 +21,7 @@ use vcms\LibAuth;
 use vcms\LibDb;
 use vcms\LibString;
 use vcms\LibTime;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -50,15 +51,15 @@ function addNewsTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEvent
     $stmt->execute();
 
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        $url = 'index.php?pid=intranet_news&amp;semester=' .LibTime::getSemesterNameAtDate($row['eingabedatum']). '#' .$row['id'];
+        $url = 'index.php?pid=intranet_news&amp;semester=' .LibTime::getSemesterNameAtDate(LibValue::text($row['eingabedatum'])). '#' .$row['id'];
 
         $timelineEvent = new LibNewsTimelineEvent();
 
-        $timelineEvent->setTitle($row['bezeichnung']);
-        $timelineEvent->setDatetime($row['eingabedatum']);
+        $timelineEvent->setTitle(LibValue::text($row['bezeichnung']));
+        $timelineEvent->setDatetime(LibValue::text($row['eingabedatum']));
         $timelineEvent->setDescription('<p>' .nl2br(LibString::protectXSS((string) $row['text'])). '</p>');
-        $timelineEvent->setAuthorId($row['autor']);
-        $timelineEvent->setReferencedPersonId($row['betroffenesmitglied']);
+        $timelineEvent->setAuthorId(LibValue::id($row['autor']));
+        $timelineEvent->setReferencedPersonId(LibValue::id($row['betroffenesmitglied']));
         $timelineEvent->setUrl($url);
 
         $timelineEventSet->addEvent($timelineEvent);

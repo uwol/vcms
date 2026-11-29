@@ -22,7 +22,7 @@ namespace vcms\filesystem;
 class File extends FolderElement
 {
     public int $size = 0;
-    /** @var array<mixed> */
+    /** @var list<string> */
     public array $readGroups = [];
 
     public function __construct(\vcms\filesystem\Folder $nestingFolder, ?string $fileSystemFileName)

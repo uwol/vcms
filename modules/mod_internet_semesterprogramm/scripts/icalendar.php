@@ -20,6 +20,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 use vcms\LibAuth;
 use vcms\LibDb;
 use vcms\LibGlobal;
+use vcms\LibValue;
 
 if (!defined('VCMS')) {
     exit();
@@ -40,10 +41,10 @@ $stmt->execute();
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     $e = new vcms\LibICalendarEvent();
-    $e->summary = $row['titel'];
-    $e->setStartAndEndDateTime($row['datum'], $row['datum_ende']);
-    $e->description = $row['beschreibung'];
-    $e->location = $row['ort'];
+    $e->summary = LibValue::text($row['titel']);
+    $e->setStartAndEndDateTime(LibValue::text($row['datum']), LibValue::text($row['datum_ende']));
+    $e->description = LibValue::text($row['beschreibung']);
+    $e->location = LibValue::text($row['ort']);
     $e->url = LibGlobal::getSiteUrl(). '/index.php?pid=event&id='. $row['id'];
     $e->uid = $calendarId.$row['id'];
     $calendar->addEvent($e);

@@ -23,7 +23,7 @@ class Folder extends FolderElement
 {
     public bool $isOfficeRootFolder = false;
     public bool $isOpen = false;
-    /** @var array<mixed> */
+    /** @var array<int|string, FolderElement> Keyed by hash */
     public array $nestedFolderElements = [];
 
     public function __construct(\vcms\filesystem\Folder|string|null $nestingFolder, ?string $name, ?string $fileSystemFileName)
@@ -42,10 +42,10 @@ class Folder extends FolderElement
             $this->owningOffice = $nestingFolder->owningOffice;
         }
 
-        if (isset($_SESSION['openFolders']) && is_array($_SESSION['openFolders'])) {
-            if (isset($_SESSION['openFolders'][$this->getHash()]) && $_SESSION['openFolders'][$this->getHash()] == 1) {
-                $this->isOpen = true;
-            }
+        $openFolders = $_SESSION['openFolders'] ?? null;
+
+        if (is_array($openFolders) && ($openFolders[$this->getHash()] ?? null) == 1) {
+            $this->isOpen = true;
         }
 
         $this->scanFileSystem();
@@ -65,19 +65,19 @@ class Folder extends FolderElement
         }
     }
 
-    /** @return array<mixed> */
+    /** @return array<int|string, FolderElement> */
     public function getNestedFolderElements(): array
     {
         return $this->nestedFolderElements;
     }
 
-    /** @return array<mixed> */
+    /** @return array<int|string, FolderElement> */
     public function getNestedFolderElementsRec(): array
     {
         $array = $this->getNestedFolderElements();
 
         foreach ($this->getNestedFolderElements() as $folderElement) {
-            if ($folderElement->type == 1) {
+            if ($folderElement->type == 1 && $folderElement instanceof Folder) {
                 $array = array_merge($array, $folderElement->getNestedFolderElementsRec());
             }
         }
@@ -86,14 +86,14 @@ class Folder extends FolderElement
     }
 
     /**
-     * @return mixed[]
+     * @return list<Folder>
      */
     public function getNestedFolders(): array
     {
         $array = [];
 
         foreach ($this->getNestedFolderElements() as $folderElement) {
-            if ($folderElement->type == 1) {
+            if ($folderElement->type == 1 && $folderElement instanceof Folder) {
                 $array[] = $folderElement;
             }
         }
@@ -102,7 +102,7 @@ class Folder extends FolderElement
     }
 
     /**
-     * @return mixed[]
+     * @return list<Folder>
      */
     public function getNestedFoldersRec(): array
     {
@@ -122,14 +122,16 @@ class Folder extends FolderElement
         $size = 0;
 
         foreach ($this->getNestedFolderElements() as $folderElement) {
-            $size = $size + $folderElement->getSize();
+            if ($folderElement instanceof File || $folderElement instanceof Folder) {
+                $size = $size + $folderElement->getSize();
+            }
         }
 
         return $size;
     }
 
     /**
-     * @return array<string, FolderElement>
+     * @return array<int|string, FolderElement>
      */
     public function getHashMap(): array
     {

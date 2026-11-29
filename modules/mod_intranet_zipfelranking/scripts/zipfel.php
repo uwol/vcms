@@ -23,6 +23,7 @@ use vcms\LibMessages;
 use vcms\LibModuleHandler;
 use vcms\LibPerson;
 use vcms\LibString;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -43,11 +44,11 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
 
     echo '<div class="grid grid-cols-12 gap-x-6">';
     echo '<div class="col-span-6 sm:col-span-2">';
-    echo LibPerson::getSignature($row['id']);
+    echo LibPerson::getSignature(LibValue::id($row['id']));
     echo '</div>';
 
     echo '<div class="col-span-6 sm:col-span-2">';
-    echo '<b>' .LibString::protectXSS(LibPerson::formatNameString($row['anrede'], $row['titel'], $row['rang'], $row['vorname'], $row['praefix'], $row['name'], $row['suffix'], 5)). '</b>';
+    echo '<b>' .LibString::protectXSS(LibPerson::formatNameString(LibValue::text($row['anrede']), LibValue::text($row['titel']), LibValue::text($row['rang']), LibValue::text($row['vorname']), LibValue::text($row['praefix']), LibValue::text($row['name']), LibValue::text($row['suffix']), 5)). '</b>';
     echo '<p>' .$row['anzahlzipfel']. ' Zipfel</p>';
     echo '</div>';
 

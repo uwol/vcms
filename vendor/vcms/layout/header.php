@@ -7,6 +7,7 @@ use vcms\LibModuleHandler;
 use vcms\LibRequest;
 use vcms\LibString;
 use vcms\LibSystemConfig;
+use vcms\LibValue;
 
 echo '<!DOCTYPE html>' . PHP_EOL;
 echo '<html lang="de">' . PHP_EOL;
@@ -72,7 +73,7 @@ echo '  </head>' . PHP_EOL;
 echo '  <body>' . PHP_EOL;
 
 $menuRenderer = new \vcms\LibMenuRenderer();
-$menuRenderer->printNavbar(LibModuleHandler::getMenuInternet(), LibModuleHandler::getMenuIntranet(), LibModuleHandler::getMenuAdministration(), LibRequest::getPid(), LibAuth::getGroup(), LibAuth::getOffices());
+$menuRenderer->printNavbar(LibModuleHandler::getMenuInternet(), LibModuleHandler::getMenuIntranet(), LibModuleHandler::getMenuAdministration(), LibValue::text(LibRequest::getPid()), LibAuth::getGroup(), LibAuth::getOffices());
 
 if (LibRequest::getPage()?->isContainerEnabled() ?? true) {
     echo '    <main id="content">' . PHP_EOL;

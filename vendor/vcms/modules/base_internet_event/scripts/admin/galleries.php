@@ -26,6 +26,7 @@ use vcms\LibMessages;
 use vcms\LibRequest;
 use vcms\LibString;
 use vcms\LibTime;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -41,7 +42,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'delete') {
             $pictures = LibGallery::getPictures($_POST['id'], 2);
 
             foreach ($pictures as $picture) {
-                LibImage::deleteEventPhoto($_POST['id'], $picture);
+                LibImage::deleteEventPhoto(LibValue::id($_POST['id']), LibValue::text($picture));
             }
 
             LibMessages::addNotification('Die Galerie wurde gelöscht.');
@@ -101,7 +102,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     }
 }
 
-echo LibTime::getSemesterMenu(LibTime::getSemestersFromDates($data), LibRequest::getSemester());
+echo LibTime::getSemesterMenu(LibTime::getSemestersFromDates($data), LibValue::text(LibRequest::getSemester()));
 
 
 //list events
@@ -110,7 +111,7 @@ echo '<thead>';
 echo '<tr><th>Bild</th><th>Titel</th><th>Datum</th><th></th></tr>';
 echo '</thead>';
 
-$period = LibTime::getPeriod(LibRequest::getSemester());
+$period = LibTime::getPeriod(LibValue::text(LibRequest::getSemester()));
 
 $stmt = LibDb::prepare('SELECT * FROM base_veranstaltung WHERE datum IS NULL OR datum = :datum_equal OR (DATEDIFF(datum, :semester_start) >= 0 AND DATEDIFF(datum, :semester_ende) < 0) ORDER BY datum DESC');
 $stmt->bindValue(':datum_equal', $period[0]);
@@ -125,18 +126,18 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         echo '<td class="img-column">';
 
         //are there images?
-        if (LibGallery::hasPictures($row['id'], 2)) {
+        if (LibGallery::hasPictures(LibValue::id($row['id']), 2)) {
             echo '<div class="ui-card ui-card-img">';
             echo '<div class="img-frame">';
             echo '<a href="index.php?pid=event_admin_galerie&amp;id=' .$row['id']. '">';
             echo '<img ';
 
             //are there pooled images?
-            if (LibGallery::getPictures($row['id'], 2) > LibGallery::getPictures($row['id'], 1)) {
+            if (LibGallery::getPictures(LibValue::id($row['id']), 2) > LibGallery::getPictures(LibValue::id($row['id']), 1)) {
                 echo 'class="private"';
             }
 
-            echo ' src="api.php?iid=event_picture&amp;eventid=' .$row['id']. '&amp;id=' .LibGallery::getFirstVisiblePictureId($row['id'], 2). '" alt="Foto" />';
+            echo ' src="api.php?iid=event_picture&amp;eventid=' .$row['id']. '&amp;id=' .LibGallery::getFirstVisiblePictureId(LibValue::id($row['id']), 2). '" alt="Foto" />';
             echo '</a>';
             echo '</div>';
             echo '</div>';

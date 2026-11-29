@@ -24,6 +24,7 @@ use vcms\LibImage;
 use vcms\LibMessages;
 use vcms\LibSecurityManager;
 use vcms\LibString;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -47,8 +48,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'delete') {
         $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM base_semester WHERE internetwart=:internetwart');
         $stmt->bindValue(':internetwart', $_POST['id'], PDO::PARAM_INT);
         $stmt->execute();
-        $stmt->bindColumn('number', $count);
-        $stmt->fetch();
+        $count = LibDb::fetchValue($stmt, 'number');
 
         if ($count > 0) {
             LibMessages::addError('Die Person kann nicht gelöscht werden, weil sie ein Internetwart in mindestens einem Semester ist. Internetwarte können nicht gelöscht werden, weil sie die Administratoren sind und im Extremfall somit kein Administrator im System existiert. Falls diese Person gelöscht werden soll, so muss sie erst manuell von einem Internetwart in allen Semestern aus den Internetwartsposten entfernt werden.');
@@ -91,7 +91,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'delete') {
             LibMessages::addNotification('Datensatz gelöscht');
 
             // Delete the photo file
-            LibImage::deletePersonPhoto($_POST['id']);
+            LibImage::deletePersonPhoto(LibValue::id($_POST['id']));
         }
     }
 }

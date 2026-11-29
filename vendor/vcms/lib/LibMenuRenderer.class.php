@@ -23,7 +23,7 @@ class LibMenuRenderer
 {
     public string $defaultIndent = '            ';
 
-    /** @param array<mixed>|null $offices */
+    /** @param array<string>|null $offices */
     public function printNavbar(\vcms\menu\LibMenu $menuInternet, \vcms\menu\LibMenu $menuIntranet, \vcms\menu\LibMenu $menuAdministration, ?string $activePid, ?string $group, ?array $offices): void
     {
         $menuInternet = $menuInternet->copy();
@@ -136,7 +136,7 @@ class LibMenuRenderer
                 echo '</a>' . PHP_EOL;
 
                 //menu folder with elements?
-                if ($folderElement->hasElements()) {
+                if ($folderElement instanceof \vcms\menu\LibMenuFolder && $folderElement->hasElements()) {
                     echo $this->indent($depth) . $this->defaultIndent . '  <ul class="ui-dropdown-menu">' . PHP_EOL;
                     $this->printNavbarLevel($folderElement, $depth + 1, $pid);
                     echo $this->indent($depth) . $this->defaultIndent . '  </ul>' . PHP_EOL;
@@ -149,7 +149,7 @@ class LibMenuRenderer
                 // A stored value without an http(s) prefix gets one prepended, so
                 // that it can never be rendered as a javascript: link: such a value
                 // ends up as the harmless http://javascript:... instead.
-                $externalUrl = LibString::assureHttpScheme((string) $folderElement->getPid());
+                $externalUrl = LibString::assureHttpScheme(LibValue::string($folderElement->getPid()));
 
                 $this->printLinkTag($folderElement, $depth, $pid, $externalUrl);
 
@@ -172,7 +172,7 @@ class LibMenuRenderer
                     echo $this->indent($depth) . $this->defaultIndent . '  <form method="post" action="index.php">';
                     echo '<input type="hidden" name="logout" value="1" />';
                     echo '<button type="submit" class="' .$linkClass. ' text-left">';
-                    echo LibString::protectXSS($folderElement->getNameLogout());
+                    echo LibString::protectXSS($folderElement instanceof \vcms\menu\LibMenuEntryLogin ? $folderElement->getNameLogout() : $folderElement->getName());
                     echo '</button></form></li>' . PHP_EOL;
                 }
             }

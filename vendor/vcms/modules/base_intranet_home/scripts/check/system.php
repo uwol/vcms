@@ -139,7 +139,7 @@ if (in_array('internetwart', LibAuth::getOffices())) {
 }
 
 /**
- * @return mixed[]
+ * @return list<string>
  */
 function searchNotReadAbleFiles(string $dir): array
 {

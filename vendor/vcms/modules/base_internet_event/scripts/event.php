@@ -26,6 +26,7 @@ use vcms\LibMessages;
 use vcms\LibPerson;
 use vcms\LibString;
 use vcms\LibTime;
+use vcms\LibValue;
 
 if (!defined('VCMS')) {
     exit();
@@ -85,8 +86,8 @@ if ($row['intern'] && !LibAuth::isLoggedIn()) {
     /*
     * output
     */
-    $semester = LibTime::getSemesterNameAtDate($row['datum']);
-    $pictures = getPictures($row['id']);
+    $semester = LibTime::getSemesterNameAtDate(LibValue::text($row['datum']));
+    $pictures = getPictures(LibValue::id($row['id']));
     $hasPictures = count($pictures) > 0;
     $eventSchema = LibEvent::getEventSchema($row);
 
@@ -132,7 +133,7 @@ if ($row['intern'] && !LibAuth::isLoggedIn()) {
         echo '</address>';
     }
 
-    $status = LibEvent::getStatusString($row['status']);
+    $status = LibEvent::getStatusString(LibValue::text($row['status']));
 
     if ($status) {
         echo '<div><i class="fa fa-fw fa-info" aria-hidden="true"></i> ' .LibString::protectXSS($status). '</div>';
@@ -164,7 +165,7 @@ if ($row['intern'] && !LibAuth::isLoggedIn()) {
             echo '</div>';
         }
 
-        printGallery($row['id'], $pictures);
+        printGallery(LibValue::id($row['id']), $pictures);
 
         echo '</div>';
     } else {
@@ -196,7 +197,7 @@ if ($row['intern'] && !LibAuth::isLoggedIn()) {
 
 // -----------------------------------------------------------
 
-/** @param array<string, mixed> $row */
+/** @param array<string, int|float|string|null> $row */
 function printEventDetailDateTime(array $row): void
 {
     /*
@@ -205,17 +206,17 @@ function printEventDetailDateTime(array $row): void
     echo '<div class="text-center">';
     echo '<h3>';
 
-    $monatName = LibTime::getMonth(LibTime::formatMonthString($row['datum']));
+    $monatName = LibTime::getMonth(LibTime::formatMonthString(LibValue::text($row['datum'])));
     $monatNameSubstr = substr($monatName, 0, 3);
 
     echo $monatNameSubstr;
     echo ' ';
-    echo LibTime::formatYearString($row['datum']);
+    echo LibTime::formatYearString(LibValue::text($row['datum']));
     echo '</h3>';
 
-    echo '<h1><time datetime="' .LibTime::formatUtcString($row['datum']). '">' .LibTime::formatDayString($row['datum']). '.</time></h1>';
+    echo '<h1><time datetime="' .LibTime::formatUtcString(LibValue::text($row['datum'])). '">' .LibTime::formatDayString(LibValue::text($row['datum'])). '.</time></h1>';
 
-    $timeString = LibTime::formatTimeString($row['datum']);
+    $timeString = LibTime::formatTimeString(LibValue::text($row['datum']));
 
     if ($timeString != '') {
         echo '<h3>' .$timeString. '</h3>';
@@ -224,23 +225,23 @@ function printEventDetailDateTime(array $row): void
     echo '</div>';
 }
 
-/** @param array<string, mixed> $row */
+/** @param array<string, int|float|string|null> $row */
 function printSocialButtons(array $row): void
 {
     echo '<hr />';
     echo '<p class="social-buttons">';
 
     if (!LibEvent::isFacebookEvent($row)) {
-        LibEvent::printFacebookShareButton($row['id']);
+        LibEvent::printFacebookShareButton(LibValue::id($row['id']));
     }
 
-    LibEvent::printTwitterShareButton($row['id']);
-    LibEvent::printWhatsAppShareButton($row['id']);
+    LibEvent::printTwitterShareButton(LibValue::id($row['id']));
+    LibEvent::printWhatsAppShareButton(LibValue::id($row['id']));
 
     echo '</p>';
 }
 
-/** @param array<string, mixed> $row */
+/** @param array<string, int|float|string|null> $row */
 function printRegistrationStatus(array $row): void
 {
     if (LibAuth::isLoggedin()) {
@@ -248,8 +249,7 @@ function printRegistrationStatus(array $row): void
         $stmt->bindValue(':person', LibAuth::getId(), PDO::PARAM_INT);
         $stmt->bindValue(':veranstaltung', $row["id"], PDO::PARAM_INT);
         $stmt->execute();
-        $stmt->bindColumn('number', $isRegistered);
-        $stmt->fetch();
+        $isRegistered = LibDb::fetchValue($stmt, 'number');
 
         if (date('Y-m-d H:i:s') < $row['datum']) {
             echo '<form action="index.php?pid=event&amp;id=' .$row['id']. '" method="post" class="flex flex-wrap items-center gap-2">';
@@ -273,16 +273,16 @@ function printRegistrationStatus(array $row): void
     }
 }
 
-/** @param array<string, mixed> $row */
+/** @param array<string, int|float|string|null> $row */
 function printFacebookEvent(array $row): void
 {
     echo '<div class="facebookEventPlugin" data-eventid="' .$row['id']. '"></div>';
 }
 
-/** @param array<string, mixed> $row */
+/** @param array<string, int|float|string|null> $row */
 function printDescription(array $row): ?string
 {
-    $description = (string) $row['beschreibung'];
+    $description = LibValue::string($row['beschreibung']);
 
     if (trim($description)) {
         return '<p>' .nl2br(LibString::protectXSS($description)). '</p>';
@@ -291,10 +291,10 @@ function printDescription(array $row): ?string
     return null;
 }
 
-/** @param array<string, mixed> $row */
+/** @param array<string, int|float|string|null> $row */
 function printMotto(array $row): ?string
 {
-    $motto = (string) $row['spruch'];
+    $motto = LibValue::string($row['spruch']);
 
     if (trim($motto)) {
         return '<p>' .nl2br(LibString::protectXSS($motto)). '</p>';
@@ -303,7 +303,7 @@ function printMotto(array $row): ?string
     return null;
 }
 
-/** @param array<string, mixed> $row */
+/** @param array<string, int|float|string|null> $row */
 function printRegistrations(array $row): string
 {
     $retstr = '';
@@ -316,7 +316,7 @@ function printRegistrations(array $row): string
         $registrations = [];
 
         while ($eventrow = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            $registrations[] = '<span><a href="index.php?pid=intranet_person&amp;id=' .$eventrow['person']. '">' .LibString::protectXSS(LibPerson::getNameString($eventrow['person'], 0)). '</a></span>';
+            $registrations[] = '<span><a href="index.php?pid=intranet_person&amp;id=' .$eventrow['person']. '">' .LibString::protectXSS(LibPerson::getNameString(LibValue::id($eventrow['person']), 0)). '</a></span>';
         }
 
         // No empty paragraph without registrations, it would add a margin below the description

@@ -23,6 +23,7 @@ use vcms\LibMessages;
 use vcms\LibRequest;
 use vcms\LibString;
 use vcms\LibTime;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -74,7 +75,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     $data[] = $row['datum'];
 }
 
-echo LibTime::getSemesterMenu(LibTime::getSemestersFromDates($data), LibRequest::getSemester());
+echo LibTime::getSemesterMenu(LibTime::getSemestersFromDates($data), LibValue::text(LibRequest::getSemester()));
 
 
 echo '<div class="ui-card">';
@@ -85,7 +86,7 @@ echo '<thead>';
 echo '<tr><th>Id</th><th>Datum</th><th>Titel</th><th>Status</th><th>Intern</th><th></th></tr>';
 echo '</thead>';
 
-$period = LibTime::getPeriod(LibRequest::getSemester());
+$period = LibTime::getPeriod(LibValue::text(LibRequest::getSemester()));
 
 $stmt = LibDb::prepare('SELECT * FROM base_veranstaltung WHERE datum IS NULL OR datum = :datum OR (DATEDIFF(datum, :semester_start) >= 0 AND DATEDIFF(datum, :semester_ende) <= 0) ORDER BY datum DESC');
 $stmt->bindValue(':datum', $period[0]);

@@ -43,8 +43,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     $stmt2->bindValue(':region1', $row['id'], PDO::PARAM_INT);
     $stmt2->bindValue(':region2', $row['id'], PDO::PARAM_INT);
     $stmt2->execute();
-    $stmt2->bindColumn('number', $count);
-    $stmt2->fetch();
+    $count = LibDb::fetchValue($stmt2, 'number');
 
     if ($count > 0) {
         echo '<section class="flex flex-col gap-4">';

@@ -34,7 +34,7 @@ class LibPerson
             return '';
         }
 
-        $memberString = self::formatNameString($memberRow['anrede'], $memberRow['titel'], $memberRow['rang'], $memberRow['vorname'], $memberRow['praefix'], $memberRow['name'], $memberRow['suffix'], $mode);
+        $memberString = self::formatNameString(LibValue::text($memberRow['anrede']), LibValue::text($memberRow['titel']), LibValue::text($memberRow['rang']), LibValue::text($memberRow['vorname']), LibValue::text($memberRow['praefix']), LibValue::text($memberRow['name']), LibValue::text($memberRow['suffix']), $mode);
 
         return $memberString;
     }
@@ -84,7 +84,7 @@ class LibPerson
         return $string;
     }
 
-    public static function getIntranetActivity(int|string|null $id): mixed
+    public static function getIntranetActivity(int|string|null $id): int|float
     {
         /*
         * define constants
@@ -99,13 +99,12 @@ class LibPerson
         $stmt->bindValue(':mitglied', $id, PDO::PARAM_INT);
         $stmt->bindValue(':interval', $averagePeriod, PDO::PARAM_INT);
         $stmt->execute();
-        $stmt->bindColumn('summe', $fullPoints);
-        $stmt->fetch();
+        $fullPoints = LibDb::fetchValue($stmt, 'summe');
 
         /*
         * average points per day
         */
-        $avgPointsPerDay = $fullPoints / $averagePeriod;
+        $avgPointsPerDay = LibValue::number($fullPoints) / $averagePeriod;
 
         /*
         * calculate activity metric
@@ -120,8 +119,7 @@ class LibPerson
         $stmt = LibDb::prepare("SELECT gruppe FROM base_person WHERE id=:id");
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
-        $stmt->bindColumn('gruppe', $group);
-        $stmt->fetch();
+        $group = LibDb::fetchValue($stmt, 'gruppe');
 
         $retstr = '<div class="person-activity-box">';
 
@@ -211,8 +209,7 @@ class LibPerson
             $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM sys_log_intranet WHERE mitglied=:mitglied AND DATE_SUB(CURDATE(),INTERVAL 0 DAY) <= datum");
             $stmt->bindValue(':mitglied', $id, PDO::PARAM_INT);
             $stmt->execute();
-            $stmt->bindColumn('number', $pointsAddedToday);
-            $stmt->fetch();
+            $pointsAddedToday = LibDb::fetchValue($stmt, 'number');
 
             if ($pointsAddedToday < 2) {
                 $stmt = LibDb::prepare("INSERT INTO sys_log_intranet (mitglied, datum, punkte) VALUES (:mitglied, NOW(), :punkte)");
@@ -627,7 +624,7 @@ class LibPerson
     }
 
     /**
-     * @param array<string, mixed> $row
+     * @param array<string, int|float|string|null> $row
      * @return array<mixed>
      */
     public static function getPersonSchema(array $row): array
@@ -645,11 +642,11 @@ class LibPerson
         $result['url'] = $row['webseite'];
 
         if ($row['datum_geburtstag'] != '') {
-            $result['birthDate'] = LibTime::formatDateString($row['datum_geburtstag']);
+            $result['birthDate'] = LibTime::formatDateString(LibValue::text($row['datum_geburtstag']));
         }
 
         if ($row['tod_datum'] != '') {
-            $result['deathDate'] = LibTime::formatDateString($row['tod_datum']);
+            $result['deathDate'] = LibTime::formatDateString(LibValue::text($row['tod_datum']));
         }
 
         $address1 = [];

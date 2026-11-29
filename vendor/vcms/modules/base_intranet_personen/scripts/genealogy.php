@@ -20,6 +20,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 use vcms\LibAuth;
 use vcms\LibMessages;
 use vcms\LibString;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -36,7 +37,7 @@ echo '<p>Mitglieder der <span style="color:#0000FF">Aktivitas sind blau</span> g
 if (isset($_GET['mitgliedid']) && LibString::isDigits($_GET['mitgliedid'])) {
     $person = new \vcms\genealogy\LibGenealogyElement($_GET['mitgliedid'], $_GET['mitgliedid']);
     $root = $person->searchFirstLeibvater();
-    $genealogy = new \vcms\genealogy\LibGenealogy($root, 0, $_GET['mitgliedid']);
+    $genealogy = new \vcms\genealogy\LibGenealogy($root, 0, LibValue::id($_GET['mitgliedid']));
 
     // The tree is inline content with line breaks, a flex item of its own
     echo '<div>' .$genealogy->getString(). '</div>';

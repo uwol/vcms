@@ -20,6 +20,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 use vcms\LibAuth;
 use vcms\LibPerson;
 use vcms\LibString;
+use vcms\LibValue;
 
 if (!defined('VCMS')) {
     http_response_code(500);
@@ -44,7 +45,7 @@ if (!defined('VCMS')) {
             header('Last-Modified: ' .gmdate('D, d M Y H:i:s T', $lastModified));
         }
 
-        if (isset($_SERVER['HTTP_IF_MODIFIED_SINCE']) && $lastModified !== false && $lastModified < strtotime($_SERVER['HTTP_IF_MODIFIED_SINCE'])) {
+        if (isset($_SERVER['HTTP_IF_MODIFIED_SINCE']) && $lastModified !== false && $lastModified < strtotime(LibValue::string($_SERVER['HTTP_IF_MODIFIED_SINCE']))) {
             http_response_code(304);
         } else {
             readfile($path);

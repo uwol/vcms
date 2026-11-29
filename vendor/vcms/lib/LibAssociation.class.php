@@ -184,7 +184,7 @@ class LibAssociation
     }
 
     /**
-     * @return mixed[]
+     * @return array<int|string, int|float|string|null> The number of semesters by person id
      */
     public static function getValidInternetwarte(): array
     {
@@ -199,7 +199,7 @@ class LibAssociation
         $stmt->execute();
 
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            $internetwarte[$row['id']] = $row['anzahlsemester'];
+            $internetwarte[LibValue::id($row['id']) ?? ''] = $row['anzahlsemester'];
         }
 
         return $internetwarte;
@@ -216,7 +216,7 @@ class LibAssociation
             LibMessages::addError('Die Vereinsdaten konnten nicht von ' .$jsonUrl. ' geladen werden.');
         } else {
             if (!is_array($json)) {
-                $json = json_decode($json, true);
+                $json = json_decode(LibValue::string($json), true);
             }
 
             if (!is_array($json)) {
@@ -233,9 +233,11 @@ class LibAssociation
         }
     }
 
-    /*
-    * The associations come as JSON from another website, so an entry may be anything
-    */
+    /**
+     * The associations come as JSON from another website, so an entry may be anything
+     *
+     * @phpstan-assert-if-true array<string, mixed> $association
+     */
     public static function isValidKvAssociation(mixed $association): bool
     {
         $result = is_array($association) && isset($association['id']) && is_numeric($association['id']) &&
@@ -251,8 +253,7 @@ class LibAssociation
         $stmt->bindValue(':name', $association['name']);
         $stmt->bindValue(':dachverbandnr', $association['dachverbandnr'], PDO::PARAM_INT);
         $stmt->execute();
-        $stmt->bindColumn('number', $number);
-        $stmt->fetch();
+        $number = LibDb::fetchValue($stmt, 'number');
 
         if ($number > 0) {
             $stmt = LibDb::prepare('UPDATE base_verein SET kuerzel=:kuerzel, aktivitas=:aktivitas, ahahschaft=:ahahschaft, titel=:titel, rang=:rang, dachverband=:dachverband, zusatz1=:zusatz1, strasse1=:strasse1, ort1=:ort1, plz1=:plz1, land1=:land1, telefon1=:telefon1, datum_gruendung=:datum_gruendung, webseite=:webseite, wahlspruch=:wahlspruch, farbenstrophe=:farbenstrophe, fuchsenstrophe=:fuchsenstrophe, bundeslied=:bundeslied, farbe1=:farbe1, farbe2=:farbe2, farbe3=:farbe3, farbe4=:farbe4 WHERE name=:name AND dachverbandnr=:dachverbandnr');

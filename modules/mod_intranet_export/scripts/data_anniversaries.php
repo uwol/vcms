@@ -20,6 +20,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 use vcms\LibAuth;
 use vcms\LibDb;
 use vcms\LibTime;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -43,7 +44,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
 }
 
 if (isset($_GET['type']) && $_GET['type'] == 'csv') {
-    $table->writeContentAsCSV('jubilaeen_' .$_GET['semester']. '.csv');
+    $table->writeContentAsCSV('jubilaeen_' .LibValue::string($_GET['semester']). '.csv');
 } else {
-    $table->writeContentAsHtmlTable('jubilaeen_' .$_GET['semester']. '.html');
+    $table->writeContentAsHtmlTable('jubilaeen_' .LibValue::string($_GET['semester']). '.html');
 }

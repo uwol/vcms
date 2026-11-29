@@ -10,6 +10,8 @@ and a download area.
 ## Repository Structure
 
 - `/bin/` -- Development scripts (`format`, `lint`, `analyse`, `php-files`)
+- `/phpstan/` -- PHPStan stubs with the types that the bundled PHP stubs leave as `mixed`, e.g. the
+  rows of `PDOStatement::fetch()`
 - `/custom/` -- Per-installation customization; survives engine and module updates
   - `systemconfig.php` -- The `LibConfig` class: MySQL credentials, association data, offices
     abbreviations, timezone, optional semester configuration
@@ -115,7 +117,7 @@ same files as CI. When adding a new top-level PHP file, add it to `bin/php-files
 ### PHP Language
 
 - `bin/lint` MUST pass.
-- `bin/analyse` MUST pass (PHPStan level 8). There is no baseline and no `ignoreErrors`; fix every
+- `bin/analyse` MUST pass (PHPStan level 10). There is no baseline and no `ignoreErrors`; fix every
   finding in the code instead of suppressing it. Level 6 requires a type for every parameter,
   return value and property, and an element type for every array (`array<mixed>`,
   `array<string, mixed>` for database rows, as PHPDoc). Level 7 also rejects union types of which
@@ -126,11 +128,21 @@ same files as CI. When adding a new top-level PHP file, add it to `bin/php-files
   default for lookups that may fail (`LibRequest::getPage()?->isContainerEnabled() ?? true`), give
   properties that the constructor always sets a non-nullable type, return `[]` instead of `null`
   for "nothing found", and normalize a `?string` parameter with `(string)` where null means empty.
+  Levels 9 and 10 reject `mixed` in any operation, also where the type is only implicit. Rows of
+  `fetch(PDO::FETCH_ASSOC)` are `array<string, int|float|string|null>` (`phpstan/PDOStatement.stub`);
+  a single value is read with `LibDb::fetchValue($stmt, 'column')`, not with `bindColumn()`.
+  Request values, `$_FILES`, JSON and column values passed to typed parameters are converted
+  explicitly with `LibValue` (`text`, `string`, `id`, `number`, `int`, `array`), which gives what
+  PHP's implicit conversion gives and turns an array from a crafted request into null, '', 0 or [].
+  Collections declare their element type (`array<int, LibMenuElement>`, `list<string>`), and a
+  value of a known class is narrowed with `instanceof`, not with a type field such as `getType() == 2`.
 - Types are native and nullable, because values from the database and from requests often are
   `null` and there is no `strict_types`: `?string` for texts and paths (it also accepts numbers),
   `int|string|null` for ids and numbers that arrive as strings, `?bool` for flags, `?array` for
   arrays, `array|false|null` for rows from `fetch()`, which is `false` for an unknown id, and the
-  class for objects. A function that only receives rows already checked takes `array`.
+  class for objects. A function that only receives rows already checked takes `array`
+  (`array<string, int|float|string|null>` as PHPDoc). A page that loads a row by an id from the
+  request checks it with `is_array()` and shows a message for an unknown id.
 - Ids from requests and from the database are checked with `LibString::isDigits()`, not with
   `is_numeric()`, which also accepts `1e3`, `-1` and `1.5` and tells PHPStan only `float|int|string`.
 - Validators and escapers (`LibString::protectXSS`, `isValidEmail`, `LibTime::isValidSemesterString`,

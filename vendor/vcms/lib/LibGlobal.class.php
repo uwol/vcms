@@ -26,7 +26,7 @@ use PDO;
 */
 final class LibGlobal
 {
-    public const VERSION = '15.16';
+    public const VERSION = '15.17';
 
     public const VCMS_HOSTNAME = 'ver' . 'bin' . 'dung' . 'scms' . '.' . 'de';
     public const MK_HOSTNAME = 'www' . '.' . 'mar' . 'kom' . 'ann' . 'ia' . '.' . 'org';
@@ -38,7 +38,7 @@ final class LibGlobal
         if (LibRequest::getPid() == LibSystemConfig::get()->defaultHome) {
             $result = self::getSiteUrl(). '/';
         } elseif (self::isEventPage()) {
-            $result = LibEvent::getEventUrl($_REQUEST['id']);
+            $result = LibEvent::getEventUrl(LibValue::id($_REQUEST['id']));
         } else {
             $result = self::getSiteUrl(). '/index.php?pid=' .LibRequest::getPid();
         }
@@ -51,7 +51,7 @@ final class LibGlobal
         $result = '';
 
         if (self::isEventPage()) {
-            $result = self::getSiteUrl(). '/index.php?pid=' .LibRequest::getPid(). '&amp;id=' .$_REQUEST['id'];
+            $result = self::getSiteUrl(). '/index.php?pid=' .LibRequest::getPid(). '&amp;id=' .LibValue::string($_REQUEST['id']);
         } else {
             $result = self::getSiteUrl(). '/';
         }
@@ -77,7 +77,7 @@ final class LibGlobal
             $event = $stmt->fetch(PDO::FETCH_ASSOC);
 
             if (is_array($event) && $event['titel'] != '' && $event['intern'] == 0) {
-                $result = LibSystemConfig::get()->verbindungName. ' - ' .$event['titel']. ' am ' .LibTime::formatDateString($event['datum']);
+                $result = LibSystemConfig::get()->verbindungName. ' - ' .$event['titel']. ' am ' .LibTime::formatDateString(LibValue::text($event['datum']));
             } else {
                 $result = LibSystemConfig::get()->verbindungName. ' - ' .LibRequest::getPage()?->getTitle();
             }

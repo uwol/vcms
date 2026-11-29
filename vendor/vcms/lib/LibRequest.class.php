@@ -24,31 +24,35 @@ namespace vcms;
 */
 final class LibRequest
 {
-    private static mixed $semester = null;
-    private static mixed $pid = null;
+    private static ?string $semester = null;
+    private static ?string $pid = null;
     private static ?\vcms\module\LibPage $page = null;
     private static ?\vcms\module\LibModule $module = null;
-    private static mixed $iid = null;
+    private static ?string $iid = null;
     private static ?\vcms\module\LibInclude $include = null;
 
-    public static function getSemester(): mixed
+    public static function getSemester(): ?string
     {
         return self::$semester;
     }
 
+    /*
+    * The setters take the raw request values; an array, which a crafted request may send, is
+    * stored as null and thus unknown
+    */
     public static function setSemester(mixed $semester): void
     {
-        self::$semester = $semester;
+        self::$semester = LibValue::text($semester);
     }
 
-    public static function getPid(): mixed
+    public static function getPid(): ?string
     {
         return self::$pid;
     }
 
     public static function setPid(mixed $pid): void
     {
-        self::$pid = $pid;
+        self::$pid = LibValue::text($pid);
     }
 
     public static function getPage(): ?module\LibPage
@@ -71,14 +75,14 @@ final class LibRequest
         self::$module = $module;
     }
 
-    public static function getIid(): mixed
+    public static function getIid(): ?string
     {
         return self::$iid;
     }
 
     public static function setIid(mixed $iid): void
     {
-        self::$iid = $iid;
+        self::$iid = LibValue::text($iid);
     }
 
     public static function getInclude(): ?module\LibInclude

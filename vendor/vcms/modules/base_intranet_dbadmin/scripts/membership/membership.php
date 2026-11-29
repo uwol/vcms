@@ -23,6 +23,7 @@ use vcms\LibForm;
 use vcms\LibMessages;
 use vcms\LibString;
 use vcms\LibTime;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -116,6 +117,13 @@ elseif ($action == 'update') {
     $membershipRow = $stmt->fetch(PDO::FETCH_ASSOC);
 }
 
+// An unknown id
+if (!is_array($membershipRow)) {
+    echo '<h1>Vereinsmitgliedschaft</h1>';
+    echo '<p>Die Mitgliedschaft existiert nicht.</p>';
+    return;
+}
+
 /**
 *
 * Introductory text
@@ -160,14 +168,14 @@ echo '<input type="hidden" name="verein" value="' .LibString::protectXSS($member
 echo '<input type="hidden" name="mitglied" value="' .LibString::protectXSS($membershipRow['mitglied']). '" />';
 
 if ($action == 'blank') {
-    LibForm::printMembersDropDownBox('mitglied', 'Mitglied', $membershipRow['mitglied'], false, false);
-    LibForm::printAssociationsDropDownBox('verein', 'Verein', $membershipRow['verein'], false, false);
+    LibForm::printMembersDropDownBox('mitglied', 'Mitglied', LibValue::id($membershipRow['mitglied']), false, false);
+    LibForm::printAssociationsDropDownBox('verein', 'Verein', LibValue::id($membershipRow['verein']), false, false);
 } else {
-    LibForm::printMembersDropDownBox('mitglied', 'Mitglied', $membershipRow['mitglied'], false, true);
-    LibForm::printAssociationsDropDownBox('verein', 'Verein', $membershipRow['verein'], false, true);
+    LibForm::printMembersDropDownBox('mitglied', 'Mitglied', LibValue::id($membershipRow['mitglied']), false, true);
+    LibForm::printAssociationsDropDownBox('verein', 'Verein', LibValue::id($membershipRow['verein']), false, true);
 }
 
-LibForm::printBoolSelectBox('ehrenmitglied', 'Ehrenmitglied', $membershipRow['ehrenmitglied']);
+LibForm::printBoolSelectBox('ehrenmitglied', 'Ehrenmitglied', LibValue::id($membershipRow['ehrenmitglied']));
 
 LibForm::printTextInput('semester_reception', 'Semester Reception', $membershipRow['semester_reception']);
 LibForm::printTextInput('semester_philistrierung', 'Semester Philistrierung', $membershipRow['semester_philistrierung']);

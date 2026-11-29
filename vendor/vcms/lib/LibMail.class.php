@@ -31,10 +31,15 @@ class LibMail
 
         $mail->isSMTP();
         $mail->SMTPAuth = true;
-        $mail->Host = LibGenericStorage::loadValue('base_core', 'smtp_host');
-        $mail->Port = $smtpPort;
-        $mail->Username = LibGenericStorage::loadValue('base_core', 'smtp_username');
-        $mail->Password = LibGenericStorage::loadValue('base_core', 'smtp_password');
+        $mail->Host = LibValue::string(LibGenericStorage::loadValue('base_core', 'smtp_host'));
+
+        // Without a configured port PHPMailer keeps its default, as it did for the former null
+        if ($smtpPort !== null && $smtpPort !== '') {
+            $mail->Port = LibValue::int($smtpPort);
+        }
+
+        $mail->Username = LibValue::string(LibGenericStorage::loadValue('base_core', 'smtp_username'));
+        $mail->Password = LibValue::string(LibGenericStorage::loadValue('base_core', 'smtp_password'));
 
         if ($smtpPort == 465) {
             $mail->SMTPSecure = \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_SMTPS;

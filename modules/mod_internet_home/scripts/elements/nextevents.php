@@ -23,6 +23,7 @@ use vcms\LibModuleHandler;
 use vcms\LibRequest;
 use vcms\LibString;
 use vcms\LibTime;
+use vcms\LibValue;
 
 if (!defined('VCMS')) {
     exit();
@@ -31,13 +32,12 @@ if (!defined('VCMS')) {
 
 $stmtCount = LibDb::prepare('SELECT COUNT(*) AS number FROM base_veranstaltung WHERE intern = 0 AND datum > NOW()');
 $stmtCount->execute();
-$stmtCount->bindColumn('number', $numberOfNextEvents);
-$stmtCount->fetch();
+$numberOfNextEvents = LibDb::fetchValue($stmtCount, 'number');
 
 $semesterCoverAvailable = false;
 
 if (LibModuleHandler::moduleIsAvailable('mod_internet_semesterprogramm')) {
-    $semesterCoverString = LibTime::getSemesterCoverString(LibRequest::getSemester());
+    $semesterCoverString = LibTime::getSemesterCoverString(LibValue::text(LibRequest::getSemester()));
     $semesterCoverAvailable = $semesterCoverString != '';
 }
 
@@ -87,9 +87,9 @@ if ($semesterCoverAvailable || $numberOfNextEvents > 0) {
 
             echo '<p class="social-buttons">';
 
-            LibEvent::printFacebookShareButton($row['id']);
-            LibEvent::printTwitterShareButton($row['id']);
-            LibEvent::printWhatsAppShareButton($row['id']);
+            LibEvent::printFacebookShareButton(LibValue::id($row['id']));
+            LibEvent::printTwitterShareButton(LibValue::id($row['id']));
+            LibEvent::printWhatsAppShareButton(LibValue::id($row['id']));
 
             echo '</p>';
 
@@ -115,7 +115,7 @@ if ($semesterCoverAvailable || $numberOfNextEvents > 0) {
 
         echo '<div class="ui-card-body">';
         echo '<h3><i class="fa fa-calendar" aria-hidden="true"></i> <a href="index.php?pid=semesterprogramm&amp;semester=' .LibRequest::getSemester(). '">Semesterprogramm</a></h3>';
-        echo '<p>Weitere Veranstaltungen im <a href="index.php?pid=semesterprogramm&amp;semester=' .LibRequest::getSemester(). '">Semesterprogramm ' .LibTime::getSemesterString(LibRequest::getSemester()). '</a></p>';
+        echo '<p>Weitere Veranstaltungen im <a href="index.php?pid=semesterprogramm&amp;semester=' .LibRequest::getSemester(). '">Semesterprogramm ' .LibTime::getSemesterString(LibValue::text(LibRequest::getSemester())). '</a></p>';
         echo '</div>';
 
         echo '</div>';

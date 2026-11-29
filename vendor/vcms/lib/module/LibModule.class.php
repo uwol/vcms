@@ -27,29 +27,29 @@ class LibModule
     public int|float|string|null $version = null;
     public ?string $name = null;
     public ?string $path = null;
-    /** @var array<mixed> */
+    /** @var array<int|string, \vcms\module\LibPage> */
     public array $pages = [];
-    /** @var array<mixed> */
+    /** @var array<int|string, \vcms\module\LibInclude> */
     public array $includes = [];
-    /** @var array<mixed> */
+    /** @var array<string> */
     public array $headerStrings = [];
     public ?string $installScript = null;
     public ?string $uninstallScript = null;
     public ?string $updateScript = null;
-    /** @var array<mixed> */
+    /** @var array<\vcms\menu\LibMenuElement> */
     public array $menuElementsInternet = [];
-    /** @var array<mixed> */
+    /** @var array<\vcms\menu\LibMenuElement> */
     public array $menuElementsIntranet = [];
-    /** @var array<mixed> */
+    /** @var array<\vcms\menu\LibMenuElement> */
     public array $menuElementsAdministration = [];
 
     /**
-     * @param array<mixed>|null $headerStrings
-     * @param array<mixed>|null $includes
-     * @param array<mixed>|null $menuElementsAdministration
-     * @param array<mixed>|null $menuElementsInternet
-     * @param array<mixed>|null $menuElementsIntranet
-     * @param array<mixed>|null $pages
+     * @param array<string>|null $headerStrings
+     * @param array<int|string, \vcms\module\LibInclude>|null $includes
+     * @param array<\vcms\menu\LibMenuElement>|null $menuElementsAdministration
+     * @param array<\vcms\menu\LibMenuElement>|null $menuElementsInternet
+     * @param array<\vcms\menu\LibMenuElement>|null $menuElementsIntranet
+     * @param array<int|string, \vcms\module\LibPage>|null $pages
      */
     public function __construct(
         ?string $id,
@@ -128,13 +128,13 @@ class LibModule
         return $this->path;
     }
 
-    /** @return array<mixed> */
+    /** @return array<int|string, \vcms\module\LibPage> */
     public function getPages(): array
     {
         return $this->pages;
     }
 
-    /** @return array<mixed> */
+    /** @return array<int|string, \vcms\module\LibInclude> */
     public function getIncludes(): array
     {
         return $this->includes;
@@ -155,25 +155,25 @@ class LibModule
         return $this->updateScript;
     }
 
-    /** @return array<mixed> */
+    /** @return array<\vcms\menu\LibMenuElement> */
     public function getMenuElementsInternet(): array
     {
         return $this->menuElementsInternet;
     }
 
-    /** @return array<mixed> */
+    /** @return array<\vcms\menu\LibMenuElement> */
     public function getMenuElementsIntranet(): array
     {
         return $this->menuElementsIntranet;
     }
 
-    /** @return array<mixed> */
+    /** @return array<\vcms\menu\LibMenuElement> */
     public function getMenuElementsAdministration(): array
     {
         return $this->menuElementsAdministration;
     }
 
-    /** @return array<mixed> */
+    /** @return array<string> */
     public function getHeaderStrings(): array
     {
         return $this->headerStrings;

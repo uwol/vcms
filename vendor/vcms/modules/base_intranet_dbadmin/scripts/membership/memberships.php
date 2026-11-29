@@ -22,6 +22,7 @@ use vcms\LibDb;
 use vcms\LibMessages;
 use vcms\LibPerson;
 use vcms\LibString;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -70,7 +71,7 @@ $stmt->execute();
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     echo '<tr>';
     echo '<td>' .LibString::protectXSS($row['titel']). ' ' .LibString::protectXSS($row['name']). '</td>';
-    echo '<td>' .LibString::protectXSS(LibPerson::getNameString($row['mitglied'], 7)). '</td>';
+    echo '<td>' .LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['mitglied']), 7)). '</td>';
     echo '<td class="tool-column">';
     echo '<a href="index.php?pid=intranet_admin_membership&amp;verein=' .$row['verein']. '&amp;mitglied=' .$row['mitglied']. '">';
     echo '<i class="fa fa-cog" aria-hidden="true"></i>';

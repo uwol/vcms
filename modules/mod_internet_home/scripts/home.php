@@ -20,6 +20,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 use vcms\LibGenericStorage;
 use vcms\LibString;
 use vcms\LibTime;
+use vcms\LibValue;
 
 if (!defined('VCMS')) {
     exit();
@@ -47,17 +48,17 @@ if (!LibGenericStorage::attributeExistsInCurrentModule('show_facebook_plugin')) 
 }
 
 
-/** @param array<string, mixed> $row */
+/** @param array<string, int|float|string|null> $row */
 function printEventTitle(array $row): void
 {
     echo LibString::protectXSS($row['titel']);
 }
 
-/** @param array<string, mixed> $row */
+/** @param array<string, int|float|string|null> $row */
 function printEventDateTime(array $row): void
 {
-    echo '<time datetime="' .LibTime::formatUtcString($row['datum']). '">';
-    echo LibTime::formatDateTimeString($row['datum']);
+    echo '<time datetime="' .LibTime::formatUtcString(LibValue::text($row['datum'])). '">';
+    echo LibTime::formatDateTimeString(LibValue::text($row['datum']));
     echo '</time>';
 }
 

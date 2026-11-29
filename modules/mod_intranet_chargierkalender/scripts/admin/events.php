@@ -24,6 +24,7 @@ use vcms\LibMessages;
 use vcms\LibRequest;
 use vcms\LibString;
 use vcms\LibTime;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -77,7 +78,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     $data[] = $row['datum'];
 }
 
-echo LibTime::getSemesterMenu(LibTime::getSemestersFromDates($data), LibRequest::getSemester());
+echo LibTime::getSemesterMenu(LibTime::getSemestersFromDates($data), LibValue::text(LibRequest::getSemester()));
 
 
 echo '<div class="ui-card">';
@@ -88,7 +89,7 @@ echo '<thead>';
 echo '<tr><th>Id</th><th>Verein</th><th>Beschreibung</th><th>Datum</th><th></th></tr>';
 echo '</thead>';
 
-$period = LibTime::getPeriod(LibRequest::getSemester());
+$period = LibTime::getPeriod(LibValue::text(LibRequest::getSemester()));
 
 $stmt = LibDb::prepare("SELECT * FROM mod_chargierkalender_veranstaltung WHERE datum IS NULL OR datum = :datum_equal OR (DATEDIFF(datum, :semester_start) > 0 AND DATEDIFF(datum, :semester_ende) < 0) ORDER BY datum DESC");
 $stmt->bindValue(':datum_equal', $period[0]);
@@ -99,7 +100,7 @@ $stmt->execute();
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     echo '<tr>';
     echo '<td>' .$row['id']. '</td>';
-    echo '<td>' .LibString::protectXSS(LibAssociation::getAssociationNameString($row['verein'])). '</td>';
+    echo '<td>' .LibString::protectXSS(LibAssociation::getAssociationNameString(LibValue::id($row['verein']))). '</td>';
     echo '<td>' .LibString::protectXSS((string) $row['beschreibung']). '</td>';
     echo '<td>' .$row['datum']. '</td>';
     echo '<td class="tool-column">';

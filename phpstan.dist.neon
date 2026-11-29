@@ -8,7 +8,7 @@
 # classes are known, but they are not reported on.
 #
 parameters:
-    level: 8
+    level: 10
 
     # bin/analyse passes the files of bin/php-files instead, which leaves out files ignored by git;
     # these paths only apply when PHPStan is run directly.
@@ -18,6 +18,10 @@ parameters:
         - vendor/vcms
         - api.php
         - index.php
+
+    # Types of PHP functions that the bundled stubs leave as mixed, see the comment in each file.
+    stubFiles:
+        - phpstan/PDOStatement.stub
 
     # Not analysed, only used to resolve classes referenced from VCMS code.
     scanDirectories:

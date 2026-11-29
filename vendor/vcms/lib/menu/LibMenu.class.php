@@ -52,7 +52,7 @@ class LibMenu
         $this->rootMenuFolder->canonizeElements();
     }
 
-    /** @param array<mixed>|null $offices */
+    /** @param array<string>|null $offices */
     public function reduceByAccessRestriction(?string $group, ?array $offices): void
     {
         $this->rootMenuFolder->reduceByAccessRestriction($group, $offices);

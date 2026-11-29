@@ -22,6 +22,7 @@ use vcms\LibDb;
 use vcms\LibForm;
 use vcms\LibMessages;
 use vcms\LibTime;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -71,7 +72,7 @@ elseif ($action == 'insert') {
     $valueArray = $_REQUEST;
     $valueArray['datum_gruendung'] = LibTime::assureMysqlDate($valueArray['datum_gruendung']);
     $array = LibDb::insertRow($fields, $valueArray, 'base_verein', ['id' => '']);
-    updateAddressAsOf('base_verein', 'datum_adresse1_stand', $array['id']);
+    updateAddressAsOf('base_verein', 'datum_adresse1_stand', LibValue::id($array['id']));
 }
 // Existing data is being modified
 elseif ($action == 'update') {
@@ -84,9 +85,14 @@ elseif ($action == 'update') {
     $stmt->execute();
     $array = $stmt->fetch(PDO::FETCH_ASSOC);
 
+    // The association may have been deleted in the meantime
+    if (!is_array($array)) {
+        die('Der Verein existiert nicht.');
+    }
+
     // Detect address changes and record them in the as-of field
     if ($_REQUEST['strasse1'] != $array['strasse1'] || $_REQUEST['ort1'] != $array['ort1'] || $_REQUEST['plz1'] != $array['plz1']) {
-        updateAddressAsOf('base_verein', 'datum_adresse1_stand', $array['id']);
+        updateAddressAsOf('base_verein', 'datum_adresse1_stand', LibValue::id($array['id']));
     }
 
     $valueArray = $_REQUEST;
@@ -100,6 +106,13 @@ elseif ($action == 'update') {
 }
 
 
+
+// An unknown id
+if (!is_array($array)) {
+    echo '<h1>Verein</h1>';
+    echo '<p>Der Verein existiert nicht.</p>';
+    return;
+}
 
 /**
 *
@@ -147,8 +160,8 @@ LibForm::printTextInput('id', 'Id', $array['id'], 'text', true);
 LibForm::printTextInput('name', 'Name', $array['name']);
 LibForm::printTextInput('kuerzel', 'Kürzel', $array['kuerzel']);
 
-LibForm::printBoolSelectBox('aktivitas', 'Aktivitas', $array['aktivitas']);
-LibForm::printBoolSelectBox('ahahschaft', 'Altherrenschaft', $array['ahahschaft']);
+LibForm::printBoolSelectBox('aktivitas', 'Aktivitas', LibValue::id($array['aktivitas']));
+LibForm::printBoolSelectBox('ahahschaft', 'Altherrenschaft', LibValue::id($array['ahahschaft']));
 
 LibForm::printTextInput('titel', 'Titel', $array['titel']);
 LibForm::printTextInput('rang', 'Rang', $array['rang']);
@@ -162,9 +175,9 @@ LibForm::printTextInput('land1', 'Land', $array['land1']);
 LibForm::printDateInput('datum_adresse1_stand', 'Stand', $array['datum_adresse1_stand'], true);
 LibForm::printTextInput('telefon1', 'Telefon 1', $array['telefon1']);
 
-LibForm::printBoolSelectBox('anschreiben_zusenden', 'Anschreiben zusenden', $array['anschreiben_zusenden']);
-LibForm::printAssociationsDropDownBox('mutterverein', 'Mutterverein', $array['mutterverein']);
-LibForm::printAssociationsDropDownBox('fusioniertin', 'Fusioniert in', $array['fusioniertin']);
+LibForm::printBoolSelectBox('anschreiben_zusenden', 'Anschreiben zusenden', LibValue::id($array['anschreiben_zusenden']));
+LibForm::printAssociationsDropDownBox('mutterverein', 'Mutterverein', LibValue::id($array['mutterverein']));
+LibForm::printAssociationsDropDownBox('fusioniertin', 'Fusioniert in', LibValue::id($array['fusioniertin']));
 
 LibForm::printDateInput('datum_gruendung', 'Gründungsdatum', $array['datum_gruendung']);
 LibForm::printTextInput('webseite', 'Webseite', $array['webseite']);

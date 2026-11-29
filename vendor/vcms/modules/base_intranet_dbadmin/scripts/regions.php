@@ -41,8 +41,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'create') {
         $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM base_person WHERE region1 = :region OR region2 = :region');
         $stmt->bindValue(':region', $_POST['id'], PDO::PARAM_INT);
         $stmt->execute();
-        $stmt->bindColumn('number', $count);
-        $stmt->fetch();
+        $count = LibDb::fetchValue($stmt, 'number');
 
         // Is this region still used in base_person?
         if ($count > 0) {
@@ -79,8 +78,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     $stmt2 = LibDb::prepare('SELECT COUNT(*) AS number FROM base_person WHERE region1 = :region OR region2 = :region');
     $stmt2->bindValue(':region', $row['id'], PDO::PARAM_INT);
     $stmt2->execute();
-    $stmt2->bindColumn('number', $count);
-    $stmt2->fetch();
+    $count = LibDb::fetchValue($stmt2, 'number');
 
     echo '<tr>';
     echo '<td>' .LibString::protectXSS($row['bezeichnung']). '</td>';

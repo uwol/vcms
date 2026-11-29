@@ -23,6 +23,7 @@ use vcms\LibMessages;
 use vcms\LibPerson;
 use vcms\LibString;
 use vcms\LibTime;
+use vcms\LibValue;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
@@ -77,13 +78,13 @@ $stmt->bindValue(':datum', date('Y-m-d'));
 $stmt->execute();
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-    echo '<div id="' .$row['id']. '" class="ui-card' .LibString::getLastInsertId($lastInsertId, $row['id']). '">';
+    echo '<div id="' .$row['id']. '" class="ui-card' .LibString::getLastInsertId($lastInsertId, LibValue::id($row['id'])). '">';
     echo '<div class="ui-card-header">';
     echo '<h3 class="ui-card-title inline">';
-    echo LibTime::formatDateString($row['datum']);
+    echo LibTime::formatDateString(LibValue::text($row['datum']));
     echo ' ';
     echo '<a href="index.php?pid=intranet_person&amp;id=' .$row['person']. '">';
-    echo LibString::protectXSS(LibPerson::getNameString($row['person'], 0));
+    echo LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['person']), 0));
     echo '</a>';
     echo '</h3>';
 
@@ -105,7 +106,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     echo '</div>';
 
     echo '<div class="hidden sm:block col-span-12 sm:col-span-3 md:col-span-2">';
-    echo LibPerson::getSignature($row['person']);
+    echo LibPerson::getSignature(LibValue::id($row['person']));
     echo '</div>';
 
     echo '</div>';
