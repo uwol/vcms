@@ -110,62 +110,73 @@ if (isset($_REQUEST['aktion'])) {
     /*
     * generate an internetwart
     */ elseif ($_REQUEST['aktion'] == 'createInternetWart') {
-        if (isset($_REQUEST['email']) && trim($_REQUEST['email']) != '' && isset($_REQUEST['pwd1']) && trim($_REQUEST['pwd1']) != '') {
-            if ($_REQUEST['pwd1'] == ($_REQUEST['pwd2'] ?? '')) {
-                if (LibAuth::isValidPassword($_REQUEST['pwd1'])) {
-                    // An existing member with this e-mail address gets the new password and the office,
-                    // so that the installer also restores the access of an Internetwart
-                    $stmt = LibDb::prepare('SELECT id FROM base_person WHERE email = :email');
-                    $stmt->bindValue(':email', trim($_REQUEST['email']));
-                    $stmt->execute();
-                    $id = $stmt->fetchColumn();
-
-                    if ($id === false) {
-                        echo '<p class="ui-alert ui-alert-info">Datensatz für neuen Benutzer wird angelegt</p>';
-
-                        $stmt = LibDb::prepare('INSERT INTO base_person (name, vorname, email, gruppe) VALUES (:name, :vorname, :email, :gruppe)');
-                        $stmt->bindValue(':name', trim($_REQUEST['name'] ?? ''));
-                        $stmt->bindValue(':vorname', trim($_REQUEST['vorname'] ?? ''));
+        // Without the former PDO warning mode a failed statement throws, e.g. before the installation
+        try {
+            if (isset($_REQUEST['email']) && trim($_REQUEST['email']) != '' && isset($_REQUEST['pwd1']) && trim($_REQUEST['pwd1']) != '') {
+                if ($_REQUEST['pwd1'] == ($_REQUEST['pwd2'] ?? '')) {
+                    if (LibAuth::isValidPassword($_REQUEST['pwd1'])) {
+                        // An existing member with this e-mail address gets the new password and the office,
+                        // so that the installer also restores the access of an Internetwart
+                        $stmt = LibDb::prepare('SELECT id, gruppe FROM base_person WHERE email = :email');
                         $stmt->bindValue(':email', trim($_REQUEST['email']));
-                        $stmt->bindValue(':gruppe', 'B');
                         $stmt->execute();
+                        $existingPerson = $stmt->fetch(PDO::FETCH_ASSOC);
 
-                        $id = LibDb::lastInsertId();
+                        // The groups that may not log in, as in LibAuth::loadPossibleGroups()
+                        if (is_array($existingPerson) && in_array($existingPerson['gruppe'], ['T', 'X', 'V'])) {
+                            echo '<p class="ui-alert ui-alert-danger">Das Mitglied mit dieser E-Mail-Adresse ist in der Gruppe ' .LibString::protectXSS($existingPerson['gruppe']). ' und kann sich nicht anmelden. Es wurde nichts geändert.</p>';
+                        } else {
+                            if (is_array($existingPerson)) {
+                                echo '<p class="ui-alert ui-alert-info">Ein Mitglied mit dieser E-Mail-Adresse existiert bereits und erhält das neue Passwort.</p>';
+                                $id = $existingPerson['id'];
+                            } else {
+                                echo '<p class="ui-alert ui-alert-info">Datensatz für neuen Benutzer wird angelegt</p>';
+
+                                $stmt = LibDb::prepare('INSERT INTO base_person (name, vorname, email, gruppe) VALUES (:name, :vorname, :email, :gruppe)');
+                                $stmt->bindValue(':name', trim($_REQUEST['name'] ?? ''));
+                                $stmt->bindValue(':vorname', trim($_REQUEST['vorname'] ?? ''));
+                                $stmt->bindValue(':email', trim($_REQUEST['email']));
+                                $stmt->bindValue(':gruppe', 'B');
+                                $stmt->execute();
+
+                                $id = LibDb::lastInsertId();
+                            }
+
+                            LibAuth::savePassword($id, $_REQUEST['pwd1']);
+
+                            $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM base_semester WHERE semester = :semester');
+                            $stmt->bindValue(':semester', LibTime::getSemesterName());
+                            $stmt->execute();
+                            $stmt->bindColumn('number', $number);
+                            $stmt->fetch();
+
+                            if ($number == 0) {
+                                echo '<p class="ui-alert ui-alert-info">Datensatz für das aktuelle Semester wird angelegt. Das neue Mitglied wird als Internetwart angegeben.</p>';
+                                $stmt = LibDb::prepare('INSERT INTO base_semester (semester, internetwart) VALUES (:semester, :internetwart)');
+                                $stmt->bindValue(':semester', LibTime::getSemesterName());
+                                $stmt->bindValue(':internetwart', $id);
+                                $stmt->execute();
+                            } else {
+                                echo '<p class="ui-alert ui-alert-info">Neuer Benutzer wird als Internetwart in das aktuelle Semester eingefügt. Falls bisher ein Internetwart in diesem Semester eingetragen war, wird dieser damit aus dem Semester entfernt.</p>';
+                                $stmt = LibDb::prepare('UPDATE base_semester SET internetwart=:internetwart WHERE semester=:semester');
+                                $stmt->bindValue(':semester', LibTime::getSemesterName());
+                                $stmt->bindValue(':internetwart', $id);
+                                $stmt->execute();
+                            }
+
+                            echo '<p class="ui-alert ui-alert-info">Fertig. Falls keine Fehlermeldung angezeigt wurde, sollte nun der Login unter dem neuen Benutzer mit Internetwart-Rechten möglich sein.</p>';
+                        }
                     } else {
-                        echo '<p class="ui-alert ui-alert-info">Ein Mitglied mit dieser E-Mail-Adresse existiert bereits und erhält das neue Passwort.</p>';
+                        echo '<p class="ui-alert ui-alert-danger">Das Passwort ist nicht komplex genug.</p>';
                     }
-
-                    LibAuth::savePassword($id, $_REQUEST['pwd1']);
-
-                    $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM base_semester WHERE semester = :semester');
-                    $stmt->bindValue(':semester', LibTime::getSemesterName());
-                    $stmt->execute();
-                    $stmt->bindColumn('number', $number);
-                    $stmt->fetch();
-
-                    if ($number == 0) {
-                        echo '<p class="ui-alert ui-alert-info">Datensatz für das aktuelle Semester wird angelegt. Das neue Mitglied wird als Internetwart angegeben.</p>';
-                        $stmt = LibDb::prepare('INSERT INTO base_semester (semester, internetwart) VALUES (:semester, :internetwart)');
-                        $stmt->bindValue(':semester', LibTime::getSemesterName());
-                        $stmt->bindValue(':internetwart', $id);
-                        $stmt->execute();
-                    } else {
-                        echo '<p class="ui-alert ui-alert-info">Neuer Benutzer wird als Internetwart in das aktuelle Semester eingefügt. Falls bisher ein Internetwart in diesem Semester eingetragen war, wird dieser damit aus dem Semester entfernt.</p>';
-                        $stmt = LibDb::prepare('UPDATE base_semester SET internetwart=:internetwart WHERE semester=:semester');
-                        $stmt->bindValue(':semester', LibTime::getSemesterName());
-                        $stmt->bindValue(':internetwart', $id);
-                        $stmt->execute();
-                    }
-
-                    echo '<p class="ui-alert ui-alert-info">Fertig. Falls keine Fehlermeldung angezeigt wurde, sollte nun der Login unter dem neuen Benutzer mit Internetwart-Rechten möglich sein.</p>';
                 } else {
-                    echo '<p class="ui-alert ui-alert-danger">Das Passwort ist nicht komplex genug.</p>';
+                    echo '<p class="ui-alert ui-alert-danger">Die Passwörter stimmen nicht überein.</p>';
                 }
             } else {
-                echo '<p class="ui-alert ui-alert-danger">Die Passwörter stimmen nicht überein.</p>';
+                echo '<p class="ui-alert ui-alert-danger">E-Mail-Adresse oder Passwort wurden nicht angegeben.</p>';
             }
-        } else {
-            echo '<p class="ui-alert ui-alert-danger">E-Mail-Adresse oder Passwort wurden nicht angegeben.</p>';
+        } catch (PDOException $e) {
+            echo '<p class="ui-alert ui-alert-danger">Fehler: ' .LibString::protectXSS($e->getMessage()). ' Wurde die Gesamtinstallation in Schritt 1 ausgeführt?</p>';
         }
     }
 }
