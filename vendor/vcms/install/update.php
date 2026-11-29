@@ -261,12 +261,6 @@ LibDb::query('CREATE TABLE IF NOT EXISTS sys_auth_passkey (
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;');
 
 /*
-* The password hashes no longer serve any purpose but could be cracked offline after a leak, and
-* many members reuse their passwords elsewhere, so they are deleted
-*/
-LibDb::query('UPDATE base_person SET password_hash = NULL WHERE password_hash IS NOT NULL');
-
-/*
 * Update base_person
 */
 $columnsBasePerson = getColumns('base_person');
