@@ -75,6 +75,17 @@ elseif ($action == 'insert') {
         $error = true;
     }
 
+    // Member and association form the primary key, a second insert would fail in the database
+    $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM base_verein_mitgliedschaft WHERE verein=:verein AND mitglied=:mitglied');
+    $stmt->bindValue(':verein', $association, PDO::PARAM_INT);
+    $stmt->bindValue(':mitglied', $member, PDO::PARAM_INT);
+    $stmt->execute();
+
+    if (LibDb::fetchValue($stmt, 'number') > 0) {
+        LibMessages::addError('Das Mitglied ist bereits in diesem Verein eingetragen.');
+        $error = true;
+    }
+
     if ($error) {
         $membership = $_POST;
         // Show the form as a new record again, there is no row to update yet
