@@ -7,6 +7,7 @@ use vcms\LibModuleHandler;
 use vcms\LibRequest;
 use vcms\LibString;
 use vcms\LibSystemConfig;
+use vcms\LibWebMcp;
 
 echo '<!DOCTYPE html>' . PHP_EOL;
 echo '<html lang="de">' . PHP_EOL;
@@ -33,6 +34,14 @@ echo '    </style>' . PHP_EOL;
 echo '    <link rel="canonical" href="' . LibString::protectXSS(LibGlobal::getPageCanonicalUrl()) . '"/>' . PHP_EOL;
 echo '    <script src="' . LibString::addCacheVersion('vendor/vcms/styles/gallery/modal.js') . '"></script>' . PHP_EOL;
 echo '    <script src="' . LibString::addCacheVersion('vendor/vcms/styles/screen.js') . '"></script>' . PHP_EOL;
+
+// The WebMCP tools are only requested by browsers that provide a model context
+$webMcpIncludeIds = LibWebMcp::getIncludeIds();
+
+if (count($webMcpIncludeIds) > 0) {
+    echo '    <script id="webmcp-tools" type="application/json">' . json_encode($webMcpIncludeIds, JSON_HEX_TAG | JSON_THROW_ON_ERROR) . '</script>' . PHP_EOL;
+    echo '    <script src="' . LibString::addCacheVersion('vendor/vcms/styles/webmcp.js') . '" defer></script>' . PHP_EOL;
+}
 
 foreach (LibRequest::getModule()?->getHeaderStrings() ?? [] as $headerString) {
     echo '    ' . $headerString . PHP_EOL;

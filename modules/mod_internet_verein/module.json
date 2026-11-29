@@ -1,6 +1,6 @@
 {
 	"moduleName": "Verein",
-	"version": 4.04,
+	"version": 4.05,
 	"pages": [
 		{
 			"pid": "ueberuns",
@@ -46,6 +46,13 @@
 					"position": 300
 				}
 			]
+		}
+	],
+	"includes": [
+		{
+			"iid": "webmcp_association_page",
+			"file": "webmcp.php",
+			"directory": "scripts"
 		}
 	]
 }
