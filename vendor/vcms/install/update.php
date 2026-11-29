@@ -83,7 +83,7 @@ if(!in_array('intern', $columnsBaseVeranstaltung)){
 
 if(in_array('datum', $columnsBaseVeranstaltung)){
 	$libGlobal->notificationTexts[] = 'Aktualisiere Tabelle base_veranstaltung';
-	$libDb->query("ALTER TABLE `base_veranstaltung` CHANGE `datum` `datum` DATETIME NOT NULL DEFAULT '1970-01-01 00:00:00'");
+	$libDb->query("ALTER TABLE `base_veranstaltung` CHANGE `datum` `datum` DATETIME NOT NULL DEFAULT '1000-01-01 00:00:00'");
 }
 
 
@@ -173,7 +173,6 @@ if(!in_array('einzugsermaechtigung_erteilt', $columnsBasePerson)){
 	$libDb->query('ALTER TABLE base_person ADD einzugsermaechtigung_erteilt tinyint(1) NOT NULL default 0');
 }
 
-
 /*
 * Update base_semester
 */
@@ -217,7 +216,7 @@ $columnsModChargierkalenderVeranstaltung = getColumns('mod_chargierkalender_vera
 
 if(in_array('datum', $columnsModChargierkalenderVeranstaltung)){
 	$libGlobal->notificationTexts[] = 'Aktualisiere Tabelle mod_chargierkalender_veranstaltung';
-	$libDb->query("ALTER TABLE `mod_chargierkalender_veranstaltung` CHANGE `datum` `datum` DATETIME NOT NULL DEFAULT '1970-01-01 00:00:00'");
+	$libDb->query("ALTER TABLE `mod_chargierkalender_veranstaltung` CHANGE `datum` `datum` DATETIME NOT NULL DEFAULT '1000-01-01 00:00:00'");
 }
 
 
@@ -228,12 +227,12 @@ $columnsModInternethomeNachricht = getColumns('mod_internethome_nachricht');
 
 if(in_array('startdatum', $columnsModInternethomeNachricht)){
 	$libGlobal->notificationTexts[] = 'Aktualisiere Tabelle mod_internethome_nachricht';
-	$libDb->query("ALTER TABLE `mod_internethome_nachricht` CHANGE `startdatum` `startdatum` DATETIME NOT NULL DEFAULT '1970-01-01 00:00:00'");
+	$libDb->query("ALTER TABLE `mod_internethome_nachricht` CHANGE `startdatum` `startdatum` DATETIME NOT NULL DEFAULT '1000-01-01 00:00:00'");
 }
 
 if(in_array('verfallsdatum', $columnsModInternethomeNachricht)){
 	$libGlobal->notificationTexts[] = 'Aktualisiere Tabelle mod_internethome_nachricht';
-	$libDb->query("ALTER TABLE `mod_internethome_nachricht` CHANGE `verfallsdatum` `verfallsdatum` DATETIME NOT NULL DEFAULT '1970-01-01 00:00:00'");
+	$libDb->query("ALTER TABLE `mod_internethome_nachricht` CHANGE `verfallsdatum` `verfallsdatum` DATETIME NOT NULL DEFAULT '1000-01-01 00:00:00'");
 }
 
 
@@ -244,7 +243,7 @@ $columnsModNewsNews = getColumns('mod_news_news');
 
 if(in_array('eingabedatum', $columnsModNewsNews)){
 	$libGlobal->notificationTexts[] = 'Aktualisiere Tabelle mod_news_news';
-	$libDb->query("ALTER TABLE `mod_news_news` CHANGE `eingabedatum` `eingabedatum` DATETIME NOT NULL DEFAULT '1970-01-01 00:00:00'");
+	$libDb->query("ALTER TABLE `mod_news_news` CHANGE `eingabedatum` `eingabedatum` DATETIME NOT NULL DEFAULT '1000-01-01 00:00:00'");
 }
 
 
@@ -254,7 +253,7 @@ $columnsModReservierungReservierung = getColumns('mod_reservierung_reservierung'
 
 if(in_array('datum', $columnsModReservierungReservierung)){
 	$libGlobal->notificationTexts[] = 'Aktualisiere Tabelle mod_reservierung_reservierung';
-	$libDb->query("ALTER TABLE `mod_reservierung_reservierung` CHANGE `datum` `datum` DATE NOT NULL DEFAULT '1970-01-01'");
+	$libDb->query("ALTER TABLE `mod_reservierung_reservierung` CHANGE `datum` `datum` DATE NOT NULL DEFAULT '1000-01-01'");
 }
 
 
@@ -265,7 +264,7 @@ $columnsSysLogIntranet = getColumns('sys_log_intranet');
 
 if(in_array('datum', $columnsSysLogIntranet)){
 	$libGlobal->notificationTexts[] = 'Aktualisiere Tabelle sys_log_intranet';
-	$libDb->query("ALTER TABLE `sys_log_intranet` CHANGE `datum` `datum` DATETIME NOT NULL DEFAULT '1970-01-01 00:00:00'");
+	$libDb->query("ALTER TABLE `sys_log_intranet` CHANGE `datum` `datum` DATETIME NOT NULL DEFAULT '1000-01-01 00:00:00'");
 }
 
 

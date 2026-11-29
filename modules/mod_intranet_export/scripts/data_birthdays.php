@@ -27,7 +27,7 @@ if($libAuth->isLoggedin()){
 		die('Das angegebene Jahr ist keine Zahl.');
 	}
 
-	$stmt = $libDb->prepare("SELECT * FROM base_person WHERE (gruppe = 'P' OR gruppe = 'B' OR gruppe = 'F' OR gruppe = 'C' OR gruppe = 'W' OR gruppe = 'G') AND (datum_geburtstag IS NOT NULl) ORDER BY DATE_FORMAT(datum_geburtstag, '%m%d')");
+	$stmt = $libDb->prepare("SELECT * FROM base_person WHERE (gruppe = 'P' OR gruppe = 'B' OR gruppe = 'F' OR gruppe = 'C' OR gruppe = 'W' OR gruppe = 'G') AND datum_geburtstag >= '1000-01-01' ORDER BY DATE_FORMAT(datum_geburtstag, '%m%d')");
 
 	$table = new vcms\LibTable($libDb);
 	$table->addHeader(array('datum_geburtstag', 'alter', 'anrede', 'rang', 'titel', 'vorname', 'praefix', 'name', 'suffix', 'zusatz1', 'strasse1', 'ort1', 'plz1', 'land1', 'telefon1', 'email', 'status', 'gruppe'));

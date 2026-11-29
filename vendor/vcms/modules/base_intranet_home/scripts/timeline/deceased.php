@@ -33,7 +33,7 @@ class LibDeceasedTimelineEvent extends \vcms\timeline\LibTimelineEvent{
 
 $zeitraum = $libTime->getZeitraum($libGlobal->semester);
 
-$stmt = $libDb->prepare("SELECT id, tod_datum, datum_geburtstag FROM base_person WHERE tod_datum IS NOT NULL AND datum_geburtstag IS NOT NULL AND DATEDIFF(tod_datum, :semesterstart) >= 0 AND DATEDIFF(tod_datum, :semesterende) <= 0 ORDER BY tod_datum");
+$stmt = $libDb->prepare("SELECT id, tod_datum, datum_geburtstag FROM base_person WHERE tod_datum >= '1000-01-01' AND datum_geburtstag >= '1000-01-01' AND DATEDIFF(tod_datum, :semesterstart) >= 0 AND DATEDIFF(tod_datum, :semesterende) <= 0 ORDER BY tod_datum");
 $stmt->bindValue(':semesterstart', $zeitraum[0]);
 $stmt->bindValue(':semesterende', $zeitraum[1]);
 $stmt->execute();
