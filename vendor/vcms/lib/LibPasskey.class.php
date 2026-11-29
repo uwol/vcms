@@ -28,11 +28,17 @@ use PDO;
 *
 * Passkeys are discoverable credentials with user verification, so that the browser offers the
 * passkeys of the site without an e-mail address and the device checks fingerprint, face or PIN.
-* The relying party is the host of the site URL. Attestation is not requested, as the site does
-* not restrict the authenticator models. The relying party is the main domain of the site, so
-* that passkeys work on all its subdomains, with or without www; passkeys stored for another
-* relying party are ignored, so that their owners fall back to the login link. Binary values travel base64url-encoded between browser
-* and server; the challenge of a ceremony is kept in the session and can be used only once.
+* Attestation is not requested, as the site does not restrict the authenticator models.
+*
+* The relying party is the main domain of the site, so that passkeys survive adding or removing
+* www or moving to another subdomain; passkeys stored for another relying party are ignored, so
+* that their owners fall back to the login link. The browser origin, however, has to be the host
+* of the site with or without www, so that a sibling subdomain run by someone else, e.g. under the
+* domain of an umbrella association or a hoster, cannot relay a login. Only a configured
+* base_core/passkey_domain admits all its subdomains.
+*
+* Binary values travel base64url-encoded between browser and server; the challenge of a ceremony
+* is kept in the session and can be used only once.
 */
 class LibPasskey
 {
@@ -305,14 +311,15 @@ class LibPasskey
     */
     public static function getRelyingPartyId(): string
     {
-        $host = strtolower(LibValue::string(LibGlobal::getSiteUrlHost()));
-        $domain = strtolower(trim(LibValue::string(LibGenericStorage::loadValue('base_core', 'passkey_domain'))));
+        $host = self::getSiteHost();
 
         if ($host == '' || filter_var($host, FILTER_VALIDATE_IP) !== false) {
             return $host;
         }
 
-        if ($domain != '' && ($host === $domain || str_ends_with($host, '.' . $domain))) {
+        $domain = self::getConfiguredDomain();
+
+        if ($domain != '') {
             return $domain;
         }
 
@@ -320,10 +327,30 @@ class LibPasskey
         return implode('.', array_slice($labels, -2));
     }
 
+    private static function getSiteHost(): string
+    {
+        return strtolower(LibValue::string(LibGlobal::getSiteUrlHost()));
+    }
+
     /*
-    * The origin of the browser has to be the host of the relying party or one of its subdomains,
-    * via https or on localhost. lbuchs/WebAuthn only compares the end of the host, without the
-    * dot before the relying party.
+    * base_core/passkey_domain if it is the host of the site URL or a domain above it, otherwise ''
+    */
+    private static function getConfiguredDomain(): string
+    {
+        $host = self::getSiteHost();
+        $domain = strtolower(trim(LibValue::string(LibGenericStorage::loadValue('base_core', 'passkey_domain'))));
+
+        if ($domain != '' && ($host === $domain || str_ends_with($host, '.' . $domain))) {
+            return $domain;
+        }
+
+        return '';
+    }
+
+    /*
+    * The origin of the browser has to be the host of the site with or without www, via https or on
+    * localhost; with a configured base_core/passkey_domain any host below it. lbuchs/WebAuthn only
+    * compares the end of the host with the relying party, without the dot before it.
     */
     private static function isValidOrigin(string $clientDataJson): bool
     {
@@ -341,7 +368,17 @@ class LibPasskey
             return false;
         }
 
-        return $host === $relyingPartyId || str_ends_with($host, '.' . $relyingPartyId);
+        if ($host !== $relyingPartyId && !str_ends_with($host, '.' . $relyingPartyId)) {
+            return false;
+        }
+
+        // Sharing passkeys with other subdomains needs the explicit configuration
+        if (self::getConfiguredDomain() != '') {
+            return true;
+        }
+
+        $withoutWww = fn(string $value): string => str_starts_with($value, 'www.') ? substr($value, 4) : $value;
+        return $withoutWww($host) === $withoutWww(self::getSiteHost());
     }
 
     /**

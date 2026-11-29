@@ -284,7 +284,8 @@ class LibCronjobs
             LibGenericStorage::saveValue('base_core', 'site_url', '');
         }
 
-        // Empty for the main domain of the site URL, see LibPasskey::getRelyingPartyId()
+        // Empty: passkeys are bound to the main domain and usable on the host of the site; set: bound to
+        // this domain and usable on all its subdomains, see LibPasskey
         if (!LibGenericStorage::attributeExists('base_core', 'passkey_domain')) {
             LibGenericStorage::saveValue('base_core', 'passkey_domain', '');
         }
