@@ -17,7 +17,9 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
+use vcms\LibCronjobs;
 use vcms\LibDb;
+use vcms\LibGenericStorage;
 use vcms\LibModuleHandler;
 use vcms\LibString;
 use vcms\LibSystemConfig;
@@ -89,17 +91,31 @@ if (isset($_POST['action'])) {
     * Install the engine and all modules
     */
     if ($_POST['action'] == 'install') {
-        echo '<p class="ui-alert ui-alert-info">Der Installer für die Engine wird gestartet.</p>';
-        runInstallScript('vendor/vcms/install/install.php');
+        // The address of the site goes into login links and is the relying party of passkeys, so it
+        // is confirmed here instead of being derived from the Host header of some later request
+        $siteUrl = rtrim(trim((string) ($_POST['site_url'] ?? '')), '/');
+        $siteUrlParts = parse_url($siteUrl);
 
-        foreach (LibModuleHandler::getModules() as $module) {
-            if ($module->getInstallScript() != '') {
-                echo '<p class="ui-alert ui-alert-info">Der Installer ' . $module->getPath() . '/' . $module->getInstallScript() . ' wird gestartet.</p>';
-                runInstallScript($module->getPath() . '/' . $module->getInstallScript());
+        if (!is_array($siteUrlParts) || !in_array($siteUrlParts['scheme'] ?? '', ['http', 'https'], true)
+                || ($siteUrlParts['host'] ?? '') == '' || isset($siteUrlParts['query']) || isset($siteUrlParts['fragment'])
+                || isset($siteUrlParts['user']) || isset($siteUrlParts['pass'])) {
+            echo '<p class="ui-alert ui-alert-danger">Die Adresse der Seite ist ungültig. Sie beginnt mit https:// oder http:// und enthält weder Parameter noch Anker, z. B. https://www.example.org</p>';
+        } else {
+            echo '<p class="ui-alert ui-alert-info">Der Installer für die Engine wird gestartet.</p>';
+            runInstallScript('vendor/vcms/install/install.php');
+
+            foreach (LibModuleHandler::getModules() as $module) {
+                if ($module->getInstallScript() != '') {
+                    echo '<p class="ui-alert ui-alert-info">Der Installer ' . $module->getPath() . '/' . $module->getInstallScript() . ' wird gestartet.</p>';
+                    runInstallScript($module->getPath() . '/' . $module->getInstallScript());
+                }
             }
-        }
 
-        echo '<p class="ui-alert ui-alert-info">Falls keine Fehlermeldung erschienen ist, sollte die Installation durchgeführt worden sein.</p>';
+            LibGenericStorage::saveValue('base_core', 'site_url', $siteUrl);
+            echo '<p class="ui-alert ui-alert-info">Die Adresse der Seite ist ' . LibString::protectXSS($siteUrl) . '. Sie lässt sich später in der Konfiguration unter base_core/site_url ändern.</p>';
+
+            echo '<p class="ui-alert ui-alert-info">Falls keine Fehlermeldung erschienen ist, sollte die Installation durchgeführt worden sein.</p>';
+        }
     }
     /*
     * Create an Internetwart
@@ -164,14 +180,31 @@ if (isset($_POST['action'])) {
     }
 }
 
+// The stored address of the site, before the installation the address of this request as suggestion
+try {
+    $suggestedSiteUrl = LibGenericStorage::loadValue('base_core', 'site_url');
+} catch (PDOException $e) {
+    $suggestedSiteUrl = '';
+}
+
+if ($suggestedSiteUrl == '') {
+    $suggestedSiteUrl = LibCronjobs::getCurrentSiteUrl();
+}
+
 ?>
 				<section class="flex flex-col gap-4">
 				<h2>Schritt 1: Installation des Gesamtsystems</h2>
 				<p>Die Gesamtinstallation installiert das Basissystem und alle Module. Sie ist einmalig bei der Erstinstallation des VCMS notwendig.</p>
 
-				<form action="installer.php" method="post">
+				<form action="installer.php" method="post" class="flex flex-col gap-4">
 					<input type="hidden" name="action" value="install"/>
-					<input type="submit" value="Gesamtinstallation starten" class="ui-btn ui-btn-secondary"/>
+					<div>
+						<label for="site_url">Adresse der Seite, über die sie öffentlich erreichbar ist. Sie steht in den Anmeldelinks und bindet die Passkeys der Mitglieder, bitte prüfen.</label>
+						<input type="text" id="site_url" name="site_url" size="40" class="ui-form-control" value="<?php echo LibString::protectXSS((string) $suggestedSiteUrl); ?>"/>
+					</div>
+					<div>
+						<input type="submit" value="Gesamtinstallation starten" class="ui-btn ui-btn-secondary"/>
+					</div>
 				</form>
 				</section>
 

@@ -52,6 +52,9 @@ if (isset($_POST['action']) && $_POST['action'] == 'link') {
 
     if (!LibString::isValidEmail($email)) {
         LibMessages::addError('Die angegebene Adresse ist keine E-Mail-Adresse.');
+    } elseif (LibGlobal::getSiteUrl() == '') {
+        // Without the address of the site, the link would be relative and useless in a mail
+        LibMessages::addError('Für diese Seite ist keine Adresse konfiguriert, daher können keine Anmeldelinks verschickt werden. Bitte wende Dich an den Internetwart.');
     } else {
         $delay = LibThrottle::getDelay('link', $email);
 

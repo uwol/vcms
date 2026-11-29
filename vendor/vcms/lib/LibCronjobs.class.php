@@ -278,8 +278,10 @@ class LibCronjobs
 
     public static function initConfiguration(): void
     {
-        if (LibGenericStorage::loadValue('base_core', 'site_url') == '') {
-            LibGenericStorage::saveValue('base_core', 'site_url', self::getCurrentSiteUrl());
+        // The installer sets the address of the site; it is not derived from the Host header of a
+        // request, as it goes into login links and binds the passkeys
+        if (!LibGenericStorage::attributeExists('base_core', 'site_url')) {
+            LibGenericStorage::saveValue('base_core', 'site_url', '');
         }
 
         if (!LibGenericStorage::attributeExists('base_core', 'smtp_host')) {
@@ -393,6 +395,10 @@ class LibCronjobs
 
     // ------------------------------------------------------
 
+    /*
+    * The address of the current request, only as suggestion in the installer, as the Host header
+    * comes from the client
+    */
     public static function getCurrentSiteUrl(): string
     {
         $result = (@$_SERVER['HTTPS'] == 'on') ? 'https://' : 'http://';
