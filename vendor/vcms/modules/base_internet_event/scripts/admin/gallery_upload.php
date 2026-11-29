@@ -33,13 +33,13 @@ header('Content-Type: application/json; charset=utf-8');
 
 $uploadedFiles = LibValue::array($_FILES['files'] ?? null);
 
-if (isset($_REQUEST['veranstaltungId']) && LibString::isDigits($_REQUEST['veranstaltungId']) && isset($uploadedFiles['name'])) {
+if (isset($_REQUEST['eventId']) && LibString::isDigits($_REQUEST['eventId']) && isset($uploadedFiles['name'])) {
 
     $allowedExtensions = ['jpg', 'jpeg'];
-    $numerOfFiles = count(LibValue::array($uploadedFiles['name']));
+    $numberOfFiles = count(LibValue::array($uploadedFiles['name']));
     $filesResult = [];
 
-    for ($i = 0; $i < $numerOfFiles; $i++) {
+    for ($i = 0; $i < $numberOfFiles; $i++) {
         $fileResult = handleFileUpload($i, $allowedExtensions, $uploadedFiles);
         $filesResult[] = $fileResult;
     }
@@ -81,7 +81,7 @@ function handleFileUpload(int $i, array $allowedExtensions, array $uploadedFiles
         $allowedExtensionsString = implode(', ', $allowedExtensions);
         $result['error'] = 'Die Dateiendung ist nicht korrekt. Erlaubt sind ' .$allowedExtensionsString. '.';
     } else {
-        LibImage::saveEventPhotoByAjax(LibValue::id($_REQUEST['veranstaltungId']), $filename. '.' .$ext, LibValue::text($tmp_name));
+        LibImage::saveEventPhotoByAjax(LibValue::id($_REQUEST['eventId']), $filename. '.' .$ext, LibValue::text($tmp_name));
 
         if (LibMessages::hasErrors()) {
             $result['error'] = implode(' ', LibMessages::getErrors());

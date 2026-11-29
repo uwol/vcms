@@ -35,9 +35,9 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
 * actions
 */
 
-if (isset($_POST["chargierCalendarChangeRegistrationState"]) && $_POST["chargierCalendarChangeRegistrationState"] != "" && isset($_POST['chargierveranstaltungid']) && $_POST['chargierveranstaltungid'] != "") {
+if (isset($_POST["chargierCalendarChangeRegistrationState"]) && $_POST["chargierCalendarChangeRegistrationState"] != "" && isset($_POST['chargierEventId']) && $_POST['chargierEventId'] != "") {
     $stmt = LibDb::prepare("SELECT * FROM mod_chargierkalender_veranstaltung WHERE id=:id");
-    $stmt->bindValue(':id', $_POST['chargierveranstaltungid'], PDO::PARAM_INT);
+    $stmt->bindValue(':id', $_POST['chargierEventId'], PDO::PARAM_INT);
     $stmt->execute();
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -45,12 +45,12 @@ if (isset($_POST["chargierCalendarChangeRegistrationState"]) && $_POST["chargier
     if (is_array($row) && @date("Y-m-d H:i:s") <= $row["datum"]) {
         if ($_POST["chargierCalendarChangeRegistrationState"] == "register") {
             $stmt = LibDb::prepare("INSERT IGNORE INTO mod_chargierkalender_teilnahme (chargierveranstaltung, mitglied) VALUES (:chargierveranstaltung, :mitglied)");
-            $stmt->bindValue(':chargierveranstaltung', $_POST['chargierveranstaltungid'], PDO::PARAM_INT);
+            $stmt->bindValue(':chargierveranstaltung', $_POST['chargierEventId'], PDO::PARAM_INT);
             $stmt->bindValue(':mitglied', LibAuth::getId(), PDO::PARAM_INT);
             $stmt->execute();
         } else {
             $stmt = LibDb::prepare("DELETE FROM mod_chargierkalender_teilnahme WHERE chargierveranstaltung=:chargierveranstaltung AND mitglied=:mitglied");
-            $stmt->bindValue(':chargierveranstaltung', $_POST['chargierveranstaltungid'], PDO::PARAM_INT);
+            $stmt->bindValue(':chargierveranstaltung', $_POST['chargierEventId'], PDO::PARAM_INT);
             $stmt->bindValue(':mitglied', LibAuth::getId(), PDO::PARAM_INT);
             $stmt->execute();
         }
@@ -105,7 +105,7 @@ function addChargiereventTimelineEvents(\vcms\timeline\LibTimelineEventSet $time
 
         if (date('Y-m-d H:i:s') < $row['datum']) {
             $form .= '<form action="index.php?pid=intranet_home" method="post">';
-            $form .= '<input type="hidden" name="chargierveranstaltungid" value="' .$row['id']. '" />';
+            $form .= '<input type="hidden" name="chargierEventId" value="' .$row['id']. '" />';
             $form .= '<input type="hidden" name="semester" value="' .LibRequest::getSemester(). '" />';
 
             if ($isRegistered) {

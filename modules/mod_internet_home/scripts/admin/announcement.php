@@ -124,8 +124,8 @@ $array['text'] = $array['text'] ?? '';
 
 //images
 if (isset($_POST['formType']) && $_POST['formType'] == 'imageUpload') {
-    if ((LibValue::array($_FILES['bilddatei'] ?? null)['tmp_name'] ?? '') != '') {
-        LibImage::saveHomeImageByFilesArray(LibValue::id($_REQUEST['id'] ?? ''), 'bilddatei');
+    if ((LibValue::array($_FILES['imageFile'] ?? null)['tmp_name'] ?? '') != '') {
+        LibImage::saveHomeImageByFilesArray(LibValue::id($_REQUEST['id'] ?? ''), 'imageFile');
     }
 } elseif (isset($_POST['action']) && $_POST['action'] == 'imageDelete') {
     LibImage::deleteHomeImage(LibValue::id($_POST['id'] ?? ''));
@@ -200,9 +200,9 @@ if ((isset($_REQUEST['id']) && $_REQUEST['id'] != '') || $array['id'] != '') {
         $array['id'] = $_REQUEST['id'];
     }
 
-    $posssibleImage = LibModuleHandler::getModuleDirectory(). '/custom/img/' .LibValue::string($array['id']). '.jpg';
+    $possibleImage = LibModuleHandler::getModuleDirectory(). '/custom/img/' .LibValue::string($array['id']). '.jpg';
 
-    if (is_file($posssibleImage)) {
+    if (is_file($possibleImage)) {
         echo '<div class="block mx-auto">';
         echo '<div class="img-box">';
 
@@ -214,7 +214,7 @@ if ((isset($_REQUEST['id']) && $_REQUEST['id'] != '') || $array['id'] != '') {
         echo '</form>';
         echo '</span>';
 
-        echo '<img src="' .$posssibleImage. '" class="max-w-full h-auto block mx-auto" alt="Veranstaltungsbild" />';
+        echo '<img src="' .$possibleImage. '" class="max-w-full h-auto block mx-auto" alt="Veranstaltungsbild" />';
         echo '</div>';
         echo '</div>';
     }
@@ -222,7 +222,7 @@ if ((isset($_REQUEST['id']) && $_REQUEST['id'] != '') || $array['id'] != '') {
     //image upload form
     echo '<form action="index.php?pid=intranet_admin_announcement&amp;id=' .LibValue::string($array['id']). '" method="post" enctype="multipart/form-data" class="text-center">';
     echo '<input type="hidden" name="formType" value="imageUpload" />';
-    LibForm::printFileUpload('bilddatei', 'Bild hochladen', false, false, [], ['image/jpeg']);
+    LibForm::printFileUpload('imageFile', 'Bild hochladen', false, false, [], ['image/jpeg']);
     echo '</form>';
 }
 

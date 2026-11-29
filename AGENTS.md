@@ -89,7 +89,12 @@ same files as CI. When adding a new top-level PHP file, add it to `bin/php-files
 - Comment style: the comment text starts with a capital letter, and `//` comments have a space
   after the marker, e.g. `// Relax sql_mode so that ...` (never `//relax sql_mode ...`). 
   The first word of `/* ... */` and `/** ... */` blocks is capitalized, too.
-- Identifiers (classes, methods, functions, variables, file names) MUST be in English.
+- Identifiers (classes, methods, functions, variables, file names, array keys, SQL aliases, form
+  fields and request parameters) MUST be in English. Exceptions: names of database columns, also as
+  form fields that map to them; terms of the fraternity domain without an English equivalent
+  (`Leibvater`, `Fuchs`, `Bursch`, `Chargierkalender`, `Internetwart`, `Wart`); keys of the module
+  manifest (`gruppen`, `aemter`); the properties of `LibConfig`; and GET parameters of links that may
+  be bookmarked or subscribed (`semester`, `jahr`, `mitgliedid`).
 - Database tables and columns are German legacy (`base_person.gruppe`, `base_veranstaltung.titel`)
   and MUST NOT be renamed. Map them to English variable names in the PHP code.
 - Page ids (`pid`) and include ids (`iid`) are part of the public URL space and MUST NOT be renamed

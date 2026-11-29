@@ -71,8 +71,8 @@ function addBirthdayTimelineEventsOfYear(\vcms\timeline\LibTimelineEventSet $tim
     $stmt->execute();
 
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        $birtdayYear = LibTime::formatYearString(LibValue::text($row['datum_geburtstag']));
-        $age = LibTime::checkSignificantBirthdayYear($birtdayYear, $year);
+        $birthdayYear = LibTime::formatYearString(LibValue::text($row['datum_geburtstag']));
+        $age = LibTime::checkSignificantBirthdayYear($birthdayYear, $year);
 
         if ($age) {
             $dateObject = new DateTime(LibValue::string($row['datum_geburtstag']));

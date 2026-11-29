@@ -106,8 +106,8 @@ elseif (isset($_POST['action']) && $_POST['action'] == 'upload' && $element inst
 
         $requestedGroups = [];
 
-        if (isset($_POST['gruppen']) && is_array($_POST['gruppen'])) {
-            foreach ($_POST['gruppen'] as $requestedGroup) {
+        if (isset($_POST['groups']) && is_array($_POST['groups'])) {
+            foreach ($_POST['groups'] as $requestedGroup) {
                 if (is_string($requestedGroup) && in_array($requestedGroup, $validGroups, true)) {
                     $requestedGroups[] = $requestedGroup;
                 }
@@ -196,7 +196,7 @@ if (!empty(LibAuth::getOffices())) {
 
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         if ($row['bezeichnung'] != "X" && $row['bezeichnung'] != "T" && $row['bezeichnung'] != "V") {
-            echo '<div class="ui-form-check"><input class="ui-form-check-input" type="checkbox" name="gruppen[]" value="' .LibString::protectXSS($row['bezeichnung']). '"';
+            echo '<div class="ui-form-check"><input class="ui-form-check-input" type="checkbox" name="groups[]" value="' .LibString::protectXSS($row['bezeichnung']). '"';
 
             if (LibGenericStorage::loadValueInCurrentModule('preselect_rights') == 1) {
                 echo ' checked="checked"';

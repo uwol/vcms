@@ -80,9 +80,9 @@ foreach ($storage as $moduleid => $arrays) {
     echo '<h2>' .LibString::protectXSS($moduleid). '</h2>';
 
     //arrays
-    foreach ($arrays as $array_name => $positionen) {
+    foreach ($arrays as $array_name => $positions) {
         //positions and values at that positions
-        foreach ($positionen as $position => $value) {
+        foreach ($positions as $position => $value) {
             echo '<div class="grid grid-cols-12 gap-x-6">';
             echo '<label class="ui-col-form-label col-span-12 sm:col-span-4">' .LibString::protectXSS($array_name). '</label>';
 

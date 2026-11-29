@@ -93,11 +93,11 @@ if (is_array($row) && LibEvent::isFacebookEvent($row)) {
         echo '<div class="shrink-0" style="text-align:center">';
         echo '<span style="font-size:32px;line-height:32px">' .LibTime::formatDayString(LibValue::text($row['datum'])). '</span><br />';
 
-        $monatName = LibTime::getMonth(LibTime::formatMonthString(LibValue::text($row['datum'])));
-        $monatNameSubstr = substr($monatName, 0, 3);
-        $monatNameUpper = strtoupper($monatNameSubstr);
+        $monthName = LibTime::getMonth(LibTime::formatMonthString(LibValue::text($row['datum'])));
+        $monthNameShort = substr($monthName, 0, 3);
+        $monthNameUpper = strtoupper($monthNameShort);
 
-        echo '<span style="font-size:12px;line-height:12px;color:#e34e60">' .$monatNameUpper. '</span>';
+        echo '<span style="font-size:12px;line-height:12px;color:#e34e60">' .$monthNameUpper. '</span>';
         echo '</div>';
 
         echo '<div class="grow">';

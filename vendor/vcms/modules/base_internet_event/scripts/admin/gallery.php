@@ -39,7 +39,7 @@ if (!isset($_REQUEST['id']) || !LibString::isDigits($_REQUEST['id'])) {
 $id = $_REQUEST['id'];
 
 // The number of the picture an action refers to, checked with LibString::isDigits() before use
-$pictureNumber = $_POST['bildnr'] ?? null;
+$pictureNumber = $_POST['pictureNumber'] ?? null;
 
 
 if (LibGallery::hasFotowartPrivilege(LibAuth::getOffices())) {
@@ -135,7 +135,7 @@ echo '<script>
 	document.addEventListener("DOMContentLoaded", function() {
 		"use strict";
 
-		var url = "api.php?iid=event_admin_galerie_upload&veranstaltungId=' .$id. '";
+		var url = "api.php?iid=event_admin_galerie_upload&eventId=' .$id. '";
 		var input = document.getElementById("fileupload");
 		var progressBar = document.querySelector("#progress .ui-progress-bar");
 
@@ -297,7 +297,7 @@ if (is_dir('custom/veranstaltungsfotos/' .$id)) {
 
             echo '<form method="post" action="index.php?pid=event_admin_galerie">';
             echo '<input type="hidden" name="id" value="' .$id. '" />';
-            echo '<input type="hidden" name="bildnr" value="' .$key. '" />';
+            echo '<input type="hidden" name="pictureNumber" value="' .$key. '" />';
             echo '<button type="submit" name="action" value="main" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" title="Als Hauptbild verwenden"><i class="fa fa-home public" aria-hidden="true"></i></button> ';
             echo '| ';
             echo '<button type="submit" name="action" value="public" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" title="Veröffentlichen"><i class="fa fa-users public" aria-hidden="true"></i></button> ';

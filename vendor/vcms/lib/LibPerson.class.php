@@ -95,11 +95,11 @@ class LibPerson
         /*
         * sum points
         */
-        $stmt = LibDb::prepare("SELECT SUM(punkte) AS summe FROM sys_log_intranet WHERE mitglied = :mitglied AND DATE_SUB(CURDATE(),INTERVAL :interval DAY) <= datum");
+        $stmt = LibDb::prepare("SELECT SUM(punkte) AS pointsSum FROM sys_log_intranet WHERE mitglied = :mitglied AND DATE_SUB(CURDATE(),INTERVAL :interval DAY) <= datum");
         $stmt->bindValue(':mitglied', $id, PDO::PARAM_INT);
         $stmt->bindValue(':interval', $averagePeriod, PDO::PARAM_INT);
         $stmt->execute();
-        $fullPoints = LibDb::fetchValue($stmt, 'summe');
+        $fullPoints = LibDb::fetchValue($stmt, 'pointsSum');
 
         /*
         * average points per day

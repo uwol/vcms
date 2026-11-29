@@ -164,10 +164,10 @@ if ($ownprofile) {
             $stmt->execute();
         }
     } elseif (isset($_POST['formType']) && $_POST['formType'] == 'photoDataUpload') {
-        $uploadedFile = LibValue::array($_FILES['bilddatei'] ?? null);
+        $uploadedFile = LibValue::array($_FILES['imageFile'] ?? null);
 
         if (isset($uploadedFile['tmp_name']) && $uploadedFile['tmp_name'] != '') {
-            LibImage::savePersonPhotoByFilesArray(LibAuth::getId(), 'bilddatei');
+            LibImage::savePersonPhotoByFilesArray(LibAuth::getId(), 'imageFile');
         }
     } elseif (isset($_POST['formType']) && $_POST['formType'] == 'personPassword') {
         $oldPassword = $_POST['oldpwd'] ?? '';
@@ -422,7 +422,7 @@ if ($count > 0) {
 /*
 * Co-fuchsia
 */
-$stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person AS confuchs, base_person AS ich WHERE confuchs.semester_reception = ich.semester_reception AND ich.id=:id AND confuchs.id!=:id2");
+$stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person AS confuchs, base_person AS me WHERE confuchs.semester_reception = me.semester_reception AND me.id=:id AND confuchs.id!=:id2");
 $stmt->bindValue(':id', $id, PDO::PARAM_INT);
 $stmt->bindValue(':id2', $id, PDO::PARAM_INT);
 $stmt->execute();
@@ -432,7 +432,7 @@ if ($count > 0) {
     echo '<section class="flex flex-col gap-4">';
     echo '<h2>Confuchsen</h2>';
 
-    $stmt = LibDb::prepare("SELECT confuchs.id, confuchs.anrede, confuchs.titel, confuchs.rang, confuchs.vorname, confuchs.praefix, confuchs.name, confuchs.suffix, confuchs.status, confuchs.beruf, confuchs.ort1, confuchs.tod_datum, confuchs.datum_geburtstag, confuchs.gruppe, confuchs.leibmitglied FROM base_person AS confuchs, base_person AS ich WHERE confuchs.semester_reception = ich.semester_reception AND ich.id=:id1 AND confuchs.id!=:id2");
+    $stmt = LibDb::prepare("SELECT confuchs.id, confuchs.anrede, confuchs.titel, confuchs.rang, confuchs.vorname, confuchs.praefix, confuchs.name, confuchs.suffix, confuchs.status, confuchs.beruf, confuchs.ort1, confuchs.tod_datum, confuchs.datum_geburtstag, confuchs.gruppe, confuchs.leibmitglied FROM base_person AS confuchs, base_person AS me WHERE confuchs.semester_reception = me.semester_reception AND me.id=:id1 AND confuchs.id!=:id2");
     $stmt->bindValue(':id1', $id, PDO::PARAM_INT);
     $stmt->bindValue(':id2', $id, PDO::PARAM_INT);
     printPersons($stmt);
@@ -525,7 +525,7 @@ function printPersonSignature(array $row, ?bool $ownprofile): void
         //image upload form
         echo '<form action="index.php?pid=intranet_person" method="post" enctype="multipart/form-data" class="text-center">';
         echo '<input type="hidden" name="formType" value="photoDataUpload" />';
-        LibForm::printFileUpload('bilddatei', 'Foto (4x3) hochladen', false, false, [], ['image/jpeg']);
+        LibForm::printFileUpload('imageFile', 'Foto (4x3) hochladen', false, false, [], ['image/jpeg']);
         echo '</form>';
     }
 }

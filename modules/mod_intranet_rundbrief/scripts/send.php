@@ -199,14 +199,14 @@ if (!isset($_POST['message']) || $_POST['message'] == '' || !isset($_POST['subje
     }
 
     //attachement
-    $attachementFile = '';
-    $attachementName = '';
+    $attachmentFile = '';
+    $attachmentName = '';
 
-    $attachement = LibValue::array($_FILES['anhang'] ?? null);
+    $attachment = LibValue::array($_FILES['attachment'] ?? null);
 
-    if (isset($attachement['tmp_name']) && isset($attachement['name'])) {
-        $attachementFile = LibValue::string($attachement['tmp_name']);
-        $attachementName = LibValue::string($attachement['name']);
+    if (isset($attachment['tmp_name']) && isset($attachment['name'])) {
+        $attachmentFile = LibValue::string($attachment['tmp_name']);
+        $attachmentName = LibValue::string($attachment['name']);
     }
 
     $recipientsPerMail = 15;
@@ -219,7 +219,7 @@ if (!isset($_POST['message']) || $_POST['message'] == '' || !isset($_POST['subje
         echo '<hr />';
         echo '<p>Sende E-Mail ' .$mailNumber;
 
-        if (is_file($attachementFile)) {
+        if (is_file($attachmentFile)) {
             echo ' mit Anhang';
         }
 
@@ -238,8 +238,8 @@ if (!isset($_POST['message']) || $_POST['message'] == '' || !isset($_POST['subje
             LibValue::text($email),
             LibValue::text($_POST['message']),
             $subRecipientsArray,
-            $attachementFile,
-            $attachementName
+            $attachmentFile,
+            $attachmentName
         );
     }
 }
@@ -249,7 +249,7 @@ echo LibMessages::getNotificationBoxText();
 
 
 /** @param array<int, array{0: int|float|string|null, 1: string}> $recipientsArray */
-function sendMail(?string $fromName, ?string $subject, ?string $replyEmail, ?string $message, array $recipientsArray, ?string $attachementFile, ?string $attachementName): void
+function sendMail(?string $fromName, ?string $subject, ?string $replyEmail, ?string $message, array $recipientsArray, ?string $attachmentFile, ?string $attachmentName): void
 {
     $mail = LibMail::createPHPMailer($fromName);
 
@@ -267,8 +267,8 @@ function sendMail(?string $fromName, ?string $subject, ?string $replyEmail, ?str
         $mail->addBCC(LibValue::string($recipient[0]));
     }
 
-    if ($attachementFile !== null && is_file($attachementFile)) {
-        $mail->addAttachment($attachementFile, (string) $attachementName);
+    if ($attachmentFile !== null && is_file($attachmentFile)) {
+        $mail->addAttachment($attachmentFile, (string) $attachmentName);
     }
 
     if (!$mail->send()) {

@@ -157,7 +157,7 @@ $formattedSenderString = $formattedMemberNameString. ' <' .$email. '>';
 
 LibForm::printStaticText('Absender', $formattedSenderString);
 LibForm::printTextInput('subject', 'Betreff', '');
-LibForm::printFileInput('anhang', 'Anhang');
+LibForm::printFileInput('attachment', 'Anhang');
 LibForm::printTextarea('message', 'Nachricht', '');
 LibForm::printSubmitButton('<i class="fa fa-envelope-o" aria-hidden="true"></i> Nachricht verschicken');
 

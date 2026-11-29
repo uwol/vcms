@@ -189,9 +189,9 @@ if (!is_array($personRow)) {
 // Was a file uploaded?
 if (isset($_POST['formType']) && $_POST['formType'] == 'photoUpload') {
     // Was a file uploaded?
-    if ((LibValue::array($_FILES['bilddatei'] ?? null)['tmp_name'] ?? '') != '') {
+    if ((LibValue::array($_FILES['imageFile'] ?? null)['tmp_name'] ?? '') != '') {
         if ($personRow['id'] != '') {
-            LibImage::savePersonPhotoByFilesArray(LibValue::id($personRow['id']), 'bilddatei');
+            LibImage::savePersonPhotoByFilesArray(LibValue::id($personRow['id']), 'imageFile');
         }
     }
 } elseif (isset($_POST['action']) && $_POST['action'] == 'photoDelete') {
@@ -355,7 +355,7 @@ if ($personRow['id'] != '') {
     //image upload form
     echo '<form action="index.php?pid=intranet_admin_person&amp;id='. $personRow['id'] .'" method="post" enctype="multipart/form-data" class="text-center">';
     echo '<input type="hidden" name="formType" value="photoUpload" />';
-    LibForm::printFileUpload('bilddatei', 'Foto (4x3) hochladen', false, false, [], ['image/jpeg']);
+    LibForm::printFileUpload('imageFile', 'Foto (4x3) hochladen', false, false, [], ['image/jpeg']);
     echo '</form>';
 }
 

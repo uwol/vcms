@@ -66,13 +66,13 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         $tArray[$semesterReception][$personId]['status'] = $row['status'];
 
         if ($row['age'] > 0 && $row['age'] < 200) {
-            $tArray[$semesterReception][$personId]['alter'] = $row['age'];
+            $tArray[$semesterReception][$personId]['age'] = $row['age'];
         }
 
         $tArray[$semesterReception][$personId]['vorname'] = trim($firstName);
         $tArray[$semesterReception][$personId]['name'] = $row['name'];
         $tArray[$semesterReception][$personId]['praefix'] = $row['praefix'];
-        $tArray[$semesterReception][$personId]['anzahlChargen'] = $countChargen;
+        $tArray[$semesterReception][$personId]['chargenCount'] = $countChargen;
     }
 }
 
@@ -107,11 +107,11 @@ echo '<div class="grid grid-cols-12 gap-x-6 gap-y-4">';
 
 $stmt = LibDb::prepare("SELECT COUNT(id) AS number FROM base_person WHERE gruppe='F' OR gruppe='B'");
 $stmt->execute();
-$aktive = LibDb::fetchValue($stmt, 'number');
+$activeCount = LibDb::fetchValue($stmt, 'number');
 
 echo '<div class="col-span-12 sm:col-span-4">';
 echo '<p>';
-echo '<span class="ui-badge">' .$aktive. '</span> Aktive';
+echo '<span class="ui-badge">' .$activeCount. '</span> Aktive';
 echo '</p>';
 echo '</div>';
 
@@ -129,11 +129,11 @@ echo '</div>';
 
 $stmt = LibDb::prepare("SELECT COUNT(id) AS number FROM base_person WHERE (gruppe='F' OR gruppe='B') AND (status LIKE '%ex loco%' OR status LIKE '%Inaktiv%')");
 $stmt->execute();
-$inaktive = LibDb::fetchValue($stmt, 'number');
+$inactiveCount = LibDb::fetchValue($stmt, 'number');
 
 echo '<div class="col-span-12 sm:col-span-4">';
 echo '<p>';
-echo '<span class="ui-badge">' .$inaktive. '</span> ex loco oder inaktiv';
+echo '<span class="ui-badge">' .$inactiveCount. '</span> ex loco oder inaktiv';
 echo '</p>';
 echo '</div>';
 
@@ -190,11 +190,11 @@ foreach ($tArray as $key1 => $value1) {
         echo ' ' .LibString::protectXSS(substr((string) $value2['name'], 0, 1)). '.';
         echo '</a>';
 
-        if (isset($value2['alter']) && is_numeric($value2['alter'])) {
-            echo ' (' .$value2['alter']. ')';
+        if (isset($value2['age']) && is_numeric($value2['age'])) {
+            echo ' (' .$value2['age']. ')';
         }
 
-        echo ' (' .$value2['anzahlChargen']. ')';
+        echo ' (' .$value2['chargenCount']. ')';
         echo '</td>';
 
         $i++;

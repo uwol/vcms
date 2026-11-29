@@ -90,11 +90,11 @@ function runInstallScript(string $scriptPath): void
     }
 }
 
-if (isset($_REQUEST['aktion'])) {
+if (isset($_REQUEST['action'])) {
     /*
     * install all modules
     */
-    if ($_REQUEST['aktion'] == 'installAllModules') {
+    if ($_REQUEST['action'] == 'installAllModules') {
         echo '<p class="ui-alert ui-alert-info">Der Installer für die Engine wird gestartet.</p>';
         runInstallScript('vendor/vcms/install/install.php');
 
@@ -109,7 +109,7 @@ if (isset($_REQUEST['aktion'])) {
     }
     /*
     * generate an internetwart
-    */ elseif ($_REQUEST['aktion'] == 'createInternetWart') {
+    */ elseif ($_REQUEST['action'] == 'createInternetWart') {
         // Without the former PDO warning mode a failed statement throws, e.g. before the installation
         try {
             if (isset($_REQUEST['email']) && trim($_REQUEST['email']) != '' && isset($_REQUEST['pwd1']) && trim($_REQUEST['pwd1']) != '') {
@@ -186,7 +186,7 @@ if (isset($_REQUEST['aktion'])) {
 ?>
 				<section class="flex flex-col gap-4">
 				<h2>Schritt 1: Installation des Gesamtsystems</h2>
-				<p>Mit dem Aufruf der <a href="installer.php?aktion=installAllModules">Gesamtinstallation</a> wird die Installation für das Basissystem und alle Module gestartet. Dies ist einmalig bei der Erstinstallation des VCMS notwendig.</p>
+				<p>Mit dem Aufruf der <a href="installer.php?action=installAllModules">Gesamtinstallation</a> wird die Installation für das Basissystem und alle Module gestartet. Dies ist einmalig bei der Erstinstallation des VCMS notwendig.</p>
 				</section>
 
 				<section class="flex flex-col gap-4">
@@ -194,7 +194,7 @@ if (isset($_REQUEST['aktion'])) {
 				<p>Nach der Gesamtinstallation muss ein Internetwart angelegt werden, um sich initial im Intranet anmelden zu können.</p>
 
 				<form action="installer.php" method="post" class="flex flex-col gap-4">
-					<input type="hidden" name="aktion" value="createInternetWart"/>
+					<input type="hidden" name="action" value="createInternetWart"/>
 					<div>
 						<input type="text" name="vorname" size="20" class="ui-form-control" placeholder="Vorname"/>
 					</div>

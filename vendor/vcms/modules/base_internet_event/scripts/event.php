@@ -206,10 +206,10 @@ function printEventDetailDateTime(array $row): void
     echo '<div class="text-center">';
     echo '<h3>';
 
-    $monatName = LibTime::getMonth(LibTime::formatMonthString(LibValue::text($row['datum'])));
-    $monatNameSubstr = substr($monatName, 0, 3);
+    $monthName = LibTime::getMonth(LibTime::formatMonthString(LibValue::text($row['datum'])));
+    $monthNameShort = substr($monthName, 0, 3);
 
-    echo $monatNameSubstr;
+    echo $monthNameShort;
     echo ' ';
     echo LibTime::formatYearString(LibValue::text($row['datum']));
     echo '</h3>';

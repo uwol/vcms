@@ -103,7 +103,7 @@ class LibAssociation
 
     public static function getDaughtersString(int|string|null $associationId, ?string $pid): string
     {
-        $stmt = LibDb::prepare("SELECT tochter.id, tochter.titel, tochter.name FROM base_verein AS mutter, base_verein AS tochter WHERE mutter.id = tochter.mutterverein AND mutter.id = :id");
+        $stmt = LibDb::prepare("SELECT daughter.id, daughter.titel, daughter.name FROM base_verein AS mother, base_verein AS daughter WHERE mother.id = daughter.mutterverein AND mother.id = :id");
         $stmt->bindValue(':id', $associationId, PDO::PARAM_INT);
         $stmt->execute();
 
@@ -130,7 +130,7 @@ class LibAssociation
 
     public static function getMergedString(int|string|null $associationId, ?string $pid): string
     {
-        $stmt = LibDb::prepare("SELECT fusionierend.id, fusionierend.titel, fusionierend.name FROM base_verein AS fusionierend, base_verein AS fusioniert WHERE fusioniert.id = fusionierend.fusioniertin AND fusioniert.id = :id");
+        $stmt = LibDb::prepare("SELECT merging.id, merging.titel, merging.name FROM base_verein AS merging, base_verein AS merged WHERE merged.id = merging.fusioniertin AND merged.id = :id");
         $stmt->bindValue(':id', $associationId, PDO::PARAM_INT);
         $stmt->execute();
 
@@ -195,11 +195,11 @@ class LibAssociation
 
         $internetwarte = [];
 
-        $stmt = LibDb::prepare('SELECT COUNT(*) AS anzahlsemester, base_person.id FROM base_person, base_semester WHERE base_semester.internetwart = base_person.id AND gruppe != "X" AND gruppe != "T" AND gruppe != "C" AND gruppe != "W" AND gruppe != "G" AND email IS NOT NULL AND email != "" AND password_hash IS NOT NULL AND password_hash != "" GROUP BY id');
+        $stmt = LibDb::prepare('SELECT COUNT(*) AS semesterCount, base_person.id FROM base_person, base_semester WHERE base_semester.internetwart = base_person.id AND gruppe != "X" AND gruppe != "T" AND gruppe != "C" AND gruppe != "W" AND gruppe != "G" AND email IS NOT NULL AND email != "" AND password_hash IS NOT NULL AND password_hash != "" GROUP BY id');
         $stmt->execute();
 
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            $internetwarte[LibValue::id($row['id']) ?? ''] = $row['anzahlsemester'];
+            $internetwarte[LibValue::id($row['id']) ?? ''] = $row['semesterCount'];
         }
 
         return $internetwarte;

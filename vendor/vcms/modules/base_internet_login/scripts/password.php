@@ -34,7 +34,7 @@ if (!defined('VCMS')) {
 
 
 if (isset($_POST['email']) && $_POST['email'] != '' &&
-        isset($_POST['geburtsdatum']) && $_POST['geburtsdatum'] != '') {
+        isset($_POST['birthdate']) && $_POST['birthdate'] != '') {
 
     if (!LibString::isValidEmail($_POST['email'])) {
         LibMessages::addError('Die angegebene Adresse ist keine E-Mail-Adresse.');
@@ -51,7 +51,7 @@ if (isset($_POST['email']) && $_POST['email'] != '' &&
             //no birthday stored, password reset is not allowed
             //burn CPU-cycles
             LibAuth::encryptPassword('dummyPassword');
-        } elseif ($row['datum_geburtstag'] != LibTime::assureMysqlDate($_POST['geburtsdatum'])) {
+        } elseif ($row['datum_geburtstag'] != LibTime::assureMysqlDate($_POST['birthdate'])) {
             //burn CPU-cycles
             LibAuth::encryptPassword('dummyPassword');
         } else {
@@ -97,7 +97,7 @@ echo '<form action="index.php?pid=password" method="post">';
 echo '<fieldset>';
 
 LibForm::printTextInput('email', 'E-Mail-Adresse', '', 'email', false, true);
-LibForm::printDateInput('geburtsdatum', 'Geburtsdatum', '', false, true, [], '', date('Y-m-d'));
+LibForm::printDateInput('birthdate', 'Geburtsdatum', '', false, true, [], '', date('Y-m-d'));
 LibForm::printSubmitButton('<i class="fa fa-pencil-square-o" aria-hidden="true"></i> Neues Passwort anfordern');
 
 echo '</fieldset>';
