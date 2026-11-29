@@ -62,11 +62,11 @@ class LibGenealogyElement
     public function searchFirstLeibvater(): int|string|null
     {
         // Track visited ids, because the leibmitglied references may form a cycle
-        $visitedIds = [$this->id];
+        $visited = [$this->id];
         $element = $this;
 
-        while ($element->leibvater != '' && !in_array($element->leibvater, $visitedIds)) {
-            $visitedIds[] = $element->leibvater;
+        while ($element->leibvater != '' && !in_array($element->leibvater, $visited)) {
+            $visited[] = $element->leibvater;
             $element = new LibGenealogyElement($element->leibvater, '');
         }
 

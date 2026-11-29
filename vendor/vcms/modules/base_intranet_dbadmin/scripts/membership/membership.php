@@ -45,7 +45,7 @@ if (isset($_REQUEST['mitglied'])) {
     $member = $_REQUEST['mitglied'];
 }
 
-$membershipRow = [];
+$membership = [];
 // Specify the fields of the table -> metadata
 $fields = ['mitglied', 'verein', 'ehrenmitglied', 'semester_reception', 'semester_philistrierung'];
 
@@ -59,12 +59,12 @@ $fields = ['mitglied', 'verein', 'ehrenmitglied', 'semester_reception', 'semeste
 // New member, empty record
 if ($action == 'blank') {
     foreach ($fields as $field) {
-        $membershipRow[$field] = '';
+        $membership[$field] = '';
     }
 }
 // Data was entered with blank, now being saved
 elseif ($action == 'insert') {
-    if (!isset($_POST['form_complete']) || !$_POST['form_complete']) {
+    if (!isset($_POST['complete']) || !$_POST['complete']) {
         die('Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.');
     }
 
@@ -81,14 +81,14 @@ elseif ($action == 'insert') {
     }
 
     if ($error) {
-        $membershipRow = $_REQUEST;
+        $membership = $_REQUEST;
     } else {
-        $membershipRow = LibDb::insertRow($fields, $_REQUEST, 'base_verein_mitgliedschaft', ['verein' => $association, 'mitglied' => $member]);
+        $membership = LibDb::insertRow($fields, $_REQUEST, 'base_verein_mitgliedschaft', ['verein' => $association, 'mitglied' => $member]);
     }
 }
 // Existing data is being modified
 elseif ($action == 'update') {
-    if (!isset($_POST['form_complete']) || !$_POST['form_complete']) {
+    if (!isset($_POST['complete']) || !$_POST['complete']) {
         die('Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.');
     }
 
@@ -105,20 +105,20 @@ elseif ($action == 'update') {
     }
 
     if ($error) {
-        $membershipRow = $_REQUEST;
+        $membership = $_REQUEST;
     } else {
-        $membershipRow = LibDb::updateRow($fields, $_REQUEST, 'base_verein_mitgliedschaft', ['verein' => $association, 'mitglied' => $member]);
+        $membership = LibDb::updateRow($fields, $_REQUEST, 'base_verein_mitgliedschaft', ['verein' => $association, 'mitglied' => $member]);
     }
 } else {
     $stmt = LibDb::prepare('SELECT * FROM base_verein_mitgliedschaft WHERE verein=:verein AND mitglied=:mitglied');
     $stmt->bindValue(':verein', $association, PDO::PARAM_INT);
     $stmt->bindValue(':mitglied', $member, PDO::PARAM_INT);
     $stmt->execute();
-    $membershipRow = $stmt->fetch(PDO::FETCH_ASSOC);
+    $membership = $stmt->fetch(PDO::FETCH_ASSOC);
 }
 
 // An unknown id
-if (!is_array($membershipRow)) {
+if (!is_array($membership)) {
     echo '<h1>Vereinsmitgliedschaft</h1>';
     echo '<p>Die Mitgliedschaft existiert nicht.</p>';
     return;
@@ -140,11 +140,11 @@ echo LibMessages::getNotificationBoxText();
 * Deletion option
 *
 */
-if ($membershipRow['mitglied'] != '' && $membershipRow['verein'] != '') {
+if ($membership['mitglied'] != '' && $membership['verein'] != '') {
     echo '<form method="post" action="index.php?pid=intranet_admin_memberships" onsubmit="return confirm(\'Willst Du den Datensatz wirklich löschen?\')">';
     echo '<input type="hidden" name="action" value="delete" />';
-    echo '<input type="hidden" name="mitglied" value="' .LibString::protectXSS($membershipRow['mitglied']). '" />';
-    echo '<input type="hidden" name="verein" value="' .LibString::protectXSS($membershipRow['verein']). '" />';
+    echo '<input type="hidden" name="mitglied" value="' .LibString::protectXSS($membership['mitglied']). '" />';
+    echo '<input type="hidden" name="verein" value="' .LibString::protectXSS($membership['verein']). '" />';
     echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i> Datensatz löschen</button>';
     echo '</form>';
 }
@@ -164,23 +164,23 @@ echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
 echo '<form action="index.php?pid=intranet_admin_membership' .$extraActionParam. '" method="post">';
 echo '<fieldset>';
-echo '<input type="hidden" name="verein" value="' .LibString::protectXSS($membershipRow['verein']). '" />';
-echo '<input type="hidden" name="mitglied" value="' .LibString::protectXSS($membershipRow['mitglied']). '" />';
+echo '<input type="hidden" name="verein" value="' .LibString::protectXSS($membership['verein']). '" />';
+echo '<input type="hidden" name="mitglied" value="' .LibString::protectXSS($membership['mitglied']). '" />';
 
 if ($action == 'blank') {
-    LibForm::printMembersDropDownBox('mitglied', 'Mitglied', LibValue::id($membershipRow['mitglied']), false, false);
-    LibForm::printAssociationsDropDownBox('verein', 'Verein', LibValue::id($membershipRow['verein']), false, false);
+    LibForm::printMembersDropDownBox('mitglied', 'Mitglied', LibValue::id($membership['mitglied']), false, false);
+    LibForm::printAssociationsDropDownBox('verein', 'Verein', LibValue::id($membership['verein']), false, false);
 } else {
-    LibForm::printMembersDropDownBox('mitglied', 'Mitglied', LibValue::id($membershipRow['mitglied']), false, true);
-    LibForm::printAssociationsDropDownBox('verein', 'Verein', LibValue::id($membershipRow['verein']), false, true);
+    LibForm::printMembersDropDownBox('mitglied', 'Mitglied', LibValue::id($membership['mitglied']), false, true);
+    LibForm::printAssociationsDropDownBox('verein', 'Verein', LibValue::id($membership['verein']), false, true);
 }
 
-LibForm::printBoolSelectBox('ehrenmitglied', 'Ehrenmitglied', LibValue::id($membershipRow['ehrenmitglied']));
+LibForm::printBoolSelectBox('ehrenmitglied', 'Ehrenmitglied', LibValue::id($membership['ehrenmitglied']));
 
-LibForm::printTextInput('semester_reception', 'Semester Reception', $membershipRow['semester_reception']);
-LibForm::printTextInput('semester_philistrierung', 'Semester Philistrierung', $membershipRow['semester_philistrierung']);
+LibForm::printTextInput('semester_reception', 'Semester Reception', $membership['semester_reception']);
+LibForm::printTextInput('semester_philistrierung', 'Semester Philistrierung', $membership['semester_philistrierung']);
 
-echo '<input type="hidden" name="form_complete" value="1" />';
+echo '<input type="hidden" name="complete" value="1" />';
 
 LibForm::printSubmitButton('Speichern');
 

@@ -25,9 +25,9 @@ class LibInclude extends LibRestrictableElement
     public ?string $file = null;
     public ?string $directory = null;
 
-    public function __construct(?string $iid, ?string $directory, ?string $file, ?\vcms\module\LibAccessRestriction $accessRestriction)
+    public function __construct(?string $iid, ?string $directory, ?string $file, ?\vcms\module\LibAccessRestriction $restriction)
     {
-        parent::__construct($accessRestriction);
+        parent::__construct($restriction);
 
         $this->iid = $iid;
         $this->directory = $directory;

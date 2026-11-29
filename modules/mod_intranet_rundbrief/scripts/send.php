@@ -153,7 +153,7 @@ if (!isset($_POST['message']) || $_POST['message'] == '' || !isset($_POST['subje
     }
 
     //build array of receivers
-    $recipientsArray = [];
+    $recipients = [];
 
     //add receivers
     $sql = "SELECT anrede, titel, rang, vorname, praefix, name, suffix, email FROM base_person, mod_rundbrief_empfaenger WHERE base_person.id = mod_rundbrief_empfaenger.id AND email != '' AND email IS NOT NULL AND empfaenger=1 ".$regionString.$sqlGroupsString ." AND gruppe != 'X' AND gruppe != 'T' AND gruppe != 'V' ORDER BY name";
@@ -164,10 +164,10 @@ if (!isset($_POST['message']) || $_POST['message'] == '' || !isset($_POST['subje
     }
 
     if (isset($_POST['residents']) && $_POST['residents'] == 'on') {
-        $streetNormalized = LibString::normalizeStreet(LibSystemConfig::get()->verbindungStrasse);
+        $street = LibString::normalizeStreet(LibSystemConfig::get()->verbindungStrasse);
 
         $stmt->bindValue(':plz', LibSystemConfig::get()->verbindungPlz);
-        $stmt->bindValue(':street', '%' .$streetNormalized. '%');
+        $stmt->bindValue(':street', '%' .$street. '%');
     }
 
     $stmt->execute();
@@ -175,8 +175,8 @@ if (!isset($_POST['message']) || $_POST['message'] == '' || !isset($_POST['subje
     $i = 0;
 
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        $recipientsArray[$i][0] = $row['email'];
-        $recipientsArray[$i][1] = LibPerson::formatNameString(LibValue::text($row['anrede']), LibValue::text($row['titel']), LibValue::text($row['rang']), LibValue::text($row['vorname']), LibValue::text($row['praefix']), LibValue::text($row['name']), LibValue::text($row['suffix']), 0);
+        $recipients[$i][0] = $row['email'];
+        $recipients[$i][1] = LibPerson::formatNameString(LibValue::text($row['anrede']), LibValue::text($row['titel']), LibValue::text($row['rang']), LibValue::text($row['vorname']), LibValue::text($row['praefix']), LibValue::text($row['name']), LibValue::text($row['suffix']), 0);
         $i++;
     }
 
@@ -191,42 +191,42 @@ if (!isset($_POST['message']) || $_POST['message'] == '' || !isset($_POST['subje
 
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
             if ($row['email'] != '') {
-                $recipientsArray[$i][0] = $row['email'];
-                $recipientsArray[$i][1] = LibPerson::formatNameString(LibValue::text($row['anrede']), LibValue::text($row['titel']), LibValue::text($row['rang']), LibValue::text($row['vorname']), LibValue::text($row['praefix']), LibValue::text($row['name']), LibValue::text($row['suffix']), 0);
+                $recipients[$i][0] = $row['email'];
+                $recipients[$i][1] = LibPerson::formatNameString(LibValue::text($row['anrede']), LibValue::text($row['titel']), LibValue::text($row['rang']), LibValue::text($row['vorname']), LibValue::text($row['praefix']), LibValue::text($row['name']), LibValue::text($row['suffix']), 0);
                 $i++;
             }
         }
     }
 
-    //attachement
-    $attachmentFile = '';
-    $attachmentName = '';
+    // Attachment
+    $file = '';
+    $filename = '';
 
-    $attachment = LibValue::array($_FILES['attachment'] ?? null);
+    $upload = LibValue::array($_FILES['attachment'] ?? null);
 
-    if (isset($attachment['tmp_name']) && isset($attachment['name'])) {
-        $attachmentFile = LibValue::string($attachment['tmp_name']);
-        $attachmentName = LibValue::string($attachment['name']);
+    if (isset($upload['tmp_name']) && isset($upload['name'])) {
+        $file = LibValue::string($upload['tmp_name']);
+        $filename = LibValue::string($upload['name']);
     }
 
     $recipientsPerMail = 15;
-    $numberOfMails = ceil(count($recipientsArray) / $recipientsPerMail);
+    $count = ceil(count($recipients) / $recipientsPerMail);
 
-    for ($j = 0; $j < $numberOfMails; $j++) {
-        $mailNumber = $j + 1;
-        $subRecipientsArray = array_slice($recipientsArray, $j * $recipientsPerMail, $recipientsPerMail);
+    for ($j = 0; $j < $count; $j++) {
+        $number = $j + 1;
+        $batch = array_slice($recipients, $j * $recipientsPerMail, $recipientsPerMail);
 
         echo '<hr />';
-        echo '<p>Sende E-Mail ' .$mailNumber;
+        echo '<p>Sende E-Mail ' .$number;
 
-        if (is_file($attachmentFile)) {
+        if (is_file($file)) {
             echo ' mit Anhang';
         }
 
         echo ' an:</p>';
         echo '<p>';
 
-        foreach ($subRecipientsArray as $recipient) {
+        foreach ($batch as $recipient) {
             echo LibString::protectXSS($recipient[1]). ' &lt;' .LibString::protectXSS($recipient[0]). '&gt;<br />';
         }
 
@@ -237,9 +237,9 @@ if (!isset($_POST['message']) || $_POST['message'] == '' || !isset($_POST['subje
             $subject,
             LibValue::text($email),
             LibValue::text($_POST['message']),
-            $subRecipientsArray,
-            $attachmentFile,
-            $attachmentName
+            $batch,
+            $file,
+            $filename
         );
     }
 }
@@ -248,8 +248,8 @@ echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();
 
 
-/** @param array<int, array{0: int|float|string|null, 1: string}> $recipientsArray */
-function sendMail(?string $fromName, ?string $subject, ?string $replyEmail, ?string $message, array $recipientsArray, ?string $attachmentFile, ?string $attachmentName): void
+/** @param array<int, array{0: int|float|string|null, 1: string}> $recipients */
+function sendMail(?string $fromName, ?string $subject, ?string $replyEmail, ?string $message, array $recipients, ?string $file, ?string $filename): void
 {
     $mail = LibMail::createPHPMailer($fromName);
 
@@ -263,12 +263,12 @@ function sendMail(?string $fromName, ?string $subject, ?string $replyEmail, ?str
         $mail->Priority = 5;
     }
 
-    foreach ($recipientsArray as $recipient) {
+    foreach ($recipients as $recipient) {
         $mail->addBCC(LibValue::string($recipient[0]));
     }
 
-    if ($attachmentFile !== null && is_file($attachmentFile)) {
-        $mail->addAttachment($attachmentFile, (string) $attachmentName);
+    if ($file !== null && is_file($file)) {
+        $mail->addAttachment($file, (string) $filename);
     }
 
     if (!$mail->send()) {

@@ -95,14 +95,14 @@ final class LibGlobal
 
     public static function getSiteUrlAuthority(): ?string
     {
-        $siteUrl = self::getSiteUrl();
-        return preg_replace('/https?:\/\//', '', $siteUrl);
+        $url = self::getSiteUrl();
+        return preg_replace('/https?:\/\//', '', $url);
     }
 
     public static function getSiteUrlHost(): string|false|null
     {
-        $siteUrl = self::getSiteUrl();
-        return parse_url($siteUrl, PHP_URL_HOST);
+        $url = self::getSiteUrl();
+        return parse_url($url, PHP_URL_HOST);
     }
 
     public static function isEventPage(): bool

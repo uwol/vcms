@@ -55,35 +55,35 @@ if (is_array($row) && $row['intern'] && !LibAuth::isLoggedin()) {
 if (is_array($row) && LibEvent::isFacebookEvent($row)) {
     $facebookAppid = LibGenericStorage::loadValue('base_core', 'facebook_appid');
     $facebookSecretKey = LibGenericStorage::loadValue('base_core', 'facebook_secret_key');
-    $fbAccessToken = $facebookAppid. '|' .$facebookSecretKey;
+    $accessToken = $facebookAppid. '|' .$facebookSecretKey;
     $fbUrl = 'https://www.facebook.com';
     $fbGraphUrl = 'https://graph.facebook.com';
-    $fbAccessTokenQuery = '?access_token=' .$fbAccessToken;
+    $query = '?access_token=' .$accessToken;
 
     $fbEventId = $row['fb_eventid'];
-    $eventUrl = $fbUrl. '/events/' .$fbEventId;
+    $url = $fbUrl. '/events/' .$fbEventId;
 
-    $fbEventEndpoint = $fbGraphUrl. '/' .$fbEventId . $fbAccessTokenQuery . '&fields=attending_count,interested_count,cover';
-    $eventJson = file_get_contents($fbEventEndpoint);
+    $endpoint = $fbGraphUrl. '/' .$fbEventId . $query . '&fields=attending_count,interested_count,cover';
+    $json = file_get_contents($endpoint);
 
-    if (!empty($eventJson)) {
-        $eventObject = json_decode($eventJson, true);
+    if (!empty($json)) {
+        $event = json_decode($json, true);
 
-        if (!is_array($eventObject)) {
+        if (!is_array($event)) {
             return;
         }
 
-        $eventCoverSource = LibValue::array($eventObject['cover'] ?? null)['source'] ?? '';
-        $eventAttendingCount = isset($eventObject['attending_count']) ? $eventObject['attending_count'] : 0;
-        $eventInterestedCount = isset($eventObject['interested_count']) ? $eventObject['interested_count'] : 0;
+        $cover = LibValue::array($event['cover'] ?? null)['source'] ?? '';
+        $eventAttendingCount = isset($event['attending_count']) ? $event['attending_count'] : 0;
+        $eventInterestedCount = isset($event['interested_count']) ? $event['interested_count'] : 0;
 
         echo '<div class="ui-card">';
         // no card-body here!
         echo '<div class="ui-card ui-card-img">';
 
         echo '<div class="img-frame">';
-        echo '<a href="' .LibString::protectXss($eventUrl). '">';
-        echo '<img src="' .LibString::protectXss($eventCoverSource). '" alt="" />';
+        echo '<a href="' .LibString::protectXss($url). '">';
+        echo '<img src="' .LibString::protectXss($cover). '" alt="" />';
         echo '</a>';
         echo '</div>';
 
@@ -93,17 +93,16 @@ if (is_array($row) && LibEvent::isFacebookEvent($row)) {
         echo '<div class="shrink-0" style="text-align:center">';
         echo '<span style="font-size:32px;line-height:32px">' .LibTime::formatDayString(LibValue::text($row['datum'])). '</span><br />';
 
-        $monthName = LibTime::getMonth(LibTime::formatMonthString(LibValue::text($row['datum'])));
-        $monthNameShort = substr($monthName, 0, 3);
-        $monthNameUpper = strtoupper($monthNameShort);
+        $month = LibTime::getMonth(LibTime::formatMonthString(LibValue::text($row['datum'])));
+        $abbreviation = substr($month, 0, 3);
 
-        echo '<span style="font-size:12px;line-height:12px;color:#e34e60">' .$monthNameUpper. '</span>';
+        echo '<span style="font-size:12px;line-height:12px;color:#e34e60">' .strtoupper($abbreviation). '</span>';
         echo '</div>';
 
         echo '<div class="grow">';
 
         echo '<h3 style="font-weight:bold;font-size:14px">';
-        echo '<a href="' .LibString::protectXss($eventUrl). '" style="color:black">' .LibString::protectXss($row['titel']). '</a>';
+        echo '<a href="' .LibString::protectXss($url). '" style="color:black">' .LibString::protectXss($row['titel']). '</a>';
         echo '</h3>';
 
         echo '<p style="color:#90949c;font-size:12px">';
@@ -118,7 +117,7 @@ if (is_array($row) && LibEvent::isFacebookEvent($row)) {
         echo '<hr />';
 
         echo '<p class="social-buttons">';
-        echo '<a href="' .LibString::protectXss($eventUrl). '">';
+        echo '<a href="' .LibString::protectXss($url). '">';
         echo '<i class="fa fa-facebook-official fa-lg hvr-pop" aria-hidden="true"></i>';
         echo '</a>';
         echo '</p>';

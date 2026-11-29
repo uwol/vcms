@@ -35,22 +35,22 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
 * actions
 */
 
-if (isset($_POST["chargierCalendarChangeRegistrationState"]) && $_POST["chargierCalendarChangeRegistrationState"] != "" && isset($_POST['chargierEventId']) && $_POST['chargierEventId'] != "") {
+if (isset($_POST["registration"]) && $_POST["registration"] != "" && isset($_POST['chargierveranstaltung']) && $_POST['chargierveranstaltung'] != "") {
     $stmt = LibDb::prepare("SELECT * FROM mod_chargierkalender_veranstaltung WHERE id=:id");
-    $stmt->bindValue(':id', $_POST['chargierEventId'], PDO::PARAM_INT);
+    $stmt->bindValue(':id', $_POST['chargierveranstaltung'], PDO::PARAM_INT);
     $stmt->execute();
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
     // event in future?
     if (is_array($row) && @date("Y-m-d H:i:s") <= $row["datum"]) {
-        if ($_POST["chargierCalendarChangeRegistrationState"] == "register") {
+        if ($_POST["registration"] == "register") {
             $stmt = LibDb::prepare("INSERT IGNORE INTO mod_chargierkalender_teilnahme (chargierveranstaltung, mitglied) VALUES (:chargierveranstaltung, :mitglied)");
-            $stmt->bindValue(':chargierveranstaltung', $_POST['chargierEventId'], PDO::PARAM_INT);
+            $stmt->bindValue(':chargierveranstaltung', $_POST['chargierveranstaltung'], PDO::PARAM_INT);
             $stmt->bindValue(':mitglied', LibAuth::getId(), PDO::PARAM_INT);
             $stmt->execute();
         } else {
             $stmt = LibDb::prepare("DELETE FROM mod_chargierkalender_teilnahme WHERE chargierveranstaltung=:chargierveranstaltung AND mitglied=:mitglied");
-            $stmt->bindValue(':chargierveranstaltung', $_POST['chargierEventId'], PDO::PARAM_INT);
+            $stmt->bindValue(':chargierveranstaltung', $_POST['chargierveranstaltung'], PDO::PARAM_INT);
             $stmt->bindValue(':mitglied', LibAuth::getId(), PDO::PARAM_INT);
             $stmt->execute();
         }
@@ -77,12 +77,12 @@ class LibChargiereventTimelineEvent extends \vcms\timeline\LibTimelineEvent
 
 
 /** @param array<mixed> $period */
-function addChargiereventTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEventSet, array $period, int|string|null $periodLimit): void
+function addChargiereventTimelineEvents(\vcms\timeline\LibTimelineEventSet $timeline, array $period, int|string|null $limit): void
 {
     $stmt = LibDb::prepare('SELECT id, datum, verein, beschreibung FROM mod_chargierkalender_veranstaltung WHERE DATEDIFF(datum, :semesterstart) >= 0 AND DATEDIFF(datum, :semesterende) <= 0 AND DATEDIFF(datum, NOW()) >= 0 AND DATEDIFF(datum, NOW()) <= :zeitraumlimit ORDER BY datum');
     $stmt->bindValue(':semesterstart', $period[0]);
     $stmt->bindValue(':semesterende', $period[1]);
-    $stmt->bindValue(':zeitraumlimit', $periodLimit, PDO::PARAM_INT);
+    $stmt->bindValue(':zeitraumlimit', $limit, PDO::PARAM_INT);
     $stmt->execute();
 
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
@@ -105,16 +105,16 @@ function addChargiereventTimelineEvents(\vcms\timeline\LibTimelineEventSet $time
 
         if (date('Y-m-d H:i:s') < $row['datum']) {
             $form .= '<form action="index.php?pid=intranet_home" method="post">';
-            $form .= '<input type="hidden" name="chargierEventId" value="' .$row['id']. '" />';
+            $form .= '<input type="hidden" name="chargierveranstaltung" value="' .$row['id']. '" />';
             $form .= '<input type="hidden" name="semester" value="' .LibRequest::getSemester(). '" />';
 
             if ($isRegistered) {
-                $form .= '<input type="hidden" name="chargierCalendarChangeRegistrationState" value="unregister" />';
+                $form .= '<input type="hidden" name="registration" value="unregister" />';
                 $form .= '<button type="submit" class="ui-btn ui-btn-outline-secondary ui-btn-sm">';
                 $form .= '<i class="fa fa-check-square-o" aria-hidden="true"></i> Abmelden';
                 $form .= '</button>';
             } else {
-                $form .= '<input type="hidden" name="chargierCalendarChangeRegistrationState" value="register" />';
+                $form .= '<input type="hidden" name="registration" value="register" />';
                 $form .= '<button type="submit" class="ui-btn ui-btn-outline-secondary ui-btn-sm">';
                 $form .= '<i class="fa fa-square-o" aria-hidden="true"></i> Anmelden';
                 $form .= '</button>';
@@ -148,12 +148,12 @@ function addChargiereventTimelineEvents(\vcms\timeline\LibTimelineEventSet $time
             $description .= '<p>' .implode(', ', $attendees). '</p>';
         }
 
-        $timelineEvent = new LibChargiereventTimelineEvent();
-        $timelineEvent->setTitle($title);
-        $timelineEvent->setDatetime(LibValue::text($row['datum']));
-        $timelineEvent->setUrl($url);
-        $timelineEvent->setDescription($description);
-        $timelineEvent->setForm($form);
-        $timelineEventSet->addEvent($timelineEvent);
+        $event = new LibChargiereventTimelineEvent();
+        $event->setTitle($title);
+        $event->setDatetime(LibValue::text($row['datum']));
+        $event->setUrl($url);
+        $event->setDescription($description);
+        $event->setForm($form);
+        $timeline->addEvent($event);
     }
 }

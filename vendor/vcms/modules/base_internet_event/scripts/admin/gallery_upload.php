@@ -31,21 +31,21 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
 
 header('Content-Type: application/json; charset=utf-8');
 
-$uploadedFiles = LibValue::array($_FILES['files'] ?? null);
+$uploads = LibValue::array($_FILES['files'] ?? null);
 
-if (isset($_REQUEST['eventId']) && LibString::isDigits($_REQUEST['eventId']) && isset($uploadedFiles['name'])) {
+if (isset($_REQUEST['id']) && LibString::isDigits($_REQUEST['id']) && isset($uploads['name'])) {
 
     $allowedExtensions = ['jpg', 'jpeg'];
-    $numberOfFiles = count(LibValue::array($uploadedFiles['name']));
-    $filesResult = [];
+    $count = count(LibValue::array($uploads['name']));
+    $files = [];
 
-    for ($i = 0; $i < $numberOfFiles; $i++) {
-        $fileResult = handleFileUpload($i, $allowedExtensions, $uploadedFiles);
-        $filesResult[] = $fileResult;
+    for ($i = 0; $i < $count; $i++) {
+        $file = handleFileUpload($i, $allowedExtensions, $uploads);
+        $files[] = $file;
     }
 
     $result = [];
-    $result['files'] = $filesResult;
+    $result['files'] = $files;
 
     echo json_encode($result, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 } else {
@@ -62,14 +62,14 @@ if (isset($_REQUEST['eventId']) && LibString::isDigits($_REQUEST['eventId']) && 
 
 /**
  * @param list<string> $allowedExtensions
- * @param array<mixed> $uploadedFiles The entry 'files' of $_FILES, which holds an array per attribute
+ * @param array<mixed> $uploads The entry 'files' of $_FILES, which holds an array per attribute
  * @return array<mixed>
  */
-function handleFileUpload(int $i, array $allowedExtensions, array $uploadedFiles): array
+function handleFileUpload(int $i, array $allowedExtensions, array $uploads): array
 {
-    $name = LibValue::array($uploadedFiles['name'] ?? null)[$i] ?? null;
-    $tmp_name = LibValue::array($uploadedFiles['tmp_name'] ?? null)[$i] ?? null;
-    $size = LibValue::array($uploadedFiles['size'] ?? null)[$i] ?? null;
+    $name = LibValue::array($uploads['name'] ?? null)[$i] ?? null;
+    $tmpName = LibValue::array($uploads['tmp_name'] ?? null)[$i] ?? null;
+    $size = LibValue::array($uploads['size'] ?? null)[$i] ?? null;
 
     $pathinfo = pathinfo(LibValue::string($name));
     $filename = $pathinfo['filename'];
@@ -81,7 +81,7 @@ function handleFileUpload(int $i, array $allowedExtensions, array $uploadedFiles
         $allowedExtensionsString = implode(', ', $allowedExtensions);
         $result['error'] = 'Die Dateiendung ist nicht korrekt. Erlaubt sind ' .$allowedExtensionsString. '.';
     } else {
-        LibImage::saveEventPhotoByAjax(LibValue::id($_REQUEST['eventId']), $filename. '.' .$ext, LibValue::text($tmp_name));
+        LibImage::saveEventPhotoByAjax(LibValue::id($_REQUEST['id']), $filename. '.' .$ext, LibValue::text($tmpName));
 
         if (LibMessages::hasErrors()) {
             $result['error'] = implode(' ', LibMessages::getErrors());

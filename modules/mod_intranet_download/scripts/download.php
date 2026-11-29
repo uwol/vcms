@@ -27,26 +27,26 @@ if (!defined('VCMS')) {
 } elseif (!isset($_GET['hash']) || $_GET['hash'] == '') {
     http_response_code(404);
 } else {
-    $rootFolderPathString = 'custom/intranet/downloads';
-    $rootFolderAbsolutePathString = LibFilesystem::getAbsolutePath($rootFolderPathString);
+    $relativePath = 'custom/intranet/downloads';
+    $absolutePath = LibFilesystem::getAbsolutePath($relativePath);
 
-    $rootFolderObject = new \vcms\filesystem\Folder('', '/', $rootFolderAbsolutePathString);
-    $hashes = $rootFolderObject->getHashMap();
+    $root = new \vcms\filesystem\Folder('', '/', $absolutePath);
+    $hashes = $root->getHashMap();
     $file = is_string($_GET['hash']) ? ($hashes[$_GET['hash']] ?? null) : null;
 
     if (!$file instanceof \vcms\filesystem\File) {
         http_response_code(404);
     } else {
-        $outputFileName = $file->name;
-        $outputFilePathString = $file->getFileSystemPath();
+        $filename = $file->name;
+        $path = $file->getFileSystemPath();
 
         if (!in_array(LibAuth::getGroup(), $file->readGroups)) {
             http_response_code(403);
         } else {
-            $mimeDetector = new \vcms\LibMime();
-            $mime = $mimeDetector->detectMime($outputFileName);
+            $detector = new \vcms\LibMime();
+            $mime = $detector->detectMime($filename);
 
-            if (!is_file($outputFilePathString)) {
+            if (!is_file($path)) {
                 http_response_code(404);
             } else {
                 header('Pragma: no-cache');
@@ -54,10 +54,10 @@ if (!defined('VCMS')) {
                 header('Expires: 0');
 
                 header('Content-Type: ' .$mime);
-                header('Content-Disposition: attachment; filename="' .$outputFileName. '"');
+                header('Content-Disposition: attachment; filename="' .$filename. '"');
                 header('Content-Length: ' .$file->size);
 
-                readfile($outputFilePathString);
+                readfile($path);
             }
         }
     }

@@ -109,10 +109,10 @@ class LibMonth
 
         //as long, as there are columns left for output
         while ($colCounter != $weekShift || $dayCounter < count($this->days) + 1) {
-            $dayExists = isset($this->days[$dayCounter]);
+            $exists = isset($this->days[$dayCounter]);
 
             //as long, as there are days left for output
-            if ($dayExists && $this->days[$dayCounter]->getType() == $colCounter) {
+            if ($exists && $this->days[$dayCounter]->getType() == $colCounter) {
                 $retstr .= $this->days[$dayCounter]->toString($eventSet);
                 $dayCounter++;
             } else {

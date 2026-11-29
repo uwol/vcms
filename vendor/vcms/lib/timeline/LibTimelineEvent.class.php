@@ -76,9 +76,9 @@ class LibTimelineEvent
     }
 
     /** @return void */
-    public function setAuthorId(int|string|null $authorId)
+    public function setAuthorId(int|string|null $id)
     {
-        $this->authorId = $authorId;
+        $this->authorId = $id;
     }
 
     /** @return void */
@@ -100,9 +100,9 @@ class LibTimelineEvent
     }
 
     /** @return void */
-    public function setReferencedPersonId(int|string|null $referencedPersonId)
+    public function setReferencedPersonId(int|string|null $id)
     {
-        $this->referencedPersonId = $referencedPersonId;
+        $this->referencedPersonId = $id;
     }
 
     /** @return void */
@@ -128,8 +128,8 @@ class LibTimelineEvent
             $retstr .= '</div>';
         }
 
-        $panelTypeClass = $this->isFullWidth() ? 'full-width' : 'with-badge';
-        $retstr .= '<div class="timeline-panel ' .$panelTypeClass. ' ui-card mb-2">';
+        $class = $this->isFullWidth() ? 'full-width' : 'with-badge';
+        $retstr .= '<div class="timeline-panel ' .$class. ' ui-card mb-2">';
 
         /*
         * heading

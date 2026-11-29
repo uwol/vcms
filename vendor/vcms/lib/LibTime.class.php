@@ -39,29 +39,29 @@ class LibTime
     {
         //does the config contain a semester config?
         if (isset(LibSystemConfig::get()->semestersConfig) && is_array(LibSystemConfig::get()->semestersConfig)) {
-            $lengthOk = true;
-            $semestersConfig = [];
+            $valid = true;
+            $config = [];
 
             foreach (LibSystemConfig::get()->semestersConfig as $year => $months) {
                 if (!is_array($months)) {
-                    $lengthOk = false;
+                    $valid = false;
                     continue;
                 }
 
-                foreach ($months as $monthIndex => $month) {
+                foreach ($months as $index => $month) {
                     if (strlen(LibValue::string($month)) != 2) {
-                        $lengthOk = false;
+                        $valid = false;
                     }
 
-                    $semestersConfig[LibValue::int($year)][LibValue::int($monthIndex)] = LibValue::string($month);
+                    $config[LibValue::int($year)][LibValue::int($index)] = LibValue::string($month);
                 }
             }
 
-            if ($lengthOk) {
-                ksort($semestersConfig);
+            if ($valid) {
+                ksort($config);
 
-                if (isset($semestersConfig[0])) {
-                    return $semestersConfig;
+                if (isset($config[0])) {
+                    return $config;
                 }
             }
         }
@@ -74,40 +74,40 @@ class LibTime
     /** @return array<int, string> */
     public static function getSemesterPrefixesOfYear(int|string|null $year): array
     {
-        $semesterPrefixesOfYear = [];
+        $prefixes = [];
 
         foreach (self::getSemestersConfig() as $key => $value) {
             if ($key <= ((int) $year)) {
-                $semesterPrefixesOfYear = $value;
+                $prefixes = $value;
             }
         }
 
-        return $semesterPrefixesOfYear;
+        return $prefixes;
     }
 
     /**
-     * @param array<int, string> $semesterPrefixes
+     * @param array<int, string> $prefixes
      * @return list<array{month: int, prefix: string}>
      */
-    public static function findPrefixBlocks(array $semesterPrefixes): array
+    public static function findPrefixBlocks(array $prefixes): array
     {
-        $prefixBlocks = [];
+        $blocks = [];
         $lastPrefix = '';
 
         //iterate over prefixes
         for ($i = 0; $i < 12; $i++) {
             //is there a semester defined for the month $i in this year?
-            if (isset($semesterPrefixes[$i])) {
-                $prefix = $semesterPrefixes[$i];
+            if (isset($prefixes[$i])) {
+                $prefix = $prefixes[$i];
 
                 if ($prefix != $lastPrefix) {
-                    $prefixBlocks[] = ['month' => $i, 'prefix' => $prefix];
+                    $blocks[] = ['month' => $i, 'prefix' => $prefix];
                     $lastPrefix = $prefix;
                 }
             }
         }
 
-        return $prefixBlocks;
+        return $blocks;
     }
 
     //------------- semester operations on years -----------------------------------------
@@ -127,10 +127,10 @@ class LibTime
 
         $prefixes = self::getSemesterPrefixesOfYear($year);
         $prefixBlocks = self::findPrefixBlocks($prefixes);
-        $numberOfPrefixBlocks = count($prefixBlocks);
+        $count = count($prefixBlocks);
 
         //only one semester in this year?
-        if ($numberOfPrefixBlocks == 1) {
+        if ($count == 1) {
             $semesters[$prefixes[0].$yearName] = [
                 'name' => $prefixes[0].$yearName,
                 'prefix' => $prefixes[0],
@@ -147,10 +147,10 @@ class LibTime
             $nextYearPrefixBlocks = self::findPrefixBlocks(self::getSemesterPrefixesOfYear($year + 1));
 
             //iterate over prefix blocks / semesters of this year
-            for ($i = 0; $i < $numberOfPrefixBlocks; $i++) {
-                $prefixBlock = $prefixBlocks[$i];
-                $month = $prefixBlock['month'];
-                $prefix = $prefixBlock['prefix'];
+            for ($i = 0; $i < $count; $i++) {
+                $block = $prefixBlocks[$i];
+                $month = $block['month'];
+                $prefix = $block['prefix'];
 
                 //first semester in this year?
                 if ($i == 0) {
@@ -161,14 +161,14 @@ class LibTime
                         $endMonth = $prefixBlocks[$i + 1]['month'] - 1;
                         $startMonthName = self::zeroFill($startMonth + 1);
                         $endMonthName = self::zeroFill($endMonth + 1);
-                        $numberOfDaysOfEndMonth = self::getNumberOfDaysInMonth($year, $endMonthName);
+                        $days = self::getNumberOfDaysInMonth($year, $endMonthName);
                         $semesters[$prefix.$yearName] = [
                             'name' => $prefix.$yearName,
                             'prefix' => $prefix,
                             'overlapping' => false,
                             'startdate' => $yearName.'-'.$startMonthName.'-01',
                             'startyear' => $yearName,
-                            'enddate' => $yearName.'-'.$endMonthName.'-'.$numberOfDaysOfEndMonth,
+                            'enddate' => $yearName.'-'.$endMonthName.'-'.$days,
                             'endyear' => $yearName,
                             'months' => range($startMonth, $endMonth)];
                     }
@@ -187,14 +187,14 @@ class LibTime
                                 $endMonth = $prefixBlocks[$i + 1]['month'] - 1;
                                 $startMonthName = self::zeroFill($startMonth + 1);
                                 $endMonthName = self::zeroFill($endMonth + 1);
-                                $numberOfDaysOfEndMonth = self::getNumberOfDaysInMonth($year, $endMonthName);
+                                $days = self::getNumberOfDaysInMonth($year, $endMonthName);
                                 $semesters[$prefix.$lastYearName.$yearName] = [
                                     'name' => $prefix.$lastYearName.$yearName,
                                     'prefix' => $prefix,
                                     'overlapping' => true,
                                     'startdate' => $lastYearName.'-'.$startMonthName.'-01',
                                     'startyear' => $lastYearName,
-                                    'enddate' => $yearName.'-'.$endMonthName.'-'.$numberOfDaysOfEndMonth,
+                                    'enddate' => $yearName.'-'.$endMonthName.'-'.$days,
                                     'endyear' => $yearName,
                                     'months' => array_merge(range($startMonth, 11), range(0, $endMonth))];
                             }
@@ -204,14 +204,14 @@ class LibTime
                                 $endMonth = $prefixBlocks[$i + 1]['month'] - 1;
                                 $startMonthName = self::zeroFill($startMonth + 1);
                                 $endMonthName = self::zeroFill($endMonth + 1);
-                                $numberOfDaysOfEndMonth = self::getNumberOfDaysInMonth($year, $endMonthName);
+                                $days = self::getNumberOfDaysInMonth($year, $endMonthName);
                                 $semesters[$prefix.$yearName] = [
                                     'name' => $prefix.$yearName,
                                     'prefix' => $prefix,
                                     'overlapping' => false,
                                     'startdate' => $yearName.'-'.$startMonthName.'-01',
                                     'startyear' => $yearName,
-                                    'enddate' => $yearName.'-'.$endMonthName.'-'.$numberOfDaysOfEndMonth,
+                                    'enddate' => $yearName.'-'.$endMonthName.'-'.$days,
                                     'endyear' => $yearName,
                                     'months' => range($startMonth, $endMonth)];
                             }
@@ -219,7 +219,7 @@ class LibTime
                     }
                 }
                 //last semester in this year?
-                elseif ($i == ($numberOfPrefixBlocks - 1)) {
+                elseif ($i == ($count - 1)) {
                     //next year has only one semester?
                     if (count($nextYearPrefixBlocks) == 1) {
                         //-> this is a non-overlapping semester
@@ -227,14 +227,14 @@ class LibTime
                         $endMonth = 11;
                         $startMonthName = self::zeroFill($startMonth + 1);
                         $endMonthName = self::zeroFill($endMonth + 1);
-                        $numberOfDaysOfEndMonth = self::getNumberOfDaysInMonth($year, $endMonthName);
+                        $days = self::getNumberOfDaysInMonth($year, $endMonthName);
                         $semesters[$prefix.$yearName] = [
                             'name' => $prefix.$yearName,
                             'prefix' => $prefix,
                             'overlapping' => false,
                             'startdate' => $yearName.'-'.$startMonthName.'-01',
                             'startyear' => $yearName,
-                            'enddate' => $yearName.'-'.$endMonthName.'-'.$numberOfDaysOfEndMonth,
+                            'enddate' => $yearName.'-'.$endMonthName.'-'.$days,
                             'endyear' => $yearName,
                             'months' => range($startMonth, $endMonth)];
                     }
@@ -252,14 +252,14 @@ class LibTime
                             $endMonth = $nextYearPrefixBlocks[1]['month'] - 1;
                             $startMonthName = self::zeroFill($startMonth + 1);
                             $endMonthName = self::zeroFill($endMonth + 1);
-                            $numberOfDaysOfEndMonth = self::getNumberOfDaysInMonth($nextYear, $endMonthName);
+                            $days = self::getNumberOfDaysInMonth($nextYear, $endMonthName);
                             $semesters[$prefix.$yearName.$nextYearName] = [
                                 'name' => $prefix.$yearName.$nextYearName,
                                 'prefix' => $prefix,
                                 'overlapping' => true,
                                 'startdate' => $yearName.'-'.$startMonthName.'-01',
                                 'startyear' => $yearName,
-                                'enddate' => $nextYearName.'-'.$endMonthName.'-'.$numberOfDaysOfEndMonth,
+                                'enddate' => $nextYearName.'-'.$endMonthName.'-'.$days,
                                 'endyear' => $nextYearName,
                                 'months' => array_merge(range($startMonth, 11), range(0, $endMonth))];
                         }
@@ -269,14 +269,14 @@ class LibTime
                             $endMonth = 11;
                             $startMonthName = self::zeroFill($startMonth + 1);
                             $endMonthName = self::zeroFill($endMonth + 1);
-                            $numberOfDaysOfEndMonth = self::getNumberOfDaysInMonth($year, $endMonthName);
+                            $days = self::getNumberOfDaysInMonth($year, $endMonthName);
                             $semesters[$prefix.$yearName] = [
                                 'name' => $prefix.$yearName,
                                 'prefix' => $prefix,
                                 'overlapping' => false,
                                 'startdate' => $yearName.'-'.$startMonthName.'-01',
                                 'startyear' => $yearName,
-                                'enddate' => $yearName.'-'.$endMonthName.'-'.$numberOfDaysOfEndMonth,
+                                'enddate' => $yearName.'-'.$endMonthName.'-'.$days,
                                 'endyear' => $yearName,
                                 'months' => range($startMonth, $endMonth)];
                         }
@@ -288,14 +288,14 @@ class LibTime
                     $endMonth = $prefixBlocks[$i + 1]['month'] - 1;
                     $startMonthName = self::zeroFill($startMonth + 1);
                     $endMonthName = self::zeroFill($endMonth + 1);
-                    $numberOfDaysOfEndMonth = self::getNumberOfDaysInMonth($year, $endMonthName);
+                    $days = self::getNumberOfDaysInMonth($year, $endMonthName);
                     $semesters[$prefix.$yearName] = [
                         'name' => $prefix.$yearName,
                         'prefix' => $prefix,
                         'overlapping' => false,
                         'startdate' => $yearName.'-'.$startMonthName.'-01',
                         'startyear' => $yearName,
-                        'enddate' => $yearName.'-'.$endMonthName.'-'.$numberOfDaysOfEndMonth,
+                        'enddate' => $yearName.'-'.$endMonthName.'-'.$days,
                         'endyear' => $yearName,
                         'months' => range($startMonth, $endMonth)];
                 }
@@ -303,13 +303,13 @@ class LibTime
         }
 
         //the first semester ever has to have the start date 0000-00-00
-        $yearsInSemestersConfig = array_keys(self::getSemestersConfig());
-        $firstYearInSemestersConfig = $yearsInSemestersConfig[0];
+        $years = array_keys(self::getSemestersConfig());
+        $firstYear = $years[0];
 
         //first year ever?
         $firstSemesterKey = array_key_first($semesters);
 
-        if ($year == ((int) $firstYearInSemestersConfig) && $firstSemesterKey !== null) {
+        if ($year == ((int) $firstYear) && $firstSemesterKey !== null) {
             $firstSemester = $semesters[$firstSemesterKey];
             $firstSemester['startdate'] = '0000-00-00';
             $firstSemester['startyear'] = '0000';
@@ -322,46 +322,46 @@ class LibTime
     /** @return array<string, Semester> */
     public static function getSemestersStartingInYear(int|string|null $year): array
     {
-        $semestersStartingInYear = [];
+        $semesters = [];
 
         foreach (self::getSemestersInYear($year) as $name => $semester) {
             if ($semester['startyear'] == $year || ((int) $semester['startyear']) == ((int) $year)) {
-                $semestersStartingInYear[$name] = $semester;
+                $semesters[$name] = $semester;
             }
         }
 
-        return $semestersStartingInYear;
+        return $semesters;
     }
 
     /** @return array<string, Semester> */
     public static function getSemestersEndingInYear(int|string|null $year): array
     {
-        $semestersEndingInYear = [];
+        $semesters = [];
 
         foreach (self::getSemestersInYear($year) as $name => $semester) {
             if ($semester['endyear'] == $year || ((int) $semester['endyear']) == ((int) $year)) {
-                $semestersEndingInYear[$name] = $semester;
+                $semesters[$name] = $semester;
             }
         }
 
-        return $semestersEndingInYear;
+        return $semesters;
     }
 
     //--------------------------- operations on semester string giving semester array --------------------------------------------
 
-    /** @phpstan-assert-if-true string $semesterString */
-    public static function isValidSemesterString(mixed $semesterString): bool
+    /** @phpstan-assert-if-true string $semester */
+    public static function isValidSemesterString(mixed $semester): bool
     {
-        $semesterString = LibValue::string($semesterString);
+        $semester = LibValue::string($semester);
         $regexp = "/([a-zA-Z]+)([0-9]{4})([0-9]{4})?/";
         $matches = [];
 
         //can the pattern be found?
-        if (preg_match($regexp, $semesterString, $matches)) {
+        if (preg_match($regexp, $semester, $matches)) {
             $year = (int) $matches[2];
             $semesters = self::getSemestersStartingInYear($year);
 
-            if (isset($semesters[$semesterString])) {
+            if (isset($semesters[$semester])) {
                 return true;
             }
         }
@@ -370,19 +370,19 @@ class LibTime
     }
 
     /** @return Semester|false */
-    public static function getSemesterFromSemesterString(mixed $semesterString): array|false
+    public static function getSemesterFromSemesterString(mixed $semester): array|false
     {
-        $semesterString = LibValue::string($semesterString);
+        $semester = LibValue::string($semester);
         $regexp = "/[a-zA-Z]+([0-9]{4})[0-9]*/";
         $matches = [];
 
         //find year
-        if (preg_match($regexp, $semesterString, $matches)) {
+        if (preg_match($regexp, $semester, $matches)) {
             $year = (int) $matches[1];
             $semesters = self::getSemestersStartingInYear($year);
 
-            if (isset($semesters[$semesterString])) {
-                return $semesters[$semesterString];
+            if (isset($semesters[$semester])) {
+                return $semesters[$semester];
             }
         }
 
@@ -504,13 +504,13 @@ class LibTime
     public static function getPreviousSemesterName(): string
     {
         $semester = self::getSemesterAtDate(@date('Y-m-d'));
-        $previousSemester = self::getPreviousSemester($semester);
+        $previous = self::getPreviousSemester($semester);
 
-        if (!is_array($previousSemester)) {
+        if (!is_array($previous)) {
             return '';
         }
 
-        return $previousSemester['name'];
+        return $previous['name'];
     }
 
     public static function getPreviousSemesterNameOfSemester(?string $semesterString): string
@@ -531,13 +531,13 @@ class LibTime
     public static function getFollowingSemesterName(): string
     {
         $semester = self::getSemesterAtDate(@date('Y-m-d'));
-        $followingSemester = self::getFollowingSemester($semester);
+        $following = self::getFollowingSemester($semester);
 
-        if (!is_array($followingSemester)) {
+        if (!is_array($following)) {
             return '';
         }
 
-        return $followingSemester['name'];
+        return $following['name'];
     }
 
     public static function getFollowingSemesterNameOfSemester(?string $semesterString): string
@@ -583,8 +583,8 @@ class LibTime
     {
         $months = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli',
                 'August', 'September', 'Oktober', 'November', 'Dezember'];
-        $monthIndex = (int) $i - 1;
-        $result = isset($months[$monthIndex]) ? $months[$monthIndex] : '';
+        $index = (int) $i - 1;
+        $result = isset($months[$index]) ? $months[$index] : '';
         return $result;
     }
 
@@ -620,61 +620,61 @@ class LibTime
     */
     public static function checkSignificantBirthdayYear(int|string|null $birthYear, int|string|null $yearNow): int|false
     {
-        $relevantAges = [30, 40, 50, 60, 70, 75, 80, 85, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120];
+        $ages = [30, 40, 50, 60, 70, 75, 80, 85, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120];
         $age = (int) $yearNow - (int) $birthYear;
 
         $result = false;
 
-        if (in_array($age, $relevantAges)) {
+        if (in_array($age, $ages)) {
             $result = $age;
         }
 
         return $result;
     }
 
-    public static function determineSemesterCover(?string $semesterString): ?string
+    public static function determineSemesterCover(?string $semester): ?string
     {
-        if (!self::isValidSemesterString($semesterString)) {
+        if (!self::isValidSemesterString($semester)) {
             return null;
         }
 
         $file = '';
 
-        if (is_file('custom/semestercover/'.$semesterString. '.jpg')) {
-            $file = $semesterString.'.jpg';
-        } elseif (is_file('custom/semestercover/'.strtolower($semesterString). '.jpg')) {
-            $file = strtolower($semesterString).'.jpg';
-        } elseif (is_file('custom/semestercover/'.$semesterString. '.png')) {
-            $file = $semesterString.'.png';
-        } elseif (is_file('custom/semestercover/'.strtolower($semesterString). '.png')) {
-            $file = strtolower($semesterString).'.png';
-        } elseif (is_file('custom/semestercover/'.$semesterString. '.gif')) {
-            $file = $semesterString.'.gif';
-        } elseif (is_file('custom/semestercover/'.strtolower($semesterString). '.gif')) {
-            $file = strtolower($semesterString). '.gif';
+        if (is_file('custom/semestercover/'.$semester. '.jpg')) {
+            $file = $semester.'.jpg';
+        } elseif (is_file('custom/semestercover/'.strtolower($semester). '.jpg')) {
+            $file = strtolower($semester).'.jpg';
+        } elseif (is_file('custom/semestercover/'.$semester. '.png')) {
+            $file = $semester.'.png';
+        } elseif (is_file('custom/semestercover/'.strtolower($semester). '.png')) {
+            $file = strtolower($semester).'.png';
+        } elseif (is_file('custom/semestercover/'.$semester. '.gif')) {
+            $file = $semester.'.gif';
+        } elseif (is_file('custom/semestercover/'.strtolower($semester). '.gif')) {
+            $file = strtolower($semester). '.gif';
         }
 
         return $file;
     }
 
-    public static function hasSemesterCover(?string $semesterString): ?bool
+    public static function hasSemesterCover(?string $semester): ?bool
     {
-        if (!self::isValidSemesterString($semesterString)) {
+        if (!self::isValidSemesterString($semester)) {
             return null;
         }
 
-        $file = self::determineSemesterCover($semesterString);
+        $file = self::determineSemesterCover($semester);
         $result = $file != '';
         return $result;
     }
 
-    public static function getSemesterCoverString(?string $semesterString): ?string
+    public static function getSemesterCoverString(?string $semester): ?string
     {
-        if (!self::isValidSemesterString($semesterString)) {
+        if (!self::isValidSemesterString($semester)) {
             return null;
         }
 
-        $file = self::determineSemesterCover($semesterString);
+        $file = self::determineSemesterCover($semester);
 
         if ($file != '') {
             return '<img src="custom/semestercover/' .$file. '" class="max-w-full h-auto block mx-auto" alt="Semestercover" />';
@@ -700,7 +700,7 @@ class LibTime
         $ssRegexp = '/SS[0-9]{4}/';
         $wsRegexp = '/WS[0-9]{8}/';
 
-        $yearSeparator  = '/';
+        $separator  = '/';
         $space = "\xc2\xa0";
 
         $matches = [];
@@ -711,10 +711,10 @@ class LibTime
         }
         //winter semester?
         elseif (preg_match($wsRegexp, LibValue::string($semester['name']), $matches)) {
-            return $wsAbbr.$space.$semester['startyear'].$yearSeparator.substr(LibValue::string($semester['endyear']), 2, 2);
+            return $wsAbbr.$space.$semester['startyear'].$separator.substr(LibValue::string($semester['endyear']), 2, 2);
         } else {
             if ($semester['overlapping']) {
-                return $semester['prefix'].$space.$semester['startyear'].$yearSeparator.substr(LibValue::string($semester['endyear']), 2, 2);
+                return $semester['prefix'].$space.$semester['startyear'].$separator.substr(LibValue::string($semester['endyear']), 2, 2);
             } else {
                 return $semester['prefix'].$space.$semester['startyear'];
             }
@@ -724,40 +724,40 @@ class LibTime
     /** @param array<mixed> $semesters */
     public static function getSemesterMenu(array $semesters, ?string $globalSemester): string
     {
-        $retstr = '';
+        $html = '';
 
         if (count($semesters) > 1 || (count($semesters) == 1 && (reset($semesters) != $globalSemester))) {
-            $retstr .= '<div class="ui-card">';
-            $retstr .= '<div class="ui-card-body">';
-            $retstr .= '<form action="index.php">';
-            $retstr .= '<fieldset class="flex flex-row flex-wrap items-center gap-2">';
-            $retstr .= '<input type="hidden" name="pid" value="' . LibRequest::getPid() . '"/>';
-            $retstr .= '<label for="semester" class="sr-only">Semester</label>';
-            $retstr .= '<select id="semester" name="semester" class="ui-form-select w-auto" onchange=\'this.form.submit()\'>';
+            $html .= '<div class="ui-card">';
+            $html .= '<div class="ui-card-body">';
+            $html .= '<form action="index.php">';
+            $html .= '<fieldset class="flex flex-row flex-wrap items-center gap-2">';
+            $html .= '<input type="hidden" name="pid" value="' . LibRequest::getPid() . '"/>';
+            $html .= '<label for="semester" class="sr-only">Semester</label>';
+            $html .= '<select id="semester" name="semester" class="ui-form-select w-auto" onchange=\'this.form.submit()\'>';
 
             foreach ($semesters as $semester) {
                 if ($semester != '' && self::isValidSemesterString($semester)) {
-                    $retstr .= '<option value="' .$semester. '"';
+                    $html .= '<option value="' .$semester. '"';
 
                     if ($semester == $globalSemester) {
-                        $retstr .= ' selected="selected"';
+                        $html .= ' selected="selected"';
                     }
 
-                    $retstr .= '>';
-                    $retstr .=  self::getSemesterString($semester);
-                    $retstr .= '</option>';
+                    $html .= '>';
+                    $html .=  self::getSemesterString($semester);
+                    $html .= '</option>';
                 }
             }
 
-            $retstr .= '</select> ';
-            $retstr .= '<button type="submit" class="hidden sm:inline-block ui-btn ui-btn-outline-secondary"><i class="fa fa-calendar-o" aria-hidden="true"></i> Semester wählen</button>';
-            $retstr .= '</fieldset>';
-            $retstr .= '</form>';
-            $retstr .= '</div>';
-            $retstr .= '</div>';
+            $html .= '</select> ';
+            $html .= '<button type="submit" class="hidden sm:inline-block ui-btn ui-btn-outline-secondary"><i class="fa fa-calendar-o" aria-hidden="true"></i> Semester wählen</button>';
+            $html .= '</fieldset>';
+            $html .= '</form>';
+            $html .= '</div>';
+            $html .= '</div>';
         }
 
-        return $retstr;
+        return $html;
     }
 
     //-------------------- conversions ------------------------------------------
@@ -791,10 +791,10 @@ class LibTime
 
     public static function formatDateTimeString(?string $dateTime): string
     {
-        $dateString = self::formatDateString($dateTime);
-        $timeString = self::formatTimeString($dateTime);
+        $date = self::formatDateString($dateTime);
+        $time = self::formatTimeString($dateTime);
 
-        return $dateString. ' ' .$timeString;
+        return $date. ' ' .$time;
     }
 
     public static function formatYearString(?string $dateTime): int
@@ -895,24 +895,24 @@ class LibTime
         $regexpMysqlDateTimeWithoutMinutes		= "/([0-9]{4})-([0-9]{2})-([0-9]{2})[ T]([0-9]{2})/";
         $regexpMysqlDate 						= "/([0-9]{4})-([0-9]{2})-([0-9]{2})/";
 
-        $dateMatches = [];
+        $matches = [];
 
-        if (preg_match($datePatternComplete, $dateTime, $dateMatches)) {
-            return self::zeroFill($dateMatches[3], 4).'-'.self::zeroFill($dateMatches[2]).'-'.self::zeroFill($dateMatches[1]).' '.self::zeroFill($dateMatches[4]).':'.self::zeroFill($dateMatches[5]).':'.self::zeroFill($dateMatches[6]);
-        } elseif (preg_match($datePatternWithoutSeconds, $dateTime, $dateMatches)) {
-            return self::zeroFill($dateMatches[3], 4).'-'.self::zeroFill($dateMatches[2]).'-'.self::zeroFill($dateMatches[1]).' '.self::zeroFill($dateMatches[4]).':'.self::zeroFill($dateMatches[5]).':00';
-        } elseif (preg_match($datePatternWithoutMinutes, $dateTime, $dateMatches)) {
-            return self::zeroFill($dateMatches[3], 4).'-'.self::zeroFill($dateMatches[2]).'-'.self::zeroFill($dateMatches[1]).' '.self::zeroFill($dateMatches[4]).':00:00';
-        } elseif (preg_match($datePatternWithoutHour, $dateTime, $dateMatches)) {
-            return self::zeroFill($dateMatches[3], 4).'-'.self::zeroFill($dateMatches[2]).'-'.self::zeroFill($dateMatches[1]).' 00:00:00';
-        } elseif (preg_match($regexpMysqlDateTimeComplete, $dateTime, $dateMatches)) {
-            return self::zeroFill($dateMatches[1], 4).'-'.self::zeroFill($dateMatches[2]).'-'.self::zeroFill($dateMatches[3]).' '.self::zeroFill($dateMatches[4]).':'.self::zeroFill($dateMatches[5]).':'.self::zeroFill($dateMatches[6]);
-        } elseif (preg_match($regexpMysqlDateTimeWithoutSeconds, $dateTime, $dateMatches)) {
-            return self::zeroFill($dateMatches[1], 4).'-'.self::zeroFill($dateMatches[2]).'-'.self::zeroFill($dateMatches[3]).' '.self::zeroFill($dateMatches[4]).':'.self::zeroFill($dateMatches[5]).':00';
-        } elseif (preg_match($regexpMysqlDateTimeWithoutMinutes, $dateTime, $dateMatches)) {
-            return self::zeroFill($dateMatches[1], 4).'-'.self::zeroFill($dateMatches[2]).'-'.self::zeroFill($dateMatches[3]).' '.self::zeroFill($dateMatches[4]).':00:00';
-        } elseif (preg_match($regexpMysqlDate, $dateTime, $dateMatches)) {
-            return self::zeroFill($dateMatches[1], 4).'-'.self::zeroFill($dateMatches[2]).'-'.self::zeroFill($dateMatches[3]).' 00:00:00';
+        if (preg_match($datePatternComplete, $dateTime, $matches)) {
+            return self::zeroFill($matches[3], 4).'-'.self::zeroFill($matches[2]).'-'.self::zeroFill($matches[1]).' '.self::zeroFill($matches[4]).':'.self::zeroFill($matches[5]).':'.self::zeroFill($matches[6]);
+        } elseif (preg_match($datePatternWithoutSeconds, $dateTime, $matches)) {
+            return self::zeroFill($matches[3], 4).'-'.self::zeroFill($matches[2]).'-'.self::zeroFill($matches[1]).' '.self::zeroFill($matches[4]).':'.self::zeroFill($matches[5]).':00';
+        } elseif (preg_match($datePatternWithoutMinutes, $dateTime, $matches)) {
+            return self::zeroFill($matches[3], 4).'-'.self::zeroFill($matches[2]).'-'.self::zeroFill($matches[1]).' '.self::zeroFill($matches[4]).':00:00';
+        } elseif (preg_match($datePatternWithoutHour, $dateTime, $matches)) {
+            return self::zeroFill($matches[3], 4).'-'.self::zeroFill($matches[2]).'-'.self::zeroFill($matches[1]).' 00:00:00';
+        } elseif (preg_match($regexpMysqlDateTimeComplete, $dateTime, $matches)) {
+            return self::zeroFill($matches[1], 4).'-'.self::zeroFill($matches[2]).'-'.self::zeroFill($matches[3]).' '.self::zeroFill($matches[4]).':'.self::zeroFill($matches[5]).':'.self::zeroFill($matches[6]);
+        } elseif (preg_match($regexpMysqlDateTimeWithoutSeconds, $dateTime, $matches)) {
+            return self::zeroFill($matches[1], 4).'-'.self::zeroFill($matches[2]).'-'.self::zeroFill($matches[3]).' '.self::zeroFill($matches[4]).':'.self::zeroFill($matches[5]).':00';
+        } elseif (preg_match($regexpMysqlDateTimeWithoutMinutes, $dateTime, $matches)) {
+            return self::zeroFill($matches[1], 4).'-'.self::zeroFill($matches[2]).'-'.self::zeroFill($matches[3]).' '.self::zeroFill($matches[4]).':00:00';
+        } elseif (preg_match($regexpMysqlDate, $dateTime, $matches)) {
+            return self::zeroFill($matches[1], 4).'-'.self::zeroFill($matches[2]).'-'.self::zeroFill($matches[3]).' 00:00:00';
         } else {
             return '';
         }
@@ -925,10 +925,10 @@ class LibTime
         $regexpMysqlDate = "/([0-9]{4})-([0-9]{2})-([0-9]{2})/";
         $yearPattern = "/([0-9]{4})/";
 
-        $dateMatches = [];
+        $matches = [];
 
-        if (preg_match($datePattern, $date, $dateMatches)) {
-            return self::zeroFill($dateMatches[3], 4).'-'.self::zeroFill($dateMatches[2]).'-'.self::zeroFill($dateMatches[1]);
+        if (preg_match($datePattern, $date, $matches)) {
+            return self::zeroFill($matches[3], 4).'-'.self::zeroFill($matches[2]).'-'.self::zeroFill($matches[1]);
         } elseif (preg_match($regexpMysqlDate, $date)) {
             return $date;
         } elseif (preg_match($yearPattern, $date)) {

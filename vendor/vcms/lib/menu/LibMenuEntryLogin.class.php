@@ -32,11 +32,11 @@ class LibMenuEntryLogin extends LibMenuElement
 
     public function copy(): \vcms\menu\LibMenuEntryLogin
     {
-        $menuEntry = new LibMenuEntryLogin($this->pid, $this->name, $this->nameLogout, $this->position);
-        $menuEntry->accessRestriction = $this->accessRestriction;
-        $menuEntry->type = $this->type;
-        $menuEntry->id = $this->id;
-        return $menuEntry;
+        $entry = new LibMenuEntryLogin($this->pid, $this->name, $this->nameLogout, $this->position);
+        $entry->accessRestriction = $this->accessRestriction;
+        $entry->type = $this->type;
+        $entry->id = $this->id;
+        return $entry;
     }
 
     public function getNameLogout(): ?string

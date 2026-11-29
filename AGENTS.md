@@ -95,6 +95,17 @@ same files as CI. When adding a new top-level PHP file, add it to `bin/php-files
   (`Leibvater`, `Fuchs`, `Bursch`, `Chargierkalender`, `Internetwart`, `Wart`); keys of the module
   manifest (`gruppen`, `aemter`); the properties of `LibConfig`; and GET parameters of links that may
   be bookmarked or subscribed (`semester`, `jahr`, `mitgliedid`).
+- Prefer a single word to a compound where the context already says what is meant: `id` instead
+  of `eventId` on a page about one event, `image` instead of `imageFile`, `$count` instead of
+  `$numberOfFiles`, `$person` instead of `$personRow`, `$values` instead of `$valueArray`, SQL
+  alias `points` instead of `pointsSum`, form field `form` with values like `data` and `photo`
+  instead of `formType`. Compounds stay where a single word would be ambiguous: counterparts in
+  the same scope (`$startDate`/`$endDate`, `$relativePath`/`$absolutePath`), flags with `is`/`has`
+  (`$isAdmin`), names already taken in the scope, and names fixed by something outside the code
+  (manifest keys, session keys, the login fields `intranet_login_*` that `index.php` reads on
+  every request). Variables that included files outside the repository can read keep their
+  names: top-level variables of `index.php`, `initialize.php` and the layout files, and locals of
+  functions that include install, update or uninstall scripts.
 - Database tables and columns are German legacy (`base_person.gruppe`, `base_veranstaltung.titel`)
   and MUST NOT be renamed. Map them to English variable names in the PHP code.
 - Page ids (`pid`) and include ids (`iid`) are part of the public URL space and MUST NOT be renamed

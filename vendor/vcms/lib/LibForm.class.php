@@ -306,7 +306,7 @@ class LibForm
         echo '">' .$label. '</button>';
     }
 
-    public static function printMembersDropDownBox(?string $name, ?string $label, int|string|null $activeElementId = '', ?bool $allowNull = true, ?bool $disabled = false): void
+    public static function printMembersDropDownBox(?string $name, ?string $label, int|string|null $selected = '', ?bool $allowNull = true, ?bool $disabled = false): void
     {
         echo '<div class="grid grid-cols-12 gap-x-6">';
         echo '<label for="' .$name. '" class="' .self::getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
@@ -326,7 +326,7 @@ class LibForm
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
             echo '<option value="' .$row['id']. '"';
 
-            if ($activeElementId == $row['id']) {
+            if ($selected == $row['id']) {
                 echo ' selected="selected"';
             }
 
@@ -337,7 +337,7 @@ class LibForm
         echo '</div>';
     }
 
-    public static function printAssociationsDropDownBox(?string $name, ?string $label, int|string|null $activeElementId = '', ?bool $allowNull = true, ?bool $disabled = false): void
+    public static function printAssociationsDropDownBox(?string $name, ?string $label, int|string|null $selected = '', ?bool $allowNull = true, ?bool $disabled = false): void
     {
         echo '<div class="grid grid-cols-12 gap-x-6">';
         echo '<label for="' .$name. '" class="' .self::getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
@@ -357,7 +357,7 @@ class LibForm
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
             echo '<option value="' .$row['id']. '"';
 
-            if ($activeElementId == $row['id']) {
+            if ($selected == $row['id']) {
                 echo ' selected="selected"';
             }
 
@@ -368,7 +368,7 @@ class LibForm
         echo '</div>';
     }
 
-    public static function printSemesterDropDownBox(?string $name, ?string $label, ?string $selectedSemester = '', ?bool $allowNull = true, ?bool $disabled = false): void
+    public static function printSemesterDropDownBox(?string $name, ?string $label, ?string $selected = '', ?bool $allowNull = true, ?bool $disabled = false): void
     {
         echo '<div class="grid grid-cols-12 gap-x-6">';
         echo '<label for="' .$name. '" class="' .self::getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
@@ -388,7 +388,7 @@ class LibForm
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
             echo '<option value="' .LibString::protectXSS($row['semester']). '"';
 
-            if ($selectedSemester == $row['semester']) {
+            if ($selected == $row['semester']) {
                 echo ' selected="selected"';
             }
 
@@ -399,7 +399,7 @@ class LibForm
         echo '</div>';
     }
 
-    public static function printStatusDropDownBox(?string $name, ?string $label, ?string $selectedStatus = '', ?bool $allowNull = true, ?bool $disabled = false): void
+    public static function printStatusDropDownBox(?string $name, ?string $label, ?string $selected = '', ?bool $allowNull = true, ?bool $disabled = false): void
     {
         echo '<div class="grid grid-cols-12 gap-x-6">';
         echo '<label for="' .$name. '" class="' .self::getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
@@ -419,7 +419,7 @@ class LibForm
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
             echo '<option value="' .LibString::protectXSS($row['bezeichnung']). '"';
 
-            if ($selectedStatus == $row['bezeichnung']) {
+            if ($selected == $row['bezeichnung']) {
                 echo ' selected="selected"';
             }
 
@@ -430,7 +430,7 @@ class LibForm
         echo '</div>';
     }
 
-    public static function printGroupDropDownBox(?string $name, ?string $label, ?string $selectedGroup = '', ?bool $allowNull = true, ?bool $disabled = false): void
+    public static function printGroupDropDownBox(?string $name, ?string $label, ?string $selected = '', ?bool $allowNull = true, ?bool $disabled = false): void
     {
         echo '<div class="grid grid-cols-12 gap-x-6">';
         echo '<label for="' .$name. '" class="' .self::getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
@@ -450,7 +450,7 @@ class LibForm
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
             echo '<option value="' .LibString::protectXSS($row['bezeichnung']). '"';
 
-            if ($selectedGroup == $row['bezeichnung']) {
+            if ($selected == $row['bezeichnung']) {
                 echo ' selected="selected"';
             }
 
@@ -461,7 +461,7 @@ class LibForm
         echo '</div>';
     }
 
-    public static function printRegionDropDownBox(?string $name, ?string $label, int|string|null $selectedRegion = '', ?bool $allowNull = true, ?bool $disabled = false): void
+    public static function printRegionDropDownBox(?string $name, ?string $label, int|string|null $selected = '', ?bool $allowNull = true, ?bool $disabled = false): void
     {
         echo '<div class="grid grid-cols-12 gap-x-6">';
         echo '<label for="' .$name. '" class="' .self::getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
@@ -487,7 +487,7 @@ class LibForm
 
             echo '<option value="' .$row['id']. '"';
 
-            if ($selectedRegion == $row['id']) {
+            if ($selected == $row['id']) {
                 echo ' selected="selected"';
             }
 
@@ -498,7 +498,7 @@ class LibForm
         echo '</div>';
     }
 
-    public static function printEventDropDownBox(?string $name, ?string $label, int|string|null $selectedEvent = '', ?bool $allowNull = true, ?bool $disabled = false): void
+    public static function printEventDropDownBox(?string $name, ?string $label, int|string|null $selected = '', ?bool $allowNull = true, ?bool $disabled = false): void
     {
         echo '<div class="grid grid-cols-12 gap-x-6">';
         echo '<label for="' .$name. '" class="' .self::getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
@@ -518,7 +518,7 @@ class LibForm
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
             echo '<option value="' .$row['id']. '"';
 
-            if ($selectedEvent == $row['id']) {
+            if ($selected == $row['id']) {
                 echo ' selected="selected"';
             }
 
@@ -529,21 +529,21 @@ class LibForm
         echo '</div>';
     }
 
-    public static function printBoolSelectBox(?string $name, ?string $label, int|string|bool|null $selectedValue = 0): void
+    public static function printBoolSelectBox(?string $name, ?string $label, int|string|bool|null $selected = 0): void
     {
         echo '<div class="grid grid-cols-12 gap-x-6">';
         echo '<label for="' .$name. '" class="' .self::getLabelColumnClasses(). ' ui-col-form-label">' .$label. '</label>';
         echo '<div class="' .self::getInputColumnClasses(). '"><select name="' .$name. '" class="ui-form-select">';
         echo '<option value="1"';
 
-        if ($selectedValue > 0) {
+        if ($selected > 0) {
             echo ' selected="selected"';
         }
 
         echo '>Ja</option>';
         echo '<option value="0"';
 
-        if ($selectedValue == 0) {
+        if ($selected == 0) {
             echo ' selected="selected"';
         }
 

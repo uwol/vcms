@@ -39,35 +39,35 @@ if (!isset($_SESSION['openFolders']) || !is_array($_SESSION['openFolders'])) {
     $_SESSION['openFolders'] = [];
 }
 
-$rootFolderPathString = 'custom/intranet/downloads';
-$rootFolderAbsolutePathString = LibFilesystem::getAbsolutePath($rootFolderPathString);
+$relativePath = 'custom/intranet/downloads';
+$absolutePath = LibFilesystem::getAbsolutePath($relativePath);
 
 /*
 * pre scan actions
 */
 foreach (LibAuth::getOffices() as $office) {
-    if (!is_dir($rootFolderAbsolutePathString. '/' .$office)) {
-        mkdir($rootFolderAbsolutePathString. '/' .$office);
+    if (!is_dir($absolutePath. '/' .$office)) {
+        mkdir($absolutePath. '/' .$office);
     }
 }
 
-$requestedHash = $_GET['hash'] ?? null;
+$hash = $_GET['hash'] ?? null;
 
-if (isset($_GET['action']) && is_string($requestedHash)) {
+if (isset($_GET['action']) && is_string($hash)) {
     $openFolders = LibValue::array($_SESSION['openFolders'] ?? null);
 
     if ($_GET['action'] == 'open') {
-        $openFolders[$requestedHash] = 1;
+        $openFolders[$hash] = 1;
     } elseif ($_GET['action'] == 'close') {
-        unset($openFolders[$requestedHash]);
+        unset($openFolders[$hash]);
     }
 
     $_SESSION['openFolders'] = $openFolders;
 }
 
 
-$rootFolderObject = new \vcms\filesystem\Folder('', '/', $rootFolderAbsolutePathString);
-$hashes = $rootFolderObject->getHashMap();
+$root = new \vcms\filesystem\Folder('', '/', $absolutePath);
+$hashes = $root->getHashMap();
 
 // The element that an action refers to, null for an unknown or malformed hash
 $element = null;
@@ -115,13 +115,13 @@ elseif (isset($_POST['action']) && $_POST['action'] == 'upload' && $element inst
         }
 
         if (count($requestedGroups) > 0) {
-            $uploadedFile = LibValue::array($_FILES['file'] ?? null);
+            $file = LibValue::array($_FILES['file'] ?? null);
 
-            if (isset($uploadedFile['tmp_name']) && $uploadedFile['tmp_name'] != '') {
-                $groupArray = array_merge($requestedGroups, [LibAuth::getGroup()]);
-                if ($folder->addFile(LibValue::text($uploadedFile['tmp_name']), LibValue::text($uploadedFile['name'] ?? null), $groupArray)) {
+            if (isset($file['tmp_name']) && $file['tmp_name'] != '') {
+                $groups = array_merge($requestedGroups, [LibAuth::getGroup()]);
+                if ($folder->addFile(LibValue::text($file['tmp_name']), LibValue::text($file['name'] ?? null), $groups)) {
                     LibMessages::addNotification('Die Datei wurde hochgeladen.');
-                    $rootFolderObject->scanFileSystem();
+                    $root->scanFileSystem();
                 } else {
                     LibMessages::addError('Die Datei konnte nicht hochgeladen werden. Dieser Dateityp ist aus Sicherheitsgründen nicht erlaubt.');
                 }
@@ -134,11 +134,11 @@ elseif (isset($_POST['action']) && $_POST['action'] == 'upload' && $element inst
     }
 }
 // new folder
-elseif (isset($_POST['action']) && $_POST['action'] == "newFolder" && $element instanceof \vcms\filesystem\Folder) {
+elseif (isset($_POST['action']) && $_POST['action'] == "create" && $element instanceof \vcms\filesystem\Folder) {
     $folder = $element;
 
     if (in_array($folder->owningOffice, LibAuth::getOffices())) {
-        $folder->addFolder(LibValue::text($_POST['foldername'] ?? ''));
+        $folder->addFolder(LibValue::text($_POST['folder'] ?? ''));
         LibMessages::addNotification('Der Ordner wurde angelegt.');
     } else {
         LibMessages::addError('Du darfst in diesem Ordner keinen Unterordner anlegen.');
@@ -156,7 +156,7 @@ echo LibMessages::getNotificationBoxText();
 
 echo '<div class="grid grid-cols-12 gap-6 empty:hidden">';
 
-listFolderContentRec($rootFolderObject, true);
+listFolderContentRec($root, true);
 
 echo '</div>';
 
@@ -177,7 +177,7 @@ if (!empty(LibAuth::getOffices())) {
     echo '<label for="hash" class="ui-col-form-label col-span-12 sm:col-span-3">in den Ordner</label>';
     echo '<div class="col-span-12 sm:col-span-3"><select name="hash" class="ui-form-select">';
 
-    foreach ($rootFolderObject->getNestedFoldersRec() as $folderElement) {
+    foreach ($root->getNestedFoldersRec() as $folderElement) {
         if (in_array($folderElement->owningOffice, LibAuth::getOffices())) {
             echo '<option value="' .$folderElement->getHash(). '">' .LibString::protectXSS(LibValue::string($folderElement->name)). '</option>';
         }
@@ -234,18 +234,18 @@ if (!empty(LibAuth::getOffices())) {
     echo '<div class="ui-card-body">';
     echo '<form action="index.php?pid=intranet_directories" method="post">';
     echo '<fieldset>';
-    echo '<input type="hidden" name="action" value="newFolder" />';
+    echo '<input type="hidden" name="action" value="create" />';
 
     echo '<div class="grid grid-cols-12 gap-x-6">';
-    echo '<label for="foldername" class="ui-col-form-label col-span-12 sm:col-span-3">Neuen Ordner</label>';
-    echo '<div class="col-span-12 sm:col-span-3"><input type="text" id="foldername" name="foldername" class="ui-form-control" /></div>';
+    echo '<label for="folder" class="ui-col-form-label col-span-12 sm:col-span-3">Neuen Ordner</label>';
+    echo '<div class="col-span-12 sm:col-span-3"><input type="text" id="folder" name="folder" class="ui-form-control" /></div>';
     echo '</div>';
 
     echo '<div class="grid grid-cols-12 gap-x-6">';
     echo '<label for="hash" class="ui-col-form-label col-span-12 sm:col-span-3">in Ordner</label>';
     echo '<div class="col-span-12 sm:col-span-3"><select name="hash" class="ui-form-select">';
 
-    foreach ($rootFolderObject->getNestedFoldersRec() as $folderElement) {
+    foreach ($root->getNestedFoldersRec() as $folderElement) {
         if (in_array($folderElement->owningOffice, LibAuth::getOffices())) {
             echo '<option value="' .$folderElement->getHash(). '">' .LibString::protectXSS(LibValue::string($folderElement->name)). '</option>';
         }
@@ -272,7 +272,7 @@ if (!empty(LibAuth::getOffices())) {
 /*
 * functions
 */
-function listFolderContentRec(\vcms\filesystem\Folder &$rootFolderObject, ?bool $firstLevel): void
+function listFolderContentRec(\vcms\filesystem\Folder &$folder, ?bool $firstLevel): void
 {
     // Nested levels are indented by one step. The top level is not, so that its cards
     // stay direct children of the grid row.
@@ -280,7 +280,7 @@ function listFolderContentRec(\vcms\filesystem\Folder &$rootFolderObject, ?bool 
         echo '<div class="ps-6">';
     }
 
-    foreach ($rootFolderObject->nestedFolderElements as $folderElement) {
+    foreach ($folder->nestedFolderElements as $folderElement) {
         //folder?
         if ($folderElement->type == 1 && $folderElement instanceof \vcms\filesystem\Folder) {
             if (!$folderElement->isOfficeRootFolder() || $folderElement->hasNestedFolderElements()) {
@@ -380,9 +380,9 @@ function listFolderContentRec(\vcms\filesystem\Folder &$rootFolderObject, ?bool 
                     echo '<i class="fa fa-lg fa-fw fa-file-o" aria-hidden="true"></i>';
             }
 
-            $fileName = $folderElement->getFilename();
+            $filename = $folderElement->getFilename();
 
-            echo ' <a href="api.php?iid=intranet_download&amp;hash=' .$folderElement->getHash(). '">' .LibString::protectXSS(LibValue::string($fileName)). '</a>';
+            echo ' <a href="api.php?iid=intranet_download&amp;hash=' .$folderElement->getHash(). '">' .LibString::protectXSS(LibValue::string($filename)). '</a>';
             echo ' <span class="text-muted"><small>' .implode('', array_map([LibString::class, 'protectXSS'], (array) $folderElement->readGroups)). '</small></span>';
             echo ' <span class="text-muted"><small>' .getSizeString($folderElement->getSize()). '</small></span>';
 

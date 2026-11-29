@@ -32,16 +32,16 @@ if (!defined('VCMS')) {
 
 $stmtCount = LibDb::prepare('SELECT COUNT(*) AS number FROM base_veranstaltung WHERE intern = 0 AND datum > NOW()');
 $stmtCount->execute();
-$numberOfNextEvents = LibDb::fetchValue($stmtCount, 'number');
+$count = LibDb::fetchValue($stmtCount, 'number');
 
 $semesterCoverAvailable = false;
 
 if (LibModuleHandler::moduleIsAvailable('mod_internet_semesterprogramm')) {
-    $semesterCoverString = LibTime::getSemesterCoverString(LibRequest::getSemester());
-    $semesterCoverAvailable = $semesterCoverString != '';
+    $cover = LibTime::getSemesterCoverString(LibRequest::getSemester());
+    $semesterCoverAvailable = $cover != '';
 }
 
-if ($semesterCoverAvailable || $numberOfNextEvents > 0) {
+if ($semesterCoverAvailable || $count > 0) {
     echo '<section class="nextevents-box">';
     echo '<div class="ui-container flex flex-col gap-12">';
 
@@ -53,14 +53,14 @@ if ($semesterCoverAvailable || $numberOfNextEvents > 0) {
 
     echo '<div class="grid grid-cols-12 gap-6">';
 
-    if ($numberOfNextEvents > 0) {
+    if ($count > 0) {
         if ($semesterCoverAvailable) {
-            $maxNumberOfEvents = 2;
+            $limit = 2;
         } else {
-            $maxNumberOfEvents = 3;
+            $limit = 3;
         }
 
-        $stmt = LibDb::prepare('SELECT id, titel, datum, ort, fb_eventid, intern FROM base_veranstaltung WHERE intern = 0 AND datum > NOW() ORDER BY datum LIMIT 0,' .$maxNumberOfEvents);
+        $stmt = LibDb::prepare('SELECT id, titel, datum, ort, fb_eventid, intern FROM base_veranstaltung WHERE intern = 0 AND datum > NOW() ORDER BY datum LIMIT 0,' .$limit);
         $stmt->execute();
 
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
@@ -109,7 +109,7 @@ if ($semesterCoverAvailable || $numberOfNextEvents > 0) {
 
         echo '<div class="semestercover-box block mx-auto">';
         echo '<a href="index.php?pid=semesterprogramm&amp;semester=' .LibRequest::getSemester(). '">';
-        echo $semesterCoverString;
+        echo $cover;
         echo '</a>';
         echo '</div>';
 

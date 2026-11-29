@@ -64,10 +64,10 @@ if ($row['intern'] && !LibAuth::isLoggedIn()) {
     echo '<p>Für diese Veranstaltung ist eine <a href="index.php?pid=login">Anmeldung im Intranet</a> nötig.</p>';
 } else {
     if (LibAuth::isLoggedIn()) {
-        if (isset($_POST['changeRegistrationState']) && $_POST['changeRegistrationState'] != '') {
+        if (isset($_POST['registration']) && $_POST['registration'] != '') {
             // event in future?
             if (date('Y-m-d H:i:s') < $row['datum']) {
-                if ($_POST['changeRegistrationState'] == 'register') {
+                if ($_POST['registration'] == 'register') {
                     $stmt = LibDb::prepare('INSERT IGNORE INTO base_veranstaltung_teilnahme (veranstaltung, person) VALUES (:veranstaltung, :person)');
                     $stmt->bindValue(':veranstaltung', $row['id'], PDO::PARAM_INT);
                     $stmt->bindValue(':person', LibAuth::getId(), PDO::PARAM_INT);
@@ -89,10 +89,10 @@ if ($row['intern'] && !LibAuth::isLoggedIn()) {
     $semester = LibTime::getSemesterNameAtDate(LibValue::text($row['datum']));
     $pictures = getPictures(LibValue::id($row['id']));
     $hasPictures = count($pictures) > 0;
-    $eventSchema = LibEvent::getEventSchema($row);
+    $schema = LibEvent::getEventSchema($row);
 
     echo '<script type="application/ld+json">';
-    echo json_encode($eventSchema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
+    echo json_encode($schema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
     echo '</script>';
 
     echo '<h1>' .LibString::protectXSS($row['titel']). '</h1>';
@@ -104,11 +104,11 @@ if ($row['intern'] && !LibAuth::isLoggedIn()) {
     $style = '';
 
     if (!$hasPictures) {
-        $semesterCover = LibTime::determineSemesterCover($semester);
+        $cover = LibTime::determineSemesterCover($semester);
 
-        if ($semesterCover) {
+        if ($cover) {
             $class = 'event-semestercover-box pb-4 pt-4';
-            $style = "background-image: url('custom/semestercover/" .$semesterCover. "')";
+            $style = "background-image: url('custom/semestercover/" .$cover. "')";
         }
     }
 
@@ -150,17 +150,17 @@ if ($row['intern'] && !LibAuth::isLoggedIn()) {
     echo '</div>';
 
     // description
-    $descriptionText = printMotto($row);
-    $descriptionText .= printDescription($row);
-    $descriptionText .= printRegistrations($row);
+    $description = printMotto($row);
+    $description .= printDescription($row);
+    $description .= printRegistrations($row);
 
     if ($hasPictures) {
         echo '<div class="col-span-12 sm:col-span-8 lg:col-span-9 flex flex-col gap-6">';
 
-        if ($descriptionText) {
+        if ($description) {
             echo '<div class="ui-card reveal">';
             echo '<div class="ui-card-body">';
-            echo $descriptionText;
+            echo $description;
             echo '</div>';
             echo '</div>';
         }
@@ -175,7 +175,7 @@ if ($row['intern'] && !LibAuth::isLoggedIn()) {
             echo '</div>';
         }
 
-        if ($descriptionText) {
+        if ($description) {
             if (LibEvent::isFacebookEvent($row)) {
                 echo '<div class="col-span-12 sm:col-span-4 lg:col-span-6">';
             } else {
@@ -184,7 +184,7 @@ if ($row['intern'] && !LibAuth::isLoggedIn()) {
 
             echo '<div class="ui-card reveal">';
             echo '<div class="ui-card-body">';
-            echo $descriptionText;
+            echo $description;
             echo '</div>';
             echo '</div>';
             echo '</div>';
@@ -206,20 +206,20 @@ function printEventDetailDateTime(array $row): void
     echo '<div class="text-center">';
     echo '<h3>';
 
-    $monthName = LibTime::getMonth(LibTime::formatMonthString(LibValue::text($row['datum'])));
-    $monthNameShort = substr($monthName, 0, 3);
+    $month = LibTime::getMonth(LibTime::formatMonthString(LibValue::text($row['datum'])));
+    $abbreviation = substr($month, 0, 3);
 
-    echo $monthNameShort;
+    echo $abbreviation;
     echo ' ';
     echo LibTime::formatYearString(LibValue::text($row['datum']));
     echo '</h3>';
 
     echo '<h1><time datetime="' .LibTime::formatUtcString(LibValue::text($row['datum'])). '">' .LibTime::formatDayString(LibValue::text($row['datum'])). '.</time></h1>';
 
-    $timeString = LibTime::formatTimeString(LibValue::text($row['datum']));
+    $time = LibTime::formatTimeString(LibValue::text($row['datum']));
 
-    if ($timeString != '') {
-        echo '<h3>' .$timeString. '</h3>';
+    if ($time != '') {
+        echo '<h3>' .$time. '</h3>';
     }
 
     echo '</div>';
@@ -255,10 +255,10 @@ function printRegistrationStatus(array $row): void
             echo '<form action="index.php?pid=event&amp;id=' .$row['id']. '" method="post" class="flex flex-wrap items-center gap-2">';
 
             if ($isRegistered) {
-                echo '<input type="hidden" name="changeRegistrationState" value="unregister" />';
+                echo '<input type="hidden" name="registration" value="unregister" />';
                 LibForm::printSubmitButtonInline('<i class="fa fa-fw fa-check-square-o" aria-hidden="true"></i> Abmelden', ['ui-btn-sm']);
             } else {
-                echo '<input type="hidden" name="changeRegistrationState" value="register" />';
+                echo '<input type="hidden" name="registration" value="register" />';
                 LibForm::printSubmitButtonInline('<i class="fa fa-fw fa-square-o" aria-hidden="true"></i> Anmelden', ['ui-btn-sm']);
             }
 
@@ -306,7 +306,7 @@ function printMotto(array $row): ?string
 /** @param array<string, int|float|string|null> $row */
 function printRegistrations(array $row): string
 {
-    $retstr = '';
+    $result = '';
 
     if (LibAuth::isLoggedin()) {
         $stmt = LibDb::prepare("SELECT base_veranstaltung_teilnahme.person FROM base_veranstaltung_teilnahme, base_person WHERE base_veranstaltung_teilnahme.veranstaltung = :veranstaltung AND base_veranstaltung_teilnahme.person = base_person.id AND base_person.gruppe != 'T' ORDER BY base_person.name, base_person.vorname");
@@ -315,17 +315,17 @@ function printRegistrations(array $row): string
 
         $registrations = [];
 
-        while ($eventrow = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            $registrations[] = '<span><a href="index.php?pid=intranet_person&amp;id=' .$eventrow['person']. '">' .LibString::protectXSS(LibPerson::getNameString(LibValue::id($eventrow['person']), 0)). '</a></span>';
+        while ($registration = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            $registrations[] = '<span><a href="index.php?pid=intranet_person&amp;id=' .$registration['person']. '">' .LibString::protectXSS(LibPerson::getNameString(LibValue::id($registration['person']), 0)). '</a></span>';
         }
 
         // No empty paragraph without registrations, it would add a margin below the description
         if (count($registrations) > 0) {
-            $retstr .= '<p>' .implode(', ', $registrations). '</p>';
+            $result .= '<p>' .implode(', ', $registrations). '</p>';
         }
     }
 
-    return $retstr;
+    return $result;
 }
 
 /** @param array<mixed> $pictures */

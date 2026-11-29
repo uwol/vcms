@@ -44,9 +44,9 @@ class LibMenuElement
     }
 
     /** @return void */
-    public function setAccessRestriction(?\vcms\module\LibAccessRestriction $accessRestriction)
+    public function setAccessRestriction(?\vcms\module\LibAccessRestriction $restriction)
     {
-        $this->accessRestriction = $accessRestriction;
+        $this->accessRestriction = $restriction;
     }
 
     /** @return bool */

@@ -28,15 +28,15 @@ class LibPerson
         $stmt = LibDb::prepare("SELECT anrede, titel, rang, vorname, praefix, name, suffix FROM base_person WHERE id=:id");
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
-        $memberRow = $stmt->fetch(PDO::FETCH_ASSOC);
+        $person = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        if (!is_array($memberRow)) {
+        if (!is_array($person)) {
             return '';
         }
 
-        $memberString = self::formatNameString(LibValue::text($memberRow['anrede']), LibValue::text($memberRow['titel']), LibValue::text($memberRow['rang']), LibValue::text($memberRow['vorname']), LibValue::text($memberRow['praefix']), LibValue::text($memberRow['name']), LibValue::text($memberRow['suffix']), $mode);
+        $name = self::formatNameString(LibValue::text($person['anrede']), LibValue::text($person['titel']), LibValue::text($person['rang']), LibValue::text($person['vorname']), LibValue::text($person['praefix']), LibValue::text($person['name']), LibValue::text($person['suffix']), $mode);
 
-        return $memberString;
+        return $name;
     }
 
     public static function formatNameString(?string $salutation, ?string $title, ?string $rank, ?string $firstName, ?string $prefix, ?string $name, ?string $suffix, int|string|null $mode = 0): string
@@ -89,27 +89,27 @@ class LibPerson
         /*
         * define constants
         */
-        $averagePeriod = 14; //days
-        $fullpercentlimit = 1; //points per day, that induce 100% activity
+        $period = 14; //days
+        $limit = 1; //points per day, that induce 100% activity
 
         /*
         * sum points
         */
-        $stmt = LibDb::prepare("SELECT SUM(punkte) AS pointsSum FROM sys_log_intranet WHERE mitglied = :mitglied AND DATE_SUB(CURDATE(),INTERVAL :interval DAY) <= datum");
+        $stmt = LibDb::prepare("SELECT SUM(punkte) AS points FROM sys_log_intranet WHERE mitglied = :mitglied AND DATE_SUB(CURDATE(),INTERVAL :interval DAY) <= datum");
         $stmt->bindValue(':mitglied', $id, PDO::PARAM_INT);
-        $stmt->bindValue(':interval', $averagePeriod, PDO::PARAM_INT);
+        $stmt->bindValue(':interval', $period, PDO::PARAM_INT);
         $stmt->execute();
-        $fullPoints = LibDb::fetchValue($stmt, 'pointsSum');
+        $points = LibDb::fetchValue($stmt, 'points');
 
         /*
         * average points per day
         */
-        $avgPointsPerDay = LibValue::number($fullPoints) / $averagePeriod;
+        $average = LibValue::number($points) / $period;
 
         /*
         * calculate activity metric
         */
-        $activity = min($avgPointsPerDay / $fullpercentlimit, 1);
+        $activity = min($average / $limit, 1);
         return $activity;
     }
 
@@ -121,60 +121,60 @@ class LibPerson
         $stmt->execute();
         $group = LibDb::fetchValue($stmt, 'gruppe');
 
-        $retstr = '<div class="person-activity-box">';
+        $html = '<div class="person-activity-box">';
 
         if ($group != 'T' && $group != 'V') {
-            $activityPercent = self::getIntranetActivity($id) * 100;
-            $barWidthActivity = ceil($activityPercent);
+            $percent = self::getIntranetActivity($id) * 100;
+            $barWidthActivity = ceil($percent);
             $barWidthInactivity = 100 - $barWidthActivity;
 
             if ($barWidthActivity > 0) {
-                $retstr .= '<span class="person-activity-bar person-activity-bar-active" style="width:' .$barWidthActivity. '%"></span>';
+                $html .= '<span class="person-activity-bar person-activity-bar-active" style="width:' .$barWidthActivity. '%"></span>';
             }
 
             if ($barWidthInactivity > 0) {
-                $retstr .= '<span class="person-activity-bar person-activity-bar-inactive" style="width:' .$barWidthInactivity. '%"></span>';
+                $html .= '<span class="person-activity-bar person-activity-bar-inactive" style="width:' .$barWidthInactivity. '%"></span>';
             }
         } else {
             // Required for the correct height of the cell in a grid row
-            $retstr .= '<span class="person-activity-bar"></span>';
+            $html .= '<span class="person-activity-bar"></span>';
         }
 
-        $retstr .= '</div>';
+        $html .= '</div>';
 
-        return $retstr;
+        return $html;
     }
 
     public static function getSignature(int|string|null $id): string
     {
-        $retstr = '<div class="person-signature-box block mx-auto">';
+        $html = '<div class="person-signature-box block mx-auto">';
 
-        $retstr .= '<div class="img-box">';
-        $retstr .= self::getImage($id);
-        $retstr .= '</div>';
+        $html .= '<div class="img-box">';
+        $html .= self::getImage($id);
+        $html .= '</div>';
 
-        $retstr .= self::getIntranetActivityBox($id);
-        $retstr .= '</div>';
+        $html .= self::getIntranetActivityBox($id);
+        $html .= '</div>';
 
-        return $retstr;
+        return $html;
     }
 
     public static function getImage(int|string|null $id, ?string $size = 'md'): string
     {
         $id = (int) $id;
 
-        $retstr = '<a href="index.php?pid=intranet_person&amp;id=' .$id. '" class="person-profile-link">';
-        $sizeClass = '';
+        $html = '<a href="index.php?pid=intranet_person&amp;id=' .$id. '" class="person-profile-link">';
+        $class = '';
 
         switch ($size) {
             case 'xs':
-                $sizeClass = 'person-img-xs';
+                $class = 'person-img-xs';
                 break;
             case 'lg':
-                $sizeClass = 'person-img-lg';
+                $class = 'person-img-lg';
                 break;
             default:
-                $sizeClass = 'person-img-md';
+                $class = 'person-img-md';
                 break;
         }
 
@@ -183,14 +183,14 @@ class LibPerson
         * height of person-img-xs. Images keep their aspect ratio without it anyway.
         */
         if (self::hasImageFile($id)) {
-            $retstr .= '<img src="api.php?iid=base_intranet_personenbild&amp;id=' . $id . '" class="max-w-full hvr-glow ' .$sizeClass. '" alt=""/>';
+            $html .= '<img src="api.php?iid=base_intranet_personenbild&amp;id=' . $id . '" class="max-w-full hvr-glow ' .$class. '" alt=""/>';
         } else {
-            $retstr .= '<div class="max-w-full hvr-glow person-img-dummy ' .$sizeClass. '"></div>';
+            $html .= '<div class="max-w-full hvr-glow person-img-dummy ' .$class. '"></div>';
         }
 
-        $retstr .= '</a>';
+        $html .= '</a>';
 
-        return $retstr;
+        return $html;
     }
 
     public static function hasImageFile(int|string|null $id): bool
@@ -209,9 +209,9 @@ class LibPerson
             $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM sys_log_intranet WHERE mitglied=:mitglied AND DATE_SUB(CURDATE(),INTERVAL 0 DAY) <= datum");
             $stmt->bindValue(':mitglied', $id, PDO::PARAM_INT);
             $stmt->execute();
-            $pointsAddedToday = LibDb::fetchValue($stmt, 'number');
+            $count = LibDb::fetchValue($stmt, 'number');
 
-            if ($pointsAddedToday < 2) {
+            if ($count < 2) {
                 $stmt = LibDb::prepare("INSERT INTO sys_log_intranet (mitglied, datum, punkte) VALUES (:mitglied, NOW(), :punkte)");
                 $stmt->bindValue(':mitglied', $id, PDO::PARAM_INT);
                 $stmt->bindValue(':punkte', $points, PDO::PARAM_INT);
@@ -365,7 +365,7 @@ class LibPerson
             }
         }
 
-        $currentChargenString = implode(', ', $newCurrentChargen);
+        $current = implode(', ', $newCurrentChargen);
 
         /*
         * offices no longer held
@@ -550,18 +550,18 @@ class LibPerson
             }
         }
 
-        $dechargedChargenString = implode(', ', $newChargen);
+        $decharged = implode(', ', $newChargen);
 
         /*
         * result string
         */
-        $retstr = $currentChargenString;
+        $result = $current;
 
-        if ($dechargedChargenString != '') {
-            $retstr .= ' ('.$dechargedChargenString.')';
+        if ($decharged != '') {
+            $result .= ' ('.$decharged.')';
         }
 
-        return $retstr;
+        return $result;
     }
 
     public static function getAssociationsString(int|string|null $id): string
@@ -573,25 +573,25 @@ class LibPerson
         $stmt->bindValue(':mitglied', $id, PDO::PARAM_INT);
         $stmt->execute();
 
-        $associationsString = '';
+        $html = '';
 
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            if ($associationsString != '') {
-                $associationsString .= ', ';
+            if ($html != '') {
+                $html .= ', ';
             }
 
-            $honoraryString = '';
+            $honorary = '';
 
             if ($row['ehrenmitglied'] == 1) {
-                $honoraryString = 'E.d. ';
+                $honorary = 'E.d. ';
             }
 
-            $associationsString .= '<a href="index.php?pid=verein&amp;id=' .(int) $row['id']. '">' .$honoraryString.LibString::protectXSS($row['kuerzel']). '</a>';
-            unset($honoraryString);
+            $html .= '<a href="index.php?pid=verein&amp;id=' .(int) $row['id']. '">' .$honorary.LibString::protectXSS($row['kuerzel']). '</a>';
+            unset($honorary);
         }
 
-        if ($associationsString != '') {
-            return '('.$associationsString.')';
+        if ($html != '') {
+            return '('.$html.')';
         } else {
             return '';
         }
@@ -604,20 +604,20 @@ class LibPerson
             return false;
         }
 
-        $visitedIds = [];
-        $currentId = $leibId;
+        $visited = [];
+        $current = $leibId;
 
-        while ($currentId != '' && !in_array($currentId, $visitedIds)) {
-            if ($currentId == $personId) {
+        while ($current != '' && !in_array($current, $visited)) {
+            if ($current == $personId) {
                 return true;
             }
 
-            $visitedIds[] = $currentId;
+            $visited[] = $current;
 
             $stmt = LibDb::prepare('SELECT leibmitglied FROM base_person WHERE id=:id');
-            $stmt->bindValue(':id', $currentId, PDO::PARAM_INT);
+            $stmt->bindValue(':id', $current, PDO::PARAM_INT);
             $stmt->execute();
-            $currentId = (string) $stmt->fetchColumn();
+            $current = (string) $stmt->fetchColumn();
         }
 
         return false;

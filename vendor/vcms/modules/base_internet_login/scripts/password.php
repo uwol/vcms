@@ -56,19 +56,19 @@ if (isset($_POST['email']) && $_POST['email'] != '' &&
             LibAuth::encryptPassword('dummyPassword');
         } else {
             //generate new password
-            $newPassword = LibString::randomAlphaNumericString(20);
+            $password = LibString::randomAlphaNumericString(20);
 
-            while (!LibAuth::isValidPassword($newPassword)) {
-                $newPassword = LibString::randomAlphaNumericString(20);
+            while (!LibAuth::isValidPassword($password)) {
+                $password = LibString::randomAlphaNumericString(20);
             }
 
             //save new password
-            LibAuth::savePassword($row['id'], $newPassword, true);
+            LibAuth::savePassword($row['id'], $password, true);
 
             //send reset password
             $text =
                 'Auf ' .LibGlobal::getSiteUrl(). ' wurde ein neues Passwort für den Benutzer ' .$row['email']. ' erzeugt. ' .PHP_EOL.PHP_EOL.
-                'Das neue Passwort lautet ' .$newPassword. ' und kann im Intranet geändert werden.';
+                'Das neue Passwort lautet ' .$password. ' und kann im Intranet geändert werden.';
 
             $mail = LibMail::createPHPMailer();
 

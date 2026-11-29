@@ -65,18 +65,18 @@ if ($action == 'blank') {
 }
 // Data was entered with blank, now being saved
 elseif ($action == 'insert') {
-    if (!isset($_POST['form_complete']) || !$_POST['form_complete']) {
+    if (!isset($_POST['complete']) || !$_POST['complete']) {
         die('Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.');
     }
 
-    $valueArray = $_REQUEST;
-    $valueArray['datum_gruendung'] = LibTime::assureMysqlDate($valueArray['datum_gruendung']);
-    $array = LibDb::insertRow($fields, $valueArray, 'base_verein', ['id' => '']);
+    $values = $_REQUEST;
+    $values['datum_gruendung'] = LibTime::assureMysqlDate($values['datum_gruendung']);
+    $array = LibDb::insertRow($fields, $values, 'base_verein', ['id' => '']);
     updateAddressAsOf('base_verein', 'datum_adresse1_stand', LibValue::id($array['id']));
 }
 // Existing data is being modified
 elseif ($action == 'update') {
-    if (!isset($_POST['form_complete']) || !$_POST['form_complete']) {
+    if (!isset($_POST['complete']) || !$_POST['complete']) {
         die('Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.');
     }
 
@@ -95,9 +95,9 @@ elseif ($action == 'update') {
         updateAddressAsOf('base_verein', 'datum_adresse1_stand', LibValue::id($array['id']));
     }
 
-    $valueArray = $_REQUEST;
-    $valueArray['datum_gruendung'] = LibTime::assureMysqlDate($valueArray['datum_gruendung']);
-    $array = LibDb::updateRow($fields, $valueArray, 'base_verein', ['id' => $id]);
+    $values = $_REQUEST;
+    $values['datum_gruendung'] = LibTime::assureMysqlDate($values['datum_gruendung']);
+    $array = LibDb::updateRow($fields, $values, 'base_verein', ['id' => $id]);
 } else {
     $stmt = LibDb::prepare('SELECT * FROM base_verein WHERE id=:id');
     $stmt->bindValue(':id', $id, PDO::PARAM_INT);
@@ -153,7 +153,7 @@ echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
 echo '<form action="index.php?pid=intranet_admin_association' .$extraActionParam. '" method="post">';
 echo '<fieldset>';
-echo '<input type="hidden" name="formType" value="associationData" />';
+echo '<input type="hidden" name="form" value="data" />';
 echo '<input type="hidden" name="id" value="' .$array['id']. '" />';
 
 LibForm::printTextInput('id', 'Id', $array['id'], 'text', true);
@@ -194,7 +194,7 @@ LibForm::printTextInput('farbe4', 'Farbe 4', $array['farbe4']);
 
 LibForm::printTextarea('beschreibung', 'Beschreibung', $array['beschreibung']);
 
-echo '<input type="hidden" name="form_complete" value="1" />';
+echo '<input type="hidden" name="complete" value="1" />';
 
 LibForm::printSubmitButton('Speichern');
 

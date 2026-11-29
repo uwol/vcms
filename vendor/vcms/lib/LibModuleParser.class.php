@@ -25,38 +25,38 @@ class LibModuleParser
 
     private const DEFAULT_PAGE_CONTAINER_ENABLED = true;
 
-    public static function parseMetaJson(?string $moduleDirectory, ?string $moduleRelativePath): ?\vcms\module\LibModule
+    public static function parseMetaJson(?string $directory, ?string $relativePath): ?\vcms\module\LibModule
     {
-        $moduleAbsolutePath = LibFilesystem::getAbsolutePath($moduleRelativePath);
-        $jsonAbsolutePath = $moduleAbsolutePath. '/meta.json';
+        $absolutePath = LibFilesystem::getAbsolutePath($relativePath);
+        $file = $absolutePath. '/meta.json';
 
-        $jsonFileContents = @file_get_contents($jsonAbsolutePath);
+        $contents = @file_get_contents($file);
 
-        if ($jsonFileContents === false) {
-            LibMessages::addError('Die Datei ' .$jsonAbsolutePath. ' konnte nicht gelesen werden.');
+        if ($contents === false) {
+            LibMessages::addError('Die Datei ' .$file. ' konnte nicht gelesen werden.');
             return null;
         }
 
         // A meta.json that is valid JSON but no object counts as empty and is reported below
-        $json = LibValue::array(json_decode($jsonFileContents, true));
+        $json = LibValue::array(json_decode($contents, true));
 
         if (json_last_error()) {
-            $errorMessage = json_last_error_msg();
-            LibMessages::addError('Fehler in ' .$jsonAbsolutePath. ': ' .$errorMessage);
+            $message = json_last_error_msg();
+            LibMessages::addError('Fehler in ' .$file. ': ' .$message);
         } else {
             if (isset($json['version']) && !is_numeric($json['version'])) {
-                LibMessages::addError('Versionsangabe nicht numerisch in Modul ' .$moduleRelativePath);
+                LibMessages::addError('Versionsangabe nicht numerisch in Modul ' .$relativePath);
             }
 
             if (!isset($json['moduleName']) || $json['moduleName'] == '') {
-                LibMessages::addError('Kein moduleName in Modul ' .$moduleRelativePath);
+                LibMessages::addError('Kein moduleName in Modul ' .$relativePath);
             }
 
             /*
             * determine module parameters
             */
             $version = LibValue::id($json['version'] ?? '');
-            $moduleName = LibValue::text($json['moduleName'] ?? '');
+            $name = LibValue::text($json['moduleName'] ?? '');
             $installScript = LibValue::text($json['installScript'] ?? '');
             $uninstallScript = LibValue::text($json['uninstallScript'] ?? '');
             $updateScript = LibValue::text($json['updateScript'] ?? '');
@@ -74,7 +74,7 @@ class LibModuleParser
 
                     // Errors in meta.json go to the error log, as LibMessages would show them to every visitor
                     if ($page->getPid() === null || $page->getPid() === '') {
-                        error_log('VCMS: page without pid in ' .$moduleRelativePath. '/meta.json skipped');
+                        error_log('VCMS: page without pid in ' .$relativePath. '/meta.json skipped');
                     } else {
                         $pages[$page->getPid()] = $page;
                     }
@@ -86,7 +86,7 @@ class LibModuleParser
                     $include = self::parseIncludeJson(LibValue::array($includeJson));
 
                     if ($include->getIid() === null || $include->getIid() === '') {
-                        error_log('VCMS: include without iid in ' .$moduleRelativePath. '/meta.json skipped');
+                        error_log('VCMS: include without iid in ' .$relativePath. '/meta.json skipped');
                     } else {
                         $includes[$include->getIid()] = $include;
                     }
@@ -125,10 +125,10 @@ class LibModuleParser
 
             // instantiate new module
             $module = new \vcms\module\LibModule(
-                $moduleDirectory,
-                $moduleName,
+                $directory,
+                $name,
                 $version,
-                $moduleRelativePath,
+                $relativePath,
                 $pages,
                 $includes,
                 $headerStrings,
@@ -145,64 +145,64 @@ class LibModuleParser
         return null;
     }
 
-    /** @param array<mixed>|null $pageJson */
-    public static function parsePageJson(?array $pageJson): \vcms\module\LibPage
+    /** @param array<mixed>|null $json */
+    public static function parsePageJson(?array $json): \vcms\module\LibPage
     {
-        $pid = isset($pageJson['pid']) ? $pageJson['pid'] : '';
-        $file = isset($pageJson['file']) ? $pageJson['file'] : '';
-        $directory = isset($pageJson['directory']) ? $pageJson['directory'] : '';
-        $accessRestriction = isset($pageJson['accessRestriction']) ? self::parseAccessRestrictionJson(LibValue::array($pageJson['accessRestriction'])) : null;
-        $title = isset($pageJson['title']) ? $pageJson['title'] : '';
-        $containerEnabled = isset($pageJson['containerEnabled']) ? boolval($pageJson['containerEnabled']) : self::DEFAULT_PAGE_CONTAINER_ENABLED;
+        $pid = isset($json['pid']) ? $json['pid'] : '';
+        $file = isset($json['file']) ? $json['file'] : '';
+        $directory = isset($json['directory']) ? $json['directory'] : '';
+        $restriction = isset($json['accessRestriction']) ? self::parseAccessRestrictionJson(LibValue::array($json['accessRestriction'])) : null;
+        $title = isset($json['title']) ? $json['title'] : '';
+        $containerEnabled = isset($json['containerEnabled']) ? boolval($json['containerEnabled']) : self::DEFAULT_PAGE_CONTAINER_ENABLED;
 
-        $page = new \vcms\module\LibPage(LibValue::text($pid), LibValue::text($directory), LibValue::text($file), $accessRestriction, LibValue::text($title), $containerEnabled);
+        $page = new \vcms\module\LibPage(LibValue::text($pid), LibValue::text($directory), LibValue::text($file), $restriction, LibValue::text($title), $containerEnabled);
         return $page;
     }
 
-    /** @param array<mixed>|null $includeJson */
-    public static function parseIncludeJson(?array $includeJson): \vcms\module\LibInclude
+    /** @param array<mixed>|null $json */
+    public static function parseIncludeJson(?array $json): \vcms\module\LibInclude
     {
-        $iid = isset($includeJson['iid']) ? $includeJson['iid'] : '';
-        $file = isset($includeJson['file']) ? $includeJson['file'] : '';
-        $directory = isset($includeJson['directory']) ? $includeJson['directory'] : '';
-        $accessRestriction = isset($includeJson['accessRestriction']) ? self::parseAccessRestrictionJson(LibValue::array($includeJson['accessRestriction'])) : null;
+        $iid = isset($json['iid']) ? $json['iid'] : '';
+        $file = isset($json['file']) ? $json['file'] : '';
+        $directory = isset($json['directory']) ? $json['directory'] : '';
+        $restriction = isset($json['accessRestriction']) ? self::parseAccessRestrictionJson(LibValue::array($json['accessRestriction'])) : null;
 
-        $include = new \vcms\module\LibInclude(LibValue::text($iid), LibValue::text($directory), LibValue::text($file), $accessRestriction);
+        $include = new \vcms\module\LibInclude(LibValue::text($iid), LibValue::text($directory), LibValue::text($file), $restriction);
         return $include;
     }
 
-    /** @param array<mixed>|null $accessRestrictionJson */
-    public static function parseAccessRestrictionJson(?array $accessRestrictionJson): \vcms\module\LibAccessRestriction
+    /** @param array<mixed>|null $json */
+    public static function parseAccessRestrictionJson(?array $json): \vcms\module\LibAccessRestriction
     {
-        $offices = isset($accessRestrictionJson['aemter']) ? $accessRestrictionJson['aemter'] : null;
-        $groups = isset($accessRestrictionJson['gruppen']) ? $accessRestrictionJson['gruppen'] : null;
+        $offices = isset($json['aemter']) ? $json['aemter'] : null;
+        $groups = isset($json['gruppen']) ? $json['gruppen'] : null;
 
         // An absent list stays null, as LibAccessRestriction::getGroups() and getOffices() returned it
-        $accessRestriction = new \vcms\module\LibAccessRestriction(
+        $restriction = new \vcms\module\LibAccessRestriction(
             $groups === null ? null : array_map([LibValue::class, 'string'], LibValue::array($groups)),
             $offices === null ? null : array_map([LibValue::class, 'string'], LibValue::array($offices))
         );
-        return $accessRestriction;
+        return $restriction;
     }
 
-    /** @param array<mixed>|null $menuElementJson */
-    public static function parseMenuElement(?array $menuElementJson): \vcms\menu\LibMenuFolder|\vcms\menu\LibMenuEntryExternalLink|\vcms\menu\LibMenuEntryLogin|\vcms\menu\LibMenuEntry|null
+    /** @param array<mixed>|null $json */
+    public static function parseMenuElement(?array $json): \vcms\menu\LibMenuFolder|\vcms\menu\LibMenuEntryExternalLink|\vcms\menu\LibMenuEntryLogin|\vcms\menu\LibMenuEntry|null
     {
-        $type = isset($menuElementJson['type']) ? $menuElementJson['type'] : '';
-        $menuElement = null;
+        $type = isset($json['type']) ? $json['type'] : '';
+        $element = null;
 
         switch ($type) {
             case 'menu_entry':
-                $menuElement = self::parseMenuEntry($menuElementJson);
+                $element = self::parseMenuEntry($json);
                 break;
             case 'menu_entry_login':
-                $menuElement = self::parseMenuEntryLogin($menuElementJson);
+                $element = self::parseMenuEntryLogin($json);
                 break;
             case 'menu_entry_external_link':
-                $menuElement = self::parseMenuEntryExternalLink($menuElementJson);
+                $element = self::parseMenuEntryExternalLink($json);
                 break;
             case 'menu_folder':
-                $menuElement = self::parseMenuFolder($menuElementJson);
+                $element = self::parseMenuFolder($json);
                 break;
             default:
                 // Skipped instead of passed on as null, which the menu would reject with a TypeError, and
@@ -210,62 +210,62 @@ class LibModuleParser
                 error_log('VCMS: menu element of unknown type ' .(is_scalar($type) ? '"' .$type. '"' : ''). ' in meta.json skipped');
         }
 
-        return $menuElement;
+        return $element;
     }
 
-    /** @param array<mixed>|null $menuElementJson */
-    public static function parseMenuEntry(?array $menuElementJson): \vcms\menu\LibMenuEntry
+    /** @param array<mixed>|null $json */
+    public static function parseMenuEntry(?array $json): \vcms\menu\LibMenuEntry
     {
-        $pid = isset($menuElementJson['pid']) ? $menuElementJson['pid'] : '';
-        $name = isset($menuElementJson['name']) ? $menuElementJson['name'] : '';
-        $position = isset($menuElementJson['position']) ? $menuElementJson['position'] : self::DEFAULT_MENU_ENTRY_POSITION;
+        $pid = isset($json['pid']) ? $json['pid'] : '';
+        $name = isset($json['name']) ? $json['name'] : '';
+        $position = isset($json['position']) ? $json['position'] : self::DEFAULT_MENU_ENTRY_POSITION;
 
-        $menuEntry = new \vcms\menu\LibMenuEntry(LibValue::text($pid), LibValue::text($name), LibValue::id($position));
-        return $menuEntry;
+        $entry = new \vcms\menu\LibMenuEntry(LibValue::text($pid), LibValue::text($name), LibValue::id($position));
+        return $entry;
     }
 
-    /** @param array<mixed>|null $menuElementJson */
-    public static function parseMenuEntryLogin(?array $menuElementJson): \vcms\menu\LibMenuEntryLogin
+    /** @param array<mixed>|null $json */
+    public static function parseMenuEntryLogin(?array $json): \vcms\menu\LibMenuEntryLogin
     {
-        $pid = isset($menuElementJson['pid']) ? $menuElementJson['pid'] : '';
-        $name = isset($menuElementJson['name']) ? $menuElementJson['name'] : '';
-        $nameLogout = isset($menuElementJson['nameLogout']) ? $menuElementJson['nameLogout'] : '';
-        $position = isset($menuElementJson['position']) ? $menuElementJson['position'] : self::DEFAULT_MENU_ENTRY_POSITION;
+        $pid = isset($json['pid']) ? $json['pid'] : '';
+        $name = isset($json['name']) ? $json['name'] : '';
+        $nameLogout = isset($json['nameLogout']) ? $json['nameLogout'] : '';
+        $position = isset($json['position']) ? $json['position'] : self::DEFAULT_MENU_ENTRY_POSITION;
 
-        $menuEntry = new \vcms\menu\LibMenuEntryLogin(LibValue::text($pid), LibValue::text($name), LibValue::text($nameLogout), LibValue::id($position));
-        return $menuEntry;
+        $entry = new \vcms\menu\LibMenuEntryLogin(LibValue::text($pid), LibValue::text($name), LibValue::text($nameLogout), LibValue::id($position));
+        return $entry;
     }
 
-    /** @param array<mixed>|null $menuElementJson */
-    public static function parseMenuEntryExternalLink(?array $menuElementJson): \vcms\menu\LibMenuEntryExternalLink
+    /** @param array<mixed>|null $json */
+    public static function parseMenuEntryExternalLink(?array $json): \vcms\menu\LibMenuEntryExternalLink
     {
-        $pid = isset($menuElementJson['pid']) ? $menuElementJson['pid'] : '';
-        $name = isset($menuElementJson['name']) ? $menuElementJson['name'] : '';
-        $position = isset($menuElementJson['position']) ? $menuElementJson['position'] : self::DEFAULT_MENU_ENTRY_POSITION;
+        $pid = isset($json['pid']) ? $json['pid'] : '';
+        $name = isset($json['name']) ? $json['name'] : '';
+        $position = isset($json['position']) ? $json['position'] : self::DEFAULT_MENU_ENTRY_POSITION;
 
-        $menuEntry = new \vcms\menu\LibMenuEntryExternalLink(LibValue::text($pid), LibValue::text($name), LibValue::id($position));
-        return $menuEntry;
+        $entry = new \vcms\menu\LibMenuEntryExternalLink(LibValue::text($pid), LibValue::text($name), LibValue::id($position));
+        return $entry;
     }
 
-    /** @param array<mixed>|null $menuFolderJson */
-    public static function parseMenuFolder(?array $menuFolderJson): \vcms\menu\LibMenuFolder
+    /** @param array<mixed>|null $json */
+    public static function parseMenuFolder(?array $json): \vcms\menu\LibMenuFolder
     {
-        $pid = isset($menuFolderJson['pid']) ? $menuFolderJson['pid'] : '';
-        $name = isset($menuFolderJson['name']) ? $menuFolderJson['name'] : '';
-        $position = isset($menuFolderJson['position']) ? $menuFolderJson['position'] : self::DEFAULT_MENU_ENTRY_POSITION;
+        $pid = isset($json['pid']) ? $json['pid'] : '';
+        $name = isset($json['name']) ? $json['name'] : '';
+        $position = isset($json['position']) ? $json['position'] : self::DEFAULT_MENU_ENTRY_POSITION;
 
-        $menuFolder = new \vcms\menu\LibMenuFolder(LibValue::text($pid), LibValue::text($name), LibValue::id($position));
+        $folder = new \vcms\menu\LibMenuFolder(LibValue::text($pid), LibValue::text($name), LibValue::id($position));
 
-        if (isset($menuFolderJson['elements']) && is_array($menuFolderJson['elements'])) {
-            foreach ($menuFolderJson['elements'] as $menuElementJson) {
-                $menuElement = self::parseMenuElement(LibValue::array($menuElementJson));
+        if (isset($json['elements']) && is_array($json['elements'])) {
+            foreach ($json['elements'] as $elementJson) {
+                $element = self::parseMenuElement(LibValue::array($elementJson));
 
-                if ($menuElement !== null) {
-                    $menuFolder->addElement($menuElement);
+                if ($element !== null) {
+                    $folder->addElement($element);
                 }
             }
         }
 
-        return $menuFolder;
+        return $folder;
     }
 }

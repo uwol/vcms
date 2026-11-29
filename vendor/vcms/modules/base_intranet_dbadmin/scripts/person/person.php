@@ -42,8 +42,8 @@ if (isset($_REQUEST['action'])) {
     $action = $_REQUEST['action'];
 }
 
-$personRow = [];
-$personRow['id'] = '';
+$person = [];
+$person['id'] = '';
 // Specify the fields of the person table -> metadata
 $fields = [
     'anrede', 'titel', 'rang', 'vorname', 'praefix', 'name', 'suffix', 'geburtsname',
@@ -82,23 +82,23 @@ if ($isAdmin) {
 // New person, empty record
 if ($action == 'blank') {
     foreach ($fields as $field) {
-        $personRow[$field] = '';
+        $person[$field] = '';
     }
 
-    $personRow['anrede'] = 'Anrede angeben!';
-    $personRow['vorname'] = 'Vornamen angeben!';
-    $personRow['name'] = 'Namen angeben!';
-    $personRow['anschreiben_zusenden'] = '1';
-    $personRow['spendenquittung_zusenden'] = '1';
-    $personRow['datum_adresse1_stand'] = '';
-    $personRow['datum_adresse2_stand'] = '';
-    $personRow['gruppe'] = '';
-    $personRow['datum_gruppe_stand'] = '';
-    $personRow['password_hash'] = '';
+    $person['anrede'] = 'Anrede angeben!';
+    $person['vorname'] = 'Vornamen angeben!';
+    $person['name'] = 'Namen angeben!';
+    $person['anschreiben_zusenden'] = '1';
+    $person['spendenquittung_zusenden'] = '1';
+    $person['datum_adresse1_stand'] = '';
+    $person['datum_adresse2_stand'] = '';
+    $person['gruppe'] = '';
+    $person['datum_gruppe_stand'] = '';
+    $person['password_hash'] = '';
 }
 // Data was entered with blank, now being saved: INSERT
 elseif ($action == 'insert') {
-    if (!isset($_POST['form_complete']) || !$_POST['form_complete']) {
+    if (!isset($_POST['complete']) || !$_POST['complete']) {
         die('Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.');
     }
 
@@ -107,24 +107,24 @@ elseif ($action == 'insert') {
         die('Diese Aktion darf nur von einem Internetwart ausgeführt werden.');
     }
 
-    $valueArray = $_REQUEST;
-    $valueArray['email'] = strtolower(LibValue::string(($valueArray['email'] ?? '')));
-    $valueArray['datum_geburtstag'] = LibTime::assureMysqlDate($valueArray['datum_geburtstag'] ?? '');
-    $valueArray['heirat_datum'] = LibTime::assureMysqlDate($valueArray['heirat_datum'] ?? '');
-    $valueArray['tod_datum'] = LibTime::assureMysqlDate($valueArray['tod_datum'] ?? '');
-    $valueArray['austritt_datum'] = LibTime::assureMysqlDate($valueArray['austritt_datum'] ?? '');
-    $personRow = LibDb::insertRow($fields, $valueArray, 'base_person', ['id' => '']);
+    $values = $_REQUEST;
+    $values['email'] = strtolower(LibValue::string(($values['email'] ?? '')));
+    $values['datum_geburtstag'] = LibTime::assureMysqlDate($values['datum_geburtstag'] ?? '');
+    $values['heirat_datum'] = LibTime::assureMysqlDate($values['heirat_datum'] ?? '');
+    $values['tod_datum'] = LibTime::assureMysqlDate($values['tod_datum'] ?? '');
+    $values['austritt_datum'] = LibTime::assureMysqlDate($values['austritt_datum'] ?? '');
+    $person = LibDb::insertRow($fields, $values, 'base_person', ['id' => '']);
 
-    updateAddressAsOf('base_person', 'datum_adresse1_stand', LibValue::id($personRow['id']));
-    updateAddressAsOf('base_person', 'datum_adresse2_stand', LibValue::id($personRow['id']));
-    updateGroupAsOf(LibValue::id($personRow['id']));
+    updateAddressAsOf('base_person', 'datum_adresse1_stand', LibValue::id($person['id']));
+    updateAddressAsOf('base_person', 'datum_adresse2_stand', LibValue::id($person['id']));
+    updateGroupAsOf(LibValue::id($person['id']));
 
     // If a spouse is given, this member must also be set as spouse in that person's record
-    updateCorrespondingSpouse(LibValue::id($_REQUEST['heirat_partner']), LibValue::id($personRow['id']));
+    updateCorrespondingSpouse(LibValue::id($_REQUEST['heirat_partner']), LibValue::id($person['id']));
 }
 // Existing member data is being modified: UPDATE
 elseif ($action == 'update') {
-    if (!isset($_POST['form_complete']) || !$_POST['form_complete']) {
+    if (!isset($_POST['complete']) || !$_POST['complete']) {
         die('Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.');
     }
 
@@ -132,54 +132,54 @@ elseif ($action == 'update') {
     $stmt = LibDb::prepare('SELECT * FROM base_person WHERE id=:id');
     $stmt->bindValue(':id', $id, PDO::PARAM_INT);
     $stmt->execute();
-    $personRow = $stmt->fetch(PDO::FETCH_ASSOC);
+    $person = $stmt->fetch(PDO::FETCH_ASSOC);
 
     // The person may have been deleted in the meantime
-    if (!is_array($personRow)) {
+    if (!is_array($person)) {
         die('Die Person existiert nicht.');
     }
 
     // Detect address changes and record them in the as-of field
-    if ($_REQUEST['strasse1'] != $personRow['strasse1'] || $_REQUEST['ort1'] != $personRow['ort1'] || $_REQUEST['plz1'] != $personRow['plz1'] || $_REQUEST['land1'] != $personRow['land1'] || $_REQUEST['telefon1'] != $personRow['telefon1']) {
-        updateAddressAsOf('base_person', 'datum_adresse1_stand', LibValue::id($personRow['id']));
+    if ($_REQUEST['strasse1'] != $person['strasse1'] || $_REQUEST['ort1'] != $person['ort1'] || $_REQUEST['plz1'] != $person['plz1'] || $_REQUEST['land1'] != $person['land1'] || $_REQUEST['telefon1'] != $person['telefon1']) {
+        updateAddressAsOf('base_person', 'datum_adresse1_stand', LibValue::id($person['id']));
     }
 
-    if ($_REQUEST['strasse2'] != $personRow['strasse2'] || $_REQUEST['ort2'] != $personRow['ort2'] || $_REQUEST['plz2'] != $personRow['plz2'] || $_REQUEST['land2'] != $personRow['land2'] || $_REQUEST['telefon2'] != $personRow['telefon2']) {
-        updateAddressAsOf('base_person', 'datum_adresse2_stand', LibValue::id($personRow['id']));
+    if ($_REQUEST['strasse2'] != $person['strasse2'] || $_REQUEST['ort2'] != $person['ort2'] || $_REQUEST['plz2'] != $person['plz2'] || $_REQUEST['land2'] != $person['land2'] || $_REQUEST['telefon2'] != $person['telefon2']) {
+        updateAddressAsOf('base_person', 'datum_adresse2_stand', LibValue::id($person['id']));
     }
 
-    if (in_array('gruppe', $fields) && isset($_REQUEST['gruppe']) && $_REQUEST['gruppe'] != $personRow['gruppe']) {
-        updateGroupAsOf(LibValue::id($personRow['id']));
+    if (in_array('gruppe', $fields) && isset($_REQUEST['gruppe']) && $_REQUEST['gruppe'] != $person['gruppe']) {
+        updateGroupAsOf(LibValue::id($person['id']));
     }
 
     //if a spouse is given, this member must also be set as spouse in that person's record
-    if ($_REQUEST['heirat_partner'] != $personRow['heirat_partner']) {
-        updateCorrespondingSpouse(LibValue::id($_REQUEST['heirat_partner']), LibValue::id($personRow['id']));
+    if ($_REQUEST['heirat_partner'] != $person['heirat_partner']) {
+        updateCorrespondingSpouse(LibValue::id($_REQUEST['heirat_partner']), LibValue::id($person['id']));
     }
 
-    $valueArray = $_REQUEST;
-    $valueArray['email'] = strtolower(LibValue::string(($valueArray['email'] ?? '')));
-    $valueArray['datum_geburtstag'] = LibTime::assureMysqlDate($valueArray['datum_geburtstag'] ?? '');
-    $valueArray['heirat_datum'] = LibTime::assureMysqlDate($valueArray['heirat_datum'] ?? '');
-    $valueArray['tod_datum'] = LibTime::assureMysqlDate($valueArray['tod_datum'] ?? '');
-    $valueArray['austritt_datum'] = LibTime::assureMysqlDate($valueArray['austritt_datum'] ?? '');
+    $values = $_REQUEST;
+    $values['email'] = strtolower(LibValue::string(($values['email'] ?? '')));
+    $values['datum_geburtstag'] = LibTime::assureMysqlDate($values['datum_geburtstag'] ?? '');
+    $values['heirat_datum'] = LibTime::assureMysqlDate($values['heirat_datum'] ?? '');
+    $values['tod_datum'] = LibTime::assureMysqlDate($values['tod_datum'] ?? '');
+    $values['austritt_datum'] = LibTime::assureMysqlDate($values['austritt_datum'] ?? '');
 
     // A leibmitglied that descends from the person would close a cycle, so keep the previous value
-    if (LibPerson::createsLeibCycle(LibValue::id($id), LibValue::id($valueArray['leibmitglied'] ?? ''))) {
+    if (LibPerson::createsLeibCycle(LibValue::id($id), LibValue::id($values['leibmitglied'] ?? ''))) {
         LibMessages::addError('Das Leibmitglied darf nicht von der Person abstammen.');
-        $valueArray['leibmitglied'] = $personRow['leibmitglied'];
+        $values['leibmitglied'] = $person['leibmitglied'];
     }
 
-    $personRow = LibDb::updateRow($fields, $valueArray, 'base_person', ['id' => $id]);
+    $person = LibDb::updateRow($fields, $values, 'base_person', ['id' => $id]);
 } else {
     $stmt = LibDb::prepare('SELECT * FROM base_person WHERE id=:id');
     $stmt->bindValue(':id', $id, PDO::PARAM_INT);
     $stmt->execute();
-    $personRow = $stmt->fetch(PDO::FETCH_ASSOC);
+    $person = $stmt->fetch(PDO::FETCH_ASSOC);
 }
 
 // An unknown id
-if (!is_array($personRow)) {
+if (!is_array($person)) {
     echo '<h1>Person</h1>';
     echo '<p>Die Person existiert nicht.</p>';
     return;
@@ -187,16 +187,16 @@ if (!is_array($personRow)) {
 
 // Perform image upload
 // Was a file uploaded?
-if (isset($_POST['formType']) && $_POST['formType'] == 'photoUpload') {
+if (isset($_POST['form']) && $_POST['form'] == 'photo') {
     // Was a file uploaded?
-    if ((LibValue::array($_FILES['imageFile'] ?? null)['tmp_name'] ?? '') != '') {
-        if ($personRow['id'] != '') {
-            LibImage::savePersonPhotoByFilesArray(LibValue::id($personRow['id']), 'imageFile');
+    if ((LibValue::array($_FILES['image'] ?? null)['tmp_name'] ?? '') != '') {
+        if ($person['id'] != '') {
+            LibImage::savePersonPhotoByFilesArray(LibValue::id($person['id']), 'image');
         }
     }
 } elseif (isset($_POST['action']) && $_POST['action'] == 'photoDelete') {
-    if ($personRow['id'] != '') {
-        LibImage::deletePersonPhoto(LibValue::id($personRow['id']));
+    if ($person['id'] != '') {
+        LibImage::deletePersonPhoto(LibValue::id($person['id']));
     }
 }
 
@@ -221,10 +221,10 @@ echo '<hr />';
 *
 */
 if (in_array('internetwart', LibAuth::getOffices()) || in_array('datenpflegewart', LibAuth::getOffices())) {
-    if ($personRow['id'] != '') {
+    if ($person['id'] != '') {
         echo '<form method="post" action="index.php?pid=intranet_admin_persons" onsubmit="return confirm(\'Willst Du den Datensatz wirklich löschen?\')">';
         echo '<input type="hidden" name="action" value="delete" />';
-        echo '<input type="hidden" name="id" value="' .$personRow['id']. '" />';
+        echo '<input type="hidden" name="id" value="' .$person['id']. '" />';
         echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i> Datensatz löschen</button>';
         echo '</form>';
     }
@@ -250,81 +250,81 @@ echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
 echo '<form action="index.php?pid=intranet_admin_person' .$extraActionParam. '" method="post">';
 echo '<fieldset>';
-echo '<input type="hidden" name="formType" value="personData" />';
-echo '<input type="hidden" name="id" value="' .$personRow['id']. '" />';
+echo '<input type="hidden" name="form" value="data" />';
+echo '<input type="hidden" name="id" value="' .$person['id']. '" />';
 
-LibForm::printTextInput('id', 'Id', $personRow['id'], 'text', true);
-LibForm::printTextInput('anrede', 'Anrede', $personRow['anrede']);
-LibForm::printTextInput('titel', 'Titel', $personRow['titel']);
-LibForm::printTextInput('rang', 'Rang', $personRow['rang']);
-LibForm::printTextInput('vorname', 'Vorname', $personRow['vorname']);
-LibForm::printTextInput('praefix', 'Präfix', $personRow['praefix']);
-LibForm::printTextInput('name', 'Name', $personRow['name']);
-LibForm::printTextInput('suffix', 'Suffix', $personRow['suffix']);
-LibForm::printTextInput('geburtsname', 'Geburtsname', $personRow['geburtsname']);
+LibForm::printTextInput('id', 'Id', $person['id'], 'text', true);
+LibForm::printTextInput('anrede', 'Anrede', $person['anrede']);
+LibForm::printTextInput('titel', 'Titel', $person['titel']);
+LibForm::printTextInput('rang', 'Rang', $person['rang']);
+LibForm::printTextInput('vorname', 'Vorname', $person['vorname']);
+LibForm::printTextInput('praefix', 'Präfix', $person['praefix']);
+LibForm::printTextInput('name', 'Name', $person['name']);
+LibForm::printTextInput('suffix', 'Suffix', $person['suffix']);
+LibForm::printTextInput('geburtsname', 'Geburtsname', $person['geburtsname']);
 
-LibForm::printTextInput('zusatz1', 'Zusatz 1', $personRow['zusatz1']);
-LibForm::printTextInput('strasse1', 'Strasse 1', $personRow['strasse1']);
-LibForm::printTextInput('ort1', 'Ort 1', $personRow['ort1']);
-LibForm::printTextInput('plz1', 'Plz 1', $personRow['plz1']);
-LibForm::printTextInput('land1', 'Land 1', $personRow['land1']);
-LibForm::printTextInput('telefon1', 'Telefon 1', $personRow['telefon1'], 'tel');
-LibForm::printDateInput('datum_adresse1_stand', 'Stand 1', $personRow['datum_adresse1_stand'], true);
+LibForm::printTextInput('zusatz1', 'Zusatz 1', $person['zusatz1']);
+LibForm::printTextInput('strasse1', 'Strasse 1', $person['strasse1']);
+LibForm::printTextInput('ort1', 'Ort 1', $person['ort1']);
+LibForm::printTextInput('plz1', 'Plz 1', $person['plz1']);
+LibForm::printTextInput('land1', 'Land 1', $person['land1']);
+LibForm::printTextInput('telefon1', 'Telefon 1', $person['telefon1'], 'tel');
+LibForm::printDateInput('datum_adresse1_stand', 'Stand 1', $person['datum_adresse1_stand'], true);
 
-LibForm::printTextInput('zusatz2', 'Zusatz 2', $personRow['zusatz2']);
-LibForm::printTextInput('strasse2', 'Strasse 2', $personRow['strasse2']);
-LibForm::printTextInput('ort2', 'Ort 2', $personRow['ort2']);
-LibForm::printTextInput('plz2', 'Plz 2', $personRow['plz2']);
-LibForm::printTextInput('land2', 'Land 2', $personRow['land2']);
-LibForm::printTextInput('telefon2', 'Telefon 2', $personRow['telefon2'], 'tel');
-LibForm::printDateInput('datum_adresse2_stand', 'Stand 2', $personRow['datum_adresse2_stand'], true);
+LibForm::printTextInput('zusatz2', 'Zusatz 2', $person['zusatz2']);
+LibForm::printTextInput('strasse2', 'Strasse 2', $person['strasse2']);
+LibForm::printTextInput('ort2', 'Ort 2', $person['ort2']);
+LibForm::printTextInput('plz2', 'Plz 2', $person['plz2']);
+LibForm::printTextInput('land2', 'Land 2', $person['land2']);
+LibForm::printTextInput('telefon2', 'Telefon 2', $person['telefon2'], 'tel');
+LibForm::printDateInput('datum_adresse2_stand', 'Stand 2', $person['datum_adresse2_stand'], true);
 
-LibForm::printRegionDropDownBox('region1', 'Region 1', LibValue::id($personRow['region1']));
-LibForm::printRegionDropDownBox('region2', 'Region 2', LibValue::id($personRow['region2']));
+LibForm::printRegionDropDownBox('region1', 'Region 1', LibValue::id($person['region1']));
+LibForm::printRegionDropDownBox('region2', 'Region 2', LibValue::id($person['region2']));
 
-LibForm::printTextInput('mobiltelefon', 'Mobiltelefon', $personRow['mobiltelefon'], 'tel');
-LibForm::printTextInput('email', 'E-Mail-Adresse', $personRow['email'], 'email', !$isAdmin);
-LibForm::printTextInput('skype', 'Skype', $personRow['skype']);
-LibForm::printTextInput('webseite', 'Webseite', $personRow['webseite']);
-LibForm::printDateInput('datum_geburtstag', 'Geburtsdatum', $personRow['datum_geburtstag'], !$isAdmin);
-LibForm::printTextInput('beruf', 'Beruf', $personRow['beruf']);
-LibForm::printDateInput('heirat_datum', 'Heiratsdatum', $personRow['heirat_datum']);
+LibForm::printTextInput('mobiltelefon', 'Mobiltelefon', $person['mobiltelefon'], 'tel');
+LibForm::printTextInput('email', 'E-Mail-Adresse', $person['email'], 'email', !$isAdmin);
+LibForm::printTextInput('skype', 'Skype', $person['skype']);
+LibForm::printTextInput('webseite', 'Webseite', $person['webseite']);
+LibForm::printDateInput('datum_geburtstag', 'Geburtsdatum', $person['datum_geburtstag'], !$isAdmin);
+LibForm::printTextInput('beruf', 'Beruf', $person['beruf']);
+LibForm::printDateInput('heirat_datum', 'Heiratsdatum', $person['heirat_datum']);
 
-LibForm::printMembersDropDownBox('heirat_partner', 'Ehepartner', LibValue::id($personRow['heirat_partner']));
+LibForm::printMembersDropDownBox('heirat_partner', 'Ehepartner', LibValue::id($person['heirat_partner']));
 
-LibForm::printDateInput('tod_datum', 'Todesdatum', $personRow['tod_datum']);
-LibForm::printTextInput('tod_ort', 'Todesort', $personRow['tod_ort']);
+LibForm::printDateInput('tod_datum', 'Todesdatum', $person['tod_datum']);
+LibForm::printTextInput('tod_ort', 'Todesort', $person['tod_ort']);
 
-LibForm::printStatusDropDownBox('status', 'Status', LibValue::text($personRow['status']));
+LibForm::printStatusDropDownBox('status', 'Status', LibValue::text($person['status']));
 
-LibForm::printSemesterDropDownBox('semester_reception', 'Semester Reception', LibValue::text($personRow['semester_reception']));
-LibForm::printSemesterDropDownBox('semester_promotion', 'Semester Promotion', LibValue::text($personRow['semester_promotion']));
-LibForm::printSemesterDropDownBox('semester_philistrierung', 'Semester Philistrierung', LibValue::text($personRow['semester_philistrierung']));
-LibForm::printSemesterDropDownBox('semester_aufnahme', 'Semester Aufnahme', LibValue::text($personRow['semester_aufnahme']));
-LibForm::printSemesterDropDownBox('semester_fusion', 'Semester Fusion', LibValue::text($personRow['semester_fusion']));
+LibForm::printSemesterDropDownBox('semester_reception', 'Semester Reception', LibValue::text($person['semester_reception']));
+LibForm::printSemesterDropDownBox('semester_promotion', 'Semester Promotion', LibValue::text($person['semester_promotion']));
+LibForm::printSemesterDropDownBox('semester_philistrierung', 'Semester Philistrierung', LibValue::text($person['semester_philistrierung']));
+LibForm::printSemesterDropDownBox('semester_aufnahme', 'Semester Aufnahme', LibValue::text($person['semester_aufnahme']));
+LibForm::printSemesterDropDownBox('semester_fusion', 'Semester Fusion', LibValue::text($person['semester_fusion']));
 
-LibForm::printDateInput('austritt_datum', 'Austrittsdatum', $personRow['austritt_datum']);
-LibForm::printTextInput('spitzname', 'Spitzname', $personRow['spitzname']);
+LibForm::printDateInput('austritt_datum', 'Austrittsdatum', $person['austritt_datum']);
+LibForm::printTextInput('spitzname', 'Spitzname', $person['spitzname']);
 
-LibForm::printMembersDropDownBox('leibmitglied', 'Leibmitglied', LibValue::id($personRow['leibmitglied']));
+LibForm::printMembersDropDownBox('leibmitglied', 'Leibmitglied', LibValue::id($person['leibmitglied']));
 
 // Send letter
-LibForm::printBoolSelectBox('anschreiben_zusenden', 'Anschreiben zusenden', LibValue::id($personRow['anschreiben_zusenden']));
+LibForm::printBoolSelectBox('anschreiben_zusenden', 'Anschreiben zusenden', LibValue::id($person['anschreiben_zusenden']));
 
 // Send donation receipt
-LibForm::printBoolSelectBox('spendenquittung_zusenden', 'Spendenquittung zusenden', LibValue::id($personRow['spendenquittung_zusenden']));
+LibForm::printBoolSelectBox('spendenquittung_zusenden', 'Spendenquittung zusenden', LibValue::id($person['spendenquittung_zusenden']));
 
-LibForm::printTextInput('bemerkung', 'Bemerkung', $personRow['bemerkung']);
-LibForm::printTextarea('vita', 'Vita', $personRow['vita']);
+LibForm::printTextInput('bemerkung', 'Bemerkung', $person['bemerkung']);
+LibForm::printTextarea('vita', 'Vita', $person['vita']);
 
 // Only the Internetwart and the Datenpflegewart may access sensitive data
 if ($isAdmin) {
-    LibForm::printGroupDropDownBox('gruppe', 'Gruppe', LibValue::text($personRow['gruppe']), false);
-    LibForm::printDateInput('datum_gruppe_stand', 'Stand', $personRow['datum_gruppe_stand'], true);
-    LibForm::printTextInput('password_hash', 'Passwort-Hash', $personRow['password_hash']);
+    LibForm::printGroupDropDownBox('gruppe', 'Gruppe', LibValue::text($person['gruppe']), false);
+    LibForm::printDateInput('datum_gruppe_stand', 'Stand', $person['datum_gruppe_stand'], true);
+    LibForm::printTextInput('password_hash', 'Passwort-Hash', $person['password_hash']);
 }
 
-echo '<input type="hidden" name="form_complete" value="1" />';
+echo '<input type="hidden" name="complete" value="1" />';
 
 LibForm::printSubmitButton('Speichern');
 
@@ -336,26 +336,26 @@ echo '</div>';
 echo '</div>';
 echo '<div class="col-span-12 sm:col-span-3 flex flex-col gap-4 empty:hidden">';
 
-if ($personRow['id'] != '') {
+if ($person['id'] != '') {
     echo '<div class="block mx-auto person-signature-box">';
     echo '<div class="img-box">';
 
     echo '<span class="delete-icon-box">';
     echo '<form method="post" action="index.php?pid=intranet_admin_person" class="inline" onsubmit="return confirm(\'Willst Du das Foto wirklich löschen?\')">';
     echo '<input type="hidden" name="action" value="photoDelete" />';
-    echo '<input type="hidden" name="id" value="' .$personRow['id']. '" />';
+    echo '<input type="hidden" name="id" value="' .$person['id']. '" />';
     echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i></button>';
     echo '</form>';
     echo '</span>';
 
-    echo LibPerson::getImage(LibValue::id($personRow['id']), 'lg');
+    echo LibPerson::getImage(LibValue::id($person['id']), 'lg');
     echo '</div>';
     echo '</div>';
 
     //image upload form
-    echo '<form action="index.php?pid=intranet_admin_person&amp;id='. $personRow['id'] .'" method="post" enctype="multipart/form-data" class="text-center">';
-    echo '<input type="hidden" name="formType" value="photoUpload" />';
-    LibForm::printFileUpload('imageFile', 'Foto (4x3) hochladen', false, false, [], ['image/jpeg']);
+    echo '<form action="index.php?pid=intranet_admin_person&amp;id='. $person['id'] .'" method="post" enctype="multipart/form-data" class="text-center">';
+    echo '<input type="hidden" name="form" value="photo" />';
+    LibForm::printFileUpload('image', 'Foto (4x3) hochladen', false, false, [], ['image/jpeg']);
     echo '</form>';
 }
 

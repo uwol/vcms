@@ -28,10 +28,10 @@ class LibMenuEntry extends LibMenuElement
 
     public function copy(): \vcms\menu\LibMenuEntry
     {
-        $menuEntry = new LibMenuEntry($this->pid, $this->name, $this->position);
-        $menuEntry->accessRestriction = $this->accessRestriction;
-        $menuEntry->type = $this->type;
-        $menuEntry->id = $this->id;
-        return $menuEntry;
+        $entry = new LibMenuEntry($this->pid, $this->name, $this->position);
+        $entry->accessRestriction = $this->accessRestriction;
+        $entry->type = $this->type;
+        $entry->id = $this->id;
+        return $entry;
     }
 }

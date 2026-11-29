@@ -28,9 +28,9 @@ class LibMenu
         $this->rootMenuFolder = new LibMenuFolder('', '', 0);
     }
 
-    public function addMenuElement(\vcms\menu\LibMenuElement $menuElement): void
+    public function addMenuElement(\vcms\menu\LibMenuElement $element): void
     {
-        $this->rootMenuFolder->addElement($menuElement);
+        $this->rootMenuFolder->addElement($element);
     }
 
     public function applyMinAccessRestriction(): void
@@ -68,8 +68,8 @@ class LibMenu
         return $this->rootMenuFolder;
     }
 
-    public function setRootMenuFolder(\vcms\menu\LibMenuFolder $rootMenuFolder): void
+    public function setRootMenuFolder(\vcms\menu\LibMenuFolder $folder): void
     {
-        $this->rootMenuFolder = $rootMenuFolder;
+        $this->rootMenuFolder = $folder;
     }
 }

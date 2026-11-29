@@ -51,15 +51,15 @@ class Folder extends FolderElement
         $this->scanFileSystem();
     }
 
-    public function friend_addFolderElement(\vcms\filesystem\FolderElement $folderElement): void
+    public function friend_addFolderElement(\vcms\filesystem\FolderElement $element): void
     {
-        $this->nestedFolderElements[$folderElement->getHash()] = $folderElement;
+        $this->nestedFolderElements[$element->getHash()] = $element;
     }
 
-    public function friend_removeFolderElement(\vcms\filesystem\FolderElement $folderElement): void
+    public function friend_removeFolderElement(\vcms\filesystem\FolderElement $element): void
     {
         foreach ($this->nestedFolderElements as $key => $value) {
-            if ($value == $folderElement) {
+            if ($value == $element) {
                 unset($this->nestedFolderElements[$key]);
             }
         }
@@ -76,9 +76,9 @@ class Folder extends FolderElement
     {
         $array = $this->getNestedFolderElements();
 
-        foreach ($this->getNestedFolderElements() as $folderElement) {
-            if ($folderElement->type == 1 && $folderElement instanceof Folder) {
-                $array = array_merge($array, $folderElement->getNestedFolderElementsRec());
+        foreach ($this->getNestedFolderElements() as $element) {
+            if ($element->type == 1 && $element instanceof Folder) {
+                $array = array_merge($array, $element->getNestedFolderElementsRec());
             }
         }
 
@@ -92,9 +92,9 @@ class Folder extends FolderElement
     {
         $array = [];
 
-        foreach ($this->getNestedFolderElements() as $folderElement) {
-            if ($folderElement->type == 1 && $folderElement instanceof Folder) {
-                $array[] = $folderElement;
+        foreach ($this->getNestedFolderElements() as $element) {
+            if ($element->type == 1 && $element instanceof Folder) {
+                $array[] = $element;
             }
         }
 
@@ -108,9 +108,9 @@ class Folder extends FolderElement
     {
         $array = $this->getNestedFolders();
 
-        foreach ($this->getNestedFolders() as $folderElement) {
-            if ($folderElement->type == 1) {
-                $array = array_merge($array, $folderElement->getNestedFoldersRec());
+        foreach ($this->getNestedFolders() as $folder) {
+            if ($folder->type == 1) {
+                $array = array_merge($array, $folder->getNestedFoldersRec());
             }
         }
 
@@ -121,9 +121,9 @@ class Folder extends FolderElement
     {
         $size = 0;
 
-        foreach ($this->getNestedFolderElements() as $folderElement) {
-            if ($folderElement instanceof File || $folderElement instanceof Folder) {
-                $size = $size + $folderElement->getSize();
+        foreach ($this->getNestedFolderElements() as $element) {
+            if ($element instanceof File || $element instanceof Folder) {
+                $size = $size + $element->getSize();
             }
         }
 
@@ -137,25 +137,25 @@ class Folder extends FolderElement
     {
         $array = [];
 
-        foreach ($this->getNestedFolderElementsRec() as $folderElement) {
-            $array[$folderElement->getHash()] = $folderElement;
+        foreach ($this->getNestedFolderElementsRec() as $element) {
+            $array[$element->getHash()] = $element;
         }
 
         return $array;
     }
 
-    public function addFolder(?string $folderName): void
+    public function addFolder(?string $name): void
     {
-        $folderName = trim(preg_replace("/[^a-zA-Z0-9äöüÄÖÜß]/", ' ', (string) $folderName) ?? '');
+        $name = trim(preg_replace("/[^a-zA-Z0-9äöüÄÖÜß]/", ' ', (string) $name) ?? '');
 
-        if ($folderName != '') {
-            @mkdir($this->getFileSystemPath() . '/' . $folderName);
-            $folderElement = new Folder($this, $folderName, $folderName);
+        if ($name != '') {
+            @mkdir($this->getFileSystemPath() . '/' . $name);
+            $folder = new Folder($this, $name, $name);
         }
     }
 
-    /** @param array<mixed>|null $groupArray */
-    public function addFile(?string $tmpFileSystemName, ?string $name, ?array $groupArray): bool
+    /** @param array<mixed>|null $groups */
+    public function addFile(?string $tmpFileSystemName, ?string $name, ?array $groups): bool
     {
         if ($tmpFileSystemName === null) {
             return false;
@@ -186,7 +186,7 @@ class Folder extends FolderElement
                 }
             }
 
-            $metaFileSystemName = $this->getMetaFileSystemName($name, $groupArray);
+            $metaFileSystemName = $this->getMetaFileSystemName($name, $groups);
             $folderPath = $this->getFileSystemPath();
             $targetPath = $folderPath . '/' . $metaFileSystemName;
 
@@ -258,13 +258,13 @@ class Folder extends FolderElement
         sort($fileArray);
 
         foreach ($fileArray as $file) {
-            $folderElementString = $this->getFileSystemPath(). '/' .$file;
+            $path = $this->getFileSystemPath(). '/' .$file;
 
-            if (is_file($folderElementString)) {
-                $folderElement = new File($this, $file);
-            } elseif (is_dir($folderElementString)) {
-                $folderName = $file;
-                $folderElement = new Folder($this, $folderName, $file);
+            if (is_file($path)) {
+                $element = new File($this, $file);
+            } elseif (is_dir($path)) {
+                $name = $file;
+                $element = new Folder($this, $name, $file);
             }
         }
     }

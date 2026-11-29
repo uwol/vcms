@@ -28,10 +28,10 @@ class LibMenuEntryExternalLink extends LibMenuElement
 
     public function copy(): \vcms\menu\LibMenuEntryExternalLink
     {
-        $menuEntryExternalLink = new LibMenuEntryExternalLink($this->pid, $this->name, $this->position);
-        $menuEntryExternalLink->accessRestriction = $this->accessRestriction;
-        $menuEntryExternalLink->type = $this->type;
-        $menuEntryExternalLink->id = $this->id;
-        return $menuEntryExternalLink;
+        $entry = new LibMenuEntryExternalLink($this->pid, $this->name, $this->position);
+        $entry->accessRestriction = $this->accessRestriction;
+        $entry->type = $this->type;
+        $entry->id = $this->id;
+        return $entry;
     }
 }

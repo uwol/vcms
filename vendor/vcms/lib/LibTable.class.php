@@ -39,12 +39,12 @@ class LibTable
 
     public function addTableByStatement(\PDOStatement $stmt): void
     {
-        $rowindex = 0;
+        $index = 0;
         $stmt->execute();
 
         while ($row = $stmt->fetch(PDO::FETCH_NUM)) {
-            $this->tableRows[$rowindex] = $row;
-            $rowindex++;
+            $this->tableRows[$index] = $row;
+            $index++;
         }
     }
 
@@ -82,18 +82,18 @@ class LibTable
 
         //header
         if (count($this->header) > 0) {
-            $headerCells = array_map([LibString::class, 'xmlentities'], $this->header);
+            $cells = array_map([LibString::class, 'xmlentities'], $this->header);
 
-            echo '<tr>'.$br.'<td>' .implode('</td>'.$br.'<td>', $headerCells). '</td>'.$br.'</tr>'.$br;
+            echo '<tr>'.$br.'<td>' .implode('</td>'.$br.'<td>', $cells). '</td>'.$br.'</tr>'.$br;
         }
 
         //rows
-        foreach ($this->tableRows as $rowKey => $row) {
+        foreach ($this->tableRows as $key => $row) {
             // The property is public, so a row may be anything else
             if (is_array($row) && count($row) > 0) {
                 echo '<tr>'.$br;
 
-                foreach ($row as $fieldKey => $field) {
+                foreach ($row as $column => $field) {
                     echo '<td>'.LibString::xmlentities($field).'</td>'.$br;
                 }
 
@@ -123,7 +123,7 @@ class LibTable
             }
 
             //rows
-            foreach ($this->tableRows as $rowKey => $row) {
+            foreach ($this->tableRows as $key => $row) {
                 // The property is public, so a row may be anything else
                 if (is_array($row) && count($row) > 0) {
                     fputcsv($fp, array_map([self::class, 'toCell'], array_values($row)));

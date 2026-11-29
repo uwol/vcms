@@ -45,7 +45,7 @@ class LibSemesterTimelineEvent extends \vcms\timeline\LibTimelineEvent
 
 
 /** @param array<mixed> $period */
-function addSemesterTimelineEvent(\vcms\timeline\LibTimelineEventSet $timelineEventSet, array $period): void
+function addSemesterTimelineEvent(\vcms\timeline\LibTimelineEventSet $timeline, array $period): void
 {
     $stmt = LibDb::prepare('SELECT * FROM base_semester WHERE semester=:semester');
     $stmt->bindValue(':semester', LibRequest::getSemester());
@@ -66,12 +66,12 @@ function addSemesterTimelineEvent(\vcms\timeline\LibTimelineEventSet $timelineEv
     /**
     * semester cover
     */
-    $semesterCover = LibTime::getSemesterCoverString(LibValue::text($row['semester']));
+    $cover = LibTime::getSemesterCoverString(LibValue::text($row['semester']));
 
-    if ($semesterCover != '') {
+    if ($cover != '') {
         $description .= '<div class="grid grid-cols-12 gap-x-6">';
         $description .= '<div class="col-span-12 sm:col-start-3 md:col-start-4 sm:col-span-8 md:col-span-6">';
-        $description .= $semesterCover;
+        $description .= $cover;
         $description .= '</div>';
         $description .= '</div>';
     }
@@ -318,48 +318,48 @@ function addSemesterTimelineEvent(\vcms\timeline\LibTimelineEventSet $timelineEv
     $description .= '</div>';
 
 
-    $timelineEvent = new LibSemesterTimelineEvent();
+    $event = new LibSemesterTimelineEvent();
 
-    $timelineEvent->setTitle($title);
-    $timelineEvent->setDatetime(LibValue::text($period[0]));
-    $timelineEvent->setDescription($description);
-    $timelineEvent->setUrl($url);
+    $event->setTitle($title);
+    $event->setDatetime(LibValue::text($period[0]));
+    $event->setDescription($description);
+    $event->setUrl($url);
 
-    $timelineEventSet->addEvent($timelineEvent);
+    $timeline->addEvent($event);
 }
 
 function getAssociationGroup(\PDOStatement $stmt, ?string $title): string
 {
-    $nameStrings = [];
+    $names = [];
 
     $stmt->execute();
 
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        $nameStrings[] = '<a href="index.php?pid=intranet_person&amp;id=' .$row['id']. '">' .LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['id']), 0)). '</a>';
+        $names[] = '<a href="index.php?pid=intranet_person&amp;id=' .$row['id']. '">' .LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['id']), 0)). '</a>';
     }
 
-    $retstr = '';
+    $result = '';
 
-    if (count($nameStrings) > 0) {
-        $retstr .= '<p>';
-        $retstr .= $title. '<br/>';
-        $retstr .= implode(', ', $nameStrings);
-        $retstr .= '</p>';
+    if (count($names) > 0) {
+        $result .= '<p>';
+        $result .= $title. '<br/>';
+        $result .= implode(', ', $names);
+        $result .= '</p>';
     }
 
-    return $retstr;
+    return $result;
 }
 
-function getOffice(?string $officeName, int|string|null $id): string
+function getOffice(?string $office, int|string|null $id): string
 {
-    $retstr = '';
+    $result = '';
 
     if ($id != '') {
-        $retstr .= '<p>';
-        $retstr .= $officeName. '<br/>';
-        $retstr .= '<a href="index.php?pid=intranet_person&amp;id=' .(int) $id. '">' .LibString::protectXSS(LibPerson::getNameString($id, 0)). '</a>';
-        $retstr .= '</p>';
+        $result .= '<p>';
+        $result .= $office. '<br/>';
+        $result .= '<a href="index.php?pid=intranet_person&amp;id=' .(int) $id. '">' .LibString::protectXSS(LibPerson::getNameString($id, 0)). '</a>';
+        $result .= '</p>';
     }
 
-    return $retstr;
+    return $result;
 }

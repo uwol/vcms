@@ -114,62 +114,62 @@ class LibICalendarEvent
     {
         $br = chr(13).chr(10); //define line break, RFC 5545 chapter 3.1
 
-        $retstr = '';
+        $result = '';
 
-        $retstr .= 'BEGIN:VEVENT'.$br;
+        $result .= 'BEGIN:VEVENT'.$br;
 
         if ($this->uid) {
-            $retstr .= 'UID:'.$this->uid.$br;
+            $result .= 'UID:'.$this->uid.$br;
         }
 
         if ($this->summary) {
-            $retstr .= $this->format('SUMMARY:'.$this->summary).$br;
+            $result .= $this->format('SUMMARY:'.$this->summary).$br;
         }
 
         $dateTime = new DateTime('now', new DateTimeZone('UTC'));
-        $retstr .= 'DTSTAMP:'.$dateTime->format('Ymd').'T'.$dateTime->format('His').'Z'.$br;
+        $result .= 'DTSTAMP:'.$dateTime->format('Ymd').'T'.$dateTime->format('His').'Z'.$br;
 
         if ($this->dtstart) {
-            $retstr .= 'DTSTART';
+            $result .= 'DTSTART';
 
             if ($this->allDay) { //because of RFC 5545 chapter 3.8.2.4.
-                $retstr .= ';VALUE=DATE';
+                $result .= ';VALUE=DATE';
             }
 
-            $retstr .= ':'.$this->dtstart.$br;
+            $result .= ':'.$this->dtstart.$br;
         }
 
         //either DTEND or DURATION, but not both on the same time, RFC 5545 chapter 3.6.1
         if ($this->dtend) {
-            $retstr .= 'DTEND';
+            $result .= 'DTEND';
 
             if ($this->allDay) { //because of RFC 5545 chapter 3.8.2.2.
-                $retstr .= ';VALUE=DATE';
+                $result .= ';VALUE=DATE';
             }
 
-            $retstr .= ':'.$this->dtend.$br;
+            $result .= ':'.$this->dtend.$br;
         } elseif ($this->duration) {
-            $retstr .= 'DURATION:'.$this->duration.$br;
+            $result .= 'DURATION:'.$this->duration.$br;
         }
 
         if ($this->location) {
-            $retstr .= $this->format('LOCATION:'.$this->location).$br;
+            $result .= $this->format('LOCATION:'.$this->location).$br;
         }
 
         if ($this->description) {
-            $retstr .= $this->format('DESCRIPTION:'.$this->description).$br;
+            $result .= $this->format('DESCRIPTION:'.$this->description).$br;
         }
 
         if ($this->url) {
-            $retstr .= $this->format('URL:'.$this->url).$br;
+            $result .= $this->format('URL:'.$this->url).$br;
         }
 
         if ($this->rrule) {
-            $retstr .= 'RRULE:'.$this->rrule.$br;
+            $result .= 'RRULE:'.$this->rrule.$br;
         }
 
-        $retstr .= 'END:VEVENT'.$br;
-        return $retstr;
+        $result .= 'END:VEVENT'.$br;
+        return $result;
     }
 
     public function format(?string $string): string

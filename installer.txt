@@ -94,7 +94,7 @@ if (isset($_REQUEST['action'])) {
     /*
     * install all modules
     */
-    if ($_REQUEST['action'] == 'installAllModules') {
+    if ($_REQUEST['action'] == 'install') {
         echo '<p class="ui-alert ui-alert-info">Der Installer für die Engine wird gestartet.</p>';
         runInstallScript('vendor/vcms/install/install.php');
 
@@ -109,26 +109,26 @@ if (isset($_REQUEST['action'])) {
     }
     /*
     * generate an internetwart
-    */ elseif ($_REQUEST['action'] == 'createInternetWart') {
+    */ elseif ($_REQUEST['action'] == 'internetwart') {
         // Without the former PDO warning mode a failed statement throws, e.g. before the installation
         try {
-            if (isset($_REQUEST['email']) && trim($_REQUEST['email']) != '' && isset($_REQUEST['pwd1']) && trim($_REQUEST['pwd1']) != '') {
-                if ($_REQUEST['pwd1'] == ($_REQUEST['pwd2'] ?? '')) {
-                    if (LibAuth::isValidPassword($_REQUEST['pwd1'])) {
+            if (isset($_REQUEST['email']) && trim($_REQUEST['email']) != '' && isset($_REQUEST['password1']) && trim($_REQUEST['password1']) != '') {
+                if ($_REQUEST['password1'] == ($_REQUEST['password2'] ?? '')) {
+                    if (LibAuth::isValidPassword($_REQUEST['password1'])) {
                         // An existing member with this e-mail address gets the new password and the office,
                         // so that the installer also restores the access of an Internetwart
                         $stmt = LibDb::prepare('SELECT id, gruppe FROM base_person WHERE email = :email');
                         $stmt->bindValue(':email', trim($_REQUEST['email']));
                         $stmt->execute();
-                        $existingPerson = $stmt->fetch(PDO::FETCH_ASSOC);
+                        $person = $stmt->fetch(PDO::FETCH_ASSOC);
 
                         // The groups that may not log in, as in LibAuth::loadPossibleGroups()
-                        if (is_array($existingPerson) && in_array($existingPerson['gruppe'], ['T', 'X', 'V'])) {
-                            echo '<p class="ui-alert ui-alert-danger">Das Mitglied mit dieser E-Mail-Adresse ist in der Gruppe ' .LibString::protectXSS($existingPerson['gruppe']). ' und kann sich nicht anmelden. Es wurde nichts geändert.</p>';
+                        if (is_array($person) && in_array($person['gruppe'], ['T', 'X', 'V'])) {
+                            echo '<p class="ui-alert ui-alert-danger">Das Mitglied mit dieser E-Mail-Adresse ist in der Gruppe ' .LibString::protectXSS($person['gruppe']). ' und kann sich nicht anmelden. Es wurde nichts geändert.</p>';
                         } else {
-                            if (is_array($existingPerson)) {
+                            if (is_array($person)) {
                                 echo '<p class="ui-alert ui-alert-info">Ein Mitglied mit dieser E-Mail-Adresse existiert bereits und erhält das neue Passwort.</p>';
-                                $id = $existingPerson['id'];
+                                $id = $person['id'];
                             } else {
                                 echo '<p class="ui-alert ui-alert-info">Datensatz für neuen Benutzer wird angelegt</p>';
 
@@ -142,7 +142,7 @@ if (isset($_REQUEST['action'])) {
                                 $id = LibDb::lastInsertId();
                             }
 
-                            LibAuth::savePassword($id, $_REQUEST['pwd1']);
+                            LibAuth::savePassword($id, $_REQUEST['password1']);
 
                             $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM base_semester WHERE semester = :semester');
                             $stmt->bindValue(':semester', LibTime::getSemesterName());
@@ -186,7 +186,7 @@ if (isset($_REQUEST['action'])) {
 ?>
 				<section class="flex flex-col gap-4">
 				<h2>Schritt 1: Installation des Gesamtsystems</h2>
-				<p>Mit dem Aufruf der <a href="installer.php?action=installAllModules">Gesamtinstallation</a> wird die Installation für das Basissystem und alle Module gestartet. Dies ist einmalig bei der Erstinstallation des VCMS notwendig.</p>
+				<p>Mit dem Aufruf der <a href="installer.php?action=install">Gesamtinstallation</a> wird die Installation für das Basissystem und alle Module gestartet. Dies ist einmalig bei der Erstinstallation des VCMS notwendig.</p>
 				</section>
 
 				<section class="flex flex-col gap-4">
@@ -194,7 +194,7 @@ if (isset($_REQUEST['action'])) {
 				<p>Nach der Gesamtinstallation muss ein Internetwart angelegt werden, um sich initial im Intranet anmelden zu können.</p>
 
 				<form action="installer.php" method="post" class="flex flex-col gap-4">
-					<input type="hidden" name="action" value="createInternetWart"/>
+					<input type="hidden" name="action" value="internetwart"/>
 					<div>
 						<input type="text" name="vorname" size="20" class="ui-form-control" placeholder="Vorname"/>
 					</div>
@@ -205,10 +205,10 @@ if (isset($_REQUEST['action'])) {
 						<input type="text" name="email" size="20" class="ui-form-control" placeholder="E-Mail-Adresse"/>
 					</div>
 					<div>
-						<input type="password" name="pwd1" size="20" class="ui-form-control" placeholder="Passwort"/>
+						<input type="password" name="password1" size="20" class="ui-form-control" placeholder="Passwort"/>
 					</div>
 					<div>
-						<input type="password" name="pwd2" size="20" class="ui-form-control" placeholder="Passwort-Wiederholung"/>
+						<input type="password" name="password2" size="20" class="ui-form-control" placeholder="Passwort-Wiederholung"/>
 					</div>
 					<div>
 						<input type="submit" value="Internetwart anlegen" class="ui-btn ui-btn-secondary"/>

@@ -32,22 +32,22 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
 * actions
 */
 
-if (isset($_POST['eventsChangeRegistrationState']) && $_POST['eventsChangeRegistrationState'] != '' && isset($_POST['eventid']) && $_POST['eventid'] != '') {
+if (isset($_POST['registration']) && $_POST['registration'] != '' && isset($_POST['event']) && $_POST['event'] != '') {
     $stmt = LibDb::prepare('SELECT * FROM base_veranstaltung WHERE id=:id');
-    $stmt->bindValue(':id', $_POST['eventid'], PDO::PARAM_INT);
+    $stmt->bindValue(':id', $_POST['event'], PDO::PARAM_INT);
     $stmt->execute();
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
     //event in future?
     if (is_array($row) && date('Y-m-d H:i:s') < $row['datum']) {
-        if ($_POST['eventsChangeRegistrationState'] == 'register') {
+        if ($_POST['registration'] == 'register') {
             $stmt = LibDb::prepare('INSERT IGNORE INTO base_veranstaltung_teilnahme (veranstaltung, person) VALUES (:veranstaltung, :person)');
-            $stmt->bindValue(':veranstaltung', $_POST['eventid'], PDO::PARAM_INT);
+            $stmt->bindValue(':veranstaltung', $_POST['event'], PDO::PARAM_INT);
             $stmt->bindValue(':person', LibAuth::getId(), PDO::PARAM_INT);
             $stmt->execute();
         } else {
             $stmt = LibDb::prepare('DELETE FROM base_veranstaltung_teilnahme WHERE veranstaltung=:veranstaltung AND person=:person');
-            $stmt->bindValue(':veranstaltung', $_POST['eventid'], PDO::PARAM_INT);
+            $stmt->bindValue(':veranstaltung', $_POST['event'], PDO::PARAM_INT);
             $stmt->bindValue(':person', LibAuth::getId(), PDO::PARAM_INT);
             $stmt->execute();
         }
@@ -74,12 +74,12 @@ class LibEventTimelineEvent extends \vcms\timeline\LibTimelineEvent
 
 
 /** @param array<mixed> $period */
-function addEventTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEventSet, array $period, int|string|null $periodLimit): void
+function addEventTimelineEvents(\vcms\timeline\LibTimelineEventSet $timeline, array $period, int|string|null $limit): void
 {
     $stmt = LibDb::prepare('SELECT id, datum, titel FROM base_veranstaltung WHERE DATEDIFF(datum, NOW()) <= :zeitraumlimit AND DATEDIFF(datum, :semesterstart) >= 0 AND DATEDIFF(datum, :semesterende) <= 0 ORDER BY datum');
     $stmt->bindValue(':semesterstart', $period[0]);
     $stmt->bindValue(':semesterende', $period[1]);
-    $stmt->bindValue(':zeitraumlimit', $periodLimit, PDO::PARAM_INT);
+    $stmt->bindValue(':zeitraumlimit', $limit, PDO::PARAM_INT);
     $stmt->execute();
 
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
@@ -112,16 +112,16 @@ function addEventTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEven
         */
         if (date('Y-m-d H:i:s') < $row['datum']) {
             $form .= '<form action="index.php?pid=intranet_home" method="post">';
-            $form .= '<input type="hidden" name="eventid" value="' .$row['id']. '" />';
+            $form .= '<input type="hidden" name="event" value="' .$row['id']. '" />';
             $form .= '<input type="hidden" name="semester" value="' .LibRequest::getSemester(). '" />';
 
             if ($isRegistered) {
-                $form .= '<input type="hidden" name="eventsChangeRegistrationState" value="unregister" />';
+                $form .= '<input type="hidden" name="registration" value="unregister" />';
                 $form .= '<button type="submit" class="ui-btn ui-btn-outline-secondary ui-btn-sm">';
                 $form .= '<i class="fa fa-check-square-o" aria-hidden="true"></i> Abmelden';
                 $form .= '</button>';
             } else {
-                $form .= '<input type="hidden" name="eventsChangeRegistrationState" value="register" />';
+                $form .= '<input type="hidden" name="registration" value="register" />';
                 $form .= '<button type="submit" class="ui-btn ui-btn-outline-secondary ui-btn-sm">';
                 $form .= '<i class="fa fa-square-o" aria-hidden="true"></i> Anmelden';
                 $form .= '</button>';
@@ -136,12 +136,12 @@ function addEventTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEven
             }
         }
 
-        $timelineEvent = new LibEventTimelineEvent();
-        $timelineEvent->setTitle(LibValue::text($title));
-        $timelineEvent->setDatetime(LibValue::text($row['datum']));
-        $timelineEvent->setUrl($url);
-        $timelineEvent->setDescription($description);
-        $timelineEvent->setForm($form);
-        $timelineEventSet->addEvent($timelineEvent);
+        $event = new LibEventTimelineEvent();
+        $event->setTitle(LibValue::text($title));
+        $event->setDatetime(LibValue::text($row['datum']));
+        $event->setUrl($url);
+        $event->setDescription($description);
+        $event->setForm($form);
+        $timeline->addEvent($event);
     }
 }

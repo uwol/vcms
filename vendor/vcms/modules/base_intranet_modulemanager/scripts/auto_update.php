@@ -31,29 +31,29 @@ if (!defined('VCMS')) {
 if (LibGenericStorage::loadValue('base_core', 'auto_update')) {
     $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM sys_log_intranet WHERE aktion = 20 AND DATEDIFF(NOW(), datum) < 1');
     $stmt->execute();
-    $numberOfAutoUpdateExecutionsToday = LibDb::fetchValue($stmt, 'number');
+    $count = LibDb::fetchValue($stmt, 'number');
 
-    if ($numberOfAutoUpdateExecutionsToday == 0) {
+    if ($count == 0) {
         LibDb::query('INSERT INTO sys_log_intranet (aktion, datum) VALUES (20, NOW())');
 
         ignore_user_abort(true);
 
-        $moduleStates = LibRepositoryClient::getModuleStates();
-        $autoUpdated = false;
+        $states = LibRepositoryClient::getModuleStates();
+        $updated = false;
 
-        if (isset($moduleStates['engine']) && $moduleStates['engine']) {
+        if (isset($states['engine']) && $states['engine']) {
             LibRepositoryClient::updateEngine();
-            $autoUpdated = true;
+            $updated = true;
         }
 
-        foreach ($moduleStates as $key => $value) {
+        foreach ($states as $key => $value) {
             if ($key !== 'engine' && $value) {
                 LibRepositoryClient::installModule($key);
-                $autoUpdated = true;
+                $updated = true;
             }
         }
 
-        if ($autoUpdated) {
+        if ($updated) {
             LibDb::query('INSERT INTO sys_log_intranet (aktion, datum) VALUES (21, NOW())');
 
             LibRepositoryClient::resetTempDirectory();

@@ -45,11 +45,11 @@ $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person, mod_rundbrie
 $stmt->execute();
 $countBurschen = LibDb::fetchValue($stmt, 'number');
 
-$streetNormalized = LibString::normalizeStreet(LibSystemConfig::get()->verbindungStrasse);
+$street = LibString::normalizeStreet(LibSystemConfig::get()->verbindungStrasse);
 
 $stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person, mod_rundbrief_empfaenger WHERE base_person.id = mod_rundbrief_empfaenger.id AND email != '' AND email IS NOT NULL AND empfaenger=1 AND (gruppe='F' OR gruppe='B') AND plz1=:plz AND strasse1 LIKE :street");
 $stmt->bindValue(':plz', LibSystemConfig::get()->verbindungPlz);
-$stmt->bindValue(':street', '%' .$streetNormalized. '%');
+$stmt->bindValue(':street', '%' .$street. '%');
 $stmt->execute();
 $countResidents = LibDb::fetchValue($stmt, 'number');
 
@@ -145,7 +145,7 @@ LibForm::printRegionDropDownBox("region", "Nach Region", "");
 
 echo '<hr />';
 
-$formattedMemberNameString = LibPerson::formatNameString(LibAuth::getSalutation(), LibAuth::getTitle(), '', LibAuth::getFirstName(), LibAuth::getPrefix(), LibAuth::getLastName(), LibAuth::getSuffix(), 4);
+$name = LibPerson::formatNameString(LibAuth::getSalutation(), LibAuth::getTitle(), '', LibAuth::getFirstName(), LibAuth::getPrefix(), LibAuth::getLastName(), LibAuth::getSuffix(), 4);
 
 $stmt = LibDb::prepare("SELECT email FROM base_person WHERE id=:id");
 $stmt->bindValue(':id', LibAuth::getId(), PDO::PARAM_INT);
@@ -153,9 +153,9 @@ $stmt->execute();
 $email = LibDb::fetchValue($stmt, 'email');
 
 // printStaticText escapes itself, therefore the special characters are passed through unescaped
-$formattedSenderString = $formattedMemberNameString. ' <' .$email. '>';
+$sender = $name. ' <' .$email. '>';
 
-LibForm::printStaticText('Absender', $formattedSenderString);
+LibForm::printStaticText('Absender', $sender);
 LibForm::printTextInput('subject', 'Betreff', '');
 LibForm::printFileInput('attachment', 'Anhang');
 LibForm::printTextarea('message', 'Nachricht', '');

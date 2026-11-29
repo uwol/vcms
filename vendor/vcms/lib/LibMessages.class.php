@@ -73,9 +73,9 @@ final class LibMessages
     public static function getErrorBoxText(): ?string
     {
         if (count(self::$errors) > 0) {
-            $errorTexts = array_map([LibString::class, 'protectXSS'], self::$errors);
+            $texts = array_map([LibString::class, 'protectXSS'], self::$errors);
 
-            return '<div class="ui-alert ui-alert-danger" role="alert">' . implode('<br />', $errorTexts) . '</div>';
+            return '<div class="ui-alert ui-alert-danger" role="alert">' . implode('<br />', $texts) . '</div>';
         }
 
         return null;
@@ -84,9 +84,9 @@ final class LibMessages
     public static function getNotificationBoxText(): ?string
     {
         if (count(self::$notifications) > 0) {
-            $notificationTexts = array_map([LibString::class, 'protectXSS'], self::$notifications);
+            $texts = array_map([LibString::class, 'protectXSS'], self::$notifications);
 
-            return '<div class="ui-alert ui-alert-success" role="alert">'. implode('<br />', $notificationTexts). '</div>';
+            return '<div class="ui-alert ui-alert-success" role="alert">'. implode('<br />', $texts). '</div>';
         }
 
         return null;
