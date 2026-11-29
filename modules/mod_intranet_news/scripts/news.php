@@ -19,6 +19,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 
 use vcms\LibAuth;
 use vcms\LibDb;
+use vcms\LibIcon;
 use vcms\LibMessages;
 use vcms\LibPerson;
 use vcms\LibRequest;
@@ -99,7 +100,7 @@ echo '<div class="col-span-12 md:col-span-6">';
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
 echo '<div class="flex flex-wrap justify-start gap-2">';
-echo '<a href="index.php?pid=intranet_news_write" class="ui-btn ui-btn-outline-secondary"><i class="fa fa-plus" aria-hidden="true"></i> Einen Beitrag hinzufügen</a>';
+echo '<a href="index.php?pid=intranet_news_write" class="ui-btn ui-btn-outline-secondary">' . LibIcon::get('plus') . ' Einen Beitrag hinzufügen</a>';
 echo '</div>';
 echo '</div>';
 echo '</div>';
@@ -144,7 +145,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         echo '<input type="hidden" name="action" value="delete" />';
         echo '<input type="hidden" name="semester" value="' . LibRequest::getSemester() . '" />';
         echo '<input type="hidden" name="id" value="' . $row['id'] . '" />';
-        echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-fw fa-trash" aria-hidden="true"></i></button>';
+        echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer">' . LibIcon::get('trash-2') . '</button>';
         echo '</form>';
     }
 

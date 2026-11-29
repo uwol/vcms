@@ -30,18 +30,6 @@
 	height: 200px;
 }
 
-.fa.public {
-	color: green;
-}
-
-.fa.internal {
-	color: orange;
-}
-
-.fa.private {
-	color: red;
-}
-
 .gallery .controls {
 	text-align: center;
 }

@@ -46,7 +46,7 @@ td.tool-column {
 	text-align: center;
 }
 
-a .fa {
+a .ui-icon {
 	color: #333;
 }
 
@@ -116,7 +116,7 @@ tiny {
 	color: #333;
 }
 
-.social-buttons a i {
+.social-buttons a .ui-icon {
 	margin-left: 0.5em;
 }
 

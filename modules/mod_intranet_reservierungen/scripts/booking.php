@@ -19,6 +19,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 
 use vcms\LibAuth;
 use vcms\LibForm;
+use vcms\LibIcon;
 use vcms\LibMessages;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
@@ -37,7 +38,7 @@ echo '<fieldset>';
 
 LibForm::printDateInput('datum', 'Datum', date('Y-m-d'), false, true, [], date('Y-m-d'));
 LibForm::printTextarea('beschreibung', 'Beschreibung', 'Bitte Räumlichkeit, Tageszeit und Art der Nutzung angeben. Bei einem Filmabend Filmtitel nennen.');
-LibForm::printSubmitButton('<i class="fa fa-pencil-square-o" aria-hidden="true"></i> Reservierung speichern');
+LibForm::printSubmitButton(LibIcon::get('square-pen') . ' Reservierung speichern');
 
 echo '</fieldset>';
 echo '</form>';

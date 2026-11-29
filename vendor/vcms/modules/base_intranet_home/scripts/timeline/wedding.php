@@ -19,6 +19,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 
 use vcms\LibAuth;
 use vcms\LibDb;
+use vcms\LibIcon;
 use vcms\LibPerson;
 use vcms\LibString;
 use vcms\LibValue;
@@ -36,7 +37,7 @@ class LibWeddingTimelineEvent extends \vcms\timeline\LibTimelineEvent
 
     public function getBadgeIcon(): string
     {
-        return '<i class="fa fa-circle-o" aria-hidden="true" style="margin-right:-0.2em"></i><i class="fa fa-circle-o" aria-hidden="true" style="margin-left:-0.2em"></i>';
+        return LibIcon::get('circle', '-me-[0.2em]') . LibIcon::get('circle', '-ms-[0.2em]');
     }
 }
 
@@ -55,8 +56,8 @@ function addWeddingTimelineEvents(\vcms\timeline\LibTimelineEventSet $timeline, 
         $description = '<p>';
         $description .= LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['id']), 0));
         $description .= ' ';
-        $description .= '<i class="fa fa-circle-o" aria-hidden="true" style="margin-right:-0.2em"></i>';
-        $description .= '<i class="fa fa-circle-o" aria-hidden="true" style="margin-left:-0.2em"></i>';
+        $description .= LibIcon::get('circle', '-me-[0.2em]');
+        $description .= LibIcon::get('circle', '-ms-[0.2em]');
 
         if (LibString::isDigits($row['heirat_partner'])) {
             $urlPartner = 'index.php?pid=intranet_person&amp;id=' . $row['heirat_partner'];

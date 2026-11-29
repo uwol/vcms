@@ -21,6 +21,7 @@ use vcms\LibAuth;
 use vcms\LibDb;
 use vcms\LibGenericStorage;
 use vcms\LibGlobal;
+use vcms\LibIcon;
 use vcms\LibPerson;
 use vcms\LibString;
 use vcms\LibTime;
@@ -39,7 +40,7 @@ class LibBirthdayTimelineEvent extends \vcms\timeline\LibTimelineEvent
 
     public function getBadgeIcon(): string
     {
-        return '<i class="fa fa-birthday-cake" aria-hidden="true"></i>';
+        return LibIcon::get('cake');
     }
 }
 
@@ -89,7 +90,7 @@ function addBirthdayTimelineEvent(\vcms\timeline\LibTimelineEventSet $timeline, 
     $title = $age . '. Geburtstag von ' . LibPerson::getNameString(LibValue::id($row['id']), 0);
 
     $description = '<p>';
-    $description .= '<i class="fa fa-calendar" aria-hidden="true"></i> ';
+    $description .= LibIcon::get('calendar') . ' ';
     $description .= '<a href="webcal://' . LibGlobal::getSiteUrlAuthority() . '/api.php?iid=intranet_kalender_geburtstageaktivitas&amp;user=' . LibString::protectXSS((string) LibGenericStorage::loadValueInCurrentModule('icalendar_username')) . '&amp;pass=' . LibString::protectXSS((string) LibGenericStorage::loadValueInCurrentModule('icalendar_password')) . '">';
     $description .= 'Geburtstage abonnieren';
     $description .= '</a>';

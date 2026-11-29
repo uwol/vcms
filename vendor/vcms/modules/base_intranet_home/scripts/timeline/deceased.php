@@ -21,6 +21,7 @@ use vcms\LibAuth;
 use vcms\LibDb;
 use vcms\LibGenericStorage;
 use vcms\LibGlobal;
+use vcms\LibIcon;
 use vcms\LibPerson;
 use vcms\LibString;
 use vcms\LibValue;
@@ -69,7 +70,7 @@ function addDeceasedTimelineEvents(\vcms\timeline\LibTimelineEventSet $timeline,
         }
 
         $description .= '<a href="webcal://' . LibGlobal::getSiteUrlAuthority() . '/api.php?iid=intranet_kalender_todestage&amp;user=' . LibString::protectXSS((string) LibGenericStorage::loadValueInCurrentModule('icalendar_username')) . '&amp;pass=' . LibString::protectXSS((string) LibGenericStorage::loadValueInCurrentModule('icalendar_password')) . '">';
-        $description .= '<i class="fa fa-calendar" aria-hidden="true"></i>';
+        $description .= LibIcon::get('calendar');
         $description .= '</a>';
         $description .= '</p>';
 

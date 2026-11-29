@@ -95,7 +95,7 @@ class LibEvent
         $title = self::getShareTitle($id);
 
         echo '<a href="http://www.facebook.com/share.php?u=' . rawurlencode($url) . '&amp;title=' . rawurlencode($title) . '" rel="nofollow">';
-        echo '<i class="fa fa-facebook-official fa-lg hvr-pop" aria-hidden="true"></i>';
+        echo LibIcon::get('facebook', 'size-[1.25em] hvr-pop');
         echo '</a> ';
     }
 
@@ -105,7 +105,7 @@ class LibEvent
         $title = self::getShareTitle($id);
 
         echo '<a href="http://twitter.com/share?url=' . rawurlencode($url) . '&amp;text=' . rawurlencode($title) . '" rel="nofollow">';
-        echo '<i class="fa fa-twitter-square fa-lg hvr-pop" aria-hidden="true"></i>';
+        echo LibIcon::get('x', 'size-[1.25em] hvr-pop');
         echo '</a> ';
     }
 
@@ -115,7 +115,7 @@ class LibEvent
         $title = self::getShareTitle($id);
 
         echo '<a href="whatsapp://send?text=' . rawurlencode($title . ' ' . $url) . '" rel="nofollow">';
-        echo '<i class="fa fa-whatsapp fa-lg hvr-pop" aria-hidden="true"></i>';
+        echo LibIcon::get('whatsapp', 'size-[1.25em] hvr-pop');
         echo '</a> ';
     }
 

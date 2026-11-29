@@ -20,6 +20,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 use vcms\LibAssociation;
 use vcms\LibAuth;
 use vcms\LibDb;
+use vcms\LibIcon;
 use vcms\LibPerson;
 use vcms\LibRequest;
 use vcms\LibString;
@@ -61,7 +62,7 @@ class LibChargiereventTimelineEvent extends \vcms\timeline\LibTimelineEvent
 
     public function getBadgeIcon(): string
     {
-        return '<i class="fa fa-flag" aria-hidden="true"></i>';
+        return LibIcon::get('flag');
     }
 }
 
@@ -100,19 +101,19 @@ function addChargiereventTimelineEvents(\vcms\timeline\LibTimelineEventSet $time
             if ($isRegistered) {
                 $form .= '<input type="hidden" name="registration" value="unregister" />';
                 $form .= '<button type="submit" class="ui-btn ui-btn-outline-secondary ui-btn-sm">';
-                $form .= '<i class="fa fa-check-square-o" aria-hidden="true"></i> Abmelden';
+                $form .= LibIcon::get('square-check-big') . ' Abmelden';
                 $form .= '</button>';
             } else {
                 $form .= '<input type="hidden" name="registration" value="register" />';
                 $form .= '<button type="submit" class="ui-btn ui-btn-outline-secondary ui-btn-sm">';
-                $form .= '<i class="fa fa-square-o" aria-hidden="true"></i> Anmelden';
+                $form .= LibIcon::get('square') . ' Anmelden';
                 $form .= '</button>';
             }
 
             $form .= '</form>';
         } else {
             if ($isRegistered) {
-                $description .= '<p><i class="fa fa-check-square-o" aria-hidden="true"></i> angemeldet</p>';
+                $description .= '<p>' . LibIcon::get('square-check-big') . ' angemeldet</p>';
             }
         }
 

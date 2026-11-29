@@ -20,6 +20,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 use vcms\LibAuth;
 use vcms\LibDb;
 use vcms\LibForm;
+use vcms\LibIcon;
 use vcms\LibString;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
@@ -50,7 +51,7 @@ echo '</select></div>';
 echo '</div>';
 
 LibForm::printMembersDropDownBox('betroffenesmitglied', 'Betroffenes Mitglied', '');
-LibForm::printSubmitButton('<i class="fa fa-pencil-square-o" aria-hidden="true"></i> Beitrag speichern');
+LibForm::printSubmitButton(LibIcon::get('square-pen') . ' Beitrag speichern');
 
 echo '</fieldset>';
 echo '</form>';

@@ -20,6 +20,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 use vcms\LibAuth;
 use vcms\LibEvent;
 use vcms\LibGallery;
+use vcms\LibIcon;
 use vcms\LibImage;
 use vcms\LibMessages;
 use vcms\LibString;
@@ -117,7 +118,7 @@ echo '<div id="files-danger" role="alert" class="ui-alert ui-alert-danger" style
 
 echo '<div>';
 echo '<label class="ui-btn ui-btn-outline-secondary">';
-echo '<i aria-hidden="true" class="fa fa-upload"></i> Fotos hochladen';
+echo LibIcon::get('upload') . ' Fotos hochladen';
 echo '<input id="fileupload" type="file" style="display:none" name="files[]" accept="image/jpeg,.jpg,.jpeg" multiple>';
 echo '</label>';
 echo '</div>';
@@ -223,14 +224,14 @@ if (is_dir('custom/veranstaltungsfotos/' . $id)) {
         echo '<form method="post" action="index.php?pid=event_admin_galerien" onsubmit="return confirm(\'Willst Du die Galerie wirklich löschen?\')">';
         echo '<input type="hidden" name="action" value="delete" />';
         echo '<input type="hidden" name="id" value="' . $id . '" />';
-        echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i> Komplette Galerie löschen</button>';
+        echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer">' . LibIcon::get('trash-2') . ' Komplette Galerie löschen</button>';
         echo '</form>';
 
         echo '<form method="post" action="index.php?pid=event_admin_galerie">';
         echo '<input type="hidden" name="id" value="' . $id . '" />';
-        echo '<button type="submit" name="action" value="publicAll" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" onclick="return confirm(\'Willst Du die Galerie wirklich komplett veröffentlichen?\')"><i class="fa fa-users public" aria-hidden="true"></i> Sämtliche Bilder veröffentlichen</button><br />';
-        echo '<button type="submit" name="action" value="intranetAll" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" onclick="return confirm(\'Willst Du die Galerie wirklich komplett nur intern zugänglich machen?\')"><i class="fa fa-users internal" aria-hidden="true"></i> Bei sämtlichen Bildern Zugriff auf das Intranet beschränken</button><br />';
-        echo '<button type="submit" name="action" value="poolAll" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" onclick="return confirm(\'Willst Du die Galerie wirklich komplett in die Ablage zurücklegen?\')"><i class="fa fa-users private" aria-hidden="true"></i> Sämtliche Bilder in Ablage zurücklegen</button>';
+        echo '<button type="submit" name="action" value="publicAll" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" onclick="return confirm(\'Willst Du die Galerie wirklich komplett veröffentlichen?\')">' . LibIcon::get('users', 'text-success') . ' Sämtliche Bilder veröffentlichen</button><br />';
+        echo '<button type="submit" name="action" value="intranetAll" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" onclick="return confirm(\'Willst Du die Galerie wirklich komplett nur intern zugänglich machen?\')">' . LibIcon::get('users', 'text-orange-500') . ' Bei sämtlichen Bildern Zugriff auf das Intranet beschränken</button><br />';
+        echo '<button type="submit" name="action" value="poolAll" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" onclick="return confirm(\'Willst Du die Galerie wirklich komplett in die Ablage zurücklegen?\')">' . LibIcon::get('users', 'text-danger') . ' Sämtliche Bilder in Ablage zurücklegen</button>';
         echo '</form>';
         echo '</div>';
     }
@@ -287,15 +288,15 @@ if (is_dir('custom/veranstaltungsfotos/' . $id)) {
             echo '<form method="post" action="index.php?pid=event_admin_galerie">';
             echo '<input type="hidden" name="id" value="' . $id . '" />';
             echo '<input type="hidden" name="picture" value="' . $key . '" />';
-            echo '<button type="submit" name="action" value="main" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" title="Als Hauptbild verwenden"><i class="fa fa-home public" aria-hidden="true"></i></button> ';
+            echo '<button type="submit" name="action" value="main" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" title="Als Hauptbild verwenden">' . LibIcon::get('house', 'text-success') . '</button> ';
             echo '| ';
-            echo '<button type="submit" name="action" value="public" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" title="Veröffentlichen"><i class="fa fa-users public" aria-hidden="true"></i></button> ';
-            echo '<button type="submit" name="action" value="intranet" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" title="Zugriff auf das Intranet beschränken"><i class="fa fa-users internal" aria-hidden="true"></i></button> ';
-            echo '<button type="submit" name="action" value="pool" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" title="In die Ablage zurücklegen"><i class="fa fa-users private" aria-hidden="true"></i></button> ';
+            echo '<button type="submit" name="action" value="public" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" title="Veröffentlichen">' . LibIcon::get('users', 'text-success') . '</button> ';
+            echo '<button type="submit" name="action" value="intranet" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" title="Zugriff auf das Intranet beschränken">' . LibIcon::get('users', 'text-orange-500') . '</button> ';
+            echo '<button type="submit" name="action" value="pool" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" title="In die Ablage zurücklegen">' . LibIcon::get('users', 'text-danger') . '</button> ';
             echo '| ';
-            echo '<button type="submit" name="action" value="rotatePhotoLeft" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" title="Nach links drehen"><i class="fa fa-undo" aria-hidden="true"></i></button> ';
-            echo '<button type="submit" name="action" value="rotatePhotoRight" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" title="Nach rechts drehen"><i class="fa fa-repeat" aria-hidden="true"></i></button> ';
-            echo '<button type="submit" name="action" value="deletePhoto" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" title="Löschen" onclick="return confirm(\'Willst Du das Bild wirklich löschen?\')"><i class="fa fa-trash" aria-hidden="true"></i></button>';
+            echo '<button type="submit" name="action" value="rotatePhotoLeft" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" title="Nach links drehen">' . LibIcon::get('rotate-ccw') . '</button> ';
+            echo '<button type="submit" name="action" value="rotatePhotoRight" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" title="Nach rechts drehen">' . LibIcon::get('rotate-cw') . '</button> ';
+            echo '<button type="submit" name="action" value="deletePhoto" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" title="Löschen" onclick="return confirm(\'Willst Du das Bild wirklich löschen?\')">' . LibIcon::get('trash-2') . '</button>';
             echo '</form>';
 
             echo '</div>';

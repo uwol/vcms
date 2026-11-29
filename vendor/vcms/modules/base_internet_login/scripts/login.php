@@ -21,6 +21,7 @@ use vcms\LibAuth;
 use vcms\LibDb;
 use vcms\LibForm;
 use vcms\LibGlobal;
+use vcms\LibIcon;
 use vcms\LibMail;
 use vcms\LibMessages;
 use vcms\LibPasskey;
@@ -134,7 +135,7 @@ if ($passkeyEmail != '') {
     echo '<div class="ui-card-body" data-passkey-container>';
     echo '<p>Für Dein Konto ist ein Passkey hinterlegt. Bestätige die Anmeldung mit Deinem Passkey oder Sicherheitsschlüssel, z. B. per Fingerabdruck, Geräte-PIN oder durch Antippen des Schlüssels.</p>';
     echo '<div class="ui-alert ui-alert-danger hidden" role="alert" data-passkey-error></div>';
-    echo '<div><button type="button" class="ui-btn ui-btn-outline-secondary" data-passkey="login" data-passkey-url="api.php?iid=passkey_login" data-passkey-email="' . LibString::protectXSS($passkeyEmail) . '"><i class="fa fa-key" aria-hidden="true"></i> Mit Passkey anmelden</button></div>';
+    echo '<div><button type="button" class="ui-btn ui-btn-outline-secondary" data-passkey="login" data-passkey-url="api.php?iid=passkey_login" data-passkey-email="' . LibString::protectXSS($passkeyEmail) . '">' . LibIcon::get('key-round') . ' Mit Passkey anmelden</button></div>';
     echo '<p>Kein Zugriff auf Deinen Passkey? Der Internetwart kann die Passkeys Deines Kontos zurücksetzen, danach erhältst Du wieder einen Anmeldelink. <a href="index.php?pid=login">Andere E-Mail-Adresse</a></p>';
     echo '</div>';
     echo '</div>';
@@ -150,7 +151,7 @@ if ($token != '') {
     echo '<fieldset class="flex-row">';
     echo '<input type="hidden" name="intranet_login_token" value="' . LibString::protectXSS($token) . '" />';
 
-    LibForm::printSubmitButtonInline('<i class="fa fa-sign-in" aria-hidden="true"></i> Jetzt anmelden');
+    LibForm::printSubmitButtonInline(LibIcon::get('log-in') . ' Jetzt anmelden');
 
     echo '</fieldset>';
     echo '</form>';
@@ -173,7 +174,7 @@ echo '<fieldset>';
 echo '<input type="hidden" name="action" value="link" />';
 
 LibForm::printTextInput('email', 'E-Mail-Adresse', '', 'email', false, true, [], 'username webauthn');
-LibForm::printSubmitButton('<i class="fa fa-sign-in" aria-hidden="true"></i> Anmelden');
+LibForm::printSubmitButton(LibIcon::get('log-in') . ' Anmelden');
 
 echo '</fieldset>';
 echo '</form>';

@@ -19,6 +19,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 
 use vcms\LibGenericStorage;
 use vcms\LibGlobal;
+use vcms\LibIcon;
 use vcms\LibRequest;
 use vcms\LibString;
 use vcms\LibSystemConfig;
@@ -43,25 +44,25 @@ echo '            <div class="social-buttons text-end">' . PHP_EOL;
 echo '              <small class="text-muted"><a href="index.php?pid=privacy">Datenschutz</a></small>' . PHP_EOL;
 
 if ($facebookUrl != '') {
-    echo '              <a href="' . LibString::protectXSS((string) $facebookUrl) . '" rel="nofollow"><i class="fa fa-facebook-official fa-lg hvr-pop" aria-hidden="true"></i></a>' . PHP_EOL;
+    echo '              <a href="' . LibString::protectXSS((string) $facebookUrl) . '" rel="nofollow">' . LibIcon::get('facebook', 'size-[1.25em] hvr-pop') . '</a>' . PHP_EOL;
 } else {
-    echo '              <a href="http://www.facebook.com/sharer/sharer.php?u=' . rawurlencode(LibGlobal::getSiteUrl()) . '"><i class="fa fa-facebook-official fa-lg hvr-pop" aria-hidden="true"></i></a>' . PHP_EOL;
+    echo '              <a href="http://www.facebook.com/sharer/sharer.php?u=' . rawurlencode(LibGlobal::getSiteUrl()) . '">' . LibIcon::get('facebook', 'size-[1.25em] hvr-pop') . '</a>' . PHP_EOL;
 }
 
 if ($instagramUrl != '') {
-    echo '              <a href="' . LibString::protectXSS((string) $instagramUrl) . '" rel="nofollow"><i class="fa fa-instagram fa-lg hvr-pop" aria-hidden="true"></i></a>' . PHP_EOL;
+    echo '              <a href="' . LibString::protectXSS((string) $instagramUrl) . '" rel="nofollow">' . LibIcon::get('instagram', 'size-[1.25em] hvr-pop') . '</a>' . PHP_EOL;
 }
 
 if ($twitterUrl != '') {
-    echo '              <a href="' . LibString::protectXSS((string) $twitterUrl) . '" rel="nofollow"><i class="fa fa-twitter-square fa-lg hvr-pop" aria-hidden="true"></i></a>' . PHP_EOL;
+    echo '              <a href="' . LibString::protectXSS((string) $twitterUrl) . '" rel="nofollow">' . LibIcon::get('x', 'size-[1.25em] hvr-pop') . '</a>' . PHP_EOL;
 } else {
-    echo '              <a href="http://twitter.com/share?url=' . rawurlencode(LibGlobal::getSiteUrl()) . '&amp;text=' . rawurlencode(LibSystemConfig::get()->verbindungName) . '" rel="nofollow"><i class="fa fa-twitter-square fa-lg hvr-pop" aria-hidden="true"></i></a>' . PHP_EOL;
+    echo '              <a href="http://twitter.com/share?url=' . rawurlencode(LibGlobal::getSiteUrl()) . '&amp;text=' . rawurlencode(LibSystemConfig::get()->verbindungName) . '" rel="nofollow">' . LibIcon::get('x', 'size-[1.25em] hvr-pop') . '</a>' . PHP_EOL;
 }
 
-echo '              <a href="whatsapp://send?text=' . rawurlencode(LibSystemConfig::get()->verbindungName . ' ' . LibGlobal::getSiteUrl()) . '"><i class="fa fa-whatsapp fa-lg hvr-pop" aria-hidden="true"></i></a>' . PHP_EOL;
+echo '              <a href="whatsapp://send?text=' . rawurlencode(LibSystemConfig::get()->verbindungName . ' ' . LibGlobal::getSiteUrl()) . '">' . LibIcon::get('whatsapp', 'size-[1.25em] hvr-pop') . '</a>' . PHP_EOL;
 
 if ($wikipediaUrl != '') {
-    echo '              <a href="' . LibString::protectXSS((string) $wikipediaUrl) . '" rel="nofollow"><i class="fa fa-wikipedia-w fa-lg hvr-pop" aria-hidden="true"></i></a>' . PHP_EOL;
+    echo '              <a href="' . LibString::protectXSS((string) $wikipediaUrl) . '" rel="nofollow">' . LibIcon::get('wikipedia', 'size-[1.25em] hvr-pop') . '</a>' . PHP_EOL;
 }
 
 if (LibGenericStorage::loadValue('base_core', 'auto_update')) {

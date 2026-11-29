@@ -20,6 +20,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 use vcms\LibAuth;
 use vcms\LibDb;
 use vcms\LibForm;
+use vcms\LibIcon;
 use vcms\LibMessages;
 use vcms\LibString;
 use vcms\LibTime;
@@ -142,7 +143,7 @@ if ($action != 'blank' && $membership['mitglied'] != '' && $membership['verein']
     echo '<input type="hidden" name="action" value="delete" />';
     echo '<input type="hidden" name="mitglied" value="' . LibString::protectXSS($membership['mitglied']) . '" />';
     echo '<input type="hidden" name="verein" value="' . LibString::protectXSS($membership['verein']) . '" />';
-    echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i> Datensatz löschen</button>';
+    echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer">' . LibIcon::get('trash-2') . ' Datensatz löschen</button>';
     echo '</form>';
 }
 

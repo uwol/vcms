@@ -19,6 +19,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 
 use vcms\LibAuth;
 use vcms\LibDb;
+use vcms\LibIcon;
 use vcms\LibImage;
 use vcms\LibMessages;
 use vcms\LibPerson;
@@ -83,7 +84,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     echo '<td>' . LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['internetwart']), 5)) . '</td>';
     echo '<td class="tool-column">';
     echo '<a href="index.php?pid=intranet_admin_semester&amp;semester=' . $row['semester'] . '">';
-    echo '<i class="fa fa-cog" aria-hidden="true"></i>';
+    echo LibIcon::get('settings');
     echo '</a>';
     echo '</td>';
     echo '</tr>';
