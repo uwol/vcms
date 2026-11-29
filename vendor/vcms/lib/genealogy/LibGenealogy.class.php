@@ -21,14 +21,21 @@ namespace vcms\genealogy;
 class LibGenealogy{
 	var $retstr;
 
-	function __construct($root, $tiefe, $mitgliedid){
+	function __construct($root, $tiefe, $mitgliedid, $ancestorIds = []){
 		$retstr = '';
 		$genealogyRoot = new LibGenealogyElement($root, $mitgliedid);
 		$retstr .= $genealogyRoot->getString($tiefe);
 		$leibsoehne = $genealogyRoot->searchLeibSoehne();
 
+        // Do not descend into an ancestor again, because the leibmitglied references may form a cycle
+        $ancestorIds[] = $root;
+
 		for($i=0; $i<count($leibsoehne); $i++){
-			$genealogy = new LibGenealogy($leibsoehne[$i], $tiefe + 1, $mitgliedid);
+            if (in_array($leibsoehne[$i], $ancestorIds)) {
+                continue;
+            }
+
+            $genealogy = new LibGenealogy($leibsoehne[$i], $tiefe + 1, $mitgliedid, $ancestorIds);
 			$retstr .= $genealogy->getString();
 		}
 

@@ -163,6 +163,13 @@ if($libAuth->isLoggedin()){
 		$valueArray['heirat_datum'] = $libTime->assureMysqlDate($valueArray['heirat_datum']);
 		$valueArray['tod_datum'] = $libTime->assureMysqlDate($valueArray['tod_datum']);
 		$valueArray['austritt_datum'] = $libTime->assureMysqlDate($valueArray['austritt_datum']);
+
+        // A leibmitglied that descends from the person would close a cycle, so keep the previous value
+        if ($libPerson->createsLeibCycle($id, $valueArray['leibmitglied'] ?? '')) {
+            $libGlobal->errorTexts[] = 'Das Leibmitglied darf nicht von der Person abstammen.';
+            $valueArray['leibmitglied'] = $mgarray['leibmitglied'];
+        }
+
 		$mgarray = $libDb->updateRow($felder, $valueArray, 'base_person', array('id' => $id));
 	} else {
 		$stmt = $libDb->prepare('SELECT * FROM base_person WHERE id=:id');

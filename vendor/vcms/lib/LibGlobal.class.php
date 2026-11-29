@@ -21,7 +21,7 @@ namespace vcms;
 use PDO;
 
 class LibGlobal{
-	var $version = '26.04';
+	var $version = '26.05';
 
 	var $semester;
 	var $module;

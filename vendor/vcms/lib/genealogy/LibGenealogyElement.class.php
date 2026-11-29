@@ -52,12 +52,16 @@ class LibGenealogyElement{
 	}
 
 	function searchFirstLeibvater(){
-		if($this->leibvater != ''){
-			$Leibvater = new LibGenealogyElement($this->leibvater, '');
-			return $Leibvater->searchFirstLeibvater();
-		} else {
-			return $this->id;
-		}
+        // Track visited ids, because the leibmitglied references may form a cycle
+        $visitedIds = [$this->id];
+        $element = $this;
+
+        while ($element->leibvater != '' && !in_array($element->leibvater, $visitedIds)) {
+            $visitedIds[] = $element->leibvater;
+            $element = new LibGenealogyElement($element->leibvater, '');
+        }
+
+        return $element->id;
 	}
 
 	function searchLeibSoehne(){
