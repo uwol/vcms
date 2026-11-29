@@ -61,7 +61,7 @@ if ($action == 'blank') {
 }
 // Data was entered with blank, now being saved
 elseif ($action == 'insert') {
-    if (!isset($_POST['form_complete']) || !$_POST['form_complete']) {
+    if (!isset($_POST['complete']) || !$_POST['complete']) {
         die('Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.');
     }
 
@@ -70,7 +70,7 @@ elseif ($action == 'insert') {
 }
 // Existing data is being modified
 elseif ($action == 'update') {
-    if (!isset($_POST['form_complete']) || !$_POST['form_complete']) {
+    if (!isset($_POST['complete']) || !$_POST['complete']) {
         die('Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.');
     }
 
@@ -143,7 +143,7 @@ echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
 echo '<form action="index.php?pid=intranet_admin_vip' .$extraActionParam. '" method="post">';
 echo '<fieldset>';
-echo '<input type="hidden" name="formType" value="vipData" />';
+echo '<input type="hidden" name="form" value="data" />';
 echo '<input type="hidden" name="id" value="' .$array['id']. '" />';
 
 LibForm::printTextInput('id', 'Id', $array['id'], 'text', true);
@@ -165,7 +165,7 @@ LibForm::printTextInput('status', 'Status', $array['status']);
 LibForm::printTextInput('grund', 'Grund', $array['grund']);
 LibForm::printTextInput('bemerkung', 'Bemerkung', $array['bemerkung']);
 
-echo '<input type="hidden" name="form_complete" value="1" />';
+echo '<input type="hidden" name="complete" value="1" />';
 
 LibForm::printSubmitButton('Speichern');
 

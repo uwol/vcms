@@ -68,29 +68,29 @@ class LibAssociation
     public static function getFoundationString(?string $date): string
     {
         $date = (string) $date;
-        $retstr = '';
+        $result = '';
 
         if ($date != '') {
             if (substr($date, 8, 2) != '00' && substr($date, 5, 2) != '00') {
-                $retstr .= substr($date, 8, 2). '.';
+                $result .= substr($date, 8, 2). '.';
             }
 
             if (substr($date, 5, 2) != '00') {
-                $retstr .= substr($date, 5, 2). '.';
+                $result .= substr($date, 5, 2). '.';
             }
 
             if (substr($date, 0, 4) != '0000') {
-                $retstr .= substr($date, 0, 4);
+                $result .= substr($date, 0, 4);
             }
         }
 
-        return $retstr;
+        return $result;
     }
 
-    public static function getAssociationNameString(int|string|null $associationId): string
+    public static function getAssociationNameString(int|string|null $id): string
     {
         $stmt = LibDb::prepare("SELECT titel, name FROM base_verein WHERE id = :id");
-        $stmt->bindValue(':id', $associationId, PDO::PARAM_INT);
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -101,58 +101,58 @@ class LibAssociation
         return $row['titel']. ' ' .$row['name'];
     }
 
-    public static function getDaughtersString(int|string|null $associationId, ?string $pid): string
+    public static function getDaughtersString(int|string|null $id, ?string $pid): string
     {
-        $stmt = LibDb::prepare("SELECT tochter.id, tochter.titel, tochter.name FROM base_verein AS mutter, base_verein AS tochter WHERE mutter.id = tochter.mutterverein AND mutter.id = :id");
-        $stmt->bindValue(':id', $associationId, PDO::PARAM_INT);
+        $stmt = LibDb::prepare("SELECT daughter.id, daughter.titel, daughter.name FROM base_verein AS mother, base_verein AS daughter WHERE mother.id = daughter.mutterverein AND mother.id = :id");
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
 
-        $retstr = '';
+        $result = '';
 
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            if ($retstr != '') {
-                $retstr .= ', ';
+            if ($result != '') {
+                $result .= ', ';
             }
 
             if ($pid != '') {
-                $retstr .= '<a href="index.php?pid=verein&amp;id=' .$row['id']. '">';
+                $result .= '<a href="index.php?pid=verein&amp;id=' .$row['id']. '">';
             }
 
-            $retstr .= LibString::protectXSS($row['titel']). ' ' .LibString::protectXSS($row['name']);
+            $result .= LibString::protectXSS($row['titel']). ' ' .LibString::protectXSS($row['name']);
 
             if ($pid != '') {
-                $retstr .= '</a>';
+                $result .= '</a>';
             }
         }
 
-        return $retstr;
+        return $result;
     }
 
-    public static function getMergedString(int|string|null $associationId, ?string $pid): string
+    public static function getMergedString(int|string|null $id, ?string $pid): string
     {
-        $stmt = LibDb::prepare("SELECT fusionierend.id, fusionierend.titel, fusionierend.name FROM base_verein AS fusionierend, base_verein AS fusioniert WHERE fusioniert.id = fusionierend.fusioniertin AND fusioniert.id = :id");
-        $stmt->bindValue(':id', $associationId, PDO::PARAM_INT);
+        $stmt = LibDb::prepare("SELECT merging.id, merging.titel, merging.name FROM base_verein AS merging, base_verein AS merged WHERE merged.id = merging.fusioniertin AND merged.id = :id");
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
 
-        $retstr = '';
+        $result = '';
 
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            if ($retstr != '') {
-                $retstr .= ', ';
+            if ($result != '') {
+                $result .= ', ';
             }
 
             if ($pid != '') {
-                $retstr .= '<a href="index.php?pid=verein&amp;id=' .$row['id']. '">';
+                $result .= '<a href="index.php?pid=verein&amp;id=' .$row['id']. '">';
             }
 
-            $retstr .= LibString::protectXSS($row['titel']). ' ' .LibString::protectXSS($row['name']);
+            $result .= LibString::protectXSS($row['titel']). ' ' .LibString::protectXSS($row['name']);
 
             if ($pid != '') {
-                $retstr .= '</a>';
+                $result .= '</a>';
             }
         }
 
-        return $retstr;
+        return $result;
     }
 
     /**
@@ -163,16 +163,16 @@ class LibAssociation
      */
     public static function getContactableActiveBoardIds(): array
     {
-        $currentMonth = @date('m');
+        $month = @date('m');
 
-        if ($currentMonth == 2 || $currentMonth == 3 || $currentMonth == 8 || $currentMonth == 9) {
-            $boardSemester = LibTime::getFollowingSemesterName();
+        if ($month == 2 || $month == 3 || $month == 8 || $month == 9) {
+            $semester = LibTime::getFollowingSemesterName();
         } else {
-            $boardSemester = LibTime::getSemesterName();
+            $semester = LibTime::getSemesterName();
         }
 
         $stmt = LibDb::prepare("SELECT senior, jubelsenior, consenior, fuchsmajor, fuchsmajor2, scriptor, quaestor FROM base_semester WHERE semester = :semester");
-        $stmt->bindValue(':semester', $boardSemester);
+        $stmt->bindValue(':semester', $semester);
         $stmt->execute();
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -195,11 +195,11 @@ class LibAssociation
 
         $internetwarte = [];
 
-        $stmt = LibDb::prepare('SELECT COUNT(*) AS anzahlsemester, base_person.id FROM base_person, base_semester WHERE base_semester.internetwart = base_person.id AND gruppe != "X" AND gruppe != "T" AND gruppe != "C" AND gruppe != "W" AND gruppe != "G" AND email IS NOT NULL AND email != "" AND password_hash IS NOT NULL AND password_hash != "" GROUP BY id');
+        $stmt = LibDb::prepare('SELECT COUNT(*) AS semesters, base_person.id FROM base_person, base_semester WHERE base_semester.internetwart = base_person.id AND gruppe != "X" AND gruppe != "T" AND gruppe != "C" AND gruppe != "W" AND gruppe != "G" AND email IS NOT NULL AND email != "" AND password_hash IS NOT NULL AND password_hash != "" GROUP BY id');
         $stmt->execute();
 
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            $internetwarte[LibValue::id($row['id']) ?? ''] = $row['anzahlsemester'];
+            $internetwarte[LibValue::id($row['id']) ?? ''] = $row['semesters'];
         }
 
         return $internetwarte;
@@ -207,13 +207,13 @@ class LibAssociation
 
     public static function importAssociations(): void
     {
-        $mkHostname = LibGlobal::MK_HOSTNAME;
+        $hostname = LibGlobal::MK_HOSTNAME;
         $path = '/api.php?iid=vereine_json';
-        $jsonUrl = 'https://' .$mkHostname.$path;
-        $json = LibHttp::get($jsonUrl);
+        $url = 'https://' .$hostname.$path;
+        $json = LibHttp::get($url);
 
         if (empty($json)) {
-            LibMessages::addError('Die Vereinsdaten konnten nicht von ' .$jsonUrl. ' geladen werden.');
+            LibMessages::addError('Die Vereinsdaten konnten nicht von ' .$url. ' geladen werden.');
         } else {
             if (!is_array($json)) {
                 $json = json_decode(LibValue::string($json), true);

@@ -76,13 +76,13 @@ echo '</section>';
 echo '<section class="flex flex-col gap-4">';
 echo '<h2>Bestehende Galerien</h2>';
 
-$eventPhotosDir = 'custom/veranstaltungsfotos';
+$directory = 'custom/veranstaltungsfotos';
 
-$files = array_diff(scandir($eventPhotosDir), ['.', '..']);
+$files = array_diff(scandir($directory), ['.', '..']);
 $folders = [];
 
 foreach ($files as $file) {
-    if (is_dir($eventPhotosDir. '/' .$file)) {
+    if (is_dir($directory. '/' .$file)) {
         $folders[] = $file;
     }
 }

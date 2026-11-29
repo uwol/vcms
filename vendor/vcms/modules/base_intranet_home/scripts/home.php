@@ -73,7 +73,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
 echo LibTime::getSemesterMenu($semesters, LibRequest::getSemester());
 
 $period = LibTime::getPeriod(LibRequest::getSemester());
-$periodLimit = 7;
+$limit = 7;
 
 
 // -----------------------------------------------------------------------
@@ -82,21 +82,21 @@ $periodLimit = 7;
 * timeline
 */
 
-$timelineEventSet = new \vcms\timeline\LibTimelineEventSet();
+$timeline = new \vcms\timeline\LibTimelineEventSet();
 
 require_once('timeline/birthdays.php');
 require_once('timeline/deceased.php');
 require_once('timeline/wedding.php');
 require_once('timeline/events.php');
 
-addBirthdayTimelineEvents($timelineEventSet, $period);
-addDeceasedTimelineEvents($timelineEventSet, $period);
-addWeddingTimelineEvents($timelineEventSet, $period);
-addEventTimelineEvents($timelineEventSet, $period, $periodLimit);
+addBirthdayTimelineEvents($timeline, $period);
+addDeceasedTimelineEvents($timeline, $period);
+addWeddingTimelineEvents($timeline, $period);
+addEventTimelineEvents($timeline, $period, $limit);
 
 if (LibModuleHandler::moduleIsAvailable('mod_intranet_news')) {
     require_once('timeline/news.php');
-    addNewsTimelineEvents($timelineEventSet, $period);
+    addNewsTimelineEvents($timeline, $period);
 }
 
 // The timeline also registers for chargier events, so it requires access to the chargier calendar itself
@@ -105,19 +105,19 @@ if (LibModuleHandler::moduleIsAvailable('mod_intranet_chargierkalender')
         && LibModuleHandler::pageExists('intranet_chargierkalender')
         && LibSecurityManager::hasAccess(LibModuleHandler::getPage('intranet_chargierkalender'))) {
     require_once('timeline/chargierkalender.php');
-    addChargiereventTimelineEvents($timelineEventSet, $period, $periodLimit);
+    addChargiereventTimelineEvents($timeline, $period, $limit);
 }
 
 if (LibModuleHandler::moduleIsAvailable('mod_intranet_reservierungen')
         && LibGenericStorage::loadValueInCurrentModule('show_reservations')) {
     require_once('timeline/reservations.php');
-    addReservationTimelineEvents($timelineEventSet, $period, $periodLimit);
+    addReservationTimelineEvents($timeline, $period, $limit);
 }
 
-$timelineEventSet->sortEvents();
+$timeline->sortEvents();
 
 require_once('timeline/semester.php');
-addSemesterTimelineEvent($timelineEventSet, $period);
+addSemesterTimelineEvent($timeline, $period);
 
 
 // -----------------------------------------------------------------------
@@ -126,10 +126,10 @@ echo '<div class="timeline">';
 echo '<div class="timeline-divider"></div>';
 echo '<div class="timeline-body">';
 
-$timelineEvents = $timelineEventSet->getEvents();
+$events = $timeline->getEvents();
 
-foreach ($timelineEvents as $timelineEvent) {
-    echo $timelineEvent->toString();
+foreach ($events as $event) {
+    echo $event->toString();
 }
 
 echo '</div>';

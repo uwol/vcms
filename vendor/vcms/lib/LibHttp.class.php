@@ -21,16 +21,16 @@ namespace vcms;
 
 class LibHttp
 {
-    public static function get(string $url, string|false|null $destinationFile = false): mixed
+    public static function get(string $url, string|false|null $file = false): mixed
     {
         $response = \Httpful\Request::get($url)
             ->addHeader('Referer', LibGlobal::getSiteUrl())
             ->send();
 
-        if (!$destinationFile) {
+        if (!$file) {
             return $response;
         } else {
-            file_put_contents($destinationFile, $response);
+            file_put_contents($file, $response);
         }
 
         return null;

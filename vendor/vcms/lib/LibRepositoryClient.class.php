@@ -44,8 +44,8 @@ class LibRepositoryClient
     /** @return array<mixed> */
     public static function getModuleVersions(): array
     {
-        $manifestUrl = 'http://' .self::getRepoHostname(). '/manifest.json?id=' .LibGlobal::getSiteUrlAuthority(). '&version=' .LibGlobal::VERSION;
-        $modules = LibHttp::get($manifestUrl);
+        $url = 'http://' .self::getRepoHostname(). '/manifest.json?id=' .LibGlobal::getSiteUrlAuthority(). '&version=' .LibGlobal::VERSION;
+        $modules = LibHttp::get($url);
 
         if (!is_array($modules)) {
             $modules = json_decode(LibValue::string($modules), true);
@@ -56,12 +56,12 @@ class LibRepositoryClient
         }
 
         // The modules are keyed by their id
-        foreach (array_keys(LibModuleHandler::getModules()) as $moduleId) {
-            $isBaseModule = substr((string) $moduleId, 0, 5) == 'base_';
+        foreach (array_keys(LibModuleHandler::getModules()) as $id) {
+            $isBaseModule = substr((string) $id, 0, 5) == 'base_';
 
             if (!$isBaseModule) {
-                if (!array_key_exists($moduleId, $modules)) {
-                    $modules[$moduleId] = '';
+                if (!array_key_exists($id, $modules)) {
+                    $modules[$id] = '';
                 }
             }
         }
@@ -76,15 +76,15 @@ class LibRepositoryClient
      */
     public static function getModuleStates(): array
     {
-        $moduleVersions = self::getModuleVersions();
+        $versions = self::getModuleVersions();
         $result = [];
 
-        foreach ($moduleVersions as $key => $newVersion) {
+        foreach ($versions as $key => $version) {
             if ($key == 'engine') {
-                $result['engine'] = ((float) LibValue::number($newVersion)) > ((float) LibGlobal::VERSION);
+                $result['engine'] = ((float) LibValue::number($version)) > ((float) LibGlobal::VERSION);
             } elseif (LibModuleHandler::moduleIsAvailable($key)) {
                 $module = LibModuleHandler::getModuleByModuleid($key);
-                $result[$key] = ((float) LibValue::number($newVersion)) > ((float) $module?->getVersion());
+                $result[$key] = ((float) LibValue::number($version)) > ((float) $module?->getVersion());
             }
         }
 
@@ -279,14 +279,14 @@ class LibRepositoryClient
         @set_time_limit(0);
 
         // The messages of the scripts must not appear on the page of an arbitrary visitor
-        $allSucceeded = true;
+        $succeeded = true;
 
-        $messages = LibMessages::capture(function () use (&$allSucceeded): void {
-            $allSucceeded = self::runUpdateScript(self::ENGINE_UPDATE_SCRIPT) && $allSucceeded;
+        $messages = LibMessages::capture(function () use (&$succeeded): void {
+            $succeeded = self::runUpdateScript(self::ENGINE_UPDATE_SCRIPT) && $succeeded;
 
-            foreach (LibModuleHandler::getModules() as $moduleObject) {
-                if ($moduleObject->getUpdateScript() != '') {
-                    $allSucceeded = self::runUpdateScript($moduleObject->getPath(). '/' .$moduleObject->getUpdateScript()) && $allSucceeded;
+            foreach (LibModuleHandler::getModules() as $module) {
+                if ($module->getUpdateScript() != '') {
+                    $succeeded = self::runUpdateScript($module->getPath(). '/' .$module->getUpdateScript()) && $succeeded;
                 }
             }
         });
@@ -295,7 +295,7 @@ class LibRepositoryClient
             error_log('VCMS update to engine ' .LibGlobal::VERSION. ': ' .$error);
         }
 
-        if ($allSucceeded) {
+        if ($succeeded) {
             // Stored only after the run, so that an aborted run is repeated
             LibGenericStorage::saveValue('base_core', 'engine_version', LibGlobal::VERSION);
         } else {

@@ -82,9 +82,9 @@ class LibCronjobs
     {
         $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM sys_log_intranet WHERE aktion = 10 AND DATEDIFF(NOW(), datum) < 1');
         $stmt->execute();
-        $numberOfCronJobExecutionsToday = LibDb::fetchValue($stmt, 'number');
+        $count = LibDb::fetchValue($stmt, 'number');
 
-        if ($numberOfCronJobExecutionsToday == 0) {
+        if ($count == 0) {
             LibDb::query('INSERT INTO sys_log_intranet (aktion, datum) VALUES (10, NOW())');
 
             self::executeJobs();
@@ -124,71 +124,71 @@ class LibCronjobs
 
     public static function deleteFiles(): void
     {
-        foreach (self::FILES_TO_DELETE as $fileToDelete) {
-            $fileAbsolutePath = LibFilesystem::getAbsolutePath($fileToDelete);
+        foreach (self::FILES_TO_DELETE as $file) {
+            $absolutePath = LibFilesystem::getAbsolutePath($file);
 
-            if (is_file($fileAbsolutePath)) {
-                unlink($fileAbsolutePath);
+            if (is_file($absolutePath)) {
+                unlink($absolutePath);
             }
         }
     }
 
     public static function deleteDirectories(): void
     {
-        foreach (self::DIRECTORIES_TO_DELETE as $directoryRelativePath) {
-            $directoryAbsolutePath = LibFilesystem::getAbsolutePath($directoryRelativePath);
+        foreach (self::DIRECTORIES_TO_DELETE as $relativePath) {
+            $absolutePath = LibFilesystem::getAbsolutePath($relativePath);
 
-            if (is_dir($directoryAbsolutePath)) {
-                LibFilesystem::deleteDirectory($directoryRelativePath);
+            if (is_dir($absolutePath)) {
+                LibFilesystem::deleteDirectory($relativePath);
             }
         }
     }
 
     public static function createMissingDirectories(): void
     {
-        foreach (self::DIRECTORIES_TO_CREATE as $relativeDirectoryToCreate) {
-            $directoryAbsolutePath = LibFilesystem::getAbsolutePath($relativeDirectoryToCreate);
+        foreach (self::DIRECTORIES_TO_CREATE as $relativePath) {
+            $absolutePath = LibFilesystem::getAbsolutePath($relativePath);
 
-            if (!is_dir($directoryAbsolutePath)) {
-                @mkdir($directoryAbsolutePath);
+            if (!is_dir($absolutePath)) {
+                @mkdir($absolutePath);
             }
         }
     }
 
     public static function createHtaccessFiles(): void
     {
-        foreach (self::DIRECTORIES_WITH_HTACCESS_FILE as $directoryRelativePath) {
-            self::createHtaccessFile($directoryRelativePath);
+        foreach (self::DIRECTORIES_WITH_HTACCESS_FILE as $directory) {
+            self::createHtaccessFile($directory);
         }
 
         $files = array_diff(scandir('modules'), ['.', '..']);
 
         foreach ($files as $file) {
             if (is_dir('modules/' .$file)) {
-                $moduleRelativePath = 'modules/' .$file;
-                $moduleAbsolutePath = LibFilesystem::getAbsolutePath($moduleRelativePath);
+                $relativePath = 'modules/' .$file;
+                $absolutePath = LibFilesystem::getAbsolutePath($relativePath);
 
-                if (is_dir($moduleAbsolutePath. '/scripts')) {
-                    if (!self::hasHtaccessDenyFile($moduleAbsolutePath. '/scripts')) {
-                        self::generateHtaccessDenyFile($moduleAbsolutePath. '/scripts');
+                if (is_dir($absolutePath. '/scripts')) {
+                    if (!self::hasHtaccessDenyFile($absolutePath. '/scripts')) {
+                        self::generateHtaccessDenyFile($absolutePath. '/scripts');
                     }
                 }
 
-                if (is_dir($moduleAbsolutePath. '/install')) {
-                    if (!self::hasHtaccessDenyFile($moduleAbsolutePath. '/install')) {
-                        self::generateHtaccessDenyFile($moduleAbsolutePath. '/install');
+                if (is_dir($absolutePath. '/install')) {
+                    if (!self::hasHtaccessDenyFile($absolutePath. '/install')) {
+                        self::generateHtaccessDenyFile($absolutePath. '/install');
                     }
                 }
             }
         }
     }
 
-    public static function createHtaccessFile(?string $directoryRelativePath): void
+    public static function createHtaccessFile(?string $relativePath): void
     {
-        $directoryAbsolutePath = LibFilesystem::getAbsolutePath($directoryRelativePath);
+        $absolutePath = LibFilesystem::getAbsolutePath($relativePath);
 
-        if (!self::hasHtaccessDenyFile($directoryAbsolutePath)) {
-            self::generateHtaccessDenyFile($directoryAbsolutePath);
+        if (!self::hasHtaccessDenyFile($absolutePath)) {
+            self::generateHtaccessDenyFile($absolutePath);
         }
     }
 
@@ -260,12 +260,12 @@ class LibCronjobs
 
     public static function setGalleryPublicityLevels(): void
     {
-        $eventGalleryMaxPublicSemesters = LibGenericStorage::loadValue('base_core', 'event_public_gallery_semesters');
+        $count = LibGenericStorage::loadValue('base_core', 'event_public_gallery_semesters');
 
-        if ($eventGalleryMaxPublicSemesters > 0) {
+        if ($count > 0) {
             $semester = LibTime::getSemesterName();
 
-            for ($i = 0; $i < $eventGalleryMaxPublicSemesters; $i++) {
+            for ($i = 0; $i < $count; $i++) {
                 $semester = LibTime::getPreviousSemesterNameOfSemester($semester);
             }
 
@@ -342,22 +342,22 @@ class LibCronjobs
 
     //------------------------------------------------------
 
-    public static function generateHtaccessAllowFile(?string $directoryAbsolutePath): void
+    public static function generateHtaccessAllowFile(?string $directory): void
     {
         $content = 'allow from all';
-        self::generateHtaccessFile($directoryAbsolutePath, $content);
+        self::generateHtaccessFile($directory, $content);
     }
 
-    public static function generateHtaccessDenyFile(?string $directoryAbsolutePath): void
+    public static function generateHtaccessDenyFile(?string $directory): void
     {
         $content = 'deny from all';
-        self::generateHtaccessFile($directoryAbsolutePath, $content);
+        self::generateHtaccessFile($directory, $content);
     }
 
-    public static function generateHtaccessFile(?string $directoryAbsolutePath, string $content): void
+    public static function generateHtaccessFile(?string $directory, string $content): void
     {
-        $fileAbsolutePath = $directoryAbsolutePath. '/.htaccess';
-        $handle = @fopen($fileAbsolutePath, 'w');
+        $path = $directory. '/.htaccess';
+        $handle = @fopen($path, 'w');
 
         if ($handle === false) {
             return;
@@ -367,22 +367,22 @@ class LibCronjobs
         @fclose($handle);
     }
 
-    public static function hasHtaccessDenyFile(?string $directoryAbsolutePath): bool
+    public static function hasHtaccessDenyFile(?string $directory): bool
     {
-        $fileAbsolutePath = $directoryAbsolutePath. '/.htaccess';
+        $path = $directory. '/.htaccess';
 
-        if (!is_file($fileAbsolutePath)) {
+        if (!is_file($path)) {
             return false;
         }
 
-        $handle = @fopen($fileAbsolutePath, 'r');
+        $handle = @fopen($path, 'r');
 
         if ($handle === false) {
             return false;
         }
 
-        $fileSize = @filesize($fileAbsolutePath);
-        $content = $fileSize > 0 ? @fread($handle, $fileSize) : '';
+        $size = @filesize($path);
+        $content = $size > 0 ? @fread($handle, $size) : '';
         @fclose($handle);
 
         if ($content == 'deny from all') {

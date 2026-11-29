@@ -25,21 +25,21 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
 }
 
 
-$semesterIterator = LibTime::getSemesterName();
+$semester = LibTime::getSemesterName();
 
 for ($i = 0; $i < 50; $i++) {
-    $semesterIterator = LibTime::getPreviousSemesterNameOfSemester($semesterIterator);
+    $semester = LibTime::getPreviousSemesterNameOfSemester($semester);
 }
 
-$semester50Back = $semesterIterator;
+$semester50Back = $semester;
 $semester49Back = LibTime::getFollowingSemesterNameOfSemester($semester50Back);
 $semester51Back = LibTime::getPreviousSemesterNameOfSemester($semester50Back);
 
 for ($i = 0; $i < 50; $i++) {
-    $semesterIterator = LibTime::getPreviousSemesterNameOfSemester($semesterIterator);
+    $semester = LibTime::getPreviousSemesterNameOfSemester($semester);
 }
 
-$semester100Back = $semesterIterator;
+$semester100Back = $semester;
 $semester99Back = LibTime::getFollowingSemesterNameOfSemester($semester100Back);
 $semester101Back = LibTime::getPreviousSemesterNameOfSemester($semester100Back);
 ?>
@@ -54,23 +54,23 @@ $semester101Back = LibTime::getPreviousSemesterNameOfSemester($semester100Back);
 			</tr>
 			<tr>
 				<td rowspan="4">Adressen für Anschreiben:</td>
-				<td>Mitglieder (<a href="api.php?iid=intranet_admin_export_daten_adressen&amp;dataType=mitglieder_anschreiben&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_adressen&amp;dataType=mitglieder_anschreiben&amp;type=html">HTML</a>)</td>
+				<td>Mitglieder (<a href="api.php?iid=intranet_admin_export_daten_adressen&amp;data=mitglieder_anschreiben&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_adressen&amp;data=mitglieder_anschreiben&amp;type=html">HTML</a>)</td>
 			</tr>
 			<tr>
-				<td>Damen (<a href="api.php?iid=intranet_admin_export_daten_adressen&amp;dataType=damenflor_anschreiben&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_adressen&amp;dataType=damenflor_anschreiben&amp;type=html">HTML</a>)</td>
+				<td>Damen (<a href="api.php?iid=intranet_admin_export_daten_adressen&amp;data=damenflor_anschreiben&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_adressen&amp;data=damenflor_anschreiben&amp;type=html">HTML</a>)</td>
 			</tr>
 			<tr>
-				<td>Vips (<a href="api.php?iid=intranet_admin_export_daten_adressen&amp;dataType=vips&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_adressen&amp;dataType=vips&amp;type=html">HTML</a>)</td>
+				<td>Vips (<a href="api.php?iid=intranet_admin_export_daten_adressen&amp;data=vips&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_adressen&amp;data=vips&amp;type=html">HTML</a>)</td>
 			</tr>
 			<tr>
-				<td>Vereine (<a href="api.php?iid=intranet_admin_export_daten_adressen&amp;dataType=vereine&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_adressen&amp;dataType=vereine&amp;type=html">HTML</a>)</td>
+				<td>Vereine (<a href="api.php?iid=intranet_admin_export_daten_adressen&amp;data=vereine&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_adressen&amp;data=vereine&amp;type=html">HTML</a>)</td>
 			</tr>
 			<tr>
 				<td rowspan="2">Adressen für Spendenquittungen:</td>
-				<td>Spendenquittungsanschriften der Mitglieder (<a href="api.php?iid=intranet_admin_export_daten_adressen&amp;dataType=mitglieder_spendenquittung&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_adressen&amp;dataType=mitglieder_spendenquittung&amp;type=html">HTML</a>)</td>
+				<td>Spendenquittungsanschriften der Mitglieder (<a href="api.php?iid=intranet_admin_export_daten_adressen&amp;data=mitglieder_spendenquittung&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_adressen&amp;data=mitglieder_spendenquittung&amp;type=html">HTML</a>)</td>
 			</tr>
 			<tr>
-				<td>Spendenquittungsanschriften des Damenflors (<a href="api.php?iid=intranet_admin_export_daten_adressen&amp;dataType=damenflor_spendenquittung&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_adressen&amp;dataType=damenflor_spendenquittung&amp;type=html">HTML</a>)</td>
+				<td>Spendenquittungsanschriften des Damenflors (<a href="api.php?iid=intranet_admin_export_daten_adressen&amp;data=damenflor_spendenquittung&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_adressen&amp;data=damenflor_spendenquittung&amp;type=html">HTML</a>)</td>
 			</tr>
 			<tr>
 				<th colspan="2">Geburtstage</th>

@@ -43,32 +43,32 @@ class LibReservationTimelineEvent extends \vcms\timeline\LibTimelineEvent
 
 
 /** @param array<mixed> $period */
-function addReservationTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEventSet, array $period, int|string|null $periodLimit): void
+function addReservationTimelineEvents(\vcms\timeline\LibTimelineEventSet $timeline, array $period, int|string|null $limit): void
 {
     $stmt = LibDb::prepare("SELECT id, person, datum, beschreibung FROM mod_reservierung_reservierung WHERE DATEDIFF(NOW(), datum) <= 0 AND DATEDIFF(datum, NOW()) <= :zeitraumlimit AND DATEDIFF(datum, :semesterstart) >= 0 AND DATEDIFF(datum, :semesterende) <= 0 ORDER BY datum");
     $stmt->bindValue(':semesterstart', $period[0]);
     $stmt->bindValue(':semesterende', $period[1]);
-    $stmt->bindValue(':zeitraumlimit', $periodLimit, PDO::PARAM_INT);
+    $stmt->bindValue(':zeitraumlimit', $limit, PDO::PARAM_INT);
     $stmt->execute();
 
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         $title = 'Reservierung durch ' .LibPerson::getNameString(LibValue::id($row['person']), 0);
         $url = 'index.php?pid=intranet_reservations#' .$row['id'];
 
-        $timelineEvent = new LibReservationTimelineEvent();
+        $event = new LibReservationTimelineEvent();
 
-        $timelineEvent->setTitle($title);
-        $timelineEvent->setDatetime(LibValue::text($row['datum']));
+        $event->setTitle($title);
+        $event->setDatetime(LibValue::text($row['datum']));
 
         if (trim((string) $row['beschreibung']) != '') {
-            $timelineEvent->setDescription('<p>' .LibString::protectXSS((string) $row['beschreibung']). '</p>');
+            $event->setDescription('<p>' .LibString::protectXSS((string) $row['beschreibung']). '</p>');
         }
 
-        $timelineEvent->setAuthorId(LibValue::id($row['person']));
-        $timelineEvent->setUrl($url);
+        $event->setAuthorId(LibValue::id($row['person']));
+        $event->setUrl($url);
 
-        $timelineEvent->hideAuthorSignature();
+        $event->hideAuthorSignature();
 
-        $timelineEventSet->addEvent($timelineEvent);
+        $timeline->addEvent($event);
     }
 }

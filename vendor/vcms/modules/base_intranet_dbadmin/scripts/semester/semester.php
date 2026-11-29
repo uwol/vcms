@@ -37,7 +37,7 @@ if (isset($_REQUEST['action'])) {
     $action = $_REQUEST['action'];
 }
 
-$semesterRow = [];
+$semester = [];
 
 // Specify the fields of the table -> metadata
 $board = ['senior', 'sen_dech', 'consenior', 'con_dech', 'fuchsmajor', 'fm_dech', 'fuchsmajor2', 'fm2_dech', 'scriptor', 'scr_dech', 'quaestor', 'quaes_dech', 'jubelsenior', 'jubelsen_dech'];
@@ -78,32 +78,32 @@ if ($action == 'blank') {
     $stmt->execute();
     $lastSemester = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    $semesterRow['semester'] = LibTime::getFollowingSemesterName();
+    $semester['semester'] = LibTime::getFollowingSemesterName();
 
     foreach ($board as $office) {
-        $semesterRow[$office] = '';
+        $semester[$office] = '';
     }
 
     foreach ($vorort as $office) {
-        $semesterRow[$office] = '';
+        $semester[$office] = '';
     }
 
     // Copy data over from the last semester
     foreach ($warte as $office) {
-        $semesterRow[$office] = is_array($lastSemester) ? $lastSemester[$office] : '';
+        $semester[$office] = is_array($lastSemester) ? $lastSemester[$office] : '';
     }
 
     foreach ($ahv as $office) {
-        $semesterRow[$office] = is_array($lastSemester) ? $lastSemester[$office] : '';
+        $semester[$office] = is_array($lastSemester) ? $lastSemester[$office] : '';
     }
 
     foreach ($hv as $office) {
-        $semesterRow[$office] = is_array($lastSemester) ? $lastSemester[$office] : '';
+        $semester[$office] = is_array($lastSemester) ? $lastSemester[$office] : '';
     }
 }
 // Data was entered with blank, now being saved: INSERT
 elseif ($action == 'insert') {
-    if (!isset($_POST['form_complete']) || !$_POST['form_complete']) {
+    if (!isset($_POST['complete']) || !$_POST['complete']) {
         die('Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.');
     }
 
@@ -118,9 +118,9 @@ elseif ($action == 'insert') {
 
     if ($count > 0) {
         LibMessages::addError('Das Semester ist bereits vorhanden.');
-        $semesterRow = $_REQUEST;
+        $semester = $_REQUEST;
     } else {
-        $valueArray = $_REQUEST;
+        $values = $_REQUEST;
 
         // Without the Internetwart office, the administrative offices are copied from the last semester
         if (!$isInternetwart) {
@@ -129,16 +129,16 @@ elseif ($action == 'insert') {
             $lastSemester = $stmt->fetch(PDO::FETCH_ASSOC);
 
             foreach ($adminOffices as $office) {
-                $valueArray[$office] = is_array($lastSemester) ? $lastSemester[$office] : '';
+                $values[$office] = is_array($lastSemester) ? $lastSemester[$office] : '';
             }
         }
 
-        $semesterRow = LibDb::insertRow($fields, $valueArray, 'base_semester', ['semester' => $_REQUEST['semester']]);
+        $semester = LibDb::insertRow($fields, $values, 'base_semester', ['semester' => $_REQUEST['semester']]);
     }
 }
 // Existing member data is being modified: UPDATE
 elseif ($action == 'update') {
-    if (!isset($_POST['form_complete']) || !$_POST['form_complete']) {
+    if (!isset($_POST['complete']) || !$_POST['complete']) {
         die('Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.');
     }
 
@@ -149,20 +149,20 @@ elseif ($action == 'update') {
     $stmt = LibDb::prepare('SELECT * FROM base_semester WHERE semester=:semester');
     $stmt->bindValue(':semester', $_REQUEST['semester']);
     $stmt->execute();
-    $semesterRow = $stmt->fetch(PDO::FETCH_ASSOC);
+    $semester = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    $semesterRow = LibDb::updateRow($editableFields, $_REQUEST, 'base_semester', ['semester' => $_REQUEST['semester']]);
+    $semester = LibDb::updateRow($editableFields, $_REQUEST, 'base_semester', ['semester' => $_REQUEST['semester']]);
 }
 // No action
 else {
     $stmt = LibDb::prepare('SELECT * FROM base_semester WHERE semester=:semester');
     $stmt->bindValue(':semester', $_REQUEST['semester']);
     $stmt->execute();
-    $semesterRow = $stmt->fetch(PDO::FETCH_ASSOC);
+    $semester = $stmt->fetch(PDO::FETCH_ASSOC);
 }
 
 // An unknown id
-if (!is_array($semesterRow)) {
+if (!is_array($semester)) {
     echo '<h1>Semester</h1>';
     echo '<p>Das Semester existiert nicht.</p>';
     return;
@@ -170,13 +170,13 @@ if (!is_array($semesterRow)) {
 
 // Perform image upload
 // Was a file uploaded?
-if (isset($_POST['formType']) && $_POST['formType'] == 'semesterCoverUpload') {
-    if ($semesterRow['semester'] != '') {
-        LibImage::saveSemesterCoverByFilesArray(LibValue::text($semesterRow['semester']), 'semestercover');
+if (isset($_POST['form']) && $_POST['form'] == 'cover') {
+    if ($semester['semester'] != '') {
+        LibImage::saveSemesterCoverByFilesArray(LibValue::text($semester['semester']), 'semestercover');
     }
 } elseif (isset($_POST['action']) && $_POST['action'] == 'semesterCoverDelete') {
-    if ($semesterRow['semester'] != '') {
-        LibImage::deleteSemesterCover(LibValue::text($semesterRow['semester']));
+    if ($semester['semester'] != '') {
+        LibImage::deleteSemesterCover(LibValue::text($semester['semester']));
     }
 }
 
@@ -199,10 +199,10 @@ echo '<hr />';
 * Deletion option
 *
 */
-if ($semesterRow['semester'] != '') {
+if ($semester['semester'] != '') {
     echo '<form method="post" action="index.php?pid=intranet_admin_semesters" onsubmit="return confirm(\'Willst Du den Datensatz wirklich löschen?\')">';
     echo '<input type="hidden" name="action" value="delete" />';
-    echo '<input type="hidden" name="semester" value="' .LibString::protectXSS($semesterRow['semester']). '" />';
+    echo '<input type="hidden" name="semester" value="' .LibString::protectXSS($semester['semester']). '" />';
     echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i> Datensatz löschen</button>';
     echo '</form>';
 }
@@ -226,8 +226,8 @@ echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
 echo '<form action="index.php?pid=intranet_admin_semester' .$extraActionParam. '" method="post">';
 echo '<fieldset>';
-echo '<input type="hidden" name="formType" value="semesterData" />';
-echo '<input type="hidden" name="semester" value="' .LibString::protectXSS($semesterRow['semester']). '" />';
+echo '<input type="hidden" name="form" value="data" />';
+echo '<input type="hidden" name="semester" value="' .LibString::protectXSS($semester['semester']). '" />';
 
 $semesterDisabled = false;
 
@@ -235,71 +235,71 @@ if ($action != 'blank') {
     $semesterDisabled = true;
 }
 
-LibForm::printTextInput('semester', 'Semester', $semesterRow['semester'], 'text', $semesterDisabled);
+LibForm::printTextInput('semester', 'Semester', $semester['semester'], 'text', $semesterDisabled);
 
 // Board
 echo '<h2>Vorstand</h2>';
-LibForm::printMembersDropDownBox('senior', 'Senior', LibValue::id($semesterRow['senior']));
-LibForm::printBoolSelectBox('sen_dech', 'Senior Decharge', LibValue::id($semesterRow['sen_dech']));
-LibForm::printMembersDropDownBox('consenior', 'Consenior', LibValue::id($semesterRow['consenior']));
-LibForm::printBoolSelectBox('con_dech', 'Consenior Decharge', LibValue::id($semesterRow['con_dech']));
-LibForm::printMembersDropDownBox('fuchsmajor', 'Fuchsmajor', LibValue::id($semesterRow['fuchsmajor']));
-LibForm::printBoolSelectBox('fm_dech', 'Fuchsmajor Decharge', LibValue::id($semesterRow['fm_dech']));
-LibForm::printMembersDropDownBox('scriptor', 'Scriptor', LibValue::id($semesterRow['scriptor']));
-LibForm::printBoolSelectBox('scr_dech', 'Scriptor Decharge', LibValue::id($semesterRow['scr_dech']));
-LibForm::printMembersDropDownBox('quaestor', 'Quaestor', LibValue::id($semesterRow['quaestor']));
-LibForm::printBoolSelectBox('quaes_dech', 'Quaestor Decharge', LibValue::id($semesterRow['quaes_dech']));
-LibForm::printMembersDropDownBox('jubelsenior', 'Jubelsenior', LibValue::id($semesterRow['jubelsenior']));
-LibForm::printBoolSelectBox('jubelsen_dech', 'Jubelsenior Decharge', LibValue::id($semesterRow['jubelsen_dech']));
-LibForm::printMembersDropDownBox('fuchsmajor2', 'Fuchsmajor 2', LibValue::id($semesterRow['fuchsmajor2']));
-LibForm::printBoolSelectBox('fm2_dech', 'Fuchsmajor 2 Decharge', LibValue::id($semesterRow['fm2_dech']));
+LibForm::printMembersDropDownBox('senior', 'Senior', LibValue::id($semester['senior']));
+LibForm::printBoolSelectBox('sen_dech', 'Senior Decharge', LibValue::id($semester['sen_dech']));
+LibForm::printMembersDropDownBox('consenior', 'Consenior', LibValue::id($semester['consenior']));
+LibForm::printBoolSelectBox('con_dech', 'Consenior Decharge', LibValue::id($semester['con_dech']));
+LibForm::printMembersDropDownBox('fuchsmajor', 'Fuchsmajor', LibValue::id($semester['fuchsmajor']));
+LibForm::printBoolSelectBox('fm_dech', 'Fuchsmajor Decharge', LibValue::id($semester['fm_dech']));
+LibForm::printMembersDropDownBox('scriptor', 'Scriptor', LibValue::id($semester['scriptor']));
+LibForm::printBoolSelectBox('scr_dech', 'Scriptor Decharge', LibValue::id($semester['scr_dech']));
+LibForm::printMembersDropDownBox('quaestor', 'Quaestor', LibValue::id($semester['quaestor']));
+LibForm::printBoolSelectBox('quaes_dech', 'Quaestor Decharge', LibValue::id($semester['quaes_dech']));
+LibForm::printMembersDropDownBox('jubelsenior', 'Jubelsenior', LibValue::id($semester['jubelsenior']));
+LibForm::printBoolSelectBox('jubelsen_dech', 'Jubelsenior Decharge', LibValue::id($semester['jubelsen_dech']));
+LibForm::printMembersDropDownBox('fuchsmajor2', 'Fuchsmajor 2', LibValue::id($semester['fuchsmajor2']));
+LibForm::printBoolSelectBox('fm2_dech', 'Fuchsmajor 2 Decharge', LibValue::id($semester['fm2_dech']));
 
 echo '<h2>Philister-Vorstand</h2>';
-LibForm::printMembersDropDownBox('ahv_senior', 'AHV Senior', LibValue::id($semesterRow['ahv_senior']));
-LibForm::printMembersDropDownBox('ahv_consenior', 'AHV Consenior', LibValue::id($semesterRow['ahv_consenior']));
-LibForm::printMembersDropDownBox('ahv_keilbeauftragter', 'AHV Keilbeauftragter', LibValue::id($semesterRow['ahv_keilbeauftragter']));
-LibForm::printMembersDropDownBox('ahv_scriptor', 'AHV Scriptor', LibValue::id($semesterRow['ahv_scriptor']));
-LibForm::printMembersDropDownBox('ahv_quaestor', 'AHV Quaestor', LibValue::id($semesterRow['ahv_quaestor']));
-LibForm::printMembersDropDownBox('ahv_beisitzer1', 'AHV Beisitzer 1', LibValue::id($semesterRow['ahv_beisitzer1']));
-LibForm::printMembersDropDownBox('ahv_beisitzer2', 'AHV Beisitzer 2', LibValue::id($semesterRow['ahv_beisitzer2']));
+LibForm::printMembersDropDownBox('ahv_senior', 'AHV Senior', LibValue::id($semester['ahv_senior']));
+LibForm::printMembersDropDownBox('ahv_consenior', 'AHV Consenior', LibValue::id($semester['ahv_consenior']));
+LibForm::printMembersDropDownBox('ahv_keilbeauftragter', 'AHV Keilbeauftragter', LibValue::id($semester['ahv_keilbeauftragter']));
+LibForm::printMembersDropDownBox('ahv_scriptor', 'AHV Scriptor', LibValue::id($semester['ahv_scriptor']));
+LibForm::printMembersDropDownBox('ahv_quaestor', 'AHV Quaestor', LibValue::id($semester['ahv_quaestor']));
+LibForm::printMembersDropDownBox('ahv_beisitzer1', 'AHV Beisitzer 1', LibValue::id($semester['ahv_beisitzer1']));
+LibForm::printMembersDropDownBox('ahv_beisitzer2', 'AHV Beisitzer 2', LibValue::id($semester['ahv_beisitzer2']));
 
 echo '<h2>Hausvereins-Vorstand</h2>';
-LibForm::printMembersDropDownBox('hv_vorsitzender', 'HV Vorsitzender', LibValue::id($semesterRow['hv_vorsitzender']));
-LibForm::printMembersDropDownBox('hv_kassierer', 'HV Kassierer', LibValue::id($semesterRow['hv_kassierer']));
-LibForm::printMembersDropDownBox('hv_beisitzer1', 'HV Beisitzer 1', LibValue::id($semesterRow['hv_beisitzer1']));
-LibForm::printMembersDropDownBox('hv_beisitzer2', 'HV Beisitzer 2', LibValue::id($semesterRow['hv_beisitzer2']));
+LibForm::printMembersDropDownBox('hv_vorsitzender', 'HV Vorsitzender', LibValue::id($semester['hv_vorsitzender']));
+LibForm::printMembersDropDownBox('hv_kassierer', 'HV Kassierer', LibValue::id($semester['hv_kassierer']));
+LibForm::printMembersDropDownBox('hv_beisitzer1', 'HV Beisitzer 1', LibValue::id($semester['hv_beisitzer1']));
+LibForm::printMembersDropDownBox('hv_beisitzer2', 'HV Beisitzer 2', LibValue::id($semester['hv_beisitzer2']));
 
 echo '<h2>Warte</h2>';
-LibForm::printMembersDropDownBox('archivar', 'Archivar', LibValue::id($semesterRow['archivar']));
-LibForm::printMembersDropDownBox('ausflugswart', 'Ausflugswart', LibValue::id($semesterRow['ausflugswart']));
-LibForm::printMembersDropDownBox('bierwart', 'Bierwart', LibValue::id($semesterRow['bierwart']));
-LibForm::printMembersDropDownBox('bootshauswart', 'Bootshauswart', LibValue::id($semesterRow['bootshauswart']));
-LibForm::printMembersDropDownBox('couleurartikelwart', 'Couleurartikelwart', LibValue::id($semesterRow['couleurartikelwart']));
-LibForm::printMembersDropDownBox('dachverbandsberichterstatter', 'Dachverbandsberichterstatter', LibValue::id($semesterRow['dachverbandsberichterstatter']));
-LibForm::printMembersDropDownBox('datenpflegewart', 'Datenpflegewart', LibValue::id($semesterRow['datenpflegewart']), true, !$isInternetwart);
-LibForm::printMembersDropDownBox('fechtwart', 'Fechtwart', LibValue::id($semesterRow['fechtwart']));
-LibForm::printMembersDropDownBox('ferienordner', 'Ferienordner', LibValue::id($semesterRow['ferienordner']));
-LibForm::printMembersDropDownBox('fotowart', 'Fotowart', LibValue::id($semesterRow['fotowart']));
-LibForm::printMembersDropDownBox('hauswart', 'Hauswart', LibValue::id($semesterRow['hauswart']));
-LibForm::printMembersDropDownBox('huettenwart', 'Hüttenwart', LibValue::id($semesterRow['huettenwart']));
-LibForm::printMembersDropDownBox('internetwart', 'Internetwart', LibValue::id($semesterRow['internetwart']), true, !$isInternetwart);
-LibForm::printMembersDropDownBox('kuehlschrankwart', 'Kühlschrankwart', LibValue::id($semesterRow['kuehlschrankwart']));
-LibForm::printMembersDropDownBox('musikwart', 'Musikwart', LibValue::id($semesterRow['musikwart']));
-LibForm::printMembersDropDownBox('redaktionswart', 'Redaktionswart', LibValue::id($semesterRow['redaktionswart']));
-LibForm::printMembersDropDownBox('sportwart', 'Sportwart', LibValue::id($semesterRow['sportwart']));
-LibForm::printMembersDropDownBox('stammtischwart', 'Stammtischwart', LibValue::id($semesterRow['stammtischwart']));
-LibForm::printMembersDropDownBox('technikwart', 'Technikwart', LibValue::id($semesterRow['technikwart']));
-LibForm::printMembersDropDownBox('thekenwart', 'Thekenwart', LibValue::id($semesterRow['thekenwart']));
-LibForm::printMembersDropDownBox('wirtschaftskassenwart', 'Wirtschaftskassenwart', LibValue::id($semesterRow['wirtschaftskassenwart']));
-LibForm::printMembersDropDownBox('wichswart', 'Wichswart', LibValue::id($semesterRow['wichswart']));
+LibForm::printMembersDropDownBox('archivar', 'Archivar', LibValue::id($semester['archivar']));
+LibForm::printMembersDropDownBox('ausflugswart', 'Ausflugswart', LibValue::id($semester['ausflugswart']));
+LibForm::printMembersDropDownBox('bierwart', 'Bierwart', LibValue::id($semester['bierwart']));
+LibForm::printMembersDropDownBox('bootshauswart', 'Bootshauswart', LibValue::id($semester['bootshauswart']));
+LibForm::printMembersDropDownBox('couleurartikelwart', 'Couleurartikelwart', LibValue::id($semester['couleurartikelwart']));
+LibForm::printMembersDropDownBox('dachverbandsberichterstatter', 'Dachverbandsberichterstatter', LibValue::id($semester['dachverbandsberichterstatter']));
+LibForm::printMembersDropDownBox('datenpflegewart', 'Datenpflegewart', LibValue::id($semester['datenpflegewart']), true, !$isInternetwart);
+LibForm::printMembersDropDownBox('fechtwart', 'Fechtwart', LibValue::id($semester['fechtwart']));
+LibForm::printMembersDropDownBox('ferienordner', 'Ferienordner', LibValue::id($semester['ferienordner']));
+LibForm::printMembersDropDownBox('fotowart', 'Fotowart', LibValue::id($semester['fotowart']));
+LibForm::printMembersDropDownBox('hauswart', 'Hauswart', LibValue::id($semester['hauswart']));
+LibForm::printMembersDropDownBox('huettenwart', 'Hüttenwart', LibValue::id($semester['huettenwart']));
+LibForm::printMembersDropDownBox('internetwart', 'Internetwart', LibValue::id($semester['internetwart']), true, !$isInternetwart);
+LibForm::printMembersDropDownBox('kuehlschrankwart', 'Kühlschrankwart', LibValue::id($semester['kuehlschrankwart']));
+LibForm::printMembersDropDownBox('musikwart', 'Musikwart', LibValue::id($semester['musikwart']));
+LibForm::printMembersDropDownBox('redaktionswart', 'Redaktionswart', LibValue::id($semester['redaktionswart']));
+LibForm::printMembersDropDownBox('sportwart', 'Sportwart', LibValue::id($semester['sportwart']));
+LibForm::printMembersDropDownBox('stammtischwart', 'Stammtischwart', LibValue::id($semester['stammtischwart']));
+LibForm::printMembersDropDownBox('technikwart', 'Technikwart', LibValue::id($semester['technikwart']));
+LibForm::printMembersDropDownBox('thekenwart', 'Thekenwart', LibValue::id($semester['thekenwart']));
+LibForm::printMembersDropDownBox('wirtschaftskassenwart', 'Wirtschaftskassenwart', LibValue::id($semester['wirtschaftskassenwart']));
+LibForm::printMembersDropDownBox('wichswart', 'Wichswart', LibValue::id($semester['wichswart']));
 
-LibForm::printMembersDropDownBox('vop', 'VOP', LibValue::id($semesterRow['vop']));
-LibForm::printMembersDropDownBox('vvop', 'VVOP', LibValue::id($semesterRow['vvop']));
-LibForm::printMembersDropDownBox('vopxx', 'VOPxx', LibValue::id($semesterRow['vopxx']));
-LibForm::printMembersDropDownBox('vopxxx', 'VOPxxx', LibValue::id($semesterRow['vopxxx']));
-LibForm::printMembersDropDownBox('vopxxxx', 'VOPxxxx', LibValue::id($semesterRow['vopxxxx']));
+LibForm::printMembersDropDownBox('vop', 'VOP', LibValue::id($semester['vop']));
+LibForm::printMembersDropDownBox('vvop', 'VVOP', LibValue::id($semester['vvop']));
+LibForm::printMembersDropDownBox('vopxx', 'VOPxx', LibValue::id($semester['vopxx']));
+LibForm::printMembersDropDownBox('vopxxx', 'VOPxxx', LibValue::id($semester['vopxxx']));
+LibForm::printMembersDropDownBox('vopxxxx', 'VOPxxxx', LibValue::id($semester['vopxxxx']));
 
-echo '<input type="hidden" name="form_complete" value="1" />';
+echo '<input type="hidden" name="complete" value="1" />';
 
 LibForm::printSubmitButton('Speichern');
 
@@ -316,29 +316,29 @@ echo '<div class="col-span-12 sm:col-span-3 flex flex-col gap-4 empty:hidden">';
 * Show photo form
 *
 */
-if ($action != 'blank' && $semesterRow['semester'] != '') {
+if ($action != 'blank' && $semester['semester'] != '') {
     echo '<div class="block mx-auto">';
     echo '<div class="img-box">';
 
-    $hasSemesterCover = LibTime::hasSemesterCover(LibValue::text($semesterRow['semester']));
+    $hasSemesterCover = LibTime::hasSemesterCover(LibValue::text($semester['semester']));
 
     if ($hasSemesterCover) {
         echo '<span class="delete-icon-box">';
         echo '<form method="post" action="index.php?pid=intranet_admin_semester" class="inline" onsubmit="return confirm(\'Willst Du das Semestercover wirklich löschen?\')">';
         echo '<input type="hidden" name="action" value="semesterCoverDelete" />';
-        echo '<input type="hidden" name="semester" value="' .LibString::protectXSS($semesterRow['semester']). '" />';
+        echo '<input type="hidden" name="semester" value="' .LibString::protectXSS($semester['semester']). '" />';
         echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i></button>';
         echo '</form>';
         echo '</span>';
     }
 
-    echo LibTime::getSemesterCoverString(LibValue::text($semesterRow['semester']));
+    echo LibTime::getSemesterCoverString(LibValue::text($semester['semester']));
     echo '</div>';
     echo '</div>';
 
     //image upload form
-    echo '<form method="post" enctype="multipart/form-data" action="index.php?pid=intranet_admin_semester&amp;semester='. LibString::protectXSS($semesterRow['semester']) .'" class="text-center">';
-    echo '<input type="hidden" name="formType" value="semesterCoverUpload" />';
+    echo '<form method="post" enctype="multipart/form-data" action="index.php?pid=intranet_admin_semester&amp;semester='. LibString::protectXSS($semester['semester']) .'" class="text-center">';
+    echo '<input type="hidden" name="form" value="cover" />';
     LibForm::printFileUpload('semestercover', 'Semestercover hochladen', false, false, [], ['image/jpeg']);
     echo '</form>';
 }

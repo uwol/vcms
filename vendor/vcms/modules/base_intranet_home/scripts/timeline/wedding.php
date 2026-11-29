@@ -43,7 +43,7 @@ class LibWeddingTimelineEvent extends \vcms\timeline\LibTimelineEvent
 
 
 /** @param array<mixed> $period */
-function addWeddingTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEventSet, array $period): void
+function addWeddingTimelineEvents(\vcms\timeline\LibTimelineEventSet $timeline, array $period): void
 {
     // Compare with 1000-01-01, which excludes NULL and legacy zero dates; an empty string or a zero date literal fails in strict sql_mode
     $stmt = LibDb::prepare("SELECT id, heirat_datum, heirat_partner FROM base_person WHERE (gruppe='P' OR gruppe='B' OR gruppe='F') AND heirat_datum >= '1000-01-01' AND DATEDIFF(heirat_datum, :semesterstart) >= 0 AND DATEDIFF(heirat_datum, :semesterende) <= 0 ORDER BY heirat_datum");
@@ -73,14 +73,14 @@ function addWeddingTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEv
 
         $url = 'index.php?pid=intranet_person&amp;id=' .$row['id'];
 
-        $timelineEvent = new LibWeddingTimelineEvent();
+        $event = new LibWeddingTimelineEvent();
 
-        $timelineEvent->setTitle($title);
-        $timelineEvent->setDatetime(LibValue::text($row['heirat_datum']));
-        $timelineEvent->setUrl($url);
-        $timelineEvent->setDescription($description);
-        $timelineEvent->setReferencedPersonId(LibValue::id($row['id']));
+        $event->setTitle($title);
+        $event->setDatetime(LibValue::text($row['heirat_datum']));
+        $event->setUrl($url);
+        $event->setDescription($description);
+        $event->setReferencedPersonId(LibValue::id($row['id']));
 
-        $timelineEventSet->addEvent($timelineEvent);
+        $timeline->addEvent($event);
     }
 }

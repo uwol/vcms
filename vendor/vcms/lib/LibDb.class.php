@@ -38,10 +38,10 @@ class LibDb
 
     private static function createConnection(): PDO
     {
-        $mysqlPort = 3306;
+        $port = 3306;
 
         if (LibSystemConfig::get()->mysqlPort != "") {
-            $mysqlPort = LibSystemConfig::get()->mysqlPort;
+            $port = LibSystemConfig::get()->mysqlPort;
 
             if (LibSystemConfig::get()->mysqlServer == 'localhost') {
                 // required fix due to http://php.net/manual/de/pdo.connections.php
@@ -52,7 +52,7 @@ class LibDb
         $dsn = sprintf(
             'mysql:host=%s;port=%s;dbname=%s;charset=utf8',
             LibSystemConfig::get()->mysqlServer,
-            $mysqlPort,
+            $port,
             LibSystemConfig::get()->mysqlDb
         );
 
@@ -72,14 +72,14 @@ class LibDb
 
     public static function lastInsertId(): string
     {
-        $lastInsertId = self::connection()->lastInsertId();
+        $id = self::connection()->lastInsertId();
 
         // Only drivers without support for insert ids return false, which MySQL is not
-        if ($lastInsertId === false) {
+        if ($id === false) {
             throw new PDOException('The database driver does not support lastInsertId().');
         }
 
-        return $lastInsertId;
+        return $id;
     }
 
     /*
@@ -114,51 +114,51 @@ class LibDb
     }
 
     /**
-     * @param array<string> $fieldsArray
-     * @param array<string, mixed> $idArray
-     * @param array<mixed> $valueArray
+     * @param array<string> $fields
+     * @param array<string, mixed> $ids
+     * @param array<mixed> $values
      * @return array<string, int|float|string|null>|false The row as stored, false for an unknown id
      */
-    public static function updateRow(array $fieldsArray, array $valueArray, string $table, array $idArray): array|false
+    public static function updateRow(array $fields, array $values, string $table, array $ids): array|false
     {
-        $setString = '';
+        $assignments = '';
 
         // build string of values to set
-        foreach ($fieldsArray as $field) {
-            if ($setString != '') {
-                $setString .= ',';
+        foreach ($fields as $field) {
+            if ($assignments != '') {
+                $assignments .= ',';
             }
 
-            $setString .= $field.' = :'.$field;
+            $assignments .= $field.' = :'.$field;
         }
 
         // build string of ids
-        $idString = '';
+        $condition = '';
 
-        foreach ($idArray as $key => $value) {
-            if ($idString != '') {
-                $idString .= ' AND ';
+        foreach ($ids as $key => $value) {
+            if ($condition != '') {
+                $condition .= ' AND ';
             }
 
-            $idString .= $key.'=:id_'.$key;
+            $condition .= $key.'=:id_'.$key;
         }
 
         // build update command
-        $stmt = self::prepare('UPDATE '.$table.' SET ' .$setString. ' WHERE '.$idString);
+        $stmt = self::prepare('UPDATE '.$table.' SET ' .$assignments. ' WHERE '.$condition);
 
         // bind values
-        foreach ($fieldsArray as $field) {
-            if (!isset($valueArray[$field]) || $valueArray[$field] == '') {
+        foreach ($fields as $field) {
+            if (!isset($values[$field]) || $values[$field] == '') {
                 $value = null;
             } else {
-                $value = $valueArray[$field];
+                $value = $values[$field];
             }
 
             $stmt->bindValue(':'.$field, $value, self::determinePdoType($value));
         }
 
         // bind ids
-        foreach ($idArray as $key => $value) {
+        foreach ($ids as $key => $value) {
             $stmt->bindValue(':id_'.$key, $value, self::determinePdoType($value));
         }
 
@@ -166,9 +166,9 @@ class LibDb
         $stmt->execute();
 
         // fetch new data
-        $stmt = self::prepare('SELECT * FROM '.$table.' WHERE '.$idString);
+        $stmt = self::prepare('SELECT * FROM '.$table.' WHERE '.$condition);
 
-        foreach ($idArray as $key => $value) {
+        foreach ($ids as $key => $value) {
             $stmt->bindValue(':id_'.$key, $value, self::determinePdoType($value));
         }
 
@@ -178,35 +178,35 @@ class LibDb
     }
 
     /**
-     * @param array<string> $fieldsArray
-     * @param array<string, mixed> $idArray
-     * @param array<mixed> $valueArray
+     * @param array<string> $fields
+     * @param array<string, mixed> $ids
+     * @param array<mixed> $values
      * @return array<string, int|float|string|null> The inserted row as stored
      */
-    public static function insertRow(array $fieldsArray, array $valueArray, string $table, array $idArray): array
+    public static function insertRow(array $fields, array $values, string $table, array $ids): array
     {
-        $fieldsString = implode(',', $fieldsArray);
+        $columns = implode(',', $fields);
 
-        $valuesString = '';
+        $placeholders = '';
 
         // build string of values
-        foreach ($fieldsArray as $field) {
-            if ($valuesString != '') {
-                $valuesString .= ', ';
+        foreach ($fields as $field) {
+            if ($placeholders != '') {
+                $placeholders .= ', ';
             }
 
-            $valuesString .= ':'.$field;
+            $placeholders .= ':'.$field;
         }
 
         // build insert command
-        $stmt = self::prepare('INSERT INTO '.$table.' (' .$fieldsString. ') VALUES ('.$valuesString.')');
+        $stmt = self::prepare('INSERT INTO '.$table.' (' .$columns. ') VALUES ('.$placeholders.')');
 
         // bind values
-        foreach ($fieldsArray as $field) {
-            if (!isset($valueArray[$field]) || $valueArray[$field] == '') {
+        foreach ($fields as $field) {
+            if (!isset($values[$field]) || $values[$field] == '') {
                 $value = null;
             } else {
-                $value = $valueArray[$field];
+                $value = $values[$field];
             }
 
             $stmt->bindValue(':'.$field, $value, self::determinePdoType($value));
@@ -222,30 +222,30 @@ class LibDb
         $valueBased = true;
 
         //are there values for ids?
-        foreach ($idArray as $key => $value) {
+        foreach ($ids as $key => $value) {
             if ($value == '') {
                 $valueBased = false;
             }
         }
 
         if ($valueBased) {
-            $idString = '';
+            $condition = '';
 
-            foreach ($idArray as $key => $value) {
-                if ($idString != '') {
-                    $idString .= ' AND ';
+            foreach ($ids as $key => $value) {
+                if ($condition != '') {
+                    $condition .= ' AND ';
                 }
 
-                $idString .= $key.'=:id_'.$key;
+                $condition .= $key.'=:id_'.$key;
             }
 
-            $stmt = self::prepare('SELECT * FROM '.$table.' WHERE '.$idString);
+            $stmt = self::prepare('SELECT * FROM '.$table.' WHERE '.$condition);
 
-            foreach ($idArray as $key => $value) {
+            foreach ($ids as $key => $value) {
                 $stmt->bindValue(':id_'.$key, $value, self::determinePdoType($value));
             }
         } else {
-            $keys = array_keys($idArray);
+            $keys = array_keys($ids);
             $lastInsertId = self::lastInsertId();
 
             $stmt = self::prepare('SELECT * FROM '.$table.' WHERE '.$keys[0].'=:lastinsert');

@@ -27,9 +27,9 @@ class LibPage extends LibRestrictableElement
     public ?string $pid = null;
     public ?string $title = null;
 
-    public function __construct(?string $pid, ?string $directory, ?string $file, ?\vcms\module\LibAccessRestriction $accessRestriction, ?string $title, ?bool $containerEnabled)
+    public function __construct(?string $pid, ?string $directory, ?string $file, ?\vcms\module\LibAccessRestriction $restriction, ?string $title, ?bool $containerEnabled)
     {
-        parent::__construct($accessRestriction);
+        parent::__construct($restriction);
 
         $this->containerEnabled = $containerEnabled;
         $this->directory = $directory;

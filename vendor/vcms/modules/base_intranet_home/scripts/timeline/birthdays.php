@@ -46,7 +46,7 @@ class LibBirthdayTimelineEvent extends \vcms\timeline\LibTimelineEvent
 
 
 /** @param array<mixed> $period */
-function addBirthdayTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEventSet, array $period): void
+function addBirthdayTimelineEvents(\vcms\timeline\LibTimelineEventSet $timeline, array $period): void
 {
     $dateTimeStart = new DateTime(LibValue::string($period[0]));
     $dateTimeEnd = new DateTime(LibValue::string($period[1]));
@@ -59,20 +59,19 @@ function addBirthdayTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineE
     }
 
     foreach ($years as $year) {
-        addBirthdayTimelineEventsOfYear($timelineEventSet, $year, $period);
+        addBirthdayTimelineEventsOfYear($timeline, $year, $period);
     }
 }
 
 /** @param array<mixed> $period */
-function addBirthdayTimelineEventsOfYear(\vcms\timeline\LibTimelineEventSet $timelineEventSet, int|string|null $year, array $period): void
+function addBirthdayTimelineEventsOfYear(\vcms\timeline\LibTimelineEventSet $timeline, int|string|null $year, array $period): void
 {
     // Compare with 1000-01-01, which excludes NULL and legacy zero dates; an empty string or a zero date literal fails in strict sql_mode
     $stmt = LibDb::prepare("SELECT id, datum_geburtstag FROM base_person WHERE (gruppe='P' OR gruppe='B' OR gruppe='F') AND datum_geburtstag >= '1000-01-01'");
     $stmt->execute();
 
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        $birtdayYear = LibTime::formatYearString(LibValue::text($row['datum_geburtstag']));
-        $age = LibTime::checkSignificantBirthdayYear($birtdayYear, $year);
+        $age = LibTime::checkSignificantBirthdayYear(LibTime::formatYearString(LibValue::text($row['datum_geburtstag'])), $year);
 
         if ($age) {
             $dateObject = new DateTime(LibValue::string($row['datum_geburtstag']));
@@ -80,14 +79,14 @@ function addBirthdayTimelineEventsOfYear(\vcms\timeline\LibTimelineEventSet $tim
             $date = $dateObject->format('Y-m-d');
 
             if ($period[0] <= $date && $date <= $period[1] && $date <= date('Y-m-d')) {
-                addBirthdayTimelineEvent($timelineEventSet, $row, $date, $age);
+                addBirthdayTimelineEvent($timeline, $row, $date, $age);
             }
         }
     }
 }
 
 /** @param array<string, int|float|string|null> $row */
-function addBirthdayTimelineEvent(\vcms\timeline\LibTimelineEventSet $timelineEventSet, array $row, ?string $date, int|string|null $age): void
+function addBirthdayTimelineEvent(\vcms\timeline\LibTimelineEventSet $timeline, array $row, ?string $date, int|string|null $age): void
 {
     $title = $age. '. Geburtstag von ' .LibPerson::getNameString(LibValue::id($row['id']), 0);
 
@@ -100,15 +99,15 @@ function addBirthdayTimelineEvent(\vcms\timeline\LibTimelineEventSet $timelineEv
 
     $url = 'index.php?pid=intranet_person&amp;id=' .$row['id'];
 
-    $timelineEvent = new LibBirthdayTimelineEvent();
+    $event = new LibBirthdayTimelineEvent();
 
-    $timelineEvent->setTitle($title);
-    $timelineEvent->setDatetime($date);
-    $timelineEvent->setDescription($description);
-    $timelineEvent->setReferencedPersonId(LibValue::id($row['id']));
-    $timelineEvent->setUrl($url);
+    $event->setTitle($title);
+    $event->setDatetime($date);
+    $event->setDescription($description);
+    $event->setReferencedPersonId(LibValue::id($row['id']));
+    $event->setUrl($url);
 
-    // $timelineEvent->hideReferencedPersonSignature();
+    // $event->hideReferencedPersonSignature();
 
-    $timelineEventSet->addEvent($timelineEvent);
+    $timeline->addEvent($event);
 }

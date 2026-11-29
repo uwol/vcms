@@ -94,23 +94,23 @@ class LibAuth
         $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM sys_log_intranet WHERE mitglied=:mitglied AND aktion=2 AND DATEDIFF(NOW(), datum) = 0');
         $stmt->bindValue(':mitglied', $row['id'], PDO::PARAM_INT);
         $stmt->execute();
-        $numberOfMistakenLoginsToday = LibDb::fetchValue($stmt, 'number');
+        $count = LibDb::fetchValue($stmt, 'number');
 
-        if ($numberOfMistakenLoginsToday > 0) {
+        if ($count > 0) {
             $stmt = LibDb::prepare('SELECT datum FROM sys_log_intranet WHERE mitglied=:mitglied AND aktion=2 AND DATEDIFF(NOW(), datum) = 0 ORDER BY datum DESC LIMIT 0,1');
             $stmt->bindValue(':mitglied', $row['id'], PDO::PARAM_INT);
             $stmt->execute();
             $lastMistakenLoginToday = LibDb::fetchValue($stmt, 'datum');
 
-            $nextPossibleLoginTimeStamp = strtotime((string) $lastMistakenLoginToday) + pow(2, LibValue::number($numberOfMistakenLoginsToday));
-            $secondsToNextPossibleLogin = $nextPossibleLoginTimeStamp - time();
+            $nextPossibleLoginTimestamp = strtotime((string) $lastMistakenLoginToday) + pow(2, LibValue::number($count));
+            $seconds = $nextPossibleLoginTimestamp - time();
 
-            if ($secondsToNextPossibleLogin > 0) {
-                if ($secondsToNextPossibleLogin < 120) {
-                    LibMessages::addError('Dieses Konto ist für die nächsten ' .$secondsToNextPossibleLogin. ' Sekunden gesperrt, da zu viele erfolglose Anmeldeversuche unternommen wurden.');
+            if ($seconds > 0) {
+                if ($seconds < 120) {
+                    LibMessages::addError('Dieses Konto ist für die nächsten ' .$seconds. ' Sekunden gesperrt, da zu viele erfolglose Anmeldeversuche unternommen wurden.');
                 } else {
-                    $minutesToNextPossibleLogin = floor($secondsToNextPossibleLogin / 60);
-                    LibMessages::addError('Dieses Konto ist für die nächsten ' .$minutesToNextPossibleLogin. ' Minuten gesperrt, da zu viele erfolglose Anmeldeversuche unternommen wurden.');
+                    $minutes = floor($seconds / 60);
+                    LibMessages::addError('Dieses Konto ist für die nächsten ' .$minutes. ' Minuten gesperrt, da zu viele erfolglose Anmeldeversuche unternommen wurden.');
                 }
 
                 return false;
@@ -156,16 +156,16 @@ class LibAuth
     * Group and offices are loaded from the database on every request, so that a member who
     * leaves the association or loses an office loses the corresponding access immediately.
     */
-    public static function restore(mixed $personId): bool
+    public static function restore(mixed $id): bool
     {
         self::reset();
 
-        if (!LibString::isDigits($personId) || $personId == 0) {
+        if (!LibString::isDigits($id) || $id == 0) {
             return false;
         }
 
         self::$possibleGroups = self::loadPossibleGroups();
-        return self::loadPerson($personId);
+        return self::loadPerson($id);
     }
 
     private static function reset(): void
@@ -193,27 +193,27 @@ class LibAuth
      */
     private static function loadPossibleGroups(): array
     {
-        $possibleGroups = [];
+        $groups = [];
 
         $stmt = LibDb::prepare('SELECT bezeichnung FROM base_gruppe');
         $stmt->execute();
 
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
             if ($row['bezeichnung'] != 'T' && $row['bezeichnung'] != 'X' && $row['bezeichnung'] != 'V') {
-                $possibleGroups[] = $row['bezeichnung'];
+                $groups[] = $row['bezeichnung'];
             }
         }
 
-        return $possibleGroups;
+        return $groups;
     }
 
     /*
     * Loads name, group and offices of a person; requires the possible groups to be loaded
     */
-    private static function loadPerson(int|string $personId): bool
+    private static function loadPerson(int|string $id): bool
     {
         $stmt = LibDb::prepare('SELECT id, anrede, titel, praefix, vorname, suffix, gruppe, name FROM base_person WHERE id=:id');
-        $stmt->bindValue(':id', $personId, PDO::PARAM_INT);
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -248,9 +248,9 @@ class LibAuth
 
         $possibleOffices = LibSecurityManager::getPossibleOffices();
 
-        while ($semesterRow = $stmt->fetch(PDO::FETCH_ASSOC)) {
+        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
             foreach ($possibleOffices as $office) {
-                if (isset($semesterRow[$office]) && $semesterRow[$office] == $personId) {
+                if (isset($row[$office]) && $row[$office] == $personId) {
                     $offices[] = $office;
                 }
             }
@@ -271,8 +271,8 @@ class LibAuth
 
         $internetwartBySemester = [];
 
-        while ($semesterRow = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            $internetwartBySemester[LibValue::string($semesterRow['semester'])] = $semesterRow['internetwart'];
+        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            $internetwartBySemester[LibValue::string($row['semester'])] = $row['internetwart'];
         }
 
         foreach ($previousSemesters as $semester) {
@@ -291,24 +291,24 @@ class LibAuth
 
     public static function encryptPassword(string $password): string
     {
-        $phpassHasher = new \phpass\PasswordHash(12, false);
+        $hasher = new \phpass\PasswordHash(12, false);
 
         // phpass declares no types; HashPassword() returns a string, '*' on failure
-        return LibValue::string($phpassHasher->HashPassword($password));
+        return LibValue::string($hasher->HashPassword($password));
     }
 
-    public static function savePassword(int|string|null $personId, mixed $newPassword, ?bool $quiet = false, ?bool $checkIsValidPassword = true): bool
+    public static function savePassword(int|string|null $id, mixed $password, ?bool $quiet = false, ?bool $checkIsValidPassword = true): bool
     {
         //1. validation of person id
-        if (!is_numeric($personId)) {
+        if (!is_numeric($id)) {
             return false;
         }
 
         //2. validation of password
-        $newPassword = trim(LibValue::string($newPassword));
+        $password = trim(LibValue::string($password));
 
         //a. empty password
-        if ($newPassword == '') {
+        if ($password == '') {
             if (!$quiet) {
                 LibMessages::addError('Das neue Passwort ist leer.');
             }
@@ -318,7 +318,7 @@ class LibAuth
 
         //b. invalid password
         if ($checkIsValidPassword) {
-            if (!self::isValidPassword($newPassword)) {
+            if (!self::isValidPassword($password)) {
                 if (!$quiet) {
                     LibMessages::addError('Das neue Passwort ist nicht komplex genug. '. self::getPasswordRequirements());
                 }
@@ -328,12 +328,12 @@ class LibAuth
         }
 
         //3. generate hash from password
-        $passwdHash = self::encryptPassword($newPassword);
+        $hash = self::encryptPassword($password);
 
         //4. save hash
         $stmt = LibDb::prepare('UPDATE base_person SET password_hash = :password_hash WHERE id = :id');
-        $stmt->bindValue(':password_hash', $passwdHash);
-        $stmt->bindValue(':id', $personId, PDO::PARAM_INT);
+        $stmt->bindValue(':password_hash', $hash);
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
 
         if (!$quiet) {
@@ -343,28 +343,28 @@ class LibAuth
         return true;
     }
 
-    public static function checkPassword(mixed $password, mixed $storedHash): bool
+    public static function checkPassword(mixed $password, mixed $hash): bool
     {
         $password = trim(LibValue::string($password));
-        $storedHash = trim(LibValue::string($storedHash));
+        $hash = trim(LibValue::string($hash));
 
         // check by BCrypt
-        if ($password != '' && $storedHash != '') {
-            $phpassHasher = new \phpass\PasswordHash(12, false);
-            return $phpassHasher->CheckPassword($password, $storedHash) === true;
+        if ($password != '' && $hash != '') {
+            $hasher = new \phpass\PasswordHash(12, false);
+            return $hasher->CheckPassword($password, $hash) === true;
         }
 
         return false;
     }
 
-    public static function checkPasswordForPerson(int|string|null $personId, mixed $password): bool
+    public static function checkPasswordForPerson(int|string|null $id, mixed $password): bool
     {
-        if (!is_numeric($personId)) {
+        if (!is_numeric($id)) {
             return false;
         }
 
         $stmt = LibDb::prepare('SELECT password_hash FROM base_person WHERE id = :id');
-        $stmt->bindValue(':id', $personId, PDO::PARAM_INT);
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
 

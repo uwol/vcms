@@ -45,7 +45,7 @@ class LibDeceasedTimelineEvent extends \vcms\timeline\LibTimelineEvent
 
 
 /** @param array<mixed> $period */
-function addDeceasedTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineEventSet, array $period): void
+function addDeceasedTimelineEvents(\vcms\timeline\LibTimelineEventSet $timeline, array $period): void
 {
     // Compare with 1000-01-01, which excludes NULL and legacy zero dates; an empty string or a zero date literal fails in strict sql_mode
     $stmt = LibDb::prepare("SELECT id, tod_datum, datum_geburtstag FROM base_person WHERE tod_datum >= '1000-01-01' AND DATEDIFF(tod_datum, :semesterstart) >= 0 AND DATEDIFF(tod_datum, :semesterende) <= 0 ORDER BY tod_datum");
@@ -77,14 +77,14 @@ function addDeceasedTimelineEvents(\vcms\timeline\LibTimelineEventSet $timelineE
 
         $url = 'index.php?pid=intranet_person&amp;id=' .$row['id'];
 
-        $timelineEvent = new LibDeceasedTimelineEvent();
+        $event = new LibDeceasedTimelineEvent();
 
-        $timelineEvent->setTitle($title);
-        $timelineEvent->setDatetime(LibValue::text($row['tod_datum']));
-        $timelineEvent->setUrl($url);
-        $timelineEvent->setDescription($description);
-        $timelineEvent->setReferencedPersonId(LibValue::id($row['id']));
+        $event->setTitle($title);
+        $event->setDatetime(LibValue::text($row['tod_datum']));
+        $event->setUrl($url);
+        $event->setDescription($description);
+        $event->setReferencedPersonId(LibValue::id($row['id']));
 
-        $timelineEventSet->addEvent($timelineEvent);
+        $timeline->addEvent($event);
     }
 }

@@ -413,7 +413,7 @@ if (!function_exists('vcmsMigrateLegacyLibraryGlobals')) {
             'Http' => 'LibHttp', 'Image' => 'LibImage', 'Mail' => 'LibMail', 'ModuleHandler' => 'LibModuleHandler',
             'ModuleParser' => 'LibModuleParser', 'Person' => 'LibPerson', 'RepositoryClient' => 'LibRepositoryClient',
             'SecurityManager' => 'LibSecurityManager', 'String' => 'LibString', 'Time' => 'LibTime'];
-        $requestProperties = ['semester' => 'Semester', 'pid' => 'Pid', 'page' => 'Page', 'module' => 'Module',
+        $properties = ['semester' => 'Semester', 'pid' => 'Pid', 'page' => 'Page', 'module' => 'Module',
             'iid' => 'Iid', 'libInclude' => 'Include'];
         $boundary = '(?![A-Za-z0-9_])';
         // Only the variables of the engine libraries, not other variables whose name starts with lib
@@ -439,11 +439,11 @@ if (!function_exists('vcmsMigrateLegacyLibraryGlobals')) {
         $code = vcmsReplacePattern('/\$libGlobal->notificationTexts\[\]\s*=\s*(.*);/', '\\vcms\\LibMessages::addNotification($1);', $code);
         $code = vcmsReplacePattern('/count\(\$libGlobal->errorTexts\)\s*>\s*0/', '\\vcms\\LibMessages::hasErrors()', $code);
         $code = vcmsReplaceString('$libGlobal->errorTexts', '\\vcms\\LibMessages::getErrors()', $code);
-        $code = vcmsReplacePatternCallback('/\$libGlobal->(semester|pid|page|module|iid|libInclude)\s*=\s*(.*);/', function ($match) use ($requestProperties): string {
-            return '\\vcms\\LibRequest::set' .$requestProperties[$match[1]]. '(' .$match[2]. ');';
+        $code = vcmsReplacePatternCallback('/\$libGlobal->(semester|pid|page|module|iid|libInclude)\s*=\s*(.*);/', function ($match) use ($properties): string {
+            return '\\vcms\\LibRequest::set' .$properties[$match[1]]. '(' .$match[2]. ');';
         }, $code);
-        $code = vcmsReplacePatternCallback('/\$libGlobal->(semester|pid|page|module|iid|libInclude)' .$boundary. '(?!\s*\()/', function ($match) use ($requestProperties): string {
-            return '\\vcms\\LibRequest::get' .$requestProperties[$match[1]]. '()';
+        $code = vcmsReplacePatternCallback('/\$libGlobal->(semester|pid|page|module|iid|libInclude)' .$boundary. '(?!\s*\()/', function ($match) use ($properties): string {
+            return '\\vcms\\LibRequest::get' .$properties[$match[1]]. '()';
         }, $code);
         $code = vcmsReplaceString(
             ['$libGlobal->version', '$libGlobal->vcmsHostname', '$libGlobal->mkHostname'],

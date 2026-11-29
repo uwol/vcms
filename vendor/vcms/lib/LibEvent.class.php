@@ -94,11 +94,11 @@ class LibEvent
      */
     public static function isFacebookEvent(array|false|null $row): bool
     {
-        $facebookAppid = LibGenericStorage::loadValue('base_core', 'facebook_appid');
-        $facebookSecretKey = LibGenericStorage::loadValue('base_core', 'facebook_secret_key');
+        $appId = LibGenericStorage::loadValue('base_core', 'facebook_appid');
+        $secret = LibGenericStorage::loadValue('base_core', 'facebook_secret_key');
 
         $result = isset($row['fb_eventid']) && is_numeric($row['fb_eventid'])
-            && ini_get('allow_url_fopen') && $facebookAppid != '' && $facebookSecretKey != '';
+            && ini_get('allow_url_fopen') && $appId != '' && $secret != '';
         return $result;
     }
 

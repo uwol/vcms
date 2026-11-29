@@ -43,9 +43,9 @@ class LibCalendarEventSet
             if ($endDate == '0000-00-00' || $endDate == '' || $endDate < $startDate) {
                 $this->events[LibValue::string($startDate)][] = $event;
             } else {
-                $datesIncludingBetweenDates = $this->getDatesIncludingBetweenDates(LibValue::text($startDate), LibValue::text($endDate));
+                $dates = $this->getDatesIncludingBetweenDates(LibValue::text($startDate), LibValue::text($endDate));
 
-                foreach ($datesIncludingBetweenDates as $date) {
+                foreach ($dates as $date) {
                     $this->events[$date][] = $event;
                 }
             }
@@ -68,10 +68,10 @@ class LibCalendarEventSet
 
         $dates = [];
         $dates[] = $startDate;
-        $currentDate = $startDate;
+        $date = $startDate;
 
-        while ($currentDate < $endDate) {
-            $timestamp = strtotime($currentDate);
+        while ($date < $endDate) {
+            $timestamp = strtotime($date);
             $nextTimestamp = $timestamp === false ? false : strtotime('+1 day', $timestamp);
 
             // An invalid date would otherwise never reach the end date
@@ -79,8 +79,8 @@ class LibCalendarEventSet
                 break;
             }
 
-            $currentDate = date('Y-m-d', $nextTimestamp);
-            $dates[] = $currentDate;
+            $date = date('Y-m-d', $nextTimestamp);
+            $dates[] = $date;
         }
 
         return $dates;

@@ -41,10 +41,10 @@ $table->addHeader(['datum_geburtstag', 'alter', 'anrede', 'rang', 'titel', 'vorn
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     $year = LibTime::formatYearString(LibValue::text($row['datum_geburtstag']));
-    $significantAge = LibTime::checkSignificantBirthdayYear($year, LibValue::id($_GET['jahr']));
+    $age = LibTime::checkSignificantBirthdayYear($year, LibValue::id($_GET['jahr']));
 
-    if ($significantAge) {
-        $table->addRowByArray([$row['datum_geburtstag'], $significantAge, $row['anrede'], $row['rang'], $row['titel'], $row['vorname'], $row['praefix'], $row['name'], $row['suffix'], $row['zusatz1'], $row['strasse1'], $row['ort1'], $row['plz1'], $row['land1'], $row['telefon1'], $row['email'], $row['status'], $row['gruppe']]);
+    if ($age) {
+        $table->addRowByArray([$row['datum_geburtstag'], $age, $row['anrede'], $row['rang'], $row['titel'], $row['vorname'], $row['praefix'], $row['name'], $row['suffix'], $row['zusatz1'], $row['strasse1'], $row['ort1'], $row['plz1'], $row['land1'], $row['telefon1'], $row['email'], $row['status'], $row['gruppe']]);
     }
 }
 

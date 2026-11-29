@@ -105,7 +105,7 @@ class LibString
     {
         $string = LibValue::string($string);
 
-        $urlRegEx =
+        $pattern =
             "/^" .
             "http:\/\/" .           // http-protocol
             "([0-9a-zA-Z-]+\.)+" .  // hostname and subdomains
@@ -113,7 +113,7 @@ class LibString
             "(\/.*)*" .             // anything with a leading / as rest of path
             "$/";
 
-        if (preg_match($urlRegEx, $string)) {
+        if (preg_match($pattern, $string)) {
             return true;
         } else {
             return false;

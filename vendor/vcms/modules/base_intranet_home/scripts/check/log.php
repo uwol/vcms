@@ -32,34 +32,34 @@ $numberOfLoginErrorsThreshold = 14;
 $numberOfLoginErrorDaysThreshold = 14;
 
 if (in_array('internetwart', LibAuth::getOffices()) || in_array('datenpflegewart', LibAuth::getOffices())) {
-    $stmt = LibDb::prepare('SELECT COUNT(mitglied) AS numberOfLoginErrors FROM sys_log_intranet WHERE aktion = 2 AND DATEDIFF(NOW(), datum) < :days GROUP BY mitglied HAVING numberOfLoginErrors >= :errors');
+    $stmt = LibDb::prepare('SELECT COUNT(mitglied) AS errors FROM sys_log_intranet WHERE aktion = 2 AND DATEDIFF(NOW(), datum) < :days GROUP BY mitglied HAVING errors >= :errors');
     $stmt->bindValue(':days', $numberOfLoginErrorDaysThreshold, PDO::PARAM_INT);
     $stmt->bindValue(':errors', $numberOfLoginErrorsThreshold, PDO::PARAM_INT);
     $stmt->execute();
-    $count = LibDb::fetchValue($stmt, 'numberOfLoginErrors');
+    $count = LibDb::fetchValue($stmt, 'errors');
 
     if ($count > 0) {
-        $logText = 'Personen mit erfolglosen Intranet-Anmeldungen in den letzten ' .$numberOfLoginErrorDaysThreshold. ' Tagen: ';
+        $text = 'Personen mit erfolglosen Intranet-Anmeldungen in den letzten ' .$numberOfLoginErrorDaysThreshold. ' Tagen: ';
 
-        $stmt = LibDb::prepare('SELECT COUNT(mitglied) AS numberOfLoginErrors, mitglied FROM sys_log_intranet WHERE aktion = 2 AND DATEDIFF(NOW(), datum) < :days GROUP BY mitglied HAVING numberOfLoginErrors >= :errors ORDER BY numberOfLoginErrors DESC');
+        $stmt = LibDb::prepare('SELECT COUNT(mitglied) AS errors, mitglied FROM sys_log_intranet WHERE aktion = 2 AND DATEDIFF(NOW(), datum) < :days GROUP BY mitglied HAVING errors >= :errors ORDER BY errors DESC');
         $stmt->bindValue(':days', $numberOfLoginErrorDaysThreshold, PDO::PARAM_INT);
         $stmt->bindValue(':errors', $numberOfLoginErrorsThreshold, PDO::PARAM_INT);
         $stmt->execute();
 
-        $affectedMembers = [];
+        $members = [];
 
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            $memberId = (int) $row['mitglied'];
+            $id = (int) $row['mitglied'];
 
-            $affectedMembers[] =
-                '<span class="ui-badge">' .((int) $row['numberOfLoginErrors']). '</span> ' .
-                '<a href="index.php?pid=intranet_person&amp;id=' .$memberId. '">' .
-                LibString::protectXSS(LibPerson::getNameString($memberId, 4)). '</a>';
+            $members[] =
+                '<span class="ui-badge">' .((int) $row['errors']). '</span> ' .
+                '<a href="index.php?pid=intranet_person&amp;id=' .$id. '">' .
+                LibString::protectXSS(LibPerson::getNameString($id, 4)). '</a>';
         }
 
         // The member links make this message markup, so it cannot go through
         // errorTexts, which escapes its entries. Every dynamic part above is
         // escaped or cast to an integer instead.
-        echo LibMessages::getErrorBoxHtml(LibString::protectXSS($logText). implode(', ', $affectedMembers));
+        echo LibMessages::getErrorBoxHtml(LibString::protectXSS($text). implode(', ', $members));
     }
 }

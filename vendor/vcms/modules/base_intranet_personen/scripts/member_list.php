@@ -46,8 +46,8 @@ echo '<div class="ui-card-body">';
 echo '<form action="index.php?pid=intranet_mitglied_listelebende" method="post">';
 echo '<fieldset class="flex flex-row flex-wrap items-center gap-2">';
 echo '<div>';
-echo '<label for="searchterm" class="sr-only">Suchbegriff</label>';
-echo '<input type="text" id="searchterm" name="searchterm" class="ui-form-control w-auto" placeholder="Suchbegriff" />';
+echo '<label for="search" class="sr-only">Suchbegriff</label>';
+echo '<input type="text" id="search" name="search" class="ui-form-control w-auto" placeholder="Suchbegriff" />';
 echo '</div> ';
 echo '<button type="submit" class="ui-btn ui-btn-outline-secondary"><i class="fa fa-search" aria-hidden="true"></i> Suchen</button>';
 echo '</fieldset>';
@@ -57,11 +57,11 @@ echo '</div>';
 
 
 // search term given?
-if (isset($_POST['searchterm']) && $_POST['searchterm'] != '') {
+if (isset($_POST['search']) && $_POST['search'] != '') {
     echo '<section class="flex flex-col gap-4">';
     echo '<h2>Gefundene Personen</h2>';
 
-    $searchPattern = '%' .LibValue::string($_POST['searchterm']). '%';
+    $pattern = '%' .LibValue::string($_POST['search']). '%';
 
     $stmt = LibDb::prepare('SELECT * FROM base_person WHERE gruppe != "X" AND gruppe != "T" AND gruppe != "C" AND (
 		anrede LIKE :anrede OR titel LIKE :titel OR rang LIKE :rang OR name LIKE :name OR vorname LIKE :vorname OR
@@ -72,35 +72,35 @@ if (isset($_POST['searchterm']) && $_POST['searchterm'] != '') {
 		semester_reception LIKE :semester_reception OR semester_promotion LIKE :semester_promotion OR
 		semester_philistrierung LIKE :semester_philistrierung OR semester_aufnahme LIKE :semester_aufnahme OR
 		semester_fusion LIKE :semester_fusion OR spitzname LIKE :spitzname) ORDER BY name, vorname');
-    $stmt->bindValue(':anrede', $searchPattern);
-    $stmt->bindValue(':titel', $searchPattern);
-    $stmt->bindValue(':rang', $searchPattern);
-    $stmt->bindValue(':name', $searchPattern);
-    $stmt->bindValue(':vorname', $searchPattern);
-    $stmt->bindValue(':zusatz1', $searchPattern);
-    $stmt->bindValue(':strasse1', $searchPattern);
-    $stmt->bindValue(':ort1', $searchPattern);
-    $stmt->bindValue(':plz1', $searchPattern);
-    $stmt->bindValue(':land1', $searchPattern);
-    $stmt->bindValue(':zusatz2', $searchPattern);
-    $stmt->bindValue(':strasse2', $searchPattern);
-    $stmt->bindValue(':ort2', $searchPattern);
-    $stmt->bindValue(':plz2', $searchPattern);
-    $stmt->bindValue(':land2', $searchPattern);
-    $stmt->bindValue(':telefon1', $searchPattern);
-    $stmt->bindValue(':telefon2', $searchPattern);
-    $stmt->bindValue(':mobiltelefon', $searchPattern);
-    $stmt->bindValue(':email', $searchPattern);
-    $stmt->bindValue(':webseite', $searchPattern);
-    $stmt->bindValue(':status', $searchPattern);
-    $stmt->bindValue(':beruf', $searchPattern);
-    $stmt->bindValue(':vita', $searchPattern);
-    $stmt->bindValue(':semester_reception', $searchPattern);
-    $stmt->bindValue(':semester_promotion', $searchPattern);
-    $stmt->bindValue(':semester_philistrierung', $searchPattern);
-    $stmt->bindValue(':semester_aufnahme', $searchPattern);
-    $stmt->bindValue(':semester_fusion', $searchPattern);
-    $stmt->bindValue(':spitzname', $searchPattern);
+    $stmt->bindValue(':anrede', $pattern);
+    $stmt->bindValue(':titel', $pattern);
+    $stmt->bindValue(':rang', $pattern);
+    $stmt->bindValue(':name', $pattern);
+    $stmt->bindValue(':vorname', $pattern);
+    $stmt->bindValue(':zusatz1', $pattern);
+    $stmt->bindValue(':strasse1', $pattern);
+    $stmt->bindValue(':ort1', $pattern);
+    $stmt->bindValue(':plz1', $pattern);
+    $stmt->bindValue(':land1', $pattern);
+    $stmt->bindValue(':zusatz2', $pattern);
+    $stmt->bindValue(':strasse2', $pattern);
+    $stmt->bindValue(':ort2', $pattern);
+    $stmt->bindValue(':plz2', $pattern);
+    $stmt->bindValue(':land2', $pattern);
+    $stmt->bindValue(':telefon1', $pattern);
+    $stmt->bindValue(':telefon2', $pattern);
+    $stmt->bindValue(':mobiltelefon', $pattern);
+    $stmt->bindValue(':email', $pattern);
+    $stmt->bindValue(':webseite', $pattern);
+    $stmt->bindValue(':status', $pattern);
+    $stmt->bindValue(':beruf', $pattern);
+    $stmt->bindValue(':vita', $pattern);
+    $stmt->bindValue(':semester_reception', $pattern);
+    $stmt->bindValue(':semester_promotion', $pattern);
+    $stmt->bindValue(':semester_philistrierung', $pattern);
+    $stmt->bindValue(':semester_aufnahme', $pattern);
+    $stmt->bindValue(':semester_fusion', $pattern);
+    $stmt->bindValue(':spitzname', $pattern);
 
     printPersons($stmt);
     echo '</section>';

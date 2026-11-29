@@ -31,10 +31,10 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
 }
 
 
-$orderby = 0;
+$order = 0;
 
-if (isset($_POST['orderby'])) {
-    $orderby = $_POST['orderby'];
+if (isset($_POST['order'])) {
+    $order = $_POST['order'];
 }
 
 if (isset($_POST['action']) && $_POST['action'] == 'delete') {
@@ -96,7 +96,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'delete') {
     }
 }
 
-switch ($orderby) {
+switch ($order) {
     case 0:
         $order = 'SUBSTRING(semester_reception, 3) DESC';
         break;
@@ -133,32 +133,32 @@ echo '<div class="ui-card-body">';
 echo '<form action="index.php?pid=intranet_admin_persons" method="post">';
 echo '<fieldset class="flex flex-row flex-wrap items-center gap-2">';
 
-echo '<label class="sr-only" for="orderby">Sortierung</label>';
-echo '<select id="orderby" name="orderby" class="ui-form-select w-auto" onchange="this.form.submit()">';
+echo '<label class="sr-only" for="order">Sortierung</label>';
+echo '<select id="order" name="order" class="ui-form-select w-auto" onchange="this.form.submit()">';
 echo '<option value="0" ';
 
-if (isset($_POST['orderby']) && $_POST['orderby'] == 0) {
+if (isset($_POST['order']) && $_POST['order'] == 0) {
     echo 'selected="selected"';
 }
 
 echo '>Receptionssemester</option>';
 echo '<option value="1" ';
 
-if (isset($_POST['orderby']) && $_POST['orderby'] == 1) {
+if (isset($_POST['order']) && $_POST['order'] == 1) {
     echo 'selected="selected"';
 }
 
 echo '>Name</option>';
 echo '<option value="2" ';
 
-if (isset($_POST['orderby']) && $_POST['orderby'] == 2) {
+if (isset($_POST['order']) && $_POST['order'] == 2) {
     echo 'selected="selected"';
 }
 
 echo '>Gruppe</option>';
 echo '<option value="3" ';
 
-if (isset($_POST['orderby']) && $_POST['orderby'] == 3) {
+if (isset($_POST['order']) && $_POST['order'] == 3) {
     echo 'selected="selected"';
 }
 

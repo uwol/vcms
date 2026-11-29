@@ -34,16 +34,16 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
 $lastInsertId = '';
 
 if (isset($_POST['category']) && isset($_POST['betroffenesmitglied']) && isset($_POST['text']) && trim(LibValue::string($_POST['text'])) != '') {
-    $affectedMember = null;
+    $member = null;
 
     if (is_numeric($_POST['betroffenesmitglied']) && $_POST['betroffenesmitglied'] > 0) {
-        $affectedMember = $_POST['betroffenesmitglied'];
+        $member = $_POST['betroffenesmitglied'];
     }
 
     $stmt = LibDb::prepare('INSERT INTO mod_news_news (kategorieid, eingabedatum, text, betroffenesmitglied, autor) VALUES (:kategorieid, NOW(), :text, :betroffenesmitglied, :autor)');
     $stmt->bindValue(':kategorieid', $_POST['category'], PDO::PARAM_INT);
     $stmt->bindValue(':text', trim(LibValue::string($_POST['text'])));
-    $stmt->bindValue(':betroffenesmitglied', $affectedMember, PDO::PARAM_INT);
+    $stmt->bindValue(':betroffenesmitglied', $member, PDO::PARAM_INT);
     $stmt->bindValue(':autor', LibAuth::getId(), PDO::PARAM_INT);
     $stmt->execute();
 
@@ -57,11 +57,11 @@ if (isset($_POST['action']) && $_POST['action'] == 'delete' && isset($_POST['id'
     $stmt = LibDb::prepare('SELECT *, DATEDIFF(NOW(), eingabedatum) AS datediff FROM mod_news_news WHERE id=:id');
     $stmt->bindValue(':id', $_POST['id'], PDO::PARAM_INT);
     $stmt->execute();
-    $newsRows = $stmt->fetch(PDO::FETCH_ASSOC);
+    $news = $stmt->fetch(PDO::FETCH_ASSOC);
 
     //can the news be deleted?
     if ((in_array('internetwart', LibAuth::getOffices()) || in_array('datenpflegewart', LibAuth::getOffices()))
-        || (is_array($newsRows) && $newsRows['autor'] == LibAuth::getId() && $newsRows['datediff'] < 7)) {
+        || (is_array($news) && $news['autor'] == LibAuth::getId() && $news['datediff'] < 7)) {
 
         $stmt = LibDb::prepare('DELETE FROM mod_news_news WHERE id = :id');
         $stmt->bindValue(':id', $_POST['id'], PDO::PARAM_INT);
@@ -122,17 +122,17 @@ $lastSetMonth = '';
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     //month name
-    $inputDate = (string) $row['eingabedatum'];
+    $date = (string) $row['eingabedatum'];
 
     // Each month is a section of its own
-    if ($lastSetMonth != substr($inputDate, 0, 7)) {
+    if ($lastSetMonth != substr($date, 0, 7)) {
         if ($lastSetMonth != '') {
             echo '</section>';
         }
 
         echo '<section class="flex flex-col gap-4">';
-        echo '<h2>' .LibTime::getMonth(LibTime::formatMonthString($inputDate)). ' ' .substr($inputDate, 0, 4). '</h2>';
-        $lastSetMonth = substr($inputDate, 0, 7);
+        echo '<h2>' .LibTime::getMonth(LibTime::formatMonthString($date)). ' ' .substr($date, 0, 4). '</h2>';
+        $lastSetMonth = substr($date, 0, 7);
     }
 
     echo '<div id="' .$row['id']. '" class="ui-card' .LibString::getLastInsertId($lastInsertId, LibValue::id($row['id'])). '">';

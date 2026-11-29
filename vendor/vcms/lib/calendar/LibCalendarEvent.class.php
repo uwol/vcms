@@ -90,14 +90,14 @@ class LibCalendarEvent
         $this->location = $location;
     }
 
-    public function setLinkUrl(?string $linkUrl): void
+    public function setLinkUrl(?string $url): void
     {
-        $this->linkUrl = $linkUrl;
+        $this->linkUrl = $url;
     }
 
-    public function setImageUrl(?string $imageUrl): void
+    public function setImageUrl(?string $url): void
     {
-        $this->imageUrl = $imageUrl;
+        $this->imageUrl = $url;
     }
 
     public function isAttended(?bool $attended): void
@@ -105,9 +105,9 @@ class LibCalendarEvent
         $this->attended = $attended;
     }
 
-    public function setAttendedIcon(?string $attendedIcon): void
+    public function setAttendedIcon(?string $icon): void
     {
-        $this->attendedIcon = $attendedIcon;
+        $this->attendedIcon = $icon;
     }
 
     public function getStartDateTime(): ?string
@@ -142,12 +142,12 @@ class LibCalendarEvent
         //days between startDate and endDate
 
         $retstr = '';
-        $timeString = '';
+        $time = '';
 
-        //format timeString
+        // Format the time
         if (!$this->allDay) { //event with timeinfo?
             if ($forDate == $this->getStartDate()) {
-                $timeString = LibTime::formatTimeString($this->startDateTime);
+                $time = LibTime::formatTimeString($this->startDateTime);
             }
         }
 
@@ -155,7 +155,7 @@ class LibCalendarEvent
         * print event
         */
         $retstr .= '<div id="t' .$this->id. '_' .$forDate. '" class="calendar-event">';
-        $retstr .= '<div><time datetime="' .LibTime::formatUtcString($this->startDateTime). '">' .$timeString. '</time></div>';
+        $retstr .= '<div><time datetime="' .LibTime::formatUtcString($this->startDateTime). '">' .$time. '</time></div>';
 
         //link
         if ($this->linkUrl != '') {

@@ -42,10 +42,10 @@ class File extends FolderElement
 
     public function getExtension(): ?string
     {
-        $path_parts = pathinfo((string) $this->name);
+        $parts = pathinfo((string) $this->name);
 
-        if (isset($path_parts['extension'])) {
-            return strtolower($path_parts['extension']);
+        if (isset($parts['extension'])) {
+            return strtolower($parts['extension']);
         }
 
         return null;

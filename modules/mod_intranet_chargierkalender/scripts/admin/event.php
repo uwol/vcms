@@ -54,26 +54,26 @@ if (isset($_REQUEST['action']) && $_REQUEST['action'] == "blank") {
 }
 //blank data to save
 elseif (isset($_REQUEST['action']) && $_REQUEST['action'] == "insert") {
-    if (!isset($_POST['form_complete']) || !$_POST['form_complete']) {
+    if (!isset($_POST['complete']) || !$_POST['complete']) {
         die("Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.");
     }
 
-    $valueArray = $_REQUEST;
-    $valueArray['datum'] = LibTime::assureMysqlDateTime($valueArray['datum']);
+    $values = $_REQUEST;
+    $values['datum'] = LibTime::assureMysqlDateTime($values['datum']);
 
-    $array = LibDb::insertRow($fields, $valueArray, "mod_chargierkalender_veranstaltung", ["id" => '']);
+    $array = LibDb::insertRow($fields, $values, "mod_chargierkalender_veranstaltung", ["id" => '']);
     LibMessages::addNotification('Die Chargierveranstaltung wurde gespeichert.');
 }
 //data modification
 elseif (isset($_REQUEST['action']) && $_REQUEST['action'] == "update") {
-    if (!isset($_POST['form_complete']) || !$_POST['form_complete']) {
+    if (!isset($_POST['complete']) || !$_POST['complete']) {
         die("Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.");
     }
 
-    $valueArray = $_REQUEST;
-    $valueArray['datum'] = LibTime::assureMysqlDateTime($valueArray['datum']);
+    $values = $_REQUEST;
+    $values['datum'] = LibTime::assureMysqlDateTime($values['datum']);
 
-    $array = LibDb::updateRow($fields, $valueArray, "mod_chargierkalender_veranstaltung", ["id" => $id]);
+    $array = LibDb::updateRow($fields, $values, "mod_chargierkalender_veranstaltung", ["id" => $id]);
     LibMessages::addNotification('Die Chargierveranstaltung wurde gespeichert.');
 }
 // select
@@ -127,7 +127,7 @@ echo '<div class="ui-card-body">';
 echo '<form action="index.php?pid=intranet_chargierkalender_adminveranstaltung' .$extraActionParam. '" method="post">';
 echo '<fieldset>';
 
-echo '<input type="hidden" name="formType" value="eventData" />';
+echo '<input type="hidden" name="form" value="data" />';
 echo '<input type="hidden" name="id" value="' .$array['id']. '" />';
 
 LibForm::printTextInput('id', 'Id', $array['id'], 'text', true);
@@ -135,7 +135,7 @@ LibForm::printDateTimeInput('datum', 'Datum und Uhrzeit (00:00 = ganztägig)', $
 LibForm::printAssociationsDropDownBox("verein", "Verein", LibValue::id($array['verein']), true, false);
 LibForm::printTextInput('beschreibung', 'Beschreibung', $array['beschreibung']);
 
-echo '<input type="hidden" name="form_complete" value="1" />';
+echo '<input type="hidden" name="complete" value="1" />';
 
 LibForm::printSubmitButton('Speichern');
 

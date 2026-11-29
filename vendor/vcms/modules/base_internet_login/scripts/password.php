@@ -34,7 +34,7 @@ if (!defined('VCMS')) {
 
 
 if (isset($_POST['email']) && $_POST['email'] != '' &&
-        isset($_POST['geburtsdatum']) && $_POST['geburtsdatum'] != '') {
+        isset($_POST['birthdate']) && $_POST['birthdate'] != '') {
 
     if (!LibString::isValidEmail($_POST['email'])) {
         LibMessages::addError('Die angegebene Adresse ist keine E-Mail-Adresse.');
@@ -51,24 +51,24 @@ if (isset($_POST['email']) && $_POST['email'] != '' &&
             //no birthday stored, password reset is not allowed
             //burn CPU-cycles
             LibAuth::encryptPassword('dummyPassword');
-        } elseif ($row['datum_geburtstag'] != LibTime::assureMysqlDate($_POST['geburtsdatum'])) {
+        } elseif ($row['datum_geburtstag'] != LibTime::assureMysqlDate($_POST['birthdate'])) {
             //burn CPU-cycles
             LibAuth::encryptPassword('dummyPassword');
         } else {
             //generate new password
-            $newPassword = LibString::randomAlphaNumericString(20);
+            $password = LibString::randomAlphaNumericString(20);
 
-            while (!LibAuth::isValidPassword($newPassword)) {
-                $newPassword = LibString::randomAlphaNumericString(20);
+            while (!LibAuth::isValidPassword($password)) {
+                $password = LibString::randomAlphaNumericString(20);
             }
 
             //save new password
-            LibAuth::savePassword($row['id'], $newPassword, true);
+            LibAuth::savePassword($row['id'], $password, true);
 
             //send reset password
             $text =
                 'Auf ' .LibGlobal::getSiteUrl(). ' wurde ein neues Passwort für den Benutzer ' .$row['email']. ' erzeugt. ' .PHP_EOL.PHP_EOL.
-                'Das neue Passwort lautet ' .$newPassword. ' und kann im Intranet geändert werden.';
+                'Das neue Passwort lautet ' .$password. ' und kann im Intranet geändert werden.';
 
             $mail = LibMail::createPHPMailer();
 
@@ -97,7 +97,7 @@ echo '<form action="index.php?pid=password" method="post">';
 echo '<fieldset>';
 
 LibForm::printTextInput('email', 'E-Mail-Adresse', '', 'email', false, true);
-LibForm::printDateInput('geburtsdatum', 'Geburtsdatum', '', false, true, [], '', date('Y-m-d'));
+LibForm::printDateInput('birthdate', 'Geburtsdatum', '', false, true, [], '', date('Y-m-d'));
 LibForm::printSubmitButton('<i class="fa fa-pencil-square-o" aria-hidden="true"></i> Neues Passwort anfordern');
 
 echo '</fieldset>';

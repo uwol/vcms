@@ -77,22 +77,22 @@ if (!LibGenericStorage::attributeExistsInCurrentModule('show_haftungshinweis')) 
 $mailsent = false;
 
 if (LibGenericStorage::loadValueInCurrentModule('show_form')) {
-    if (isset($_POST['name']) && isset($_POST['phone']) && isset($_POST['emailaddress']) && isset($_POST['message'])) {
-        $error_emailaddress = false;
-        $error_message = false;
+    if (isset($_POST['name']) && isset($_POST['phone']) && isset($_POST['email']) && isset($_POST['message'])) {
+        $invalidEmail = false;
+        $emptyMessage = false;
 
-        if (!LibString::isValidEmail($_POST['emailaddress'])) {
-            $error_emailaddress = true;
+        if (!LibString::isValidEmail($_POST['email'])) {
+            $invalidEmail = true;
             LibMessages::addError('Die angegebene E-Mail-Adresse ist nicht korrekt.');
         }
 
         if (trim(LibValue::string($_POST['message'])) == '') {
-            $error_message = true;
+            $emptyMessage = true;
             LibMessages::addError('Es wurde keine Nachricht eingegeben.');
         }
 
-        if (!$error_emailaddress && !$error_message) {
-            $message = LibValue::string($_POST['name']). ' mit der Telefonnummer ' .LibValue::string($_POST['phone']). ' und der E-Mail-Adresse ' .LibValue::string($_POST['emailaddress']). ' hat über das Kontaktformular folgende Nachricht geschrieben:' . PHP_EOL;
+        if (!$invalidEmail && !$emptyMessage) {
+            $message = LibValue::string($_POST['name']). ' mit der Telefonnummer ' .LibValue::string($_POST['phone']). ' und der E-Mail-Adresse ' .LibValue::string($_POST['email']). ' hat über das Kontaktformular folgende Nachricht geschrieben:' . PHP_EOL;
             $message .= PHP_EOL;
             $message .= LibValue::string($_POST['message']);
 
@@ -102,7 +102,7 @@ if (LibGenericStorage::loadValueInCurrentModule('show_form')) {
             // The mail is plain text, therefore no HTML escaping
             $mail->Subject = 'E-Mail von ' .LibValue::string($_POST['name']). ' über ' . LibGlobal::getSiteUrl();
             $mail->Body = $message;
-            $mail->addReplyTo(LibValue::string($_POST['emailaddress']));
+            $mail->addReplyTo(LibValue::string($_POST['email']));
 
             if ($mail->send()) {
                 $mailsent = true;
@@ -117,10 +117,10 @@ if (LibGenericStorage::loadValueInCurrentModule('show_form')) {
 /*
 * output
 */
-$associationSchema = LibAssociation::getAssociationSchema();
+$schema = LibAssociation::getAssociationSchema();
 
 echo '<script type="application/ld+json">';
-echo json_encode($associationSchema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
+echo json_encode($schema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
 echo '</script>';
 
 
@@ -208,8 +208,8 @@ if (LibGenericStorage::loadValueInCurrentModule('show_form')) {
 
         $email = '';
 
-        if (isset($_POST['emailaddress']) && $_POST['emailaddress'] != '') {
-            $email = $_POST['emailaddress'];
+        if (isset($_POST['email']) && $_POST['email'] != '') {
+            $email = $_POST['email'];
         }
 
         $phone = '';
@@ -230,7 +230,7 @@ if (LibGenericStorage::loadValueInCurrentModule('show_form')) {
         echo '<fieldset>';
 
         LibForm::printTextInput('name', 'Name', $name, 'text', false, true);
-        LibForm::printTextInput('emailaddress', 'E-Mail-Adresse', $email, 'email', false, true);
+        LibForm::printTextInput('email', 'E-Mail-Adresse', $email, 'email', false, true);
         LibForm::printTextInput('phone', 'Telefonnummer', $phone, 'tel', false, true);
         LibForm::printTextarea('message', 'Nachricht', $message, false, true);
         LibForm::printSubmitButton('<i class="fa fa-envelope-o" aria-hidden="true"></i> Abschicken');

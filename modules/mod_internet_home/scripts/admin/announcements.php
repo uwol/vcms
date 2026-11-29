@@ -99,11 +99,11 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     echo '<tr>';
     echo '<td class="img-column">';
 
-    $posssibleImage = LibModuleHandler::getModuleDirectory(). '/custom/img/' .$row['id']. '.jpg';
+    $image = LibModuleHandler::getModuleDirectory(). '/custom/img/' .$row['id']. '.jpg';
 
-    if (is_file($posssibleImage)) {
+    if (is_file($image)) {
         echo '<a href="index.php?pid=intranet_admin_announcement&amp;id=' .$row['id']. '">';
-        echo '<img src="'.$posssibleImage.'" class="max-w-full h-auto block mx-auto" alt="" />';
+        echo '<img src="'.$image.'" class="max-w-full h-auto block mx-auto" alt="" />';
         echo '</a>';
     }
 

@@ -23,7 +23,7 @@ class LibMail
 {
     public static function createPHPMailer(?string $fromName = ''): \PHPMailer\PHPMailer\PHPMailer
     {
-        $smtpPort = LibGenericStorage::loadValue('base_core', 'smtp_port');
+        $port = LibGenericStorage::loadValue('base_core', 'smtp_port');
 
         $mail = new \PHPMailer\PHPMailer\PHPMailer();
         $mail->setFrom(LibSystemConfig::get()->emailInfo, (string) $fromName);
@@ -34,16 +34,16 @@ class LibMail
         $mail->Host = LibValue::string(LibGenericStorage::loadValue('base_core', 'smtp_host'));
 
         // Without a configured port PHPMailer keeps its default, as it did for the former null
-        if ($smtpPort !== null && $smtpPort !== '') {
-            $mail->Port = LibValue::int($smtpPort);
+        if ($port !== null && $port !== '') {
+            $mail->Port = LibValue::int($port);
         }
 
         $mail->Username = LibValue::string(LibGenericStorage::loadValue('base_core', 'smtp_username'));
         $mail->Password = LibValue::string(LibGenericStorage::loadValue('base_core', 'smtp_password'));
 
-        if ($smtpPort == 465) {
+        if ($port == 465) {
             $mail->SMTPSecure = \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_SMTPS;
-        } elseif ($smtpPort == 587) {
+        } elseif ($port == 587) {
             $mail->SMTPSecure = \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
         }
 

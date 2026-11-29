@@ -50,14 +50,14 @@ class LibSecurityManager
     * Null stands for an unknown page or include, e.g. from LibModuleHandler::getPage(), and grants
     * no access
     */
-    public static function hasAccess(\vcms\module\LibRestrictableElement|\vcms\menu\LibMenuElement|null $libElement): bool
+    public static function hasAccess(\vcms\module\LibRestrictableElement|\vcms\menu\LibMenuElement|null $element): bool
     {
-        if ($libElement === null) {
+        if ($element === null) {
             return false;
         }
 
         // Public page
-        if (!$libElement->hasAccessRestriction()) {
+        if (!$element->hasAccessRestriction()) {
             return true;
         }
 
@@ -66,34 +66,34 @@ class LibSecurityManager
             return false;
         }
 
-        $accessRestriction = $libElement->getAccessRestriction();
+        $restriction = $element->getAccessRestriction();
 
-        return $accessRestriction !== null && $accessRestriction->isFulfilledBy(LibAuth::getGroup(), LibAuth::getOffices());
+        return $restriction !== null && $restriction->isFulfilledBy(LibAuth::getGroup(), LibAuth::getOffices());
     }
 
-    /** @param list<\vcms\module\LibAccessRestriction> $accessRestrictions */
-    public static function generateAggregatedAccessRestriction(array $accessRestrictions): \vcms\module\LibAccessRestriction
+    /** @param list<\vcms\module\LibAccessRestriction> $restrictions */
+    public static function generateAggregatedAccessRestriction(array $restrictions): \vcms\module\LibAccessRestriction
     {
-        $includedGroups = [];
+        $groups = [];
         $modifyGroups = true;
         $freshGroups = true;
 
-        $includedOffices = [];
+        $offices = [];
         $modifyOffices = true;
         $freshOffices = true;
 
         //no foreach, as otherwise php4 does copy-by-value!
-        for ($i = 0; $i < count($accessRestrictions); $i++) {
-            $accessRestriction = $accessRestrictions[$i];
+        for ($i = 0; $i < count($restrictions); $i++) {
+            $restriction = $restrictions[$i];
 
             /*
             * aggregate groups
             */
             if ($modifyGroups) {
                 //element without group restriction?
-                if (!$accessRestriction->hasGroupsRestriction()) {
+                if (!$restriction->hasGroupsRestriction()) {
                     //remove group filder
-                    $includedGroups = [];
+                    $groups = [];
                     //protect group filter from modification
                     $modifyGroups = false;
                     $freshGroups = false;
@@ -103,13 +103,13 @@ class LibSecurityManager
                     //first iteration
                     if ($freshGroups) {
                         //add all groups
-                        $includedGroups = $accessRestriction->getGroups() ?? [];
+                        $groups = $restriction->getGroups() ?? [];
                         $freshGroups = false;
                     } else {
                         //remove all groups not contained in the restriction
-                        $includedGroups = array_unique(array_merge(
-                            $includedGroups,
-                            $accessRestriction->getGroups() ?? []
+                        $groups = array_unique(array_merge(
+                            $groups,
+                            $restriction->getGroups() ?? []
                         ));
                     }
                 }
@@ -120,9 +120,9 @@ class LibSecurityManager
             */
             if ($modifyOffices) {
                 //element without function restriction?
-                if (!$accessRestriction->hasOfficesRestriction()) {
+                if (!$restriction->hasOfficesRestriction()) {
                     //remove function filter
-                    $includedOffices = [];
+                    $offices = [];
                     //protect function filter from modification
                     $modifyOffices = false;
                     $freshOffices = false;
@@ -132,31 +132,31 @@ class LibSecurityManager
                     //if first iteration
                     if ($freshOffices) {
                         //add all functions
-                        $includedOffices = $accessRestriction->getOffices() ?? [];
+                        $offices = $restriction->getOffices() ?? [];
                         $freshOffices = false;
                     } else {
                         //remove all functions not contained in the restriction
-                        $includedOffices = array_unique(array_merge(
-                            $includedOffices,
-                            $accessRestriction->getOffices() ?? []
+                        $offices = array_unique(array_merge(
+                            $offices,
+                            $restriction->getOffices() ?? []
                         ));
                     }
                 }
             }
         }
 
-        if (count($includedGroups) == 0) {
-            $includedGroups = null;
+        if (count($groups) == 0) {
+            $groups = null;
         } else {
-            $includedGroups = array_values(array_unique($includedGroups));
+            $groups = array_values(array_unique($groups));
         }
 
-        if (count($includedOffices) == 0) {
-            $includedOffices = null;
+        if (count($offices) == 0) {
+            $offices = null;
         } else {
-            $includedOffices = array_values(array_unique($includedOffices));
+            $offices = array_values(array_unique($offices));
         }
 
-        return new \vcms\module\LibAccessRestriction($includedGroups, $includedOffices);
+        return new \vcms\module\LibAccessRestriction($groups, $offices);
     }
 }

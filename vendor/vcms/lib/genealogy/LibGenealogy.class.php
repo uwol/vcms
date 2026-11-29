@@ -32,9 +32,9 @@ class LibGenealogy
     public function __construct(int|string|null $root, int $depth, int|string|null $memberId, array $ancestorIds = [])
     {
         $retstr = '';
-        $genealogyRoot = new LibGenealogyElement($root, $memberId);
-        $retstr .= $genealogyRoot->getString($depth);
-        $leibsoehne = $genealogyRoot->searchLeibSoehne();
+        $element = new LibGenealogyElement($root, $memberId);
+        $retstr .= $element->getString($depth);
+        $leibsoehne = $element->searchLeibSoehne();
 
         // Do not descend into an ancestor again, because the leibmitglied references may form a cycle
         $ancestorIds[] = $root;

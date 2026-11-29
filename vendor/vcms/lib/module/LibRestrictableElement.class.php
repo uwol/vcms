@@ -24,9 +24,9 @@ class LibRestrictableElement
     /** @var ?\vcms\module\LibAccessRestriction */
     public $accessRestriction;
 
-    public function __construct(?\vcms\module\LibAccessRestriction $accessRestriction)
+    public function __construct(?\vcms\module\LibAccessRestriction $restriction)
     {
-        $this->accessRestriction = $accessRestriction;
+        $this->accessRestriction = $restriction;
     }
 
     /** @return \vcms\module\LibAccessRestriction|null */

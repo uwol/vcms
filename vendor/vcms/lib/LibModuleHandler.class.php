@@ -44,8 +44,8 @@ class LibModuleHandler
      */
     public static function getModModuleFiles(): array
     {
-        $modModulesAbsolutePath = LibFilesystem::getAbsolutePath(self::MOD_MODULES_RELATIVE_PATH);
-        $entries = scandir($modModulesAbsolutePath);
+        $path = LibFilesystem::getAbsolutePath(self::MOD_MODULES_RELATIVE_PATH);
+        $entries = scandir($path);
 
         if ($entries === false) {
             return [];
@@ -61,8 +61,8 @@ class LibModuleHandler
      */
     public static function getBaseModuleFiles(): array
     {
-        $baseModulesAbsolutePath = LibFilesystem::getAbsolutePath(self::BASE_MODULES_RELATIVE_PATH);
-        $entries = scandir($baseModulesAbsolutePath);
+        $path = LibFilesystem::getAbsolutePath(self::BASE_MODULES_RELATIVE_PATH);
+        $entries = scandir($path);
 
         if ($entries === false) {
             return [];
@@ -87,31 +87,31 @@ class LibModuleHandler
 
         $modModuleFiles = self::getModModuleFiles();
         $baseModuleFiles = self::getBaseModuleFiles();
-        $moduleRelativePaths = [];
+        $relativePaths = [];
 
-        foreach ($modModuleFiles as $moduleFile) {
-            $moduleRelativePaths[$moduleFile] = self::MOD_MODULES_RELATIVE_PATH. '/' .$moduleFile;
+        foreach ($modModuleFiles as $file) {
+            $relativePaths[$file] = self::MOD_MODULES_RELATIVE_PATH. '/' .$file;
         }
 
-        foreach ($baseModuleFiles as $moduleFile) {
-            $moduleRelativePaths[$moduleFile] = self::BASE_MODULES_RELATIVE_PATH. '/' .$moduleFile;
+        foreach ($baseModuleFiles as $file) {
+            $relativePaths[$file] = self::BASE_MODULES_RELATIVE_PATH. '/' .$file;
         }
 
-        foreach ($moduleRelativePaths as $moduleFile => $moduleRelativePath) {
-            $moduleAbsolutePath = LibFilesystem::getAbsolutePath($moduleRelativePath);
+        foreach ($relativePaths as $file => $relativePath) {
+            $absolutePath = LibFilesystem::getAbsolutePath($relativePath);
 
-            if (is_dir($moduleAbsolutePath)) {
-                self::initModule($moduleFile, $moduleRelativePath);
+            if (is_dir($absolutePath)) {
+                self::initModule($file, $relativePath);
             }
         }
     }
 
-    public static function initModule(string $moduleDirectory, ?string $moduleRelativePath): void
+    public static function initModule(string $directory, ?string $relativePath): void
     {
-        $moduleAbsolutePath = LibFilesystem::getAbsolutePath($moduleRelativePath);
+        $absolutePath = LibFilesystem::getAbsolutePath($relativePath);
 
-        if (file_exists($moduleAbsolutePath. '/meta.json')) {
-            $module = LibModuleParser::parseMetaJson($moduleDirectory, $moduleRelativePath);
+        if (file_exists($absolutePath. '/meta.json')) {
+            $module = LibModuleParser::parseMetaJson($directory, $relativePath);
 
             // An unreadable meta.json, e.g. from a broken upload, disables only this module; the parser
             // has reported the problem already
@@ -119,11 +119,11 @@ class LibModuleHandler
                 return;
             }
 
-            self::$modules[$moduleDirectory] = $module;
+            self::$modules[$directory] = $module;
             $valid = self::validateModule($module);
 
             if ($valid) {
-                self::registerModule($module, $moduleRelativePath);
+                self::registerModule($module, $relativePath);
             }
         }
     }
@@ -133,14 +133,14 @@ class LibModuleHandler
         $result = true;
 
         foreach ($module->pages as $page) {
-            $accessRestriction = $page->getAccessRestriction();
+            $restriction = $page->getAccessRestriction();
 
             // Does the page have a restriction?
-            if ($accessRestriction !== null) {
+            if ($restriction !== null) {
                 // Does the page have an office restriction?
-                if ($accessRestriction->hasOfficesRestriction()) {
+                if ($restriction->hasOfficesRestriction()) {
                     $impossibleOffices = array_diff(
-                        $accessRestriction->getOffices() ?? [],
+                        $restriction->getOffices() ?? [],
                         LibSecurityManager::getPossibleOffices()
                     );
 
@@ -153,14 +153,14 @@ class LibModuleHandler
         }
 
         foreach ($module->includes as $include) {
-            $accessRestriction = $include->getAccessRestriction();
+            $restriction = $include->getAccessRestriction();
 
             // Does the include have a restriction?
-            if ($accessRestriction !== null) {
+            if ($restriction !== null) {
                 // Does the include have an office restriction?
-                if ($accessRestriction->hasOfficesRestriction()) {
+                if ($restriction->hasOfficesRestriction()) {
                     $impossibleOffices = array_diff(
-                        $accessRestriction->getOffices() ?? [],
+                        $restriction->getOffices() ?? [],
                         LibSecurityManager::getPossibleOffices()
                     );
 
@@ -185,23 +185,23 @@ class LibModuleHandler
             }
         }
 
-        foreach ($module->menuElementsInternet as $menuElement) {
-            if (!self::menuElementHasValidPid($menuElement, $module->pages)) {
-                LibMessages::addError('Die Seiten-Id ' .$menuElement->getPid(). ' in Modul ' .$module->name. ' existiert nicht für eine Seite, ist aber in einem Menüeintrag angegeben.');
+        foreach ($module->menuElementsInternet as $element) {
+            if (!self::menuElementHasValidPid($element, $module->pages)) {
+                LibMessages::addError('Die Seiten-Id ' .$element->getPid(). ' in Modul ' .$module->name. ' existiert nicht für eine Seite, ist aber in einem Menüeintrag angegeben.');
                 $result = false;
             }
         }
 
-        foreach ($module->menuElementsIntranet as $menuElement) {
-            if (!self::menuElementHasValidPid($menuElement, $module->pages)) {
-                LibMessages::addError('Die Seiten-Id ' .$menuElement->getPid(). ' in Modul ' .$module->name. ' existiert nicht für eine Seite, ist aber in einem Menüeintrag angegeben.');
+        foreach ($module->menuElementsIntranet as $element) {
+            if (!self::menuElementHasValidPid($element, $module->pages)) {
+                LibMessages::addError('Die Seiten-Id ' .$element->getPid(). ' in Modul ' .$module->name. ' existiert nicht für eine Seite, ist aber in einem Menüeintrag angegeben.');
                 $result = false;
             }
         }
 
-        foreach ($module->menuElementsAdministration as $menuElement) {
-            if (!self::menuElementHasValidPid($menuElement, $module->pages)) {
-                LibMessages::addError('Die Seiten-Id ' .$menuElement->getPid(). ' in Modul ' .$module->name. ' existiert nicht für eine Seite, ist aber in einem Menüeintrag angegeben.');
+        foreach ($module->menuElementsAdministration as $element) {
+            if (!self::menuElementHasValidPid($element, $module->pages)) {
+                LibMessages::addError('Die Seiten-Id ' .$element->getPid(). ' in Modul ' .$module->name. ' existiert nicht für eine Seite, ist aber in einem Menüeintrag angegeben.');
                 $result = false;
             }
         }
@@ -209,14 +209,14 @@ class LibModuleHandler
         return $result;
     }
 
-    public static function registerModule(\vcms\module\LibModule $module, ?string $moduleRelativePath): void
+    public static function registerModule(\vcms\module\LibModule $module, ?string $path): void
     {
         foreach ($module->pages as $page) {
-            $page->setDirectory($moduleRelativePath. '/' .$page->getDirectory());
+            $page->setDirectory($path. '/' .$page->getDirectory());
         }
 
         foreach ($module->includes as $include) {
-            $include->setDirectory($moduleRelativePath .'/'. $include->getDirectory());
+            $include->setDirectory($path .'/'. $include->getDirectory());
         }
 
         foreach ($module->pages as $pid => $page) {
@@ -229,69 +229,69 @@ class LibModuleHandler
             self::$iidToModulePointer[$iid] = $module;
         }
 
-        foreach ($module->menuElementsInternet as $menuElement) {
-            self::menuElementAddAccessRestriction($menuElement, $module->pages);
-            self::menuInternet()->addMenuElement($menuElement);
+        foreach ($module->menuElementsInternet as $element) {
+            self::menuElementAddAccessRestriction($element, $module->pages);
+            self::menuInternet()->addMenuElement($element);
         }
 
-        foreach ($module->menuElementsIntranet as $menuElement) {
-            self::menuElementAddAccessRestriction($menuElement, $module->pages);
-            self::menuIntranet()->addMenuElement($menuElement);
+        foreach ($module->menuElementsIntranet as $element) {
+            self::menuElementAddAccessRestriction($element, $module->pages);
+            self::menuIntranet()->addMenuElement($element);
         }
 
-        foreach ($module->menuElementsAdministration as $menuElement) {
-            self::menuElementAddAccessRestriction($menuElement, $module->pages);
-            self::menuAdministration()->addMenuElement($menuElement);
+        foreach ($module->menuElementsAdministration as $element) {
+            self::menuElementAddAccessRestriction($element, $module->pages);
+            self::menuAdministration()->addMenuElement($element);
         }
     }
 
     /** @param array<int|string, \vcms\module\LibPage> $pages */
-    public static function menuElementHasValidPid(\vcms\menu\LibMenuElement $menuElement, array $pages): bool
+    public static function menuElementHasValidPid(\vcms\menu\LibMenuElement $element, array $pages): bool
     {
-        if ($menuElement->getPid() != '' && ($menuElement->getType() == 1 || $menuElement->getType() == 2)) {
-            $pidPresent = false;
+        if ($element->getPid() != '' && ($element->getType() == 1 || $element->getType() == 2)) {
+            $present = false;
 
             foreach ($pages as $page) {
-                if ($page->getPid() == $menuElement->getPid()) {
-                    $pidPresent = true;
+                if ($page->getPid() == $element->getPid()) {
+                    $present = true;
                 }
             }
         } else {
-            $pidPresent = true;
+            $present = true;
         }
 
-        return $pidPresent;
+        return $present;
     }
 
     /** @param array<int|string, \vcms\module\LibPage> $pages */
-    public static function menuElementAddAccessRestriction(\vcms\menu\LibMenuElement $menuElement, array $pages): void
+    public static function menuElementAddAccessRestriction(\vcms\menu\LibMenuElement $element, array $pages): void
     {
         //for all menu entries except external links
-        if ($menuElement->getType() != 3) {
-            if ($menuElement->getPid() != '') {
-                $pageFound = false;
+        if ($element->getType() != 3) {
+            if ($element->getPid() != '') {
+                $found = false;
 
                 foreach ($pages as $page) {
                     //select the page for the pid
-                    if ($page->getPid() == $menuElement->getPid()) {
-                        $menuElement->setAccessRestriction($page->getAccessRestriction());
-                        $pageFound = true;
+                    if ($page->getPid() == $element->getPid()) {
+                        $element->setAccessRestriction($page->getAccessRestriction());
+                        $found = true;
                     }
                 }
 
-                if (!$pageFound) {
-                    LibMessages::addError('Für das Menüelement ' .$menuElement->getPid(). ' existiert keine Seite.');
+                if (!$found) {
+                    LibMessages::addError('Für das Menüelement ' .$element->getPid(). ' existiert keine Seite.');
                 }
             }
         }
 
         //a menu folder?
-        if ($menuElement->getType() == 2 && $menuElement instanceof \vcms\menu\LibMenuFolder) {
-            $elements = $menuElement->getElements();
+        if ($element->getType() == 2 && $element instanceof \vcms\menu\LibMenuFolder) {
+            $elements = $element->getElements();
 
             for ($i = 0;$i < count($elements);$i++) {
-                $subMenuElement = $elements[$i];
-                self::menuElementAddAccessRestriction($subMenuElement, $pages);
+                $child = $elements[$i];
+                self::menuElementAddAccessRestriction($child, $pages);
             }
         }
     }
@@ -369,12 +369,12 @@ class LibModuleHandler
         return null;
     }
 
-    public static function getModuleByModuleid(?string $moduleid): ?\vcms\module\LibModule
+    public static function getModuleByModuleid(?string $id): ?\vcms\module\LibModule
     {
-        if (!self::isKnownId($moduleid, self::$modules)) {
-            LibMessages::addError('Angeforderte Modul-Id ' .$moduleid. ' unbekannt.');
+        if (!self::isKnownId($id, self::$modules)) {
+            LibMessages::addError('Angeforderte Modul-Id ' .$id. ' unbekannt.');
         } else {
-            return self::$modules[$moduleid];
+            return self::$modules[$id];
         }
 
         return null;
@@ -403,9 +403,9 @@ class LibModuleHandler
         return self::getModuleByIncludeid($iid)?->getPath();
     }
 
-    public static function getModuleDirectoryByModuleid(?string $moduleid): ?string
+    public static function getModuleDirectoryByModuleid(?string $id): ?string
     {
-        return self::getModuleByModuleid($moduleid)?->getPath();
+        return self::getModuleByModuleid($id)?->getPath();
     }
 
     public static function getModuleDirectory(): ?string
@@ -421,9 +421,9 @@ class LibModuleHandler
         return null;
     }
 
-    public static function moduleIsAvailable(?string $moduleId): bool
+    public static function moduleIsAvailable(?string $id): bool
     {
-        return self::isKnownId($moduleId, self::$modules);
+        return self::isKnownId($id, self::$modules);
     }
 
     /** @return array<int|string, \vcms\module\LibModule> */

@@ -74,7 +74,7 @@ if (!is_array($row)) {
 * actions
 */
 if ($ownprofile) {
-    if (isset($_POST['formType']) && $_POST['formType'] == 'personData') {
+    if (isset($_POST['form']) && $_POST['form'] == 'data') {
         $leibMember = '';
 
         if (isset($_POST['leibmitglied'])) {
@@ -163,16 +163,16 @@ if ($ownprofile) {
             $stmt->bindValue(':id', LibAuth::getId(), PDO::PARAM_INT);
             $stmt->execute();
         }
-    } elseif (isset($_POST['formType']) && $_POST['formType'] == 'photoDataUpload') {
-        $uploadedFile = LibValue::array($_FILES['bilddatei'] ?? null);
+    } elseif (isset($_POST['form']) && $_POST['form'] == 'photo') {
+        $file = LibValue::array($_FILES['image'] ?? null);
 
-        if (isset($uploadedFile['tmp_name']) && $uploadedFile['tmp_name'] != '') {
-            LibImage::savePersonPhotoByFilesArray(LibAuth::getId(), 'bilddatei');
+        if (isset($file['tmp_name']) && $file['tmp_name'] != '') {
+            LibImage::savePersonPhotoByFilesArray(LibAuth::getId(), 'image');
         }
-    } elseif (isset($_POST['formType']) && $_POST['formType'] == 'personPassword') {
-        $oldPassword = $_POST['oldpwd'] ?? '';
-        $newPassword1 = $_POST['newpwd1'] ?? '';
-        $newPassword2 = $_POST['newpwd2'] ?? '';
+    } elseif (isset($_POST['form']) && $_POST['form'] == 'password') {
+        $oldPassword = $_POST['password'] ?? '';
+        $newPassword1 = $_POST['password1'] ?? '';
+        $newPassword2 = $_POST['password2'] ?? '';
 
         if (!LibAuth::checkPasswordForPerson(LibAuth::getId(), $oldPassword)) {
             LibMessages::addError('Das alte Passwort ist nicht korrekt.');
@@ -183,7 +183,7 @@ if ($ownprofile) {
         } else {
             LibAuth::savePassword(LibAuth::getId(), $newPassword1);
         }
-    } elseif (isset($_POST['action']) && $_POST['action'] == 'photoDelete') {
+    } elseif (isset($_POST['action']) && $_POST['action'] == 'delete') {
         LibImage::deletePersonPhoto(LibAuth::getId());
     }
 }
@@ -211,10 +211,10 @@ if (!is_array($row)) {
 * header
 */
 
-$personSchema = LibPerson::getPersonSchema($row);
+$schema = LibPerson::getPersonSchema($row);
 
 echo '<script type="application/ld+json">';
-echo json_encode($personSchema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
+echo json_encode($schema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
 echo '</script>';
 
 
@@ -268,11 +268,11 @@ if ($ownprofile) {
     echo '<div class="ui-card-body">';
     echo '<form action="index.php?pid=intranet_person&amp;id=' .$id. '" method="post">';
     echo '<fieldset>';
-    echo '<input type="hidden" name="formType" value="personPassword" />';
+    echo '<input type="hidden" name="form" value="password" />';
 
-    LibForm::printTextInput('oldpwd', 'Altes Passwort', '', 'password', false, true);
-    LibForm::printTextInput('newpwd1', 'Neues Passwort', '', 'password', false, true);
-    LibForm::printTextInput('newpwd2', 'Neues Passwort (Wiederholung)', '', 'password', false, true);
+    LibForm::printTextInput('password', 'Altes Passwort', '', 'password', false, true);
+    LibForm::printTextInput('password1', 'Neues Passwort', '', 'password', false, true);
+    LibForm::printTextInput('password2', 'Neues Passwort (Wiederholung)', '', 'password', false, true);
 
     echo '<div class="grid grid-cols-12 gap-x-6">';
     echo '<div class="col-span-12 sm:col-span-3"></div>';
@@ -293,7 +293,7 @@ if ($ownprofile) {
     echo '<div class="ui-card-body">';
     echo '<form action="index.php?pid=intranet_person" method="post">';
     echo '<fieldset>';
-    echo '<input type="hidden" name="formType" value="personData" />';
+    echo '<input type="hidden" name="form" value="data" />';
 
     // The own profile, so the row loaded above after the actions
     $row2 = $row;
@@ -422,7 +422,7 @@ if ($count > 0) {
 /*
 * Co-fuchsia
 */
-$stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person AS confuchs, base_person AS ich WHERE confuchs.semester_reception = ich.semester_reception AND ich.id=:id AND confuchs.id!=:id2");
+$stmt = LibDb::prepare("SELECT COUNT(*) AS number FROM base_person AS confuchs, base_person AS me WHERE confuchs.semester_reception = me.semester_reception AND me.id=:id AND confuchs.id!=:id2");
 $stmt->bindValue(':id', $id, PDO::PARAM_INT);
 $stmt->bindValue(':id2', $id, PDO::PARAM_INT);
 $stmt->execute();
@@ -432,7 +432,7 @@ if ($count > 0) {
     echo '<section class="flex flex-col gap-4">';
     echo '<h2>Confuchsen</h2>';
 
-    $stmt = LibDb::prepare("SELECT confuchs.id, confuchs.anrede, confuchs.titel, confuchs.rang, confuchs.vorname, confuchs.praefix, confuchs.name, confuchs.suffix, confuchs.status, confuchs.beruf, confuchs.ort1, confuchs.tod_datum, confuchs.datum_geburtstag, confuchs.gruppe, confuchs.leibmitglied FROM base_person AS confuchs, base_person AS ich WHERE confuchs.semester_reception = ich.semester_reception AND ich.id=:id1 AND confuchs.id!=:id2");
+    $stmt = LibDb::prepare("SELECT confuchs.id, confuchs.anrede, confuchs.titel, confuchs.rang, confuchs.vorname, confuchs.praefix, confuchs.name, confuchs.suffix, confuchs.status, confuchs.beruf, confuchs.ort1, confuchs.tod_datum, confuchs.datum_geburtstag, confuchs.gruppe, confuchs.leibmitglied FROM base_person AS confuchs, base_person AS me WHERE confuchs.semester_reception = me.semester_reception AND me.id=:id1 AND confuchs.id!=:id2");
     $stmt->bindValue(':id1', $id, PDO::PARAM_INT);
     $stmt->bindValue(':id2', $id, PDO::PARAM_INT);
     printPersons($stmt);
@@ -509,7 +509,7 @@ function printPersonSignature(array $row, ?bool $ownprofile): void
     if ($ownprofile) {
         echo '<span class="delete-icon-box">';
         echo '<form method="post" action="index.php?pid=intranet_person" class="inline" onsubmit="return confirm(\'Willst Du Dein Foto wirklich löschen?\')">';
-        echo '<input type="hidden" name="action" value="photoDelete" />';
+        echo '<input type="hidden" name="action" value="delete" />';
         echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer"><i class="fa fa-trash" aria-hidden="true"></i></button>';
         echo '</form>';
         echo '</span>';
@@ -524,8 +524,8 @@ function printPersonSignature(array $row, ?bool $ownprofile): void
     if ($ownprofile) {
         //image upload form
         echo '<form action="index.php?pid=intranet_person" method="post" enctype="multipart/form-data" class="text-center">';
-        echo '<input type="hidden" name="formType" value="photoDataUpload" />';
-        LibForm::printFileUpload('bilddatei', 'Foto (4x3) hochladen', false, false, [], ['image/jpeg']);
+        echo '<input type="hidden" name="form" value="photo" />';
+        LibForm::printFileUpload('image', 'Foto (4x3) hochladen', false, false, [], ['image/jpeg']);
         echo '</form>';
     }
 }
@@ -798,9 +798,9 @@ function printAssociationDetails(array $row): void
 
     $associations = [];
 
-    while ($associationRow = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        $associationString = '<a href="index.php?pid=verein&amp;id=' .$associationRow['id']. '">';
-        $associationString .= LibString::protectXSS($associationRow['titel']). ' ' .LibString::protectXSS($associationRow['name']);
+    while ($association = $stmt->fetch(PDO::FETCH_ASSOC)) {
+        $associationString = '<a href="index.php?pid=verein&amp;id=' .$association['id']. '">';
+        $associationString .= LibString::protectXSS($association['titel']). ' ' .LibString::protectXSS($association['name']);
         $associationString .= '</a>';
 
         $associations[] = $associationString;
@@ -837,20 +837,20 @@ function printAssociationDetails(array $row): void
 
             $chargierEvents = [];
 
-            while ($rowEvent = $stmt->fetch(PDO::FETCH_ASSOC)) {
-                $chargierEventStr = '';
+            while ($event = $stmt->fetch(PDO::FETCH_ASSOC)) {
+                $chargierEvent = '';
 
-                if (isset($rowEvent['verein']) && LibString::isDigits($rowEvent['verein'])) {
-                    $chargierEventStr .= '<a href="index.php?pid=verein&amp;id=' .$rowEvent['verein']. '">';
-                    $chargierEventStr .= LibString::protectXSS(LibAssociation::getAssociationNameString($rowEvent['verein']));
-                    $chargierEventStr .= '</a>';
+                if (isset($event['verein']) && LibString::isDigits($event['verein'])) {
+                    $chargierEvent .= '<a href="index.php?pid=verein&amp;id=' .$event['verein']. '">';
+                    $chargierEvent .= LibString::protectXSS(LibAssociation::getAssociationNameString($event['verein']));
+                    $chargierEvent .= '</a>';
                 } else {
-                    $chargierEventStr .= LibString::protectXSS($rowEvent['beschreibung']);
+                    $chargierEvent .= LibString::protectXSS($event['beschreibung']);
                 }
 
-                $chargierEventStr .= ' (<time datetime="' .LibTime::formatUtcString(LibValue::text($rowEvent['datum'])). '">' .LibTime::formatYearString(LibValue::text($rowEvent['datum'])). '</time>)';
+                $chargierEvent .= ' (<time datetime="' .LibTime::formatUtcString(LibValue::text($event['datum'])). '">' .LibTime::formatYearString(LibValue::text($event['datum'])). '</time>)';
 
-                $chargierEvents[] = $chargierEventStr;
+                $chargierEvents[] = $chargierEvent;
             }
 
             echo implode(', ', $chargierEvents);

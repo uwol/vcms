@@ -62,11 +62,11 @@ class FolderElement
     }
 
     /** @return array{readgroups: list<string>, name: string} */
-    public function getFileMetaInfos(?string $fileSystemFileName)
+    public function getFileMetaInfos(?string $filename)
     {
-        $retArray = [];
+        $result = [];
 
-        $parts = explode('-', (string) $fileSystemFileName);
+        $parts = explode('-', (string) $filename);
 
         //group prefix
         if (count($parts) > 1) {
@@ -75,43 +75,43 @@ class FolderElement
             $groupPrefix = '';
         }
 
-        $retArray['readgroups'] = [];
+        $result['readgroups'] = [];
 
         for ($i = 0; $i < strlen($groupPrefix); $i++) {
             $group = $groupPrefix[$i];
-            $retArray['readgroups'][] = $group;
+            $result['readgroups'][] = $group;
         }
 
-        sort($retArray['readgroups']);
+        sort($result['readgroups']);
 
         //filename
-        $fileNameParts = [];
+        $filenameParts = [];
 
         for ($i = 1; $i < count($parts); $i++) {
-            $fileNameParts[] = $parts[$i];
+            $filenameParts[] = $parts[$i];
         }
 
-        $retArray['name'] = implode('-', $fileNameParts);
+        $result['name'] = implode('-', $filenameParts);
 
-        return $retArray;
+        return $result;
     }
 
     /**
     * @return string
-    * @param array<mixed>|null $groupArray
+    * @param array<mixed>|null $groups
     */
-    public function getMetaFileSystemName(?string $name, ?array $groupArray)
+    public function getMetaFileSystemName(?string $name, ?array $groups)
     {
         // Group codes are single letters; anything else could inject path segments
-        $validGroups = array_filter(array_map([LibValue::class, 'string'], $groupArray ?? []), function ($group) {
+        $validGroups = array_filter(array_map([LibValue::class, 'string'], $groups ?? []), function ($group) {
             return preg_match('/^[A-Z]$/', $group) === 1;
         });
 
-        $securityPrefix = implode('', array_unique($validGroups));
+        $prefix = implode('', array_unique($validGroups));
 
-        $stringArray = [];
-        $stringArray[] = $securityPrefix;
-        $stringArray[] = $name;
-        return implode('-', $stringArray);
+        $parts = [];
+        $parts[] = $prefix;
+        $parts[] = $name;
+        return implode('-', $parts);
     }
 }
