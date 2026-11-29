@@ -127,7 +127,7 @@ class LibEvent
     {
         $result = [];
 
-        $result['@context'] = 'http://schema.org';
+        $result['@context'] = 'https://schema.org';
         $result['@type'] = 'SocialEvent';
         $result['name'] = $row['titel'];
         $result['url'] = self::getEventUrl(LibValue::id($row['id']));
@@ -142,18 +142,24 @@ class LibEvent
             $result['endDate'] = LibTime::formatUtcString(LibValue::text($row['datum_ende']));
         }
 
-        $address = [];
-        $address['@type'] = 'Place';
+        $result['eventAttendanceMode'] = 'https://schema.org/OfflineEventAttendanceMode';
 
+        $location = [];
+        $location['@type'] = 'Place';
+
+        // The location is free text; without one the event takes place at the house of the association
         if ($row['ort'] != '') {
-            $address['name'] = $row['ort'];
-            $address['address'] = $row['ort'];
+            $location['name'] = $row['ort'];
+            $location['address'] = $row['ort'];
         } else {
-            $address['name'] = 'a.d.H.';
-            $address['address'] = 'a.d.H.';
+            $location['name'] = LibSystemConfig::get()->verbindungName;
+            $location['address'] = LibAssociation::getAddressSchema();
         }
 
-        $result['location'] = $address;
+        $result['location'] = $location;
+
+        // The organization node is printed by the header of every public page
+        $result['organizer'] = ['@id' => LibAssociation::getAssociationSchemaId()];
 
         return $result;
     }

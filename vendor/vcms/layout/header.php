@@ -1,5 +1,6 @@
 <?php
 
+use vcms\LibAssociation;
 use vcms\LibAuth;
 use vcms\LibGenericStorage;
 use vcms\LibGlobal;
@@ -50,6 +51,8 @@ if (LibRequest::getPage()?->hasAccessRestriction() ?? true) {
     echo '    <meta name="robots" content="noindex, nofollow, noarchive" />' . PHP_EOL;
 } else {
     echo '    <meta name="robots" content="index, follow, noarchive" />' . PHP_EOL;
+    // Public pages describe the association, so that pages such as events can reference it by its id
+    echo '    <script type="application/ld+json">' . json_encode(LibAssociation::getAssociationSchema(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR) . '</script>' . PHP_EOL;
 }
 
 if (LibGenericStorage::loadValue('base_core', 'facebook_appid')) {

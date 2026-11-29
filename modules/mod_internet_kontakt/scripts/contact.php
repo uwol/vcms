@@ -116,12 +116,6 @@ if (LibGenericStorage::loadValueInCurrentModule('show_form')) {
 /*
 * Output
 */
-$schema = LibAssociation::getAssociationSchema();
-
-echo '<script type="application/ld+json">';
-echo json_encode($schema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
-echo '</script>';
-
 echo '<h1>Kontakt und Impressum</h1>';
 
 echo LibMessages::getErrorBoxText();

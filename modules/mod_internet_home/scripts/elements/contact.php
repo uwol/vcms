@@ -17,19 +17,12 @@ You should have received a copy of the GNU General Public License
 along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
-use vcms\LibAssociation;
 use vcms\LibIcon;
 use vcms\LibSystemConfig;
 
 if (!defined('VCMS')) {
     exit();
 }
-
-$schema = LibAssociation::getAssociationSchema();
-
-echo '<script type="application/ld+json">';
-echo json_encode($schema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
-echo '</script>';
 
 echo '<section class="contact-box">';
 echo '<div class="ui-container">';
