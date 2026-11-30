@@ -41,8 +41,12 @@ class LibMenuRenderer
         * Position and background colour of the navbar are owned by navigation.css and not
         * set with utilities, because utilities would override the affix-top state in
         * navigation.css and navigation_transparent.css.
+        *
+        * The navbar starts in the state affix-top, so that it is transparent on top of a header
+        * image from the first paint on. Otherwise it would be white until screen.js, which is
+        * deferred, sets the state, and then fade out.
         */
-        echo '    <nav id="nav" class="ui-navbar ' . $class . '">' . PHP_EOL;
+        echo '    <nav id="nav" class="ui-navbar affix-top ' . $class . '">' . PHP_EOL;
         echo '      <div class="ui-container">' . PHP_EOL;
         echo '        <div id="logo"></div>' . PHP_EOL;
         $this->printNavbarCollapsed();
