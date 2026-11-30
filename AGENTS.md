@@ -9,7 +9,8 @@ and a download area.
 
 ## Repository Structure
 
-- `/bin/` -- Development scripts (`format`, `lint`, `analyse`, `test`, `php-files`)
+- `/bin/` -- Development scripts (`format`, `lint`, `analyse`, `test`, `php-files`) and
+  `sign-package`, which creates the signing key and signs the packages of the repository
 - `/tests/` -- PHPUnit tests of engine functions that need no database, run by `bin/test`
   (`phpunit.dist.xml`)
 - `/phpstan/` -- PHPStan stubs with the types that the bundled PHP stubs leave as `mixed`, e.g. the
@@ -246,6 +247,11 @@ same files as CI. When adding a new top-level PHP file, add it to `bin/php-files
   through `LibAuth::createToken()`, which stores only their hash; a login ends in
   `LibAuth::loginVerifiedPerson()` and `LibAuth::storeInSession()`.
 - Use `random_int`, never `rand` or `mt_rand`.
+- The repository server has no HTTPS. `LibRepositoryClient` extracts a package only after
+  `LibSignature::verify()` has checked its Ed25519 signature (`<package>.tar.sig`, over name,
+  version and SHA-256 hash against `LibSignature::PUBLIC_KEY`) and the signed version is not older
+  than the installed one. There is no fallback for unsigned packages. The secret key stays offline
+  with the maintainer; every package is signed with `bin/sign-package` before it is uploaded.
 - File uploads go through `LibImage::save*ByFilesArray()`. Paths derived from request data MUST be
   checked with `LibImage::checkDirectoryEscape()`.
 - Sessions are configured centrally in `initialize.php` (`samesite=Strict`, `httponly`, `secure`).
