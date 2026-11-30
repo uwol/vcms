@@ -250,6 +250,9 @@ same files as CI. When adding a new top-level PHP file, add it to `bin/php-files
   with `createElement()` and `textContent`, never with `innerHTML` or `insertAdjacentHTML`.
   Data blocks (`<script type="application/ld+json">`, `application/json`) are allowed, as they are
   not executed. Setting properties of `element.style` from JavaScript is allowed.
+- `initialize.php` also sends `Strict-Transport-Security` on HTTPS responses,
+  `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Resource-Policy: same-origin`, so
+  that other sites can neither script windows opened from them nor embed the site's responses.
 
 
 ### Database
