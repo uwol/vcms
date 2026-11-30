@@ -97,6 +97,38 @@ class LibRepositoryClient
         return (float) LibValue::number($available) > (float) LibValue::number($installed);
     }
 
+    /*
+    * Downloads a package of the repository and its signature, and returns whether the signature is
+    * valid and the package is not older than the installed version. The repository is reached over
+    * HTTP only, so a package is extracted only after this check; a rejected package is deleted.
+    */
+    private static function downloadPackage(string $name, string $file, mixed $installedVersion): bool
+    {
+        $url = 'http://' . self::getRepoHostname() . '/packages/' . $name . '.tar';
+
+        if (!LibHttp::download($url, $file)) {
+            LibMessages::addError('Das Paket ' . $name . ' konnte nicht aus dem Repository geladen werden.');
+            return false;
+        }
+
+        $version = LibSignature::verify($name, $file, LibHttp::get($url . '.sig'));
+
+        if ($version === null) {
+            @unlink($file);
+            LibMessages::addError('Die Signatur des Pakets ' . $name . ' fehlt oder ist ungültig. Das Paket wurde verworfen.');
+            return false;
+        }
+
+        // An older package with a valid signature must not replace a newer one, e.g. to bring back a fixed vulnerability
+        if (self::isNewerVersion($installedVersion, $version)) {
+            @unlink($file);
+            LibMessages::addError('Das Paket ' . $name . ' hat die Version ' . $version . ' und ist damit älter als die installierte Version. Das Paket wurde verworfen.');
+            return false;
+        }
+
+        return true;
+    }
+
     public static function installModule(?string $module): void
     {
         if (!self::isValidModuleName($module)) {
@@ -115,10 +147,13 @@ class LibRepositoryClient
 
         $isUpdate = is_dir($moduleAbsoluteDirectoryPath);
 
+        $installedVersion = $isUpdate && LibModuleHandler::moduleIsAvailable($module)
+            ? LibModuleHandler::getModuleByModuleid($module)?->getVersion()
+            : null;
+
         LibMessages::addNotification('Lade Modulpaket aus dem Repository.');
 
-        if (!LibHttp::download('http://' . self::getRepoHostname() . '/packages/' . $module . '.tar', $tarAbsoluteFilePath)) {
-            LibMessages::addError('Das Modulpaket konnte nicht aus dem Repository geladen werden.');
+        if (!self::downloadPackage($module, $tarAbsoluteFilePath, $installedVersion)) {
             return;
         }
 
@@ -219,7 +254,10 @@ class LibRepositoryClient
         self::refreshModuleHandler();
     }
 
-    // Module names become directory and file names, so they must not contain path separators or dots
+    /**
+     * Module names become directory and file names, so they must not contain path separators or dots
+     * @phpstan-assert-if-true string $module
+     */
     private static function isValidModuleName(?string $module): bool
     {
         return is_string($module) && preg_match('/^[a-z0-9_]+$/', $module) === 1;
@@ -235,8 +273,7 @@ class LibRepositoryClient
 
         LibMessages::addNotification('Lade Enginepaket aus dem Repository.');
 
-        if (!LibHttp::download('http://' . self::getRepoHostname() . '/packages/engine.tar', $tarAbsoluteFilePath)) {
-            LibMessages::addError('Das Enginepaket konnte nicht aus dem Repository geladen werden.');
+        if (!self::downloadPackage('engine', $tarAbsoluteFilePath, LibGlobal::VERSION)) {
             return;
         }
 

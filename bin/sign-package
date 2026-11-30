@@ -1,0 +1,114 @@
+#!/usr/bin/env php
+<?php
+
+/*
+This file is part of VCMS.
+
+VCMS is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+VCMS is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with VCMS. If not, see <http://www.gnu.org/licenses/>.
+*/
+
+/*
+* Creates the key pair for the package signatures and signs packages of the repository, see
+* LibSignature. Keep the secret key offline and never on the repository server.
+*
+*   bin/sign-package keygen <secret key file>
+*       Creates a key pair, writes the secret key to the file (mode 600) and prints the public key
+*       for LibSignature::PUBLIC_KEY.
+*
+*   bin/sign-package sign <secret key file> <name> <version> <package.tar>
+*       Writes <package.tar>.sig. <name> is the module id, e.g. mod_intranet_news, or engine;
+*       <version> is the version in its module.json or LibGlobal::VERSION.
+*/
+
+require __DIR__ . '/../vendor/vcms/autoload.php';
+
+use vcms\LibSignature;
+
+function fail(string $message): never
+{
+    fwrite(STDERR, 'Error: ' . $message . PHP_EOL);
+    exit(1);
+}
+
+function readSecretKey(string $file): string
+{
+    $key = @file_get_contents($file);
+
+    if ($key === false) {
+        fail('The secret key file ' . $file . ' cannot be read.');
+    }
+
+    return trim($key);
+}
+
+$command = $argv[1] ?? '';
+
+if ($command == 'keygen' && count($argv) == 3) {
+    $file = $argv[2];
+
+    if (file_exists($file)) {
+        fail('The file ' . $file . ' exists already and is not overwritten.');
+    }
+
+    $pair = sodium_crypto_sign_keypair();
+    $secretKey = base64_encode(sodium_crypto_sign_secretkey($pair));
+
+    // Created with mode 600 before the key is written, so that it is never readable by others
+    $previousUmask = umask(0077);
+    $written = file_put_contents($file, $secretKey . PHP_EOL);
+    umask($previousUmask);
+
+    if ($written === false) {
+        fail('The secret key cannot be written to ' . $file . '.');
+    }
+
+    echo 'Secret key written to ' . $file . '. Keep it offline and make a backup.' . PHP_EOL;
+    echo 'Public key for LibSignature::PUBLIC_KEY:' . PHP_EOL;
+    echo LibSignature::getPublicKey($secretKey) . PHP_EOL;
+} elseif ($command == 'sign' && count($argv) == 6) {
+    [, , $file, $name, $version, $package] = $argv;
+
+    if (preg_match('/^[a-z0-9_]+$/', $name) !== 1) {
+        fail('The name ' . $name . ' is not a module id or engine.');
+    }
+
+    if (preg_match('/^\d+(\.\d+)?$/', $version) !== 1) {
+        fail('The version ' . $version . ' is not a number.');
+    }
+
+    if (!is_file($package)) {
+        fail('The package ' . $package . ' does not exist.');
+    }
+
+    $secretKey = readSecretKey($file);
+    $publicKey = LibSignature::getPublicKey($secretKey);
+
+    if ($publicKey !== LibSignature::PUBLIC_KEY) {
+        fail('The secret key does not belong to LibSignature::PUBLIC_KEY, so installations would reject the package.');
+    }
+
+    $signature = LibSignature::sign($name, $version, $package, $secretKey);
+
+    if (LibSignature::verify($name, $package, $signature) !== $version) {
+        fail('The signature cannot be verified.');
+    }
+
+    if (file_put_contents($package . '.sig', $signature) === false) {
+        fail('The signature cannot be written to ' . $package . '.sig.');
+    }
+
+    echo 'Signed ' . $name . ' ' . $version . ': ' . $package . '.sig' . PHP_EOL;
+} else {
+    fail('Usage: bin/sign-package keygen <secret key file> | bin/sign-package sign <secret key file> <name> <version> <package.tar>');
+}
