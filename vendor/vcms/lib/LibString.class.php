@@ -60,17 +60,16 @@ class LibString
         return is_string($value) && preg_match('/^[0-9]+$/D', $value) === 1;
     }
 
+    /*
+    * An e-mail address with a local part of letters, digits and . _ - + (plus addressing such as
+    * max+vcms@gmail.com) and a domain with a top-level domain of letters. The D modifier makes $
+    * reject a trailing newline, which would otherwise pass into the headers of a mail.
+    */
     public static function isValidEmail(mixed $email): bool
     {
         $email = LibValue::string($email);
 
-        if ($email != '') {
-            if (preg_match('/^([a-zA-Z0-9\.\_\-]+)@([a-zA-Z0-9\.\-]+\.[A-Za-z][A-Za-z]+)$/', $email)) {
-                return true;
-            }
-        }
-
-        return false;
+        return preg_match('/^[a-zA-Z0-9._+-]+@[a-zA-Z0-9.-]+\.[A-Za-z]{2,}$/D', $email) === 1;
     }
 
     /**
@@ -101,23 +100,15 @@ class LibString
         return $src . '?v=' . LibGlobal::VERSION;
     }
 
+    /*
+    * An http or https URL with a host name and a top-level domain of letters, optionally followed by
+    * a path; the D modifier makes $ reject a trailing newline
+    */
     public static function isValidURL(mixed $string): bool
     {
         $string = LibValue::string($string);
 
-        $pattern
-            = '/^'
-            . "http:\/\/"           // HTTP scheme
-            . "([0-9a-zA-Z-]+\.)+"  // Host name and subdomains
-            . '[a-zA-Z]{1,4}'       // Top-level domain
-            . "(\/.*)*"             // Optional path starting with /
-            . '$/';
-
-        if (preg_match($pattern, $string)) {
-            return true;
-        } else {
-            return false;
-        }
+        return preg_match('/^https?:\/\/([0-9a-zA-Z-]+\.)+[a-zA-Z]{2,}(\/.*)?$/D', $string) === 1;
     }
 
     public static function getLastInsertId(int|string|null $lastInsertId, int|string|null $id): string

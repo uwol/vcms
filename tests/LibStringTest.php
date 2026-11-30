@@ -74,10 +74,14 @@ final class LibStringTest extends TestCase
             'plain' => ['max.mustermann@example.org', true],
             'subdomain' => ['max@mail.example.co.uk', true],
             'hyphen and underscore' => ['max_m-1@example-verein.de', true],
+            'plus addressing' => ['max+vcms@gmail.com', true],
+            'long top-level domain' => ['info@verein.museum', true],
             'missing at' => ['max.example.org', false],
             'missing top-level domain' => ['max@example', false],
             'two at signs' => ['max@@example.org', false],
             'space' => ['max @example.org', false],
+            'trailing newline' => ["max@example.org\n", false],
+            'header injection' => ["max@example.org\nBcc: x@example.org", false],
             'empty' => ['', false],
             'array' => [['max@example.org'], false],
         ];
@@ -110,11 +114,25 @@ final class LibStringTest extends TestCase
         self::assertSame($expected, LibString::assureHttpScheme($url));
     }
 
-    public function testIsValidUrl(): void
+    /** @return array<string, array{mixed, bool}> */
+    public static function urlProvider(): array
     {
-        self::assertTrue(LibString::isValidURL('http://www.example.org/path?query'));
-        self::assertFalse(LibString::isValidURL('example.org'));
-        self::assertFalse(LibString::isValidURL('javascript:alert(1)'));
+        return [
+            'http' => ['http://www.example.org/path?query', true],
+            'https' => ['https://www.example.org', true],
+            'long top-level domain' => ['https://verein.museum/', true],
+            'without scheme' => ['example.org', false],
+            'javascript' => ['javascript:alert(1)', false],
+            'ftp' => ['ftp://example.org', false],
+            'trailing newline' => ["https://example.org\n", false],
+            'array' => [['https://example.org'], false],
+        ];
+    }
+
+    #[DataProvider('urlProvider')]
+    public function testIsValidUrl(mixed $url, bool $expected): void
+    {
+        self::assertSame($expected, LibString::isValidURL($url));
     }
 
     /** @return array<string, array{int|float, string}> */
