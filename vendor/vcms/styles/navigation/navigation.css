@@ -1,7 +1,7 @@
 /*
 * Navbar. Below the breakpoint md the menus are collapsed behind the toggler and stacked
-* vertically, from md upwards they are rows. screen.js sets the class affix while the page
-* is scrolled and affix-top while it is at the top.
+* vertically, from md upwards they are rows. The navbar is rendered with the class affix-top;
+* screen.js replaces it with affix while the page is scrolled.
 *
 * The navbar container is a wrapping flex row. The logo occupies a full row of its own, the
 * brand and the internet menu share the next row, the intranet menu gets the third row.
