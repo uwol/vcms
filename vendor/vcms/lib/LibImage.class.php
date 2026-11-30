@@ -284,6 +284,7 @@ class LibImage
         if ($tmpFilename == ''
                 || $targetDirectory == '' || self::checkDirectoryEscape($targetDirectory)
                 || $targetFilename == '' || self::checkDirectoryEscape($targetFilename)) {
+            LibMessages::addError('Das Bild konnte nicht gespeichert werden, da sein Pfad ungültig ist.');
             return;
         }
 
@@ -455,19 +456,45 @@ class LibImage
 
     public static function saveEventPhotoByAjax(int|string|null $id, ?string $targetFilename, ?string $tmpFilename): void
     {
-        if (!LibString::isDigits($id)
-                || $tmpFilename == ''
-                || substr((string) $targetFilename, 0, 1) == '.') {
+        if (!LibString::isDigits($id) || $tmpFilename == '') {
+            LibMessages::addError('Das Bild konnte nicht gespeichert werden.');
             return;
         }
 
-        $filename = preg_replace('/[^A-Za-z0-9\._]/', '', (string) $targetFilename);
+        $filename = self::getEventPhotoFilename($targetFilename);
 
-        if (!self::hasEventPhotoExtension($filename)) {
+        if ($filename === null) {
+            LibMessages::addError('Der Dateiname ist ungültig. Erlaubt sind JPEG-Dateien mit Buchstaben oder Ziffern im Namen.');
             return;
         }
 
         self::saveImage($tmpFilename, 'custom/veranstaltungsfotos/' . $id, $filename, self::GALLERY_IMAGE_WIDTH, self::GALLERY_IMAGE_HEIGHT, true);
+    }
+
+    /*
+    * The file name of an uploaded event photo, or null if no usable name is left. Only letters,
+    * digits and underscores remain of the name, and the dots in it become one underscore each run,
+    * so that the only dot is the one of the JPEG extension: names with two dots in a row would
+    * otherwise be rejected as a directory escape, and Apache may execute a file named
+    * shell.php.jpg as PHP.
+    */
+    public static function getEventPhotoFilename(?string $name): ?string
+    {
+        $info = pathinfo((string) $name);
+        $extension = $info['extension'] ?? '';
+
+        if (!self::hasEventPhotoExtension('.' . $extension)) {
+            return null;
+        }
+
+        $base = preg_replace('/\.+/', '_', $info['filename']) ?? '';
+        $base = trim(preg_replace('/[^A-Za-z0-9_]/', '', $base) ?? '', '_');
+
+        if ($base == '') {
+            return null;
+        }
+
+        return $base . '.' . $extension;
     }
 
     // Event photos are served from a web directory, so only JPEG extensions are accepted

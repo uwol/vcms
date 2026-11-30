@@ -281,8 +281,12 @@ same files as CI. When adding a new top-level PHP file, add it to `bin/php-files
   The request that copies a new engine still has the old classes loaded and runs no update
   script. The messages of these scripts are written to the PHP error log, not to the page.
 - Update scripts MUST be idempotent, because they run on every module update and after every
-  engine update: use `INSERT IGNORE`, inspect `SHOW COLUMNS` before `ALTER TABLE`, and guard
-  helper function definitions with `function_exists()`, as all update scripts run in one request.
+  engine update: use `INSERT IGNORE`, inspect the column with `LibSchema::getColumn()` before
+  `ALTER TABLE`, and guard helper function definitions with `function_exists()`, as all update
+  scripts run in one request. Schema helpers that more than one script needs belong in `LibSchema`
+  (`makeDateColumnNullable`), not in copies per script. A module script that uses an engine class
+  newer than the oldest engine it may run with checks it with `class_exists()`; the engine update
+  runs the script again.
 - Rewrites of installation files that survive updates, such as the pages in a module's
   `custom/` directory, belong in `vendor/vcms/install/update.php` as well. They back up every
   file they change and only write results that parse, like `vcmsMigrateLegacyLibraryGlobals()`.

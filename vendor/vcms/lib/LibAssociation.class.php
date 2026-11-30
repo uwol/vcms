@@ -252,14 +252,12 @@ class LibAssociation
         $hostname = LibGlobal::MK_HOSTNAME;
         $path = '/api.php?iid=vereine_json';
         $url = 'https://' . $hostname . $path;
-        $json = LibHttp::get($url);
+        $body = LibHttp::get($url);
 
-        if (empty($json)) {
+        if ($body === null || $body == '') {
             LibMessages::addError('Die Vereinsdaten konnten nicht von ' . $url . ' geladen werden.');
         } else {
-            if (!is_array($json)) {
-                $json = json_decode(LibValue::string($json), true);
-            }
+            $json = json_decode($body, true);
 
             if (!is_array($json)) {
                 LibMessages::addError('Die Vereinsdaten können nicht verarbeitet werden.');
