@@ -137,41 +137,6 @@ function toggleCollapse(button){
 	});
 }
 
-/*
-* Dropdown: a link with data-ui-toggle="dropdown" opens the next .ui-dropdown-menu. A click
-* outside or Escape closes it again.
-*/
-function closeDropdowns(except){
-	document.querySelectorAll('[data-ui-toggle="dropdown"].show').forEach(function(toggle) {
-		if (toggle === except) {
-			return;
-		}
-
-		toggle.classList.remove("show");
-		toggle.setAttribute("aria-expanded", "false");
-
-		var menu = toggle.parentElement.querySelector(".ui-dropdown-menu");
-
-		if (menu) {
-			menu.classList.remove("show");
-		}
-	});
-}
-
-function toggleDropdown(toggle){
-	var menu = toggle.parentElement.querySelector(".ui-dropdown-menu");
-	var open = !toggle.classList.contains("show");
-
-	closeDropdowns(toggle);
-
-	toggle.classList.toggle("show", open);
-	toggle.setAttribute("aria-expanded", open ? "true" : "false");
-
-	if (menu) {
-		menu.classList.toggle("show", open);
-	}
-}
-
 function configureToggles(){
 	document.addEventListener("click", function(event) {
 		var element = event.target instanceof Element ? event.target : null;
@@ -180,23 +145,6 @@ function configureToggles(){
 		if (toggle && toggle.getAttribute("data-ui-toggle") === "collapse") {
 			event.preventDefault();
 			toggleCollapse(toggle);
-		} else if (toggle && toggle.getAttribute("data-ui-toggle") === "dropdown") {
-			event.preventDefault();
-			toggleDropdown(toggle);
-		} else {
-			closeDropdowns(null);
-		}
-	});
-
-	document.addEventListener("keydown", function(event) {
-		if (event.key === "Escape") {
-			var open = document.querySelector('[data-ui-toggle="dropdown"].show');
-
-			closeDropdowns(null);
-
-			if (open) {
-				open.focus();
-			}
 		}
 	});
 }

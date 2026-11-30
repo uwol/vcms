@@ -118,23 +118,26 @@ class LibMenuRenderer
             }
             // Folder
             elseif ($element->getType() == 2) {
+                /*
+                * The submenu is a popover (Popover API): the browser opens it with the button,
+                * closes it with Escape or a click outside and keeps only one open at a time
+                */
+                $menuId = 'dropdown-' . LibString::protectXSS((string) $element->getId());
+                $hasMenu = $element instanceof \vcms\menu\LibMenuFolder && $element->hasElements();
+
                 echo $this->indent($depth) . $this->defaultIndent . '<li class="ui-dropdown">' . PHP_EOL;
-                echo $this->indent($depth) . $this->defaultIndent . '  <a class="ui-nav-link ui-dropdown-toggle" href="index.php?';
+                echo $this->indent($depth) . $this->defaultIndent . '  <button type="button" class="ui-nav-link ui-dropdown-toggle"';
 
-                if ($element->getPid() != '') {
-                    echo 'pid=' . LibString::protectXSS($element->getPid());
-                }
-                // A folder without a page of its own links to the current page
-                else {
-                    echo 'pid=' . LibString::protectXSS($pid);
+                if ($hasMenu) {
+                    echo ' popovertarget="' . $menuId . '" aria-haspopup="true"';
                 }
 
-                echo '" data-ui-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">';
+                echo '>';
                 echo LibString::protectXSS($element->getName());
-                echo '</a>' . PHP_EOL;
+                echo '</button>' . PHP_EOL;
 
-                if ($element instanceof \vcms\menu\LibMenuFolder && $element->hasElements()) {
-                    echo $this->indent($depth) . $this->defaultIndent . '  <ul class="ui-dropdown-menu">' . PHP_EOL;
+                if ($hasMenu) {
+                    echo $this->indent($depth) . $this->defaultIndent . '  <ul class="ui-dropdown-menu" id="' . $menuId . '" popover>' . PHP_EOL;
                     $this->printNavbarLevel($element, $depth + 1, $pid);
                     echo $this->indent($depth) . $this->defaultIndent . '  </ul>' . PHP_EOL;
                 }

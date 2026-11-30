@@ -138,32 +138,11 @@
 }
 
 /*
-* Below md the dropdown menus are positioned statically inside the vertical menu flow. Their
-* panel styling is reset there, so that an opened submenu is not drawn as a white box on top
-* of the navbar background, and the entries are indented by one level instead.
+* The dropdown menus are popovers in the top layer on every breakpoint, also in the collapsed
+* menu below md, where they open as a panel below their button
 */
-.ui-navbar-nav .ui-dropdown-menu {
-	@apply static mt-0.5;
-
-	@variant max-md {
-		@apply rounded-none border-0 bg-transparent p-0 shadow-none;
-	}
-
-	@variant md {
-		@apply absolute top-full left-0;
-	}
-}
-
-.ui-navbar .ui-dropdown-item {
-	@apply text-inherit;
-
-	@variant max-md {
-		@apply rounded-none px-[1em] hover:bg-transparent focus:bg-transparent;
-	}
-}
-
 .ui-navbar .ui-dropdown-item.active {
-	@apply bg-transparent text-zinc-950;
+	@apply text-zinc-950;
 }
 
 @media (prefers-reduced-motion: reduce) {

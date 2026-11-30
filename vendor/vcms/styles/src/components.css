@@ -268,14 +268,17 @@ input[type="datetime-local"].ui-form-control {
 
 
 /*
-* Dropdown, toggled by screen.js through the data-ui-toggle="dropdown" attribute
+* Dropdown on the Popover API: the toggle is a button with popovertarget, the menu a popover in the
+* top layer. It is placed below its button through the implicit anchor of popovertarget (CSS anchor
+* positioning) and flips to the left when it would leave the viewport; browsers without anchor
+* positioning centre it.
 */
 .ui-dropdown {
 	@apply relative;
 }
 
 .ui-dropdown-toggle {
-	@apply whitespace-nowrap;
+	@apply cursor-pointer whitespace-nowrap;
 }
 
 .ui-dropdown-toggle::after {
@@ -283,11 +286,11 @@ input[type="datetime-local"].ui-form-control {
 }
 
 .ui-dropdown-menu {
-	@apply absolute z-50 m-0 hidden min-w-40 list-none rounded-md border bg-white p-1 text-left text-body shadow-md;
-}
+	@apply m-0 mt-0.5 min-w-40 list-none rounded-md border bg-white p-1 text-left text-body shadow-md;
 
-.ui-dropdown-menu.show {
-	@apply block;
+	inset: auto;
+	position-area: bottom span-right;
+	position-try-fallbacks: flip-inline;
 }
 
 .ui-dropdown-item {
