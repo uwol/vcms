@@ -38,7 +38,8 @@ ini_set('arg_separator.output', '&amp;');
 * Security headers for every page and include. The policy leaves script, style and frame sources
 * open, as pages in the custom directories of modules and third-party modules may embed inline
 * scripts, maps or videos; it forbids framing by other sites, base tags pointing elsewhere and
-* plugins.
+* plugins. HTML pages replace it with a strict policy if the administrators switch it on, see
+* LibHttp::sendStrictContentSecurityPolicy().
 */
 if (!headers_sent()) {
     header("Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'");

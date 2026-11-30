@@ -4,6 +4,7 @@ use vcms\LibAssociation;
 use vcms\LibAuth;
 use vcms\LibGenericStorage;
 use vcms\LibGlobal;
+use vcms\LibHttp;
 use vcms\LibModuleHandler;
 use vcms\LibRequest;
 use vcms\LibString;
@@ -15,6 +16,9 @@ use vcms\LibWebMcp;
 * are decoded first so that they are not escaped twice
 */
 $escapeConfigValue = static fn(?string $value): string => LibString::protectXSS(html_entity_decode((string) $value, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+
+// Before any output, as it is a header
+LibHttp::sendStrictContentSecurityPolicy();
 
 echo '<!DOCTYPE html>' . PHP_EOL;
 echo '<html lang="de">' . PHP_EOL;

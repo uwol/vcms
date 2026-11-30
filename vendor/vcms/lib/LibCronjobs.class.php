@@ -341,6 +341,12 @@ class LibCronjobs
             LibGenericStorage::saveValue('base_core', 'event_public_gallery_semesters', 0);
         }
 
+        // 0: permissive Content Security Policy, 1: report violations of the strict one, 2: enforce
+        // the strict one, see LibHttp::sendStrictContentSecurityPolicy()
+        if (!LibGenericStorage::attributeExists('base_core', 'strict_csp')) {
+            LibGenericStorage::saveValue('base_core', 'strict_csp', 0);
+        }
+
         if (!LibGenericStorage::attributeExists('base_core', 'auto_update')) {
             LibGenericStorage::saveValue('base_core', 'auto_update', '1');
         }
