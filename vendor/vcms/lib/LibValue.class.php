@@ -30,8 +30,7 @@ final class LibValue
 {
     /*
     * A text, or null for null and for values that are neither scalar nor Stringable. Objects with
-    * __toString(), such as the response of LibHttp::get(), become their text, as PHP converts them
-    * into a string parameter.
+    * __toString() become their text, as PHP converts them into a string parameter.
     */
     public static function text(mixed $value): ?string
     {

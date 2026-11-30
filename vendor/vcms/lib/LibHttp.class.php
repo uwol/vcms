@@ -21,19 +21,46 @@ namespace vcms;
 
 class LibHttp
 {
-    public static function get(string $url, string|false|null $file = false): mixed
+    /*
+    * Returns the body of a GET request, or null if the connection failed or the server did not
+    * answer with 200, so that an error page is never taken for the requested content. The reason
+    * goes to the PHP error log.
+    */
+    public static function get(string $url): ?string
     {
-        $response = \Httpful\Request::get($url)
-            ->addHeader('Referer', LibGlobal::getSiteUrl())
-            ->send();
-
-        if (!$file) {
-            return $response;
-        } else {
-            file_put_contents($file, $response);
+        try {
+            $response = \Httpful\Request::get($url)
+                ->addHeader('Referer', LibGlobal::getSiteUrl())
+                ->withoutAutoParsing()
+                ->send();
+        } catch (\Exception $e) {
+            error_log('VCMS: The request to ' . $url . ' failed: ' . $e->getMessage());
+            return null;
         }
 
-        return null;
+        $code = LibValue::int($response->code);
+
+        if ($code != 200) {
+            error_log('VCMS: The request to ' . $url . ' was answered with status ' . $code . '.');
+            return null;
+        }
+
+        return LibValue::string($response->raw_body);
+    }
+
+    /*
+    * Saves the body of a GET request to a file and returns whether that succeeded. A failed
+    * request writes no file.
+    */
+    public static function download(string $url, string $file): bool
+    {
+        $body = self::get($url);
+
+        if ($body === null) {
+            return false;
+        }
+
+        return file_put_contents($file, $body) !== false;
     }
 
     /*

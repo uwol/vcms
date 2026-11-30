@@ -60,7 +60,8 @@ if ($semesterCoverAvailable || $count > 0) {
             $limit = 3;
         }
 
-        $stmt = LibDb::prepare('SELECT id, titel, datum, ort, intern FROM base_veranstaltung WHERE intern = 0 AND datum > NOW() ORDER BY datum LIMIT 0,' . $limit);
+        $stmt = LibDb::prepare('SELECT id, titel, datum, ort, intern FROM base_veranstaltung WHERE intern = 0 AND datum > NOW() ORDER BY datum LIMIT 0, :limit');
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
         $stmt->execute();
 
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {

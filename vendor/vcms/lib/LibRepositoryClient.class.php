@@ -45,11 +45,7 @@ class LibRepositoryClient
     public static function getModuleVersions(): array
     {
         $url = 'http://' . self::getRepoHostname() . '/manifest.json?id=' . LibGlobal::getSiteUrlAuthority() . '&version=' . LibGlobal::VERSION;
-        $modules = LibHttp::get($url);
-
-        if (!is_array($modules)) {
-            $modules = json_decode(LibValue::string($modules), true);
-        }
+        $modules = json_decode(LibHttp::get($url) ?? '', true);
 
         if (!is_array($modules)) {
             $modules = [];
@@ -81,14 +77,24 @@ class LibRepositoryClient
 
         foreach ($versions as $key => $version) {
             if ($key == 'engine') {
-                $result['engine'] = ((float) LibValue::number($version)) > ((float) LibGlobal::VERSION);
+                $result['engine'] = self::isNewerVersion($version, LibGlobal::VERSION);
             } elseif (LibModuleHandler::moduleIsAvailable($key)) {
                 $module = LibModuleHandler::getModuleByModuleid($key);
-                $result[$key] = ((float) LibValue::number($version)) > ((float) $module?->getVersion());
+                $result[$key] = self::isNewerVersion($version, $module?->getVersion());
             }
         }
 
         return $result;
+    }
+
+    /*
+    * Whether the version in the repository is newer than the installed one. Versions are compared
+    * as floats, so 15.5 is newer than 15.42. A module that the repository does not list has the
+    * version '' and is never newer.
+    */
+    public static function isNewerVersion(mixed $available, mixed $installed): bool
+    {
+        return (float) LibValue::number($available) > (float) LibValue::number($installed);
     }
 
     public static function installModule(?string $module): void
@@ -110,7 +116,11 @@ class LibRepositoryClient
         $isUpdate = is_dir($moduleAbsoluteDirectoryPath);
 
         LibMessages::addNotification('Lade Modulpaket aus dem Repository.');
-        LibHttp::get('http://' . self::getRepoHostname() . '/packages/' . $module . '.tar', $tarAbsoluteFilePath);
+
+        if (!LibHttp::download('http://' . self::getRepoHostname() . '/packages/' . $module . '.tar', $tarAbsoluteFilePath)) {
+            LibMessages::addError('Das Modulpaket konnte nicht aus dem Repository geladen werden.');
+            return;
+        }
 
         $tar = new \pear\Archive\Archive_Tar($tarAbsoluteFilePath);
         LibMessages::addNotification('Entpacke das Paket in den temp-Ordner.');
@@ -224,7 +234,11 @@ class LibRepositoryClient
         $tempEngineAbsoluteDirectoryPath = LibFilesystem::getAbsolutePath($tempEngineRelativeDirectoryPath);
 
         LibMessages::addNotification('Lade Enginepaket aus dem Repository.');
-        LibHttp::get('http://' . self::getRepoHostname() . '/packages/engine.tar', $tarAbsoluteFilePath);
+
+        if (!LibHttp::download('http://' . self::getRepoHostname() . '/packages/engine.tar', $tarAbsoluteFilePath)) {
+            LibMessages::addError('Das Enginepaket konnte nicht aus dem Repository geladen werden.');
+            return;
+        }
 
         $tar = new \pear\Archive\Archive_Tar($tarRelativeFilePath);
         LibMessages::addNotification('Entpacke Enginepaket in den temp-Ordner.');
