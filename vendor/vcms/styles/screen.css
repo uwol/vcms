@@ -194,11 +194,3 @@ The three classes below keep the exact visual behavior of the original library.
 		transform: translateY(0);
 	}
 }
-
-/*
-* Zipfel images of mod_intranet_zipfelranking: before version 4.09 the module sized them with a
-* style attribute, which the Content Security Policy blocks; the class keeps them at 80px
-*/
-img.zipfel {
-	@apply h-20 w-auto;
-}
