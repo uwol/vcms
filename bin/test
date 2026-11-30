@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+#
+# Runs the unit tests in tests/ with PHPUnit (phpunit.dist.xml). Arguments are passed on, e.g.
+# bin/test --filter LibTimeTest.
+#
+# Requires: brew install phpunit
+
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+if ! command -v phpunit > /dev/null 2>&1; then
+    echo 'Error: phpunit not found. Install it with: brew install phpunit' >&2
+    exit 1
+fi
+
+phpunit --configuration phpunit.dist.xml "$@"
