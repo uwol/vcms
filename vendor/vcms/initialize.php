@@ -50,6 +50,20 @@ if (!headers_sent()) {
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: strict-origin-when-cross-origin');
     header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()');
+
+    // Pages opened from other sites get no handle on this window, and other sites cannot embed
+    // the responses of this one, e.g. member photos, as images or scripts
+    header('Cross-Origin-Opener-Policy: same-origin');
+    header('Cross-Origin-Resource-Policy: same-origin');
+
+    /*
+    * Browsers that reached the site over HTTPS use only HTTPS for a year. Only on HTTPS responses,
+    * as browsers ignore the header otherwise, and without includeSubDomains, as other subdomains
+    * of the domain, e.g. of the umbrella association, may still serve HTTP.
+    */
+    if (($_SERVER['HTTPS'] ?? '') !== '' && ($_SERVER['HTTPS'] ?? '') !== 'off') {
+        header('Strict-Transport-Security: max-age=31536000');
+    }
 }
 
 /*
