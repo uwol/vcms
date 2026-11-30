@@ -114,16 +114,16 @@ class LibPerson
         $html = '<div class="person-activity-box">';
 
         if ($group != 'T' && $group != 'V') {
-            $percent = self::getIntranetActivity($id) * 100;
-            $barWidthActivity = ceil($percent);
+            // Widths in steps of 5 percent, as classes instead of style attributes
+            $barWidthActivity = (int) (ceil(self::getIntranetActivity($id) * 20) * 5);
             $barWidthInactivity = 100 - $barWidthActivity;
 
             if ($barWidthActivity > 0) {
-                $html .= '<span class="person-activity-bar person-activity-bar-active" style="width:' . $barWidthActivity . '%"></span>';
+                $html .= '<span class="person-activity-bar person-activity-bar-active ' . LibString::getWidthClass($barWidthActivity) . '"></span>';
             }
 
             if ($barWidthInactivity > 0) {
-                $html .= '<span class="person-activity-bar person-activity-bar-inactive" style="width:' . $barWidthInactivity . '%"></span>';
+                $html .= '<span class="person-activity-bar person-activity-bar-inactive ' . LibString::getWidthClass($barWidthInactivity) . '"></span>';
             }
         } else {
             // Required for the correct height of the cell in a grid row

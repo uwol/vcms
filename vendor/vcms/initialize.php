@@ -35,13 +35,17 @@ require_once(__DIR__ . '/../webauthn/autoload.php');
 ini_set('arg_separator.output', '&amp;');
 
 /*
-* Security headers for every page and include. The policy leaves script, style and frame sources
-* open, as pages in the custom directories of modules and third-party modules may embed inline
-* scripts, maps or videos; it forbids framing by other sites, base tags pointing elsewhere and
-* plugins.
+* Security headers for every page and include. The Content Security Policy admits scripts, styles,
+* images, fonts, frames and requests only from the site itself, no inline scripts, styles or event
+* handler attributes, forms only to the site, and requires Trusted Types for the DOM sinks that
+* parse HTML or load scripts. Pages in the custom directories of modules and third-party modules
+* therefore load their scripts and styles from files and keep to the site's own resources.
 */
 if (!headers_sent()) {
-    header("Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'");
+    header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; "
+        . "img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; frame-src 'self'; "
+        . "worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; "
+        . "frame-ancestors 'self'; require-trusted-types-for 'script'");
     header('X-Frame-Options: SAMEORIGIN');
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: strict-origin-when-cross-origin');

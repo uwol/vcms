@@ -239,7 +239,7 @@ class LibForm
         self::printRequiredString($required);
         self::printAcceptString($accepts);
 
-        echo ' style="display:none">';
+        echo ' class="hidden">';
         echo '</label>';
         echo '</div>';
         echo '</div>';
@@ -267,7 +267,7 @@ class LibForm
         self::printRequiredString($required);
         self::printAcceptString($accepts);
 
-        echo ' style="display:none">';
+        echo ' class="hidden">';
         echo '</label>';
         echo '</div>';
     }

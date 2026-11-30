@@ -264,11 +264,11 @@ function configureShareButtons(){
 
 			// The button shows the confirmation in place of its icon for two seconds
 			navigator.clipboard.writeText(url).then(function() {
-				var content = button.innerHTML;
+				var content = Array.prototype.slice.call(button.childNodes);
 				button.textContent = "Link kopiert";
 
 				window.setTimeout(function() {
-					button.innerHTML = content;
+					button.replaceChildren.apply(button, content);
 				}, 2000);
 			});
 		});

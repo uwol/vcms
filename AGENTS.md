@@ -241,6 +241,15 @@ same files as CI. When adding a new top-level PHP file, add it to `bin/php-files
   checked with `LibImage::checkDirectoryEscape()`.
 - Sessions are configured centrally in `initialize.php` (`samesite=Strict`, `httponly`, `secure`).
   Do not set session parameters in module scripts.
+- The Content Security Policy in `initialize.php` is strict for every page and include: scripts,
+  styles, images, fonts, frames and requests only from the site itself, forms only to the site,
+  and Trusted Types for the DOM sinks. Markup MUST NOT contain inline `<script>` code, `<style>`
+  elements, `style` attributes or event handler attributes (`onclick`, ...): scripts and styles
+  live in files, confirmations use `data-confirm`, auto-submitting inputs
+  `data-submit-on-change`, dynamic widths `LibString::getWidthClass()`, and JavaScript builds DOM
+  with `createElement()` and `textContent`, never with `innerHTML` or `insertAdjacentHTML`.
+  Data blocks (`<script type="application/ld+json">`, `application/json`) are allowed, as they are
+  not executed. Setting properties of `element.style` from JavaScript is allowed.
 
 
 ### Database

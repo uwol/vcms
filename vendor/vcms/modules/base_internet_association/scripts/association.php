@@ -88,19 +88,19 @@ if (isset($_GET['id'])) {
 
     if ($association['farbe1']) {
         echo '<div>';
-        echo '<div style="width:50px">';
-        echo '<div style="height:10px;background-color:' . LibAssociation::getColor(LibValue::text($association['farbe1'])) . '"></div>';
+        echo '<div class="w-[50px]">';
+        echo '<div class="h-[10px] ' . LibAssociation::getColorClass(LibValue::text($association['farbe1'])) . '"></div>';
 
         if ($association['farbe2']) {
-            echo '<div style="height:10px;background-color:' . LibAssociation::getColor(LibValue::text($association['farbe2'])) . '"></div>';
+            echo '<div class="h-[10px] ' . LibAssociation::getColorClass(LibValue::text($association['farbe2'])) . '"></div>';
         }
 
         if ($association['farbe3']) {
-            echo '<div style="height:10px;background-color:' . LibAssociation::getColor(LibValue::text($association['farbe3'])) . '"></div>';
+            echo '<div class="h-[10px] ' . LibAssociation::getColorClass(LibValue::text($association['farbe3'])) . '"></div>';
         }
 
         if ($association['farbe4']) {
-            echo '<div style="height:10px;background-color:' . LibAssociation::getColor(LibValue::text($association['farbe4'])) . '"></div>';
+            echo '<div class="h-[10px] ' . LibAssociation::getColorClass(LibValue::text($association['farbe4'])) . '"></div>';
         }
 
         echo '</div>';

@@ -51,7 +51,7 @@ if (LibSystemConfig::get()->mysqlServer == '') {
 }
 
 if (LibSystemConfig::get()->mysqlPort != '') {
-    echo '<p style="color:green">OK: In der Konfiguration ist ein MySQL-Port angegeben: ' . LibSystemConfig::get()->mysqlPort . '</p>';
+    echo '<p class="ui-alert ui-alert-success">OK: In der Konfiguration ist ein MySQL-Port angegeben: ' . LibSystemConfig::get()->mysqlPort . '</p>';
 }
 
 if (LibSystemConfig::get()->mysqlDb == '') {

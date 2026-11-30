@@ -23,6 +23,48 @@ use PDO;
 
 class LibAssociation
 {
+    /*
+    * A background class for a colour of the ribbon, e.g. 'grün'; black for an unknown colour. The
+    * Content Security Policy admits no style attributes, and Tailwind emits only classes that occur
+    * literally, hence a class per colour instead of getColor() in a style attribute.
+    */
+    public static function getColorClass(?string $color): string
+    {
+        $classes = [
+            'blau' => 'bg-[#0e65a8]',
+            'dunkelblau' => 'bg-[#000033]',
+            'dunkelgrün' => 'bg-[#003300]',
+            'flieder' => 'bg-[#336699]',
+            'gelb' => 'bg-[#ffff00]',
+            'gold' => 'bg-[#ffd700]',
+            'grün' => 'bg-[#009900]',
+            'hellblau' => 'bg-[#6392bf]',
+            'hellgrün' => 'bg-[#00ff00]',
+            'hellrot' => 'bg-[#ff0000]',
+            'himmelblau' => 'bg-[#0066ff]',
+            'moosgrün' => 'bg-[#66ff66]',
+            'orange' => 'bg-[#ff6600]',
+            'purpur' => 'bg-[#ff0033]',
+            'rosa' => 'bg-[#ff99cc]',
+            'rot' => 'bg-[#ff0000]',
+            'schwarz' => 'bg-[#000000]',
+            'silber' => 'bg-[#c0c0c0]',
+            'violett' => 'bg-[#b200cc]',
+            'weinrot' => 'bg-[#660000]',
+            'weiß' => 'bg-[#ffffff]',
+            'zinnoberrot' => 'bg-[#cc0000]',
+            'karmesinrot' => 'bg-[#960018]',
+            'grau' => 'bg-[#808080]',
+            'braun' => 'bg-[#a52a2a]',
+            'saatgrün' => 'bg-[#00ff00]',
+            'kirschrot' => 'bg-[#ff0000]',
+            'stahlblau' => 'bg-[#30406a]',
+            'weiss' => 'bg-[#ffffff]',
+        ];
+
+        return $classes[mb_strtolower((string) $color)] ?? 'bg-[#000000]';
+    }
+
     public static function getColor(?string $color): string
     {
         $colors['blau']          = '0E65A8';
