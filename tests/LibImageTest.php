@@ -52,4 +52,36 @@ final class LibImageTest extends TestCase
     {
         self::assertSame($expected, LibImage::checkDirectoryEscape($path));
     }
+
+    /** @return array<string, array{?string, ?string}> */
+    public static function eventPhotoFilenameProvider(): array
+    {
+        return [
+            'plain' => ['Feier.jpg', 'Feier.jpg'],
+            'jpeg' => ['Feier.JPEG', 'Feier.JPEG'],
+            'two dots' => ['Feier..jpg', 'Feier.jpg'],
+            'dots in the name' => ['Feier...2026..jpg', 'Feier_2026.jpg'],
+            'spaces and umlauts' => ['Stiftungsfest Großer Saal.jpg', 'StiftungsfestGroerSaal.jpg'],
+            'path' => ['../../index.jpg', 'index.jpg'],
+            'leading dot' => ['.hidden.jpg', 'hidden.jpg'],
+            'only an extension' => ['.jpg', null],
+            'no name left' => ['Öä.jpg', null],
+            'other extension' => ['Feier.png', null],
+            'php' => ['shell.php', null],
+            // Apache may execute a file with .php anywhere in its name
+            'php before jpg' => ['shell.php.jpg', 'shell_php.jpg'],
+            'empty' => ['', null],
+            'null' => [null, null],
+        ];
+    }
+
+    #[DataProvider('eventPhotoFilenameProvider')]
+    public function testEventPhotoFilename(?string $name, ?string $expected): void
+    {
+        self::assertSame($expected, LibImage::getEventPhotoFilename($name));
+
+        if ($expected !== null) {
+            self::assertFalse(LibImage::checkDirectoryEscape($expected));
+        }
+    }
 }
