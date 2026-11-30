@@ -9,7 +9,9 @@ and a download area.
 
 ## Repository Structure
 
-- `/bin/` -- Development scripts (`format`, `lint`, `analyse`, `php-files`)
+- `/bin/` -- Development scripts (`format`, `lint`, `analyse`, `test`, `php-files`)
+- `/tests/` -- PHPUnit tests of engine functions that need no database, run by `bin/test`
+  (`phpunit.dist.xml`)
 - `/phpstan/` -- PHPStan stubs with the types that the bundled PHP stubs leave as `mixed`, e.g. the
   rows of `PDOStatement::fetch()`
 - `/custom/` -- Per-installation customization; survives engine and module updates
@@ -48,16 +50,17 @@ and a download area.
 - **PHP**: 8.4+
 - **MySQL**: 5+
 - **ImageMagick or GDlib**: required for photo galleries
-- **Tooling**: `brew install php php-cs-fixer phpstan tailwindcss`, plus `node` for
+- **Tooling**: `brew install php php-cs-fixer phpstan phpunit tailwindcss`, plus `node` for
   `bin/build-icons`
 
 Installations have no build step. The build artifacts are the stylesheet
 `vendor/vcms/styles/vcms.css`, which `bin/build-css` compiles with the Tailwind CLI, and the icon
 sprite `vendor/vcms/styles/icons.svg`, which `bin/build-icons` assembles from the npm packages
-`lucide-static` and `simple-icons`; both are committed. There is no dependency installation and no automated test suite. Verification is
-`bin/lint`, `bin/analyse` and manual testing in the browser against a local installation. The
-GitHub Actions workflow `.github/workflows/ci.yml` runs `bin/lint` and `bin/analyse` on every push
-to `main` and on every pull request, with the tool versions pinned to the local ones; raise them
+`lucide-static` and `simple-icons`; both are committed. There is no dependency installation. Verification is
+`bin/lint`, `bin/analyse`, the unit tests of `bin/test` and manual testing in the browser against a
+local installation. The
+GitHub Actions workflow `.github/workflows/ci.yml` runs `bin/lint`, `bin/analyse` and `bin/test` on
+every push to `main` and on every pull request, with the tool versions pinned to the local ones; raise them
 there together with the local tools.
 
 
@@ -68,6 +71,7 @@ bin/format
 bin/build-css
 bin/lint
 bin/analyse
+bin/test
 ```
 
 1. `bin/format` formats VCMS' own code according to `.php-cs-fixer.dist.php` (PER Coding Style
@@ -78,7 +82,12 @@ bin/analyse
    icon of `LibIcon::get()` is in the sprite, code style and that `vcms.css` is up to date,
    without changing files.
 4. `bin/analyse` checks semantics with PHPStan (`phpstan.dist.neon`).
-5. Bump the affected versions (see *Versioning*).
+5. `bin/test` runs the unit tests in `tests/` with PHPUnit. A function that needs neither the
+   database nor a request (`LibValue`, `LibString`, `LibTime`, ...) gets a test there when it is
+   added or changed; data providers cover the edge cases, and a bug fix starts with a test that
+   fails. The tests are not in `bin/php-files`, as PHPStan does not know the PHPUnit classes; format
+   them with `php-cs-fixer fix --config=.php-cs-fixer.dist.php --path-mode=override tests`.
+6. Bump the affected versions (see *Versioning*).
 
 `bin/php-files` prints all PHP files belonging to VCMS itself and is the single list that
 `bin/lint`, `bin/format` (through `.php-cs-fixer.dist.php`) and `bin/analyse` check. It leaves out
