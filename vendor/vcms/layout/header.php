@@ -4,7 +4,6 @@ use vcms\LibAssociation;
 use vcms\LibAuth;
 use vcms\LibGenericStorage;
 use vcms\LibGlobal;
-use vcms\LibHttp;
 use vcms\LibModuleHandler;
 use vcms\LibRequest;
 use vcms\LibString;
@@ -16,9 +15,6 @@ use vcms\LibWebMcp;
 * are decoded first so that they are not escaped twice
 */
 $escapeConfigValue = static fn(?string $value): string => LibString::protectXSS(html_entity_decode((string) $value, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
-
-// Before any output, as it is a header
-LibHttp::sendStrictContentSecurityPolicy();
 
 echo '<!DOCTYPE html>' . PHP_EOL;
 echo '<html lang="de">' . PHP_EOL;
@@ -33,14 +29,8 @@ echo '    <link rel="preload" href="vendor/fonts/libre-franklin/fonts/libre-fran
 echo '    <link rel="stylesheet" href="' . LibString::addCacheVersion('vendor/fonts/libre-franklin/css/libre-franklin.css') . '" />' . PHP_EOL;
 echo '    <link rel="stylesheet" href="' . LibString::addCacheVersion('vendor/vcms/styles/vcms.css') . '" />' . PHP_EOL;
 
-/*
-* Unlayered styles would win over all layers of vcms.css. The installation styles are therefore
-* imported into the layer components, so that they override the components but not the
-* utilities.
-*/
-echo '    <style>' . PHP_EOL;
-echo '      @import url("' . LibString::addCacheVersion('custom/styles/screen.css') . '") layer(components);' . PHP_EOL;
-echo '    </style>' . PHP_EOL;
+// The installation styles, imported into the layer components by custom.css
+echo '    <link rel="stylesheet" href="' . LibString::addCacheVersion('vendor/vcms/styles/custom.css') . '" />' . PHP_EOL;
 echo '    <link rel="canonical" href="' . LibString::protectXSS(LibGlobal::getPageCanonicalUrl()) . '"/>' . PHP_EOL;
 
 // Deferred, so that they do not block rendering; both initialize once the document is parsed

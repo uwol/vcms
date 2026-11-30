@@ -31,7 +31,7 @@ echo '<h1>Stammbaum</h1>';
 echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();
 
-echo '<p>Mitglieder der <span style="color:#0000FF">Aktivitas sind blau</span> gekennzeichnet, AHAH schwarz, <span style="color:#660000">verstorbene BbBb braun</span>, <span style="color:#C0C0C0">ausgetretene grau</span> und weitere <span style="color:#669933">grün</span>. Das im vorherigen Menü angewählte Mitglied ist <span style="background-color:red">rot</span> hinterlegt.</p>';
+echo '<p>Mitglieder der <span class="text-[#0000ff]">Aktivitas sind blau</span> gekennzeichnet, AHAH schwarz, <span class="text-[#660000]">verstorbene BbBb braun</span>, <span class="text-[#c0c0c0]">ausgetretene grau</span> und weitere <span class="text-[#669933]">grün</span>. Das im vorherigen Menü angewählte Mitglied ist <span class="bg-[#ff0000]">rot</span> hinterlegt.</p>';
 
 if (isset($_GET['mitgliedid']) && LibString::isDigits($_GET['mitgliedid'])) {
     $person = new \vcms\genealogy\LibGenealogyElement($_GET['mitgliedid'], $_GET['mitgliedid']);

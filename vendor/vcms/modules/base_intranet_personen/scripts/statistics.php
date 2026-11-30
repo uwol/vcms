@@ -95,7 +95,7 @@ for ($i = 0; $i < 10; $i++) {
 
 echo '<section class="flex flex-col gap-4">';
 echo '<h2>Struktur der Aktivitas</h2>';
-echo '<p>Füchse sind <span style="background-color: #66FF66">hellgrün</span> markiert, Burschen <span style="background-color: #33DD33">dunkelgrün</span>, ex loco <span style="background-color: #F5A9A9">rot</span>. Die Zahlen hinter den Namen geben das Alter und die Anzahl geleisteter Chargen an.</p>';
+echo '<p>Füchse sind <span class="bg-[#66ff66]">hellgrün</span> markiert, Burschen <span class="bg-[#33dd33]">dunkelgrün</span>, ex loco <span class="bg-[#f5a9a9]">rot</span>. Die Zahlen hinter den Namen geben das Alter und die Anzahl geleisteter Chargen an.</p>';
 
 echo '<div class="grid grid-cols-12 gap-x-6 gap-y-4">';
 
@@ -137,13 +137,13 @@ echo '<table class="ui-table ui-table-bordered ui-table-sm">';
 
 foreach ($semesters as $key1 => $value1) {
     if ($key1 == $physikumSemester) {
-        echo '<tr><td colspan="20" style="text-align: center">' . LibIcon::get('graduation-cap') . ' 1. Staatsexamen Medizin</td></tr>';
+        echo '<tr><td colspan="20" class="text-center">' . LibIcon::get('graduation-cap') . ' 1. Staatsexamen Medizin</td></tr>';
     }
 
     if ($key1 == $bachelorSemester) {
-        echo '<tr><td colspan="20" style="text-align: center">' . LibIcon::get('graduation-cap') . ' Bachelor</td></tr>';
+        echo '<tr><td colspan="20" class="text-center">' . LibIcon::get('graduation-cap') . ' Bachelor</td></tr>';
     } elseif ($key1 == $masterSemester) {
-        echo '<tr><td colspan="20" style="text-align: center">' . LibIcon::get('graduation-cap') . ' Master / 1. Staatsexamen Jura / 2. Staatsexamen Medizin</td></tr>';
+        echo '<tr><td colspan="20" class="text-center">' . LibIcon::get('graduation-cap') . ' Master / 1. Staatsexamen Jura / 2. Staatsexamen Medizin</td></tr>';
     }
 
     echo '<tr>';
@@ -159,14 +159,14 @@ foreach ($semesters as $key1 => $value1) {
             echo '</tr><tr>';
         }
 
-        echo '<td style="';
+        echo '<td class="';
 
         if (str_contains(mb_strtolower((string) $value2['status']), 'ex loco')) {
-            echo 'background-color: #F5A9A9">';
+            echo 'bg-[#f5a9a9]">';
         } elseif ($value2['gruppe'] == 'F') {
-            echo 'background-color: #66FF66">';
+            echo 'bg-[#66ff66]">';
         } else {
-            echo 'background-color: #33DD33">';
+            echo 'bg-[#33dd33]">';
         }
 
         echo '<a href="index.php?pid=intranet_person&amp;id=' . $key2 . '">';
@@ -234,12 +234,12 @@ function printAgeClasses(array $ageClasses, int $classWidth): void
     for ($ageClass = $first; $ageClass <= $last; $ageClass += $classWidth) {
         $count = $ageClasses[$ageClass] ?? 0;
         $label = $ageClass . '–' . ($ageClass + $classWidth - 1);
-        $width = $max > 0 ? round($count / $max * 100, 1) : 0;
+        $width = $max > 0 ? $count / $max * 100 : 0;
 
         echo '<div class="grid grid-cols-[4rem_1fr_2.5rem] items-center gap-3">';
         echo '<span class="text-sm text-muted tabular-nums">' . $label . '</span>';
         echo '<div class="h-4 rounded-full bg-zinc-100" role="img" aria-label="' . $label . ' Jahre: ' . $count . '">';
-        echo '<div class="h-4 rounded-full bg-primary" style="width:' . $width . '%"></div>';
+        echo '<div class="h-4 rounded-full bg-primary ' . LibString::getWidthClass($width) . '"></div>';
         echo '</div>';
         echo '<span class="text-sm text-end tabular-nums">' . $count . '</span>';
         echo '</div>';

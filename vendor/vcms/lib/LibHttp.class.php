@@ -21,39 +21,6 @@ namespace vcms;
 
 class LibHttp
 {
-    /*
-    * The strict Content Security Policy of HTML pages: scripts, styles, images, fonts and requests
-    * only from the site itself, no inline scripts, no event handler attributes, and Trusted Types
-    * for the DOM sinks that parse HTML. Inline styles stay allowed, as style attributes are part of
-    * the markup of modules. Pages in custom directories and third-party modules that embed inline
-    * scripts, external maps or videos break under it, so administrators switch it on.
-    */
-    private const STRICT_CONTENT_SECURITY_POLICY = "default-src 'self'; script-src 'self'; "
-        . "style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; "
-        . "media-src 'self'; frame-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; "
-        . "base-uri 'self'; form-action 'self'; frame-ancestors 'self'; require-trusted-types-for 'script'";
-
-    /*
-    * Sends the strict Content Security Policy for an HTML page according to the setting
-    * base_core/strict_csp: 0 keeps the permissive policy of initialize.php, 1 reports violations of
-    * the strict policy in the console of the browser without blocking anything, 2 enforces it.
-    */
-    public static function sendStrictContentSecurityPolicy(): void
-    {
-        if (headers_sent()) {
-            return;
-        }
-
-        $mode = LibValue::int(LibGenericStorage::loadValue('base_core', 'strict_csp'));
-
-        if ($mode == 1) {
-            header('Content-Security-Policy-Report-Only: ' . self::STRICT_CONTENT_SECURITY_POLICY);
-        } elseif ($mode == 2) {
-            // Replaces the permissive policy; insecure subresources are upgraded instead of blocked
-            header('Content-Security-Policy: ' . self::STRICT_CONTENT_SECURITY_POLICY . '; upgrade-insecure-requests');
-        }
-    }
-
     public static function get(string $url, string|false|null $file = false): mixed
     {
         $response = \Httpful\Request::get($url)

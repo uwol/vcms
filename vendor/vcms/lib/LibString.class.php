@@ -150,4 +150,17 @@ class LibString
         return '<button type="button" class="hidden p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" data-share-url="' . self::protectXSS($url) . '" data-share-title="' . self::protectXSS($title) . '" title="Teilen" aria-label="Teilen">'
             . LibIcon::get('share-2', 'size-[1.25em] hvr-pop') . '</button>';
     }
+
+    /*
+    * A width class for a bar of the given percentage, rounded to steps of 5 percent. The Content
+    * Security Policy admits no style attributes, and Tailwind emits only classes that occur
+    * literally, hence the complete list.
+    */
+    public static function getWidthClass(int|float $percent): string
+    {
+        $classes = ['w-[0%]', 'w-[5%]', 'w-[10%]', 'w-[15%]', 'w-[20%]', 'w-[25%]', 'w-[30%]', 'w-[35%]', 'w-[40%]', 'w-[45%]', 'w-[50%]', 'w-[55%]', 'w-[60%]', 'w-[65%]', 'w-[70%]', 'w-[75%]', 'w-[80%]', 'w-[85%]', 'w-[90%]', 'w-[95%]', 'w-[100%]'];
+        $index = (int) round(max(0, min(100, $percent)) / 5);
+
+        return $classes[$index];
+    }
 }

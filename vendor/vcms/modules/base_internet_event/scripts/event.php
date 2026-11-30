@@ -91,19 +91,22 @@ if ($row['intern'] && !LibAuth::isLoggedIn()) {
     echo LibMessages::getNotificationBoxText();
 
     $class = '';
-    $style = '';
+    $coverImage = '';
 
     if (!$hasPictures) {
         $cover = LibTime::determineSemesterCover($semester);
 
         if ($cover) {
-            $class = 'event-semestercover-box pb-4 pt-4';
-            $style = "background-image: url('custom/semestercover/" . $cover . "')";
+            $class = 'event-semestercover-box relative isolate pb-4 pt-4';
+            // An image behind the row instead of a background image in a style attribute, which the
+            // Content Security Policy forbids
+            $coverImage = '<img src="custom/semestercover/' . LibString::protectXSS($cover) . '" alt="" class="absolute inset-0 -z-10 size-full object-cover" />';
         }
     }
 
     echo '<div class="event">';
-    echo '<div class="grid grid-cols-12 gap-6 ' . $class . '" style="' . $style . '">';
+    echo '<div class="grid grid-cols-12 gap-6 ' . $class . '">';
+    echo $coverImage;
 
     echo '<div class="col-span-12 sm:col-span-4 lg:col-span-3">';
     echo '<div class="ui-card reveal">';

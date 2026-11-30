@@ -1,0 +1,6 @@
+/*
+* Imports the installation styles into the layer components, so that they override the components
+* but not the utilities; unlayered styles would win over all layers of vcms.css. A file instead of
+* a <style> element in the head, as the Content Security Policy admits no inline styles.
+*/
+@import url("../../../custom/styles/screen.css") layer(components);

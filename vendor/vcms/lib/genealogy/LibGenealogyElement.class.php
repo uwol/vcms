@@ -104,22 +104,22 @@ class LibGenealogyElement
         }
 
         $retstr .= '<a href="index.php?pid=intranet_person&amp;id=' . $this->id . '">';
-        $retstr .= '<span style="';
+        $retstr .= '<span class="';
 
         if ($this->id == $this->memberId) {
-            $retstr .= 'background-color:red;';
+            $retstr .= 'bg-[#ff0000] ';
         }
 
         if ($this->group == 'B' || $this->group == 'F') {
-            $retstr .= 'color:#0000FF';
+            $retstr .= 'text-[#0000ff]';
         } elseif ($this->group == 'P') {
-            $retstr .= 'color:#000000';
+            $retstr .= 'text-[#000000]';
         } elseif ($this->group == 'T') {
-            $retstr .= 'color:#660000';
+            $retstr .= 'text-[#660000]';
         } elseif ($this->group == 'X') {
-            $retstr .= 'color:#C0C0C0';
+            $retstr .= 'text-[#c0c0c0]';
         } else {
-            $retstr .= 'color:#669933';
+            $retstr .= 'text-[#669933]';
         }
 
         $retstr .= '">';
