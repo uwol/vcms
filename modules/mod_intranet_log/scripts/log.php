@@ -85,6 +85,12 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         case 13:
             echo 'Passkeys einer Person zurückgesetzt';
             break;
+        case 14:
+            echo 'Änderung der E-Mail-Adresse angefordert';
+            break;
+        case 15:
+            echo 'Änderung der E-Mail-Adresse bestätigt';
+            break;
         case 20:
             echo 'Versionsprüfung für Auto-Update ausgeführt';
             break;

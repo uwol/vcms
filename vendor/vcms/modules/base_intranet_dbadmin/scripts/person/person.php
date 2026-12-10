@@ -104,11 +104,18 @@ elseif ($action == 'insert') {
     }
 
     $values = $_POST;
-    $values['email'] = strtolower(LibValue::string(($values['email'] ?? '')));
+    $values['email'] = strtolower(trim(LibValue::string(($values['email'] ?? ''))));
     $values['datum_geburtstag'] = LibTime::assureMysqlDate($values['datum_geburtstag'] ?? '');
     $values['heirat_datum'] = LibTime::assureMysqlDate($values['heirat_datum'] ?? '');
     $values['tod_datum'] = LibTime::assureMysqlDate($values['tod_datum'] ?? '');
     $values['austritt_datum'] = LibTime::assureMysqlDate($values['austritt_datum'] ?? '');
+
+    // The e-mail address receives the login links and belongs to one person only
+    if (LibPerson::isEmailTaken($values['email'], 0)) {
+        LibMessages::addError('Die E-Mail-Adresse ' . $values['email'] . ' gehört bereits zu einem anderen Mitglied und wurde nicht gespeichert.');
+        $values['email'] = '';
+    }
+
     $person = LibDb::insertRow($fields, $values, 'base_person', ['id' => '']);
 
     updateAddressAsOf('base_person', 'datum_adresse1_stand', LibValue::id($person['id']));
@@ -124,7 +131,7 @@ elseif ($action == 'update') {
         die('Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.');
     }
 
-    $stmt = LibDb::prepare('SELECT id, strasse1, ort1, plz1, land1, telefon1, strasse2, ort2, plz2, land2, telefon2, gruppe, heirat_partner, leibmitglied FROM base_person WHERE id=:id');
+    $stmt = LibDb::prepare('SELECT id, strasse1, ort1, plz1, land1, telefon1, strasse2, ort2, plz2, land2, telefon2, email, gruppe, heirat_partner, leibmitglied FROM base_person WHERE id=:id');
     $stmt->bindValue(':id', $id, PDO::PARAM_INT);
     $stmt->execute();
     $person = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -153,7 +160,13 @@ elseif ($action == 'update') {
     }
 
     $values = $_POST;
-    $values['email'] = strtolower(LibValue::string(($values['email'] ?? '')));
+    $values['email'] = strtolower(trim(LibValue::string(($values['email'] ?? ''))));
+
+    // The e-mail address receives the login links and belongs to one person only
+    if (LibPerson::isEmailTaken($values['email'], LibValue::id($id))) {
+        LibMessages::addError('Die E-Mail-Adresse ' . $values['email'] . ' gehört bereits zu einem anderen Mitglied, die bisherige wurde beibehalten.');
+        $values['email'] = $person['email'];
+    }
     $values['datum_geburtstag'] = LibTime::assureMysqlDate($values['datum_geburtstag'] ?? '');
     $values['heirat_datum'] = LibTime::assureMysqlDate($values['heirat_datum'] ?? '');
     $values['tod_datum'] = LibTime::assureMysqlDate($values['tod_datum'] ?? '');

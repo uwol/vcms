@@ -588,6 +588,24 @@ class LibPerson
         }
     }
 
+    /*
+    * Returns true if another person than $exceptId has the e-mail address. The address receives
+    * the login links of an account, so it belongs to one person only, see the unique index.
+    */
+    public static function isEmailTaken(?string $email, int|string|null $exceptId): bool
+    {
+        if (trim((string) $email) == '') {
+            return false;
+        }
+
+        $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM base_person WHERE email = :email AND id != :id');
+        $stmt->bindValue(':email', strtolower(trim((string) $email)));
+        $stmt->bindValue(':id', LibValue::int($exceptId), PDO::PARAM_INT);
+        $stmt->execute();
+
+        return LibValue::int(LibDb::fetchValue($stmt, 'number')) > 0;
+    }
+
     // Returns true if setting $leibId as leibmitglied of $personId would close a cycle
     public static function createsLeibCycle(int|string|null $personId, int|string|null $leibId): bool
     {

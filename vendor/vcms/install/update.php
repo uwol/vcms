@@ -175,9 +175,15 @@ LibDb::query('CREATE TABLE IF NOT EXISTS sys_auth_token (
   person int(11) NOT NULL,
   purpose varchar(32) NOT NULL,
   expires datetime,
+  value varchar(255),
   PRIMARY KEY (hash),
   KEY person (person)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;');
+
+// Engine 15.44: the new e-mail address of a change to confirm is kept with its token
+if (LibSchema::getColumn('sys_auth_token', 'value') === null) {
+    LibDb::query('ALTER TABLE sys_auth_token ADD value varchar(255)');
+}
 
 LibDb::query('CREATE TABLE IF NOT EXISTS sys_auth_attempt (
   id int(11) NOT NULL auto_increment,
