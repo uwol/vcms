@@ -195,7 +195,8 @@ class LibImage
             return;
         }
 
-        $info = getimagesize($tmpFilename);
+        // An upload that is no image is expected; the notice would break the JSON of the uploader
+        $info = @getimagesize($tmpFilename);
 
         if (!is_array($info)) {
             LibMessages::addError('Das Bild konnte nicht gelesen werden.');
@@ -221,14 +222,18 @@ class LibImage
             return;
         }
 
-        if (!is_dir($targetDirectory)) {
-            mkdir($targetDirectory, 0o777, true);
+        if (!is_dir($targetDirectory) && !mkdir($targetDirectory, 0o755, true)) {
+            LibMessages::addError('Der Ordner für das Bild konnte nicht angelegt werden.');
+            return;
         }
 
-        if ($copy) {
-            copy($tmpFilename, $targetDirectory . '/' . $targetFilename);
-        } else {
-            move_uploaded_file($tmpFilename, $targetDirectory . '/' . $targetFilename);
+        $stored = $copy
+            ? copy($tmpFilename, $targetDirectory . '/' . $targetFilename)
+            : move_uploaded_file($tmpFilename, $targetDirectory . '/' . $targetFilename);
+
+        if (!$stored) {
+            LibMessages::addError('Das Bild konnte nicht gespeichert werden.');
+            return;
         }
 
         // Fit the image into the maximum size, keeping its aspect ratio
