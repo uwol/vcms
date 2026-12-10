@@ -18,6 +18,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
 use vcms\LibAuth;
+use vcms\LibDb;
 use vcms\LibImage;
 use vcms\LibMessages;
 use vcms\LibString;
@@ -31,14 +32,27 @@ header('Content-Type: application/json; charset=utf-8');
 
 $uploads = LibValue::array($_FILES['files'] ?? null);
 
-if (isset($_REQUEST['id']) && LibString::isDigits($_REQUEST['id']) && isset($uploads['name'])) {
+$id = isset($_REQUEST['id']) && LibString::isDigits($_REQUEST['id']) ? LibValue::id($_REQUEST['id']) : null;
+
+// Only an existing event gets a gallery, so that no directories pile up for made-up ids
+if ($id !== null) {
+    $stmt = LibDb::prepare('SELECT COUNT(*) AS number FROM base_veranstaltung WHERE id = :id');
+    $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+    $stmt->execute();
+
+    if (LibValue::int(LibDb::fetchValue($stmt, 'number')) == 0) {
+        $id = null;
+    }
+}
+
+if ($id !== null && isset($uploads['name'])) {
 
     $allowedExtensions = ['jpg', 'jpeg'];
     $count = count(LibValue::array($uploads['name']));
     $files = [];
 
     for ($i = 0; $i < $count; $i++) {
-        $file = handleFileUpload($i, $allowedExtensions, $uploads);
+        $file = handleFileUpload($id, $i, $allowedExtensions, $uploads);
         $files[] = $file;
     }
 
@@ -61,7 +75,7 @@ if (isset($_REQUEST['id']) && LibString::isDigits($_REQUEST['id']) && isset($upl
  * @param array<mixed> $uploads The entry 'files' of $_FILES, which holds an array per attribute
  * @return array<mixed>
  */
-function handleFileUpload(int $i, array $allowedExtensions, array $uploads): array
+function handleFileUpload(int|string $id, int $i, array $allowedExtensions, array $uploads): array
 {
     $name = LibValue::array($uploads['name'] ?? null)[$i] ?? null;
     $tmpName = LibValue::array($uploads['tmp_name'] ?? null)[$i] ?? null;
@@ -77,10 +91,13 @@ function handleFileUpload(int $i, array $allowedExtensions, array $uploads): arr
         $allowedExtensionsString = implode(', ', $allowedExtensions);
         $result['error'] = 'Die Dateiendung ist nicht korrekt. Erlaubt sind ' . $allowedExtensionsString . '.';
     } else {
-        LibImage::saveEventPhotoByAjax(LibValue::id($_REQUEST['id']), $filename . '.' . $ext, LibValue::text($tmpName));
+        // The messages of each file are kept apart, so that an error does not mark the following files
+        $messages = LibMessages::capture(function () use ($id, $filename, $ext, $tmpName): void {
+            LibImage::saveEventPhotoByAjax($id, $filename . '.' . $ext, LibValue::text($tmpName));
+        });
 
-        if (LibMessages::hasErrors()) {
-            $result['error'] = implode(' ', LibMessages::getErrors());
+        if (count($messages['errors']) > 0) {
+            $result['error'] = implode(' ', $messages['errors']);
         } else {
             $result['size'] = $size;
         }

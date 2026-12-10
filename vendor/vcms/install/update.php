@@ -454,7 +454,7 @@ if (!function_exists('vcmsMigrateLegacyLibraryGlobals')) {
                 }
 
                 $backupAbsolutePath = LibFilesystem::getAbsolutePath($backupRelativePath . '/' . $fileRelativePath);
-                @mkdir(dirname($backupAbsolutePath), 0o777, true);
+                @mkdir(dirname($backupAbsolutePath), 0o755, true);
                 file_put_contents(LibFilesystem::getAbsolutePath($backupRelativePath . '/.htaccess'), 'deny from all');
 
                 // An existing backup comes from an earlier, aborted run and holds the original
