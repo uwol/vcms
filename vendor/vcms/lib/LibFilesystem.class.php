@@ -34,27 +34,49 @@ class LibFilesystem
         return self::getBaseDir() . '/' . $relativePath;
     }
 
+    /*
+    * Deletes a directory with its contents. A symlink is removed as a link and never followed, so
+    * that a link to custom/ or to another storage cannot empty its target, also not when it lies
+    * inside the directory.
+    */
     public static function deleteDirectory(?string $relativePath): void
     {
         $absolutePath = self::getAbsolutePath($relativePath);
 
-        if (is_dir($absolutePath)) {
-            $files = array_diff(scandir($absolutePath), ['.', '..']);
+        if (is_link($absolutePath)) {
+            self::removeLink($absolutePath);
+            return;
+        }
 
-            foreach ($files as $file) {
-                $relativeFilePath = $relativePath . '/' . $file;
-                $absoluteFilePath = $absolutePath . '/' . $file;
+        if (!is_dir($absolutePath)) {
+            return;
+        }
 
-                if (is_dir($absoluteFilePath)) {
-                    self::deleteDirectory($relativeFilePath);
-                } elseif (is_file($absoluteFilePath)) {
-                    unlink($absoluteFilePath);
-                }
+        $files = scandir($absolutePath);
+
+        foreach (array_diff($files === false ? [] : $files, ['.', '..']) as $file) {
+            $absoluteFilePath = $absolutePath . '/' . $file;
+
+            if (is_link($absoluteFilePath)) {
+                self::removeLink($absoluteFilePath);
+            } elseif (is_dir($absoluteFilePath)) {
+                self::deleteDirectory($relativePath . '/' . $file);
+            } elseif (is_file($absoluteFilePath)) {
+                unlink($absoluteFilePath);
             }
+        }
 
-            if (is_dir($absolutePath)) {
-                rmdir($absolutePath);
-            }
+        rmdir($absolutePath);
+    }
+
+    /*
+    * Removes a symlink without touching its target; Windows removes a link to a directory with
+    * rmdir()
+    */
+    private static function removeLink(string $absolutePath): void
+    {
+        if (!@unlink($absolutePath)) {
+            rmdir($absolutePath);
         }
     }
 
