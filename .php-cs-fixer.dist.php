@@ -22,7 +22,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 * Run `bin/format` to format the code and `bin/lint` to check it.
 *
 * Only VCMS' own code is covered: the third-party libraries in /vendor
-* (httpful, phpmailer, webauthn etc.) keep their upstream formatting.
+* (phpmailer, webauthn etc.) keep their upstream formatting.
 */
 
 // The files come from bin/php-files, the single list of VCMS' own PHP files, which also leaves

@@ -21,31 +21,53 @@ namespace vcms;
 
 class LibHttp
 {
+    // Seconds to wait for the connection and for the whole request, so that an unreachable server
+    // cannot hold the request of a visitor, e.g. during the auto update
+    private const CONNECT_TIMEOUT = 10;
+    private const TIMEOUT = 60;
+
     /*
     * Returns the body of a GET request, or null if the connection failed or the server did not
-    * answer with 200, so that an error page is never taken for the requested content. The reason
-    * goes to the PHP error log.
+    * answer with 200, so that an error page is never taken for the requested content. The request
+    * runs through the curl extension of PHP, verifies the TLS certificate and follows no
+    * redirects. The reason of a failure goes to the PHP error log.
     */
     public static function get(string $url): ?string
     {
-        try {
-            $response = \Httpful\Request::get($url)
-                ->addHeader('Referer', LibGlobal::getSiteUrl())
-                ->withoutAutoParsing()
-                ->send();
-        } catch (\Exception $e) {
-            error_log('VCMS: The request to ' . $url . ' failed: ' . $e->getMessage());
+        if (!function_exists('curl_init')) {
+            error_log('VCMS: The request to ' . $url . ' needs the curl extension of PHP.');
             return null;
         }
 
-        $code = LibValue::int($response->code);
+        $handle = curl_init($url);
 
-        if ($code != 200) {
-            error_log('VCMS: The request to ' . $url . ' was answered with status ' . $code . '.');
+        curl_setopt_array($handle, [
+            CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_FOLLOWLOCATION => false,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
+            CURLOPT_CONNECTTIMEOUT => self::CONNECT_TIMEOUT,
+            CURLOPT_TIMEOUT => self::TIMEOUT,
+            CURLOPT_USERAGENT => 'VCMS/' . LibGlobal::VERSION,
+            CURLOPT_HTTPHEADER => ['Referer: ' . LibGlobal::getSiteUrl()],
+        ]);
+
+        $body = curl_exec($handle);
+
+        if (!is_string($body)) {
+            error_log('VCMS: The request to ' . $url . ' failed: ' . curl_error($handle));
             return null;
         }
 
-        return LibValue::string($response->raw_body);
+        $code = curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
+
+        if ($code !== 200) {
+            error_log('VCMS: The request to ' . $url . ' was answered with status ' . LibValue::int($code) . '.');
+            return null;
+        }
+
+        return $body;
     }
 
     /*
