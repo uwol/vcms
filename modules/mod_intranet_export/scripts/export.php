@@ -77,19 +77,19 @@ $semester101Back = LibTime::getPreviousSemesterNameOfSemester($semester100Back);
 			<tr>
 				<td>Sämtliche Geburtstage eines Jahres:</td>
 				<td>
-					<?php echo @date('Y') - 2;?> (<a href="api.php?iid=intranet_admin_export_daten_geburtstage&amp;jahr=<?php echo @date('Y') - 2;?>&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_geburtstage&amp;jahr=<?php echo @date('Y') - 2;?>&amp;type=html">HTML</a>),
-					<?php echo @date('Y') - 1;?> (<a href="api.php?iid=intranet_admin_export_daten_geburtstage&amp;jahr=<?php echo @date('Y') - 1;?>&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_geburtstage&amp;jahr=<?php echo @date('Y') - 1;?>&amp;type=html">HTML</a>), <br />
-					<?php echo @date('Y');?> (<a href="api.php?iid=intranet_admin_export_daten_geburtstage&amp;jahr=<?php echo @date('Y');?>&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_geburtstage&amp;jahr=<?php echo @date('Y');?>&amp;type=html">HTML</a>),
-					<?php echo @date('Y') + 1;?> (<a href="api.php?iid=intranet_admin_export_daten_geburtstage&amp;jahr=<?php echo @date('Y') + 1;?>&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_geburtstage&amp;jahr=<?php echo @date('Y') + 1;?>&amp;type=html">HTML</a>)
+					<?php echo date('Y') - 2;?> (<a href="api.php?iid=intranet_admin_export_daten_geburtstage&amp;jahr=<?php echo date('Y') - 2;?>&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_geburtstage&amp;jahr=<?php echo date('Y') - 2;?>&amp;type=html">HTML</a>),
+					<?php echo date('Y') - 1;?> (<a href="api.php?iid=intranet_admin_export_daten_geburtstage&amp;jahr=<?php echo date('Y') - 1;?>&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_geburtstage&amp;jahr=<?php echo date('Y') - 1;?>&amp;type=html">HTML</a>), <br />
+					<?php echo date('Y');?> (<a href="api.php?iid=intranet_admin_export_daten_geburtstage&amp;jahr=<?php echo date('Y');?>&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_geburtstage&amp;jahr=<?php echo date('Y');?>&amp;type=html">HTML</a>),
+					<?php echo date('Y') + 1;?> (<a href="api.php?iid=intranet_admin_export_daten_geburtstage&amp;jahr=<?php echo date('Y') + 1;?>&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_geburtstage&amp;jahr=<?php echo date('Y') + 1;?>&amp;type=html">HTML</a>)
 				</td>
 			</tr>
 			<tr>
 				<td>Runde Geburtstage eines Jahres:</td>
 				<td>
-					<?php echo @date('Y') - 2;?> (<a href="api.php?iid=intranet_admin_export_daten_rundegeburtstage&amp;jahr=<?php echo @date('Y') - 2;?>&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_rundegeburtstage&amp;jahr=<?php echo @date('Y') - 2;?>&amp;type=html">HTML</a>),
-					<?php echo @date('Y') - 1;?> (<a href="api.php?iid=intranet_admin_export_daten_rundegeburtstage&amp;jahr=<?php echo @date('Y') - 1;?>&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_rundegeburtstage&amp;jahr=<?php echo @date('Y') - 1;?>&amp;type=html">HTML</a>), <br />
-					<?php echo @date('Y');?> (<a href="api.php?iid=intranet_admin_export_daten_rundegeburtstage&amp;jahr=<?php echo @date('Y');?>&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_rundegeburtstage&amp;jahr=<?php echo @date('Y');?>"&amp;type=html>HTML</a>),
-					<?php echo @date('Y') + 1;?> (<a href="api.php?iid=intranet_admin_export_daten_rundegeburtstage&amp;jahr=<?php echo @date('Y') + 1;?>&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_rundegeburtstage&amp;jahr=<?php echo @date('Y') + 1;?>"&amp;type=html>HTML</a>)
+					<?php echo date('Y') - 2;?> (<a href="api.php?iid=intranet_admin_export_daten_rundegeburtstage&amp;jahr=<?php echo date('Y') - 2;?>&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_rundegeburtstage&amp;jahr=<?php echo date('Y') - 2;?>&amp;type=html">HTML</a>),
+					<?php echo date('Y') - 1;?> (<a href="api.php?iid=intranet_admin_export_daten_rundegeburtstage&amp;jahr=<?php echo date('Y') - 1;?>&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_rundegeburtstage&amp;jahr=<?php echo date('Y') - 1;?>&amp;type=html">HTML</a>), <br />
+					<?php echo date('Y');?> (<a href="api.php?iid=intranet_admin_export_daten_rundegeburtstage&amp;jahr=<?php echo date('Y');?>&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_rundegeburtstage&amp;jahr=<?php echo date('Y');?>&amp;type=html">HTML</a>),
+					<?php echo date('Y') + 1;?> (<a href="api.php?iid=intranet_admin_export_daten_rundegeburtstage&amp;jahr=<?php echo date('Y') + 1;?>&amp;type=csv">CSV</a>, <a href="api.php?iid=intranet_admin_export_daten_rundegeburtstage&amp;jahr=<?php echo date('Y') + 1;?>&amp;type=html">HTML</a>)
 				</td>
 			</tr>
 			<tr>
