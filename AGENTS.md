@@ -34,7 +34,7 @@ and a download area.
       `bin/build-css` into the committed `vcms.css`. `icons.svg` is the icon sprite, built by
       `bin/build-icons`
     - `install/` -- Engine install and update scripts
-  - all other directories (`phpmailer`, `httpful`, `webauthn`,
+  - all other directories (`phpmailer`, `webauthn`,
     `fonts`) -- third-party code.
     Keep the upstream formatting, do not edit, replace whole releases instead.
 - `index.php` -- Front controller for pages, selected by the request parameter `pid`
@@ -49,7 +49,8 @@ and a download area.
 
 - **PHP**: 8.4+
 - **MySQL**: 5+
-- **ImageMagick or GDlib**: required for photo galleries
+- **PHP extensions**: `curl` for updates and the association data, `gd` for photo galleries
+  (ImageMagick optional)
 - **Tooling**: `brew install php php-cs-fixer phpstan phpunit tailwindcss`, plus `node` for
   `bin/build-icons`
 

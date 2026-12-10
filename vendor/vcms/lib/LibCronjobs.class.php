@@ -37,7 +37,7 @@ class LibCronjobs
         'custom/semestercover', 'custom/veranstaltungsfotos'];
 
     private const DIRECTORIES_WITH_HTACCESS_FILE = ['custom/intranet',
-        'custom/veranstaltungsfotos', 'temp', 'vendor/httpful',
+        'custom/veranstaltungsfotos', 'temp',
         'vendor/phpmailer', 'vendor/vcms/install', 'vendor/vcms/layout', 'vendor/webauthn',
         'vendor/vcms/lib', 'vendor/vcms/modules'];
 

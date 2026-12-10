@@ -3,8 +3,9 @@
     "type": "project",
     "require": {
         "php": ">=8.4",
-        "phpmailer/phpmailer": "^7.5.0",
-        "nategood/httpful": "*"
+        "ext-curl": "*",
+        "ext-gd": "*",
+        "phpmailer/phpmailer": "^7.5.0"
     },
     "license": "GPL-3.0+"
 }
