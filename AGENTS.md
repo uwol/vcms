@@ -50,7 +50,6 @@ and a download area.
 - **PHP**: 8.4+
 - **MySQL**: 5+
 - **PHP extensions**: `curl` for updates and the association data, `gd` for photo galleries
-  (ImageMagick optional)
 - **Tooling**: `brew install php php-cs-fixer phpstan phpunit tailwindcss`, plus `node` for
   `bin/build-icons`
 
@@ -223,8 +222,7 @@ same files as CI. When adding a new top-level PHP file, add it to `bin/php-files
 - Everything runs in PHP, never through a shell: no `exec`, `shell_exec`, `system`, `passthru`,
   `proc_open`, `popen` or backticks. Hosters disable these functions often, and a shell command
   depends on programs that the server may lack. Use PHP functions and extensions instead: the
-  curl extension for HTTP, GD for images, `LibTar` for packages. The one exception left is the
-  optional ImageMagick path of `LibImage`, which calls `convert`.
+  curl extension for HTTP, GD for images, `LibTar` for packages.
 - `@` is only for a call whose failure is expected and whose result is checked or does not
   matter, such as `@mkdir()` of a directory that may exist. The timezone is set centrally in
   `initialize.php`, so `date()` never needs it.

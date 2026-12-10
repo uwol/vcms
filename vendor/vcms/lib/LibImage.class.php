@@ -33,32 +33,7 @@ class LibImage
     private const SEMESTER_COVER_WIDTH = 1440;
     private const SEMESTER_COVER_HEIGHT = 1080;
 
-    private const GDLIB_COLOR_BITS = 5;
-
     // Checks--------------------------------------------------------------------
-
-    public static function GDlib_isAvailable(): bool
-    {
-        return function_exists('gd_info');
-    }
-
-    public static function GDlib_imageIsTooBig(int $width, int $height): bool
-    {
-        $memLimitMByte = (int) substr(ini_get('memory_limit'), 0, -1);
-        $memRequiredByte = $width * $height * self::GDLIB_COLOR_BITS;
-
-        if ($memRequiredByte > ($memLimitMByte * 1000000)) {
-            return true;
-        }
-
-        return false;
-    }
-
-    public static function GDLib_maxMegaPixels(): int|float
-    {
-        $memLimitMByte = (int) substr(ini_get('memory_limit'), 0, -1);
-        return $memLimitMByte / self::GDLIB_COLOR_BITS;
-    }
 
     public static function imageRatioIsOk(int $oldWidth, int $oldHeight, int $newWidth, int $newHeight): bool
     {
@@ -70,17 +45,6 @@ class LibImage
         }
 
         return false;
-    }
-
-    public static function determineImageLib(): int|string
-    {
-        $method = LibGenericStorage::loadValue('base_core', 'image_lib');
-
-        if ($method == 1 || $method == 2) {
-            return (int) $method;
-        }
-
-        return 1;
     }
 
     public static function checkDirectoryEscape(?string $path): bool
@@ -105,63 +69,26 @@ class LibImage
         $width = $info[0];
         $height = $info[1];
 
-        if (self::imageRatioIsOk($width, $height, $newWidth, $newHeight)) {
-            switch (self::determineImageLib()) {
-                case 1:
-                    self::resizeImage_GDlib($path, $newWidth, $newHeight);
-                    break;
-                case 2:
-                    self::resizeImage_ImageMagick($path, $newWidth, $newHeight);
-                    break;
-            }
-        } else {
+        if (!self::imageRatioIsOk($width, $height, $newWidth, $newHeight)) {
             return -1;
         }
 
-        return null;
-    }
-
-    public static function resizeImage_GDlib(string $path, int $newWidth, int $newHeight): void
-    {
-        if (self::checkDirectoryEscape($path)) {
-            return;
-        }
-
-        // LibMessages::addNotification('Modifying photo with GDLib.');
-
-        $info = getimagesize($path);
-
-        if (!is_array($info)) {
-            return;
-        }
-
-        $width = $info[0];
-        $height = $info[1];
-
         if ($newWidth < 1 || $newHeight < 1) {
-            return;
+            return null;
         }
 
         $image = imagecreatefromjpeg($path);
 
         if ($image === false) {
-            return;
+            return null;
         }
 
         $newImage = imagecreatetruecolor($newWidth, $newHeight);
         imagecopyresampled($newImage, $image, 0, 0, 0, 0, $newWidth, $newHeight, $width, $height);
 
         imagejpeg($newImage, $path, 80);
-    }
 
-    public static function resizeImage_ImageMagick(string $path, int $newWidth, int $newHeight): void
-    {
-        if (self::checkDirectoryEscape($path)) {
-            return;
-        }
-
-        // LibMessages::addNotification('Modifying photo with ImageMagick.');
-        system('convert -strip -geometry ' . escapeshellarg($newWidth . 'x' . $newHeight) . ' -quality 75 ' . escapeshellarg($path) . ' ' . escapeshellarg($path));
+        return null;
     }
 
     // Rotation------------------------------------------------------------------
@@ -171,20 +98,6 @@ class LibImage
         if (self::checkDirectoryEscape($path)) {
             return;
         }
-
-        switch (self::determineImageLib()) {
-            case 1: self::rotateImage_GDlib($path, $degree); break;
-            case 2: self::rotateImage_ImageMagick($path, $degree); break;
-        }
-    }
-
-    public static function rotateImage_GDlib(string $path, int $degree): void
-    {
-        if (self::checkDirectoryEscape($path)) {
-            return;
-        }
-
-        // LibMessages::addNotification('Rotating photo with GDLib.');
 
         $info = getimagesize($path);
 
@@ -249,16 +162,6 @@ class LibImage
         }
 
         imagejpeg($newImage, $path, 80);
-    }
-
-    public static function rotateImage_ImageMagick(string $path, int $degree): void
-    {
-        if (self::checkDirectoryEscape($path)) {
-            return;
-        }
-
-        // LibMessages::addNotification('Rotating photo with ImageMagick.');
-        system('convert -strip -rotate ' . escapeshellarg((string) $degree) . ' ' . escapeshellarg($path) . ' ' . escapeshellarg($path));
     }
 
     // Image Upload------------------------------------------------------------------
