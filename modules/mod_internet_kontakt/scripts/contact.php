@@ -103,11 +103,11 @@ if (LibGenericStorage::loadValueInCurrentModule('show_form')) {
             $mail->Body = $message;
             $mail->addReplyTo(LibValue::string($_POST['email']));
 
-            if ($mail->send()) {
+            if (LibMail::send($mail, 'Kontaktformular')) {
                 $mailsent = true;
                 LibMessages::addNotification('Vielen Dank, Ihre Nachricht wurde weitergeleitet.');
             } else {
-                LibMessages::addError($mail->ErrorInfo);
+                LibMessages::addError('Die Nachricht konnte leider nicht verschickt werden. Bitte schreiben Sie direkt an ' . LibSystemConfig::get()->emailInfo . '.');
             }
         }
     }

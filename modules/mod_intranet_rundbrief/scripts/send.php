@@ -258,7 +258,7 @@ function sendMail(?string $fromName, ?string $subject, ?string $replyEmail, ?str
         $mail->addAttachment($file, (string) $filename);
     }
 
-    if (!$mail->send()) {
+    if (!LibMail::send($mail, 'Rundbrief')) {
         echo '<p>Fehler beim Versand: ' . LibString::protectXSS($mail->ErrorInfo) . '</p>';
     }
 }

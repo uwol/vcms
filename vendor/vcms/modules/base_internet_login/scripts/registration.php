@@ -86,10 +86,8 @@ if ($formSent && !$formError) {
 
     $mailsent = false;
 
-    if ($mail->send()) {
+    if (LibMail::send($mail, 'Registrierung')) {
         $mailsent = true;
-    } else {
-        LibMessages::addError($mail->ErrorInfo);
     }
 
     if ($mailsent) {
