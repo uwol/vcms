@@ -53,7 +53,7 @@ $fields = ['titel', 'datum', 'datum_ende', 'spruch', 'beschreibung', 'status', '
 // New event, empty record
 if ($action == 'blank') {
     $event['id'] = '';
-    $event['datum'] = @date('Y-m-d H:i:s');
+    $event['datum'] = date('Y-m-d H:i:s');
     $event['datum_ende'] = '';
     $event['titel'] = 'Titel angeben!';
     $event['spruch'] = '';

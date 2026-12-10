@@ -205,7 +205,7 @@ class LibAssociation
      */
     public static function getContactableActiveBoardIds(): array
     {
-        $month = @date('m');
+        $month = date('m');
 
         if ($month == 2 || $month == 3 || $month == 8 || $month == 9) {
             $semester = LibTime::getFollowingSemesterName();
