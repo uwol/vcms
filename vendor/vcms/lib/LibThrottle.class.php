@@ -23,7 +23,8 @@ use PDO;
 
 /*
 * Delays requests of login links, of passkey options and of e-mail changes for an e-mail address,
-* against mail bombing and the probing of e-mail addresses.
+* against mail bombing and the probing of e-mail addresses, and messages of the contact and
+* registration forms, against spam.
 * Requests are counted per e-mail address, per IP address and site-wide. Once a scope exceeds its
 * free requests within its window, every further request has to wait 2^n seconds after the
 * latest one, up to the cap of the scope. There is no hard lock, so an attacker can delay but not
@@ -48,6 +49,18 @@ class LibThrottle
             'email' => ['window' => 86400, 'free' => 10, 'cap' => 3600],
             'ip' => ['window' => 86400, 'free' => 30, 'cap' => 3600],
             'site' => ['window' => 3600, 'free' => 120, 'cap' => 60],
+        ],
+        // Messages of the contact form, counted per address of the sender, against spam
+        'contact' => [
+            'email' => ['window' => 86400, 'free' => 5, 'cap' => 3600],
+            'ip' => ['window' => 86400, 'free' => 10, 'cap' => 3600],
+            'site' => ['window' => 3600, 'free' => 30, 'cap' => 300],
+        ],
+        // Registration requests, counted per address of the applicant
+        'registration' => [
+            'email' => ['window' => 86400, 'free' => 3, 'cap' => 3600],
+            'ip' => ['window' => 86400, 'free' => 5, 'cap' => 3600],
+            'site' => ['window' => 3600, 'free' => 20, 'cap' => 300],
         ],
         // Confirmation links of e-mail changes, counted per new address
         'email_change' => [

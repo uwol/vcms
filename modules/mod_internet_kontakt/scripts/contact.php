@@ -28,6 +28,7 @@ use vcms\LibModuleHandler;
 use vcms\LibPerson;
 use vcms\LibString;
 use vcms\LibSystemConfig;
+use vcms\LibThrottle;
 use vcms\LibValue;
 
 if (!defined('VCMS')) {
@@ -90,7 +91,19 @@ if (LibGenericStorage::loadValueInCurrentModule('show_form')) {
             LibMessages::addError('Es wurde keine Nachricht eingegeben.');
         }
 
+        $delay = 0;
+
         if (!$invalidEmail && !$emptyMessage) {
+            $delay = LibThrottle::getDelay('contact', LibValue::string($_POST['email']));
+
+            if ($delay > 0) {
+                LibMessages::addError('Es wurden zu viele Nachrichten verschickt. Bitte versuchen Sie es in ' . LibThrottle::formatDelay($delay) . ' erneut.');
+            }
+        }
+
+        if (!$invalidEmail && !$emptyMessage && $delay == 0) {
+            LibThrottle::record('contact', LibValue::string($_POST['email']));
+
             $message = LibValue::string($_POST['name']) . ' mit der Telefonnummer ' . LibValue::string($_POST['phone']) . ' und der E-Mail-Adresse ' . LibValue::string($_POST['email']) . ' hat über das Kontaktformular folgende Nachricht geschrieben:' . PHP_EOL;
             $message .= PHP_EOL;
             $message .= LibValue::string($_POST['message']);
