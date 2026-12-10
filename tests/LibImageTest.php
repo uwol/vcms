@@ -103,7 +103,7 @@ final class LibImageTest extends TestCase
     #[DataProvider('rotationProvider')]
     public function testRotateImage(int $degree, int $width, int $height, string $first, string $second): void
     {
-        $path = tempnam(sys_get_temp_dir(), 'vcms') . '.jpg';
+        $path = (string) tempnam(sys_get_temp_dir(), 'vcms');
         $image = imagecreatetruecolor(32, 16);
         imagefilledrectangle($image, 0, 0, 15, 15, (int) imagecolorallocate($image, 255, 0, 0));
         imagefilledrectangle($image, 16, 0, 31, 15, (int) imagecolorallocate($image, 0, 0, 255));
@@ -127,6 +127,6 @@ final class LibImageTest extends TestCase
     private static function getColorName(\GdImage $image, int $x, int $y): string
     {
         $color = (int) imagecolorat($image, $x, $y);
-        return (($color >> 16) & 0xFF) > (($color) & 0xFF) ? 'red' : 'blue';
+        return (($color >> 16) & 0xFF) > ($color & 0xFF) ? 'red' : 'blue';
     }
 }
