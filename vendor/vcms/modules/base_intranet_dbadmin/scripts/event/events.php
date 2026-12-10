@@ -95,12 +95,12 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     echo '<td class="tool-column">';
 
     if ($row['intern']) {
-        echo LibIcon::get('square-check-big');
+        echo LibIcon::get('square-check-big') . '<span class="sr-only">intern</span>';
     }
 
     echo '</td>';
     echo '<td class="tool-column">';
-    echo '<a href="index.php?pid=intranet_admin_event&amp;id=' . $row['id'] . '">';
+    echo '<a href="index.php?pid=intranet_admin_event&amp;id=' . $row['id'] . '" aria-label="Bearbeiten">';
     echo LibIcon::get('settings');
     echo '</a>';
     echo '</td>';

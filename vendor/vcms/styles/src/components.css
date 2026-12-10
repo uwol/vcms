@@ -357,7 +357,7 @@ input[type="datetime-local"].ui-form-control {
 
 .ui-carousel-control-prev,
 .ui-carousel-control-next {
-	@apply absolute inset-y-0 z-10 flex w-[15%] items-center justify-center border-0 bg-transparent p-0 text-white opacity-50 transition-opacity hover:opacity-90 focus:opacity-90 focus:outline-none;
+	@apply absolute inset-y-0 z-10 flex w-[15%] items-center justify-center border-0 bg-transparent p-0 text-white opacity-50 transition-opacity hover:opacity-90 focus:opacity-90 focus-visible:ring-3 focus-visible:ring-white/70 focus-visible:outline-none;
 }
 
 .ui-carousel-control-prev {

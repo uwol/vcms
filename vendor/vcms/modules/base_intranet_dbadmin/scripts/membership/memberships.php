@@ -69,7 +69,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     echo '<td>' . LibString::protectXSS($row['titel']) . ' ' . LibString::protectXSS($row['name']) . '</td>';
     echo '<td>' . LibString::protectXSS(LibPerson::getNameString(LibValue::id($row['mitglied']), 7)) . '</td>';
     echo '<td class="tool-column">';
-    echo '<a href="index.php?pid=intranet_admin_membership&amp;verein=' . $row['verein'] . '&amp;mitglied=' . $row['mitglied'] . '">';
+    echo '<a href="index.php?pid=intranet_admin_membership&amp;verein=' . $row['verein'] . '&amp;mitglied=' . $row['mitglied'] . '" aria-label="Bearbeiten">';
     echo LibIcon::get('settings');
     echo '</a>';
     echo '</td>';

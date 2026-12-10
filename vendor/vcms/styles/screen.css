@@ -21,12 +21,32 @@ body {
 	min-height: 100%;
 }
 
+/*
+* The navbar is fixed, so the content starts below it. These are the navbar heights of the
+* standard installation, so that the content does not jump on load: below md the menus are
+* collapsed into one row; from md upwards the logo, the brand with the internet menu and the
+* intranet menu are rows of their own, and the intranet menu wraps below lg. screen.js corrects
+* the offset where a brand or menu of the installation is longer.
+*/
+.navbar-internet-only + #content,
+.navbar-internet-intranet + #content {
+	padding-top: 66px;
+}
+
 .navbar-internet-only + #content {
-	padding-top: 125px;
+	@variant md {
+		padding-top: 131px;
+	}
 }
 
 .navbar-internet-intranet + #content {
-	padding-top: 158px;
+	@variant md {
+		padding-top: 189px;
+	}
+
+	@variant lg {
+		padding-top: 167px;
+	}
 }
 
 main,
