@@ -119,14 +119,22 @@ class LibAuth
     /*
     * Creates a single-use token for a person, e.g. for a login link, and returns it.
     * Only its hash is stored, and it replaces earlier tokens of the person for the same purpose.
+    * A value is kept with the token, e.g. the new e-mail address of a change to confirm.
     */
-    public static function createToken(int|string $id, string $purpose, int $lifetime): string
+    public static function createToken(int|string $id, string $purpose, int $lifetime, ?string $value = null): string
     {
         self::deleteTokens($id, $purpose);
 
         $token = bin2hex(random_bytes(32));
 
-        $stmt = LibDb::prepare('INSERT INTO sys_auth_token (hash, person, purpose, expires) VALUES (:hash, :person, :purpose, DATE_ADD(NOW(), INTERVAL :lifetime SECOND))');
+        // The column value is only named when needed, so that login links work before the update script added it
+        if ($value === null) {
+            $stmt = LibDb::prepare('INSERT INTO sys_auth_token (hash, person, purpose, expires) VALUES (:hash, :person, :purpose, DATE_ADD(NOW(), INTERVAL :lifetime SECOND))');
+        } else {
+            $stmt = LibDb::prepare('INSERT INTO sys_auth_token (hash, person, purpose, expires, value) VALUES (:hash, :person, :purpose, DATE_ADD(NOW(), INTERVAL :lifetime SECOND), :value)');
+            $stmt->bindValue(':value', $value);
+        }
+
         $stmt->bindValue(':hash', hash('sha256', $token));
         $stmt->bindValue(':person', $id, PDO::PARAM_INT);
         $stmt->bindValue(':purpose', $purpose);
@@ -142,14 +150,14 @@ class LibAuth
     */
     public static function getTokenPerson(mixed $token, string $purpose): int|string|null
     {
-        $token = LibValue::string($token);
+        $hash = self::hashToken($token);
 
-        if (preg_match('/^[0-9a-f]{64}$/', $token) !== 1) {
+        if ($hash === null) {
             return null;
         }
 
         $stmt = LibDb::prepare('SELECT base_person.id, base_person.gruppe FROM sys_auth_token, base_person WHERE sys_auth_token.hash = :hash AND sys_auth_token.purpose = :purpose AND sys_auth_token.expires > NOW() AND base_person.id = sys_auth_token.person');
-        $stmt->bindValue(':hash', hash('sha256', $token));
+        $stmt->bindValue(':hash', $hash);
         $stmt->bindValue(':purpose', $purpose);
         $stmt->execute();
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -160,6 +168,41 @@ class LibAuth
         }
 
         return LibValue::id($row['id']);
+    }
+
+    /*
+    * Returns the value kept with a valid token of the given person, or null
+    */
+    public static function getTokenValue(mixed $token, string $purpose, int|string $id): ?string
+    {
+        $hash = self::hashToken($token);
+
+        if ($hash === null) {
+            return null;
+        }
+
+        $stmt = LibDb::prepare('SELECT value FROM sys_auth_token WHERE hash = :hash AND purpose = :purpose AND person = :person AND expires > NOW()');
+        $stmt->bindValue(':hash', $hash);
+        $stmt->bindValue(':purpose', $purpose);
+        $stmt->bindValue(':person', $id, PDO::PARAM_INT);
+        $stmt->execute();
+        $value = LibDb::fetchValue($stmt, 'value');
+
+        return $value === null ? null : (string) $value;
+    }
+
+    /*
+    * The stored hash of a token, or null if the value cannot be a token
+    */
+    private static function hashToken(mixed $token): ?string
+    {
+        $token = LibValue::string($token);
+
+        if (preg_match('/^[0-9a-f]{64}$/', $token) !== 1) {
+            return null;
+        }
+
+        return hash('sha256', $token);
     }
 
     public static function deleteTokens(int|string $id, string $purpose): void
@@ -173,6 +216,118 @@ class LibAuth
     public static function deleteExpiredTokens(): void
     {
         LibDb::query('DELETE FROM sys_auth_token WHERE expires IS NULL OR expires < NOW()');
+    }
+
+    /*
+    * Sends a confirmation link to the new e-mail address of a person and informs the current one.
+    * The address receives the login links of the account, so it changes only once the link is
+    * confirmed, see confirmEmailChange(). Errors and notifications go to LibMessages.
+    */
+    public static function requestEmailChange(int|string $id, mixed $email): void
+    {
+        $email = strtolower(trim(LibValue::string($email)));
+
+        $stmt = LibDb::prepare('SELECT email FROM base_person WHERE id = :id');
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+        $currentEmail = strtolower(trim(LibValue::string(LibDb::fetchValue($stmt, 'email'))));
+
+        if ($email == $currentEmail) {
+            return;
+        }
+
+        if ($email == '') {
+            LibMessages::addError('Ohne E-Mail-Adresse kannst Du Dich nicht mehr anmelden, daher lässt sie sich nicht entfernen.');
+        } elseif (!LibString::isValidEmail($email)) {
+            LibMessages::addError('Die neue E-Mail-Adresse ist ungültig.');
+        } elseif (LibPerson::isEmailTaken($email, $id)) {
+            LibMessages::addError('Die E-Mail-Adresse ' . $email . ' gehört bereits zu einem anderen Mitglied.');
+        } elseif (LibGlobal::getSiteUrl() == '') {
+            LibMessages::addError('Für diese Seite ist keine Adresse konfiguriert, daher kann kein Bestätigungslink verschickt werden. Bitte wende Dich an den Internetwart.');
+        } elseif (($delay = LibThrottle::getDelay('email_change', $email)) > 0) {
+            LibMessages::addError('Es gab zu viele Änderungen der E-Mail-Adresse. Bitte versuche es in ' . LibThrottle::formatDelay($delay) . ' erneut.');
+        } else {
+            LibThrottle::record('email_change', $email);
+
+            $lifetime = 86400;
+            $link = LibGlobal::getSiteUrl() . '/index.php?pid=intranet_person&email_token=' . self::createToken($id, 'email', $lifetime, $email);
+            $firstName = trim(LibPerson::getNameString($id, 3));
+            $greeting = $firstName != '' ? 'Hallo ' . $firstName . ',' : 'Hallo,';
+
+            // The mails are plain text, therefore no HTML escaping
+            $text
+                = $greeting . PHP_EOL . PHP_EOL
+                . 'auf ' . LibGlobal::getSiteUrl() . ' soll ' . $email . ' die neue E-Mail-Adresse Deines Kontos werden. Bitte bestätige das über den folgenden Link. Er ist 24 Stunden gültig. Falls Du nicht angemeldet bist, melde Dich zuerst an und öffne den Link danach erneut.' . PHP_EOL . PHP_EOL
+                . $link . PHP_EOL . PHP_EOL
+                . 'Falls Du die Änderung nicht veranlasst hast, kannst Du diese E-Mail ignorieren.';
+
+            $mail = LibMail::createPHPMailer();
+            $mail->addAddress($email);
+            $mail->Subject = '[' . LibSystemConfig::get()->verbindungName . '] Neue E-Mail-Adresse bestätigen';
+            $mail->Body = $text;
+            $mail->addReplyTo(LibSystemConfig::get()->emailWebmaster);
+
+            if (!$mail->send()) {
+                error_log('VCMS: The confirmation mail of an e-mail change could not be sent: ' . $mail->ErrorInfo);
+                self::deleteTokens($id, 'email');
+                LibMessages::addError('Der Bestätigungslink konnte nicht verschickt werden. Bitte versuche es später erneut.');
+                return;
+            }
+
+            // The current address learns of the change, in case a session was taken over
+            if ($currentEmail != '') {
+                $text
+                    = $greeting . PHP_EOL . PHP_EOL
+                    . 'auf ' . LibGlobal::getSiteUrl() . ' wurde angefordert, die E-Mail-Adresse Deines Kontos von ' . $currentEmail . ' in ' . $email . ' zu ändern. Sie ändert sich erst, wenn die Änderung über einen Link an die neue Adresse bestätigt wird.' . PHP_EOL . PHP_EOL
+                    . 'Falls Du die Änderung nicht veranlasst hast, wende Dich bitte an den Internetwart.';
+
+                $mail = LibMail::createPHPMailer();
+                $mail->addAddress($currentEmail);
+                $mail->Subject = '[' . LibSystemConfig::get()->verbindungName . '] Änderung Deiner E-Mail-Adresse';
+                $mail->Body = $text;
+                $mail->addReplyTo(LibSystemConfig::get()->emailWebmaster);
+
+                if (!$mail->send()) {
+                    error_log('VCMS: The notice of an e-mail change could not be sent: ' . $mail->ErrorInfo);
+                }
+            }
+
+            self::log($id, 14);
+            LibMessages::addNotification('An ' . $email . ' wurde ein Bestätigungslink verschickt. Die neue E-Mail-Adresse gilt, sobald Du sie über den Link bestätigst.' . ($currentEmail != '' ? ' Bis dahin meldest Du Dich weiter mit ' . $currentEmail . ' an.' : ''));
+        }
+    }
+
+    /*
+    * Changes the e-mail address of a person to the one kept with a token of requestEmailChange()
+    */
+    public static function confirmEmailChange(int|string $id, mixed $token): bool
+    {
+        $email = self::getTokenValue($token, 'email', $id);
+
+        if ($email === null) {
+            LibMessages::addError('Der Bestätigungslink ist ungültig oder abgelaufen. Bitte ändere die E-Mail-Adresse erneut.');
+            return false;
+        }
+
+        self::deleteTokens($id, 'email');
+
+        // Another member may have received the address in the meantime
+        if (LibPerson::isEmailTaken($email, $id)) {
+            LibMessages::addError('Die E-Mail-Adresse ' . $email . ' gehört inzwischen zu einem anderen Mitglied.');
+            return false;
+        }
+
+        $stmt = LibDb::prepare('UPDATE base_person SET email = :email WHERE id = :id');
+        $stmt->bindValue(':email', $email);
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+
+        // Login links sent to the former address are no longer valid
+        self::deleteTokens($id, 'login');
+
+        self::log($id, 15);
+        LibMessages::addNotification('Deine E-Mail-Adresse ist jetzt ' . $email . '.');
+        return true;
     }
 
     /*

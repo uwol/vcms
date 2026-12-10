@@ -77,7 +77,7 @@ if ($ownprofile) {
         } else {
             $stmt = LibDb::prepare('UPDATE base_person SET anrede=:anrede, titel=:titel, rang=:rang, zusatz1=:zusatz1, strasse1=:strasse1, ort1=:ort1, plz1=:plz1, land1=:land1,
 				telefon1=:telefon1, zusatz2=:zusatz2, strasse2=:strasse2, ort2=:ort2, plz2=:plz2, land2=:land2,telefon2=:telefon2, mobiltelefon=:mobiltelefon,
-				email=:email, skype=:skype, webseite=:webseite, spitzname=:spitzname, beruf=:beruf, leibmitglied=:leibmitglied, region1=:region1, region2=:region2, vita=:vita WHERE id=:id');
+				skype=:skype, webseite=:webseite, spitzname=:spitzname, beruf=:beruf, leibmitglied=:leibmitglied, region1=:region1, region2=:region2, vita=:vita WHERE id=:id');
             $stmt->bindValue(':anrede', trim(LibValue::string($_POST['anrede'] ?? '')));
             $stmt->bindValue(':titel', trim(LibValue::string($_POST['titel'] ?? '')));
             $stmt->bindValue(':rang', trim(LibValue::string($_POST['rang'] ?? '')));
@@ -94,7 +94,6 @@ if ($ownprofile) {
             $stmt->bindValue(':land2', trim(LibValue::string($_POST['land2'] ?? '')));
             $stmt->bindValue(':telefon2', trim(LibValue::string($_POST['telefon2'] ?? '')));
             $stmt->bindValue(':mobiltelefon', trim(LibValue::string($_POST['mobiltelefon'] ?? '')));
-            $stmt->bindValue(':email', strtolower(trim(LibValue::string($_POST['email'] ?? ''))));
             $stmt->bindValue(':skype', trim(LibValue::string($_POST['skype'] ?? '')));
             $stmt->bindValue(':webseite', trim(LibValue::string($_POST['webseite'] ?? '')));
             $stmt->bindValue(':spitzname', trim(LibValue::string($_POST['spitzname'] ?? '')));
@@ -105,6 +104,9 @@ if ($ownprofile) {
             $stmt->bindValue(':vita', trim(LibValue::string($_POST['vita'] ?? '')));
             $stmt->bindValue(':id', LibAuth::getId(), PDO::PARAM_INT);
             $stmt->execute();
+
+            // The e-mail address receives the login links, so a new one is confirmed by a link first
+            LibAuth::requestEmailChange(LibAuth::getId() ?? 0, $_POST['email'] ?? '');
         }
 
         if (LibModuleHandler::moduleIsAvailable('mod_intranet_rundbrief')) {
@@ -157,6 +159,8 @@ if ($ownprofile) {
         if (isset($file['tmp_name']) && $file['tmp_name'] != '') {
             LibImage::savePersonPhotoByFilesArray(LibAuth::getId(), 'image');
         }
+    } elseif (isset($_POST['form']) && $_POST['form'] == 'email_confirm') {
+        LibAuth::confirmEmailChange(LibAuth::getId() ?? 0, $_POST['email_token'] ?? '');
     } elseif (isset($_POST['form']) && $_POST['form'] == 'passkey_delete') {
         if (LibPasskey::deletePasskey(LibAuth::getId() ?? 0, $_POST['passkey'] ?? '')) {
             LibMessages::addNotification('Der Passkey wurde gelöscht.');
@@ -197,8 +201,37 @@ echo ' ';
 echo LibString::protectXSS((string) LibPerson::getChargenString($id));
 echo '</h1>';
 
+/*
+* The link of an e-mail change only opens a confirmation, so that mail scanners that open links do
+* not use it up
+*/
+$emailToken = '';
+$newEmail = null;
+
+if ($ownprofile && isset($_GET['email_token']) && !isset($_POST['form'])) {
+    $emailToken = LibValue::string($_GET['email_token']);
+    $newEmail = LibAuth::getTokenValue($emailToken, 'email', LibAuth::getId() ?? 0);
+
+    if ($newEmail === null) {
+        LibMessages::addError('Der Bestätigungslink ist ungültig oder abgelaufen. Bitte ändere die E-Mail-Adresse erneut.');
+    }
+}
+
 echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();
+
+if ($newEmail !== null) {
+    echo '<div class="ui-card">';
+    echo '<div class="ui-card-body">';
+    echo '<p>Soll ' . LibString::protectXSS($newEmail) . ' die neue E-Mail-Adresse Deines Kontos werden? Anmeldelinks gehen dann an diese Adresse.</p>';
+    echo '<form action="index.php?pid=intranet_person" method="post">';
+    echo '<input type="hidden" name="form" value="email_confirm" />';
+    echo '<input type="hidden" name="email_token" value="' . LibString::protectXSS($emailToken) . '" />';
+    echo '<button type="submit" class="ui-btn ui-btn-outline-secondary">' . LibIcon::get('mail') . ' E-Mail-Adresse bestätigen</button>';
+    echo '</form>';
+    echo '</div>';
+    echo '</div>';
+}
 
 echo '<div class="grid grid-cols-12 gap-6">';
 

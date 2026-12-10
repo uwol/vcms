@@ -295,6 +295,7 @@ $sql = 'CREATE TABLE IF NOT EXISTS sys_auth_token (
   person int(11) NOT NULL,
   purpose varchar(32) NOT NULL,
   expires datetime,
+  value varchar(255),
   PRIMARY KEY (hash),
   KEY person (person)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;';
