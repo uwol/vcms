@@ -392,6 +392,9 @@ LibGenericStorage::deleteAttribute('base_core', 'facebook_secret_key');
 LibGenericStorage::deleteAttribute('base_core', 'imagemanipulator');
 LibGenericStorage::deleteAttribute('base_core', 'image_lib');
 
+// The SMTP dialogue is shown by the test mail of the configuration page, no longer on every page
+LibGenericStorage::deleteAttribute('base_core', 'smtp_debug');
+
 renameStorageKey('mod_internet_kontakt', 'showQuaestor', 'show_quaestor');
 renameStorageKey('mod_internet_kontakt', 'showScriptor', 'show_scriptor');
 
@@ -454,7 +457,7 @@ if (!function_exists('vcmsMigrateLegacyLibraryGlobals')) {
                 }
 
                 $backupAbsolutePath = LibFilesystem::getAbsolutePath($backupRelativePath . '/' . $fileRelativePath);
-                @mkdir(dirname($backupAbsolutePath), 0o777, true);
+                @mkdir(dirname($backupAbsolutePath), 0o755, true);
                 file_put_contents(LibFilesystem::getAbsolutePath($backupRelativePath . '/.htaccess'), 'deny from all');
 
                 // An existing backup comes from an earlier, aborted run and holds the original

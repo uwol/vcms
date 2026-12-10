@@ -47,11 +47,52 @@ class LibMail
             $mail->SMTPSecure = \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
         }
 
-        if (LibGenericStorage::loadValue('base_core', 'smtp_debug') == '1') {
-            $mail->SMTPDebug = 2;
-            $mail->Debugoutput = 'html';
+        return $mail;
+    }
+
+    /*
+    * Sends the mail. A failure goes to the PHP error log and is kept as the latest mail error, which
+    * the Internetwart sees on the intranet home also where the hoster does not show the log. The
+    * page of the visitor learns nothing beyond the result, as the error may name the recipient.
+    */
+    public static function send(\PHPMailer\PHPMailer\PHPMailer $mail, string $purpose): bool
+    {
+        if ($mail->send()) {
+            if (LibGenericStorage::loadValue('base_core', 'mail_error') != '') {
+                LibGenericStorage::saveValue('base_core', 'mail_error', '');
+            }
+
+            return true;
         }
 
-        return $mail;
+        error_log('VCMS: The mail "' . $purpose . '" could not be sent: ' . $mail->ErrorInfo);
+        LibGenericStorage::saveValue('base_core', 'mail_error', date('d.m.Y H:i') . ' (' . $purpose . '): ' . $mail->ErrorInfo);
+
+        return false;
+    }
+
+    /*
+    * Sends a test mail and returns the SMTP dialogue, which lets the Internetwart see why mails
+    * fail. Only for the Internetwart and only to their own address: the dialogue contains the
+    * whole mail, which in other mails may be a login link.
+    */
+    /** @return array{sent: bool, error: string, dialogue: string} */
+    public static function sendTest(string $email): array
+    {
+        $dialogue = '';
+
+        $mail = self::createPHPMailer();
+        $mail->SMTPDebug = \PHPMailer\PHPMailer\SMTP::DEBUG_SERVER;
+        $mail->Debugoutput = function (string $line) use (&$dialogue): void {
+            $dialogue .= rtrim($line) . PHP_EOL;
+        };
+
+        $mail->addAddress($email);
+        $mail->Subject = '[' . LibSystemConfig::get()->verbindungName . '] Test-E-Mail';
+        $mail->Body = 'Diese Test-E-Mail wurde auf ' . LibGlobal::getSiteUrl() . ' in der Konfiguration verschickt. Der E-Mail-Versand funktioniert.';
+
+        $sent = self::send($mail, 'Test-E-Mail');
+
+        return ['sent' => $sent, 'error' => $sent ? '' : $mail->ErrorInfo, 'dialogue' => $dialogue];
     }
 }

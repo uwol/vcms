@@ -227,6 +227,11 @@ same files as CI. When adding a new top-level PHP file, add it to `bin/php-files
   matter, such as `@mkdir()` of a directory that may exist. The timezone is set centrally in
   `initialize.php`, so `date()` never needs it.
 - `LibDb` opens the database connection on first use; nothing has to connect explicitly.
+- Mails are built with `LibMail::createPHPMailer()` and sent with `LibMail::send()`, never with
+  `$mail->send()` directly. `send()` writes a failure to the PHP error log and keeps it for the
+  Internetwart, who sees it on the intranet home also where the hoster hides the log. Pages show
+  visitors a generic message, never `ErrorInfo`, which may name recipients. The SMTP dialogue is
+  shown only by the test mail of the configuration page, to the Internetwart.
 - Use `LibString`/`LibTime` helpers instead of reimplementing them: `protectXSS`, `isValidEmail`,
   `isValidURL`, `assureHttpScheme`, `randomAlphaNumericString`, `assureMysqlDate`,
   `assureMysqlDateTime`, `formatDateString`.

@@ -24,6 +24,7 @@ use vcms\LibMail;
 use vcms\LibMessages;
 use vcms\LibString;
 use vcms\LibSystemConfig;
+use vcms\LibThrottle;
 use vcms\LibValue;
 
 if (!defined('VCMS')) {
@@ -56,6 +57,16 @@ if (isset($_POST['name']) || isset($_POST['phone'])
         $formError = true;
     }
 
+    if (!$formError) {
+        $delay = LibThrottle::getDelay('registration', LibValue::string($_POST['email']));
+
+        if ($delay > 0) {
+            LibMessages::addError('Es wurden zu viele Registrierungen verschickt. Bitte versuchen Sie es in ' . LibThrottle::formatDelay($delay) . ' erneut.');
+            $formError = true;
+        } else {
+            LibThrottle::record('registration', LibValue::string($_POST['email']));
+        }
+    }
 }
 
 if ($formSent && !$formError) {
@@ -86,10 +97,8 @@ if ($formSent && !$formError) {
 
     $mailsent = false;
 
-    if ($mail->send()) {
+    if (LibMail::send($mail, 'Registrierung')) {
         $mailsent = true;
-    } else {
-        LibMessages::addError($mail->ErrorInfo);
     }
 
     if ($mailsent) {

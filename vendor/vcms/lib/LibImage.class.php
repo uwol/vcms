@@ -33,6 +33,8 @@ class LibImage
     private const SEMESTER_COVER_WIDTH = 1440;
     private const SEMESTER_COVER_HEIGHT = 1080;
 
+    private const JPEG_QUALITY = 80;
+
     // Checks--------------------------------------------------------------------
 
     public static function imageRatioIsOk(int $oldWidth, int $oldHeight, int $newWidth, int $newHeight): bool
@@ -86,82 +88,36 @@ class LibImage
         $newImage = imagecreatetruecolor($newWidth, $newHeight);
         imagecopyresampled($newImage, $image, 0, 0, 0, 0, $newWidth, $newHeight, $width, $height);
 
-        imagejpeg($newImage, $path, 80);
+        imagejpeg($newImage, $path, self::JPEG_QUALITY);
 
         return null;
     }
 
     // Rotation------------------------------------------------------------------
 
+    /*
+    * Rotates the image clockwise by 90, 180 or 270 degrees
+    */
     public static function rotateImage(string $path, int $degree): void
     {
-        if (self::checkDirectoryEscape($path)) {
+        if (self::checkDirectoryEscape($path) || !in_array($degree, [90, 180, 270])) {
             return;
         }
 
-        $info = getimagesize($path);
+        $image = @imagecreatefromjpeg($path);
 
-        if (!is_array($info)) {
+        if ($image === false) {
             return;
         }
 
-        $image = imagecreatefromjpeg($path);
-        $width = $info[0];
-        $height = $info[1];
+        // imagerotate() turns counterclockwise
+        $rotated = imagerotate($image, 360 - $degree, 0);
 
-        if ($image === false || $width < 1 || $height < 1) {
+        if ($rotated === false) {
             return;
         }
 
-        if ($degree == 90 || $degree == 270) {
-            $newWidth = $height;
-            $newHeight = $width;
-        } else {
-            $newWidth = $width;
-            $newHeight = $height;
-        }
-
-        $newImage = imagecreatetruecolor($newWidth, $newHeight);
-
-        switch ($degree) {
-            case 90:
-                for ($x = 0; $x < ($width); $x++) {
-                    for ($y = 0; $y < ($height); $y++) {
-                        $color = imagecolorat($image, $x, $y);
-
-                        if ($color !== false) {
-                            imagesetpixel($newImage, $newWidth - $y - 1, $x, $color);
-                        }
-                    }
-                }
-                break;
-            case 270:
-                for ($x = 0; $x < ($width); $x++) {
-                    for ($y = 0; $y < ($height); $y++) {
-                        $color = imagecolorat($image, $x, $y);
-
-                        if ($color !== false) {
-                            imagesetpixel($newImage, $y, $newHeight - $x - 1, $color);
-                        }
-                    }
-                }
-                break;
-            case 180:
-                for ($x = 0; $x < ($width); $x++) {
-                    for ($y = 0; $y < ($height); $y++) {
-                        $color = imagecolorat($image, $x, $y);
-
-                        if ($color !== false) {
-                            imagesetpixel($newImage, $newWidth - $x - 1, $newHeight - $y - 1, $color);
-                        }
-                    }
-                }
-                break;
-            default:
-                $newImage = $image;
-        }
-
-        imagejpeg($newImage, $path, 80);
+        imagejpeg($rotated, $path, self::JPEG_QUALITY);
     }
 
     // Image Upload------------------------------------------------------------------
@@ -195,7 +151,8 @@ class LibImage
             return;
         }
 
-        $info = getimagesize($tmpFilename);
+        // An upload that is no image is expected; the notice would break the JSON of the uploader
+        $info = @getimagesize($tmpFilename);
 
         if (!is_array($info)) {
             LibMessages::addError('Das Bild konnte nicht gelesen werden.');
@@ -221,14 +178,18 @@ class LibImage
             return;
         }
 
-        if (!is_dir($targetDirectory)) {
-            mkdir($targetDirectory, 0o777, true);
+        if (!is_dir($targetDirectory) && !mkdir($targetDirectory, 0o755, true)) {
+            LibMessages::addError('Der Ordner für das Bild konnte nicht angelegt werden.');
+            return;
         }
 
-        if ($copy) {
-            copy($tmpFilename, $targetDirectory . '/' . $targetFilename);
-        } else {
-            move_uploaded_file($tmpFilename, $targetDirectory . '/' . $targetFilename);
+        $stored = $copy
+            ? copy($tmpFilename, $targetDirectory . '/' . $targetFilename)
+            : move_uploaded_file($tmpFilename, $targetDirectory . '/' . $targetFilename);
+
+        if (!$stored) {
+            LibMessages::addError('Das Bild konnte nicht gespeichert werden.');
+            return;
         }
 
         // Fit the image into the maximum size, keeping its aspect ratio

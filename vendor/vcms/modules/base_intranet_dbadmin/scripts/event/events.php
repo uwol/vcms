@@ -81,8 +81,7 @@ echo '</thead>';
 
 $period = LibTime::getPeriod(LibRequest::getSemester());
 
-$stmt = LibDb::prepare('SELECT id, datum, titel, status, intern FROM base_veranstaltung WHERE datum IS NULL OR datum = :datum OR (DATEDIFF(datum, :semester_start) >= 0 AND DATEDIFF(datum, :semester_ende) <= 0) ORDER BY datum DESC');
-$stmt->bindValue(':datum', $period[0]);
+$stmt = LibDb::prepare('SELECT id, datum, titel, status, intern FROM base_veranstaltung WHERE datum IS NULL OR (DATEDIFF(datum, :semester_start) >= 0 AND DATEDIFF(datum, :semester_ende) <= 0) ORDER BY datum DESC');
 $stmt->bindValue(':semester_start', $period[0]);
 $stmt->bindValue(':semester_ende', $period[1]);
 $stmt->execute();
