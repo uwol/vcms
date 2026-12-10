@@ -81,7 +81,7 @@ class LibTable
         echo '<body><table>';
 
         if (count($this->header) > 0) {
-            $cells = array_map([LibString::class, 'xmlentities'], $this->header);
+            $cells = array_map(fn($cell) => LibString::xmlentities(self::toCell($cell)), $this->header);
 
             echo '<tr>' . $br . '<td>' . implode('</td>' . $br . '<td>', $cells) . '</td>' . $br . '</tr>' . $br;
         }
@@ -92,7 +92,7 @@ class LibTable
                 echo '<tr>' . $br;
 
                 foreach ($row as $column => $field) {
-                    echo '<td>' . LibString::xmlentities($field) . '</td>' . $br;
+                    echo '<td>' . LibString::xmlentities(self::toCell($field)) . '</td>' . $br;
                 }
 
                 echo '</tr>' . $br;
@@ -116,7 +116,7 @@ class LibTable
 
         if ($fp) {
             if (count($this->header) > 0) {
-                fputcsv($fp, $this->header);
+                fputcsv($fp, array_map([self::class, 'toCell'], array_values($this->header)));
             }
 
             foreach ($this->tableRows as $key => $row) {
@@ -131,10 +131,24 @@ class LibTable
     }
 
     /*
-    * A cell for fputcsv(), which accepts scalars and null only
+    * A cell for fputcsv(), which accepts scalars and null only, with formulas neutralized
     */
     private static function toCell(mixed $value): bool|int|float|string|null
     {
-        return is_scalar($value) || $value === null ? $value : LibValue::string($value);
+        return self::neutralizeFormula(is_scalar($value) || $value === null ? $value : LibValue::string($value));
+    }
+
+    /*
+    * Prefixes a text that a spreadsheet would run as a formula with an apostrophe, so that a value
+    * a member entered, e.g. =HYPERLINK(...) as street, is shown as text when the export is opened.
+    * Numbers stay numbers, also negative ones as text.
+    */
+    public static function neutralizeFormula(bool|int|float|string|null $value): bool|int|float|string|null
+    {
+        if (!is_string($value) || $value == '' || is_numeric($value)) {
+            return $value;
+        }
+
+        return in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true) ? "'" . $value : $value;
     }
 }
