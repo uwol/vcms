@@ -164,7 +164,7 @@ if (isset($_POST['action'])) {
                 echo '<form method="post" action="index.php?pid=modules" class="inline" data-confirm="Willst Du das Modul wirklich installieren?">';
                 echo '<input type="hidden" name="action" value="install" />';
                 echo '<input type="hidden" name="module" value="' . LibString::protectXSS((string) $key) . '" />';
-                echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer">' . LibIcon::get('circle-plus') . '</button>';
+                echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" aria-label="Modul installieren">' . LibIcon::get('circle-plus') . '</button>';
                 echo '</form>';
             }
         }
@@ -177,7 +177,7 @@ if (isset($_POST['action'])) {
         if ($engineIsOld && $key == 'engine') {
             echo '<form method="post" action="index.php?pid=modules" class="inline" data-confirm="Willst Du die Engine wirklich aktualisieren?">';
             echo '<input type="hidden" name="action" value="update" />';
-            echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer">' . LibIcon::get('cloud-download') . '</button>';
+            echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" aria-label="Engine aktualisieren">' . LibIcon::get('cloud-download') . '</button>';
             echo '</form>';
         } else {
             if (LibModuleHandler::moduleIsAvailable($key)) {
@@ -189,7 +189,7 @@ if (isset($_POST['action'])) {
                     echo '<form method="post" action="index.php?pid=modules" class="inline" data-confirm="Willst Du das Modul wirklich aktualisieren?">';
                     echo '<input type="hidden" name="action" value="install" />';
                     echo '<input type="hidden" name="module" value="' . LibString::protectXSS((string) $key) . '" />';
-                    echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer">' . LibIcon::get('cloud-download') . '</button>';
+                    echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" aria-label="Modul aktualisieren">' . LibIcon::get('cloud-download') . '</button>';
                     echo '</form>';
                 }
             }
@@ -209,7 +209,7 @@ if (isset($_POST['action'])) {
                 echo '<form method="post" action="index.php?pid=modules" class="inline" data-confirm="Willst Du das Modul wirklich deinstallieren?">';
                 echo '<input type="hidden" name="action" value="uninstall" />';
                 echo '<input type="hidden" name="module" value="' . LibString::protectXSS((string) $key) . '" />';
-                echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer">' . LibIcon::get('trash-2') . '</button>';
+                echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" aria-label="Modul deinstallieren">' . LibIcon::get('trash-2') . '</button>';
                 echo '</form>';
             }
         }

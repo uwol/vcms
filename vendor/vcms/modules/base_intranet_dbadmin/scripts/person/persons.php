@@ -191,7 +191,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     echo '<td>' . LibString::protectXSS($row['status']) . '</td>';
     echo '<td>' . LibString::protectXSS((string) $row['semester_reception']) . '</td>';
     echo '<td class="tool-column">';
-    echo '<a href="index.php?pid=intranet_admin_person&amp;id=' . $row['id'] . '">';
+    echo '<a href="index.php?pid=intranet_admin_person&amp;id=' . $row['id'] . '" aria-label="Bearbeiten">';
     echo LibIcon::get('settings');
     echo '</a>';
     echo '</td>';

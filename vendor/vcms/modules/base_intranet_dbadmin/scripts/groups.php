@@ -84,7 +84,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         echo '<form method="post" action="index.php?pid=intranet_admin_groups" class="inline" data-confirm="Willst Du den Datensatz wirklich löschen?">';
         echo '<input type="hidden" name="action" value="delete" />';
         echo '<input type="hidden" name="bezeichnung" value="' . LibString::protectXSS($row['bezeichnung']) . '" />';
-        echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer">' . LibIcon::get('trash-2') . '</button>';
+        echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" aria-label="Löschen">' . LibIcon::get('trash-2') . '</button>';
         echo '</form>';
     }
 

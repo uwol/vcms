@@ -342,7 +342,7 @@ if ($person['id'] != '') {
     echo '<form method="post" action="index.php?pid=intranet_admin_person" class="inline" data-confirm="Willst Du das Foto wirklich löschen?">';
     echo '<input type="hidden" name="action" value="photoDelete" />';
     echo '<input type="hidden" name="id" value="' . $person['id'] . '" />';
-    echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer">' . LibIcon::get('trash-2') . '</button>';
+    echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" aria-label="Löschen">' . LibIcon::get('trash-2') . '</button>';
     echo '</form>';
     echo '</span>';
 

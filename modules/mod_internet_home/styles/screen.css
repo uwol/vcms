@@ -11,8 +11,10 @@
 		padding: 4em 0;
 	}
 
+	/* As tall as the viewport, which the header was as a child of the body of height 100% */
 	header {
-		min-height: 100%;
+		min-height: 100vh;
+		min-height: 100svh;
 		background-position: center;
 		background-image: url('../custom/header.jpg');
 		background-size: cover;
@@ -103,8 +105,16 @@
 		transition: all 0.35s;
 	}
 
-	.event-box:hover .event-box-caption {
+	/* The caption also shows for keyboard focus, and always on touch screens without hover */
+	.event-box:hover .event-box-caption,
+	.event-box:focus-visible .event-box-caption {
 		opacity: 1;
+	}
+
+	@media (hover: none) {
+		.event-box .event-box-caption {
+			opacity: 1;
+		}
 	}
 
 	.event-box .event-box-caption .event-box-caption-content {
@@ -125,8 +135,9 @@
 		font-size: 1.1em;
 	}
 
-	.event-box:focus {
-		outline: none;
+	.event-box:focus-visible {
+		outline: 3px solid white;
+		outline-offset: -3px;
 	}
 
 	.contact-box {

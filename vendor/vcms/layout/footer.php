@@ -28,8 +28,9 @@ echo PHP_EOL;
 
 if (LibRequest::getPage()?->isContainerEnabled() ?? true) {
     echo '      </div>' . PHP_EOL;
-    echo '    </main>' . PHP_EOL;
 }
+
+echo '    </main>' . PHP_EOL;
 
 $facebookUrl = LibString::assureHttpScheme(LibGenericStorage::loadValue('mod_internet_home', 'facebook_url'));
 $instagramUrl = LibString::assureHttpScheme(LibGenericStorage::loadValue('mod_internet_home', 'instagram_url'));
@@ -45,19 +46,19 @@ echo '              <small class="text-muted"><a href="index.php?pid=privacy">Da
 
 // Profiles of the association are plain links; the site is shared with the share button below
 if ($facebookUrl != '') {
-    echo '              <a href="' . LibString::protectXSS((string) $facebookUrl) . '" rel="nofollow">' . LibIcon::get('facebook', 'size-[1.25em] hvr-pop') . '</a>' . PHP_EOL;
+    echo '              <a href="' . LibString::protectXSS((string) $facebookUrl) . '" rel="nofollow" aria-label="Facebook">' . LibIcon::get('facebook', 'size-[1.25em] hvr-pop') . '</a>' . PHP_EOL;
 }
 
 if ($instagramUrl != '') {
-    echo '              <a href="' . LibString::protectXSS((string) $instagramUrl) . '" rel="nofollow">' . LibIcon::get('instagram', 'size-[1.25em] hvr-pop') . '</a>' . PHP_EOL;
+    echo '              <a href="' . LibString::protectXSS((string) $instagramUrl) . '" rel="nofollow" aria-label="Instagram">' . LibIcon::get('instagram', 'size-[1.25em] hvr-pop') . '</a>' . PHP_EOL;
 }
 
 if ($twitterUrl != '') {
-    echo '              <a href="' . LibString::protectXSS((string) $twitterUrl) . '" rel="nofollow">' . LibIcon::get('x', 'size-[1.25em] hvr-pop') . '</a>' . PHP_EOL;
+    echo '              <a href="' . LibString::protectXSS((string) $twitterUrl) . '" rel="nofollow" aria-label="X">' . LibIcon::get('x', 'size-[1.25em] hvr-pop') . '</a>' . PHP_EOL;
 }
 
 if ($wikipediaUrl != '') {
-    echo '              <a href="' . LibString::protectXSS((string) $wikipediaUrl) . '" rel="nofollow">' . LibIcon::get('wikipedia', 'size-[1.25em] hvr-pop') . '</a>' . PHP_EOL;
+    echo '              <a href="' . LibString::protectXSS((string) $wikipediaUrl) . '" rel="nofollow" aria-label="Wikipedia">' . LibIcon::get('wikipedia', 'size-[1.25em] hvr-pop') . '</a>' . PHP_EOL;
 }
 
 echo '              ' . LibString::getShareButton(LibGlobal::getSiteUrl(), LibSystemConfig::get()->verbindungName) . PHP_EOL;

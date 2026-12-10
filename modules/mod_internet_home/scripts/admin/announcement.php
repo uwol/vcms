@@ -188,7 +188,7 @@ if ((isset($_REQUEST['id']) && $_REQUEST['id'] != '') || $array['id'] != '') {
         echo '<form method="post" action="index.php?pid=intranet_admin_announcement" class="inline">';
         echo '<input type="hidden" name="action" value="imageDelete" />';
         echo '<input type="hidden" name="id" value="' . LibValue::string($array['id']) . '" />';
-        echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer">' . LibIcon::get('trash-2') . '</button>';
+        echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" aria-label="Löschen">' . LibIcon::get('trash-2') . '</button>';
         echo '</form>';
         echo '</span>';
 
