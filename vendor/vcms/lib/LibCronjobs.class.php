@@ -313,10 +313,6 @@ class LibCronjobs
             LibGenericStorage::saveValue('base_core', 'facebook_appid', '');
         }
 
-        if (!LibGenericStorage::attributeExists('base_core', 'image_lib')) {
-            LibGenericStorage::saveValue('base_core', 'image_lib', '1');
-        }
-
         if (!LibGenericStorage::attributeExists('base_core', 'brand')) {
             LibGenericStorage::saveValue('base_core', 'brand', LibSystemConfig::get()->verbindungName);
         }

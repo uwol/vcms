@@ -59,7 +59,7 @@ Die Installationsanleitung ist in der Datei INSTALL.md gespeichert. Die technisc
 
 * PHP ab Version 8.4
 * MySQL ab Version 5
-* ImageMagick oder GDlib für Fotogalerien
+* PHP-Erweiterungen curl für Updates und GD für Fotogalerien
 
 
 Entwicklung

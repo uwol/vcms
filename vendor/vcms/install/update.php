@@ -358,7 +358,6 @@ renameStorageKey('base_core', 'eventGalleryMaxPublicSemesters', 'event_public_ga
 renameStorageKey('base_core', 'eventPreselectIntern', 'event_preselect_intern');
 renameStorageKey('base_core', 'fbAppId', 'facebook_appid');
 renameStorageKey('base_core', 'fbSecretKey', 'facebook_secret_key');
-renameStorageKey('base_core', 'imagemanipulator', 'image_lib');
 renameStorageKey('base_core', 'siteUrl', 'site_url');
 renameStorageKey('base_core', 'smtpHost', 'smtp_host');
 renameStorageKey('base_core', 'smtpPassword', 'smtp_password');
@@ -388,6 +387,11 @@ renameStorageKey('mod_internet_kontakt', 'showFuchsmajor2', 'show_fuchsmajor2');
 
 // The Facebook event integration has been removed; its app secret is no longer needed
 LibGenericStorage::deleteAttribute('base_core', 'facebook_secret_key');
+
+// Images are processed with GD only, the choice of ImageMagick is gone
+LibGenericStorage::deleteAttribute('base_core', 'imagemanipulator');
+LibGenericStorage::deleteAttribute('base_core', 'image_lib');
+
 renameStorageKey('mod_internet_kontakt', 'showQuaestor', 'show_quaestor');
 renameStorageKey('mod_internet_kontakt', 'showScriptor', 'show_scriptor');
 
