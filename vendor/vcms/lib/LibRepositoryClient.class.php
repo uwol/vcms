@@ -97,6 +97,27 @@ class LibRepositoryClient
         return (float) LibValue::number($available) > (float) LibValue::number($installed);
     }
 
+    /*
+    * Extracts a package into the temp directory, where it unpacks into the given directory, e.g.
+    * temp/engine. A directory left from an earlier run is deleted first, so that no stale files
+    * are copied with the package. The reason of a failure goes to the PHP error log.
+    */
+    private static function extractPackage(string $tarAbsoluteFilePath, string $tempRelativeDirectoryPath): bool
+    {
+        if (is_dir(LibFilesystem::getAbsolutePath($tempRelativeDirectoryPath))) {
+            LibFilesystem::deleteDirectory($tempRelativeDirectoryPath);
+        }
+
+        try {
+            LibTar::extract($tarAbsoluteFilePath, LibFilesystem::getAbsolutePath(self::TEMP_RELATIVE_DIRECTORY_PATH));
+        } catch (\RuntimeException $e) {
+            error_log('VCMS: The package ' . $tarAbsoluteFilePath . ' could not be extracted: ' . $e->getMessage());
+            return false;
+        }
+
+        return true;
+    }
+
     public static function installModule(?string $module): void
     {
         if (!self::isValidModuleName($module)) {
@@ -122,11 +143,9 @@ class LibRepositoryClient
             return;
         }
 
-        $tar = new \pear\Archive\Archive_Tar($tarAbsoluteFilePath);
         LibMessages::addNotification('Entpacke das Paket in den temp-Ordner.');
-        $tar->extract(self::TEMP_RELATIVE_DIRECTORY_PATH . '/');
 
-        if (is_dir($tempModuleAbsoluteDirectoryPath)) {
+        if (self::extractPackage($tarAbsoluteFilePath, $tempModuleRelativeDirectoryPath) && is_dir($tempModuleAbsoluteDirectoryPath)) {
             if (is_file($tempModuleAbsoluteDirectoryPath . '/' . LibModuleHandler::MANIFEST_FILE)) {
                 if (!$isUpdate) {
                     LibFilesystem::copyDirectory($tempModuleRelativeDirectoryPath, $moduleRelativeDirectoryPath);
@@ -240,11 +259,9 @@ class LibRepositoryClient
             return;
         }
 
-        $tar = new \pear\Archive\Archive_Tar($tarRelativeFilePath);
         LibMessages::addNotification('Entpacke Enginepaket in den temp-Ordner.');
-        $tar->extract(self::TEMP_RELATIVE_DIRECTORY_PATH . '/');
 
-        if (!is_dir($tempEngineAbsoluteDirectoryPath)) {
+        if (!self::extractPackage($tarAbsoluteFilePath, $tempEngineRelativeDirectoryPath) || !is_dir($tempEngineAbsoluteDirectoryPath)) {
             LibMessages::addError('Das Enginepaket konnte nicht entpackt werden.');
         } elseif (!is_file($tempEngineAbsoluteDirectoryPath . '/index.php')) {
             LibMessages::addError('Das Enginepaket ist fehlerhaft.');
