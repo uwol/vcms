@@ -84,8 +84,7 @@ echo '</thead>';
 
 $period = LibTime::getPeriod(LibRequest::getSemester());
 
-$stmt = LibDb::prepare('SELECT id, startdatum, text FROM mod_internethome_nachricht WHERE startdatum IS NULL OR startdatum = :startdatum_equal OR (DATEDIFF(startdatum, :startdatum) >= 0 AND DATEDIFF(startdatum , :enddatum) < 0) ORDER BY startdatum DESC');
-$stmt->bindValue(':startdatum_equal', $period[0]);
+$stmt = LibDb::prepare('SELECT id, startdatum, text FROM mod_internethome_nachricht WHERE startdatum IS NULL OR (DATEDIFF(startdatum, :startdatum) >= 0 AND DATEDIFF(startdatum, :enddatum) <= 0) ORDER BY startdatum DESC');
 $stmt->bindValue(':startdatum', $period[0]);
 $stmt->bindValue(':enddatum', $period[1]);
 $stmt->execute();
