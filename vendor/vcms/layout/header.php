@@ -10,11 +10,8 @@ use vcms\LibString;
 use vcms\LibSystemConfig;
 use vcms\LibWebMcp;
 
-/*
-* Values of LibConfig are plain text; older configuration files may still hold HTML entities, which
-* are decoded first so that they are not escaped twice
-*/
-$escapeConfigValue = static fn(?string $value): string => LibString::protectXSS(html_entity_decode((string) $value, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+// Kept for files that include the layout and use it
+$escapeConfigValue = LibString::protectConfigXSS(...);
 
 echo '<!DOCTYPE html>' . PHP_EOL;
 echo '<html lang="de">' . PHP_EOL;

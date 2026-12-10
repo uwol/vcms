@@ -53,10 +53,10 @@ if ($email == '') {
 
 <p>Verantwortlicher:
 <?php
-echo LibSystemConfig::get()->verbindungName . ', ' . LibSystemConfig::get()->verbindungStrasse . ', ' . LibSystemConfig::get()->verbindungPlz . ' ' . LibSystemConfig::get()->verbindungOrt;
+echo LibString::protectConfigXSS(LibSystemConfig::get()->verbindungName) . ', ' . LibString::protectConfigXSS(LibSystemConfig::get()->verbindungStrasse) . ', ' . LibString::protectConfigXSS(LibSystemConfig::get()->verbindungPlz) . ' ' . LibString::protectConfigXSS(LibSystemConfig::get()->verbindungOrt);
 
 if (LibSystemConfig::get()->verbindungLand) {
-    echo ', ' . LibSystemConfig::get()->verbindungLand;
+    echo ', ' . LibString::protectConfigXSS(LibSystemConfig::get()->verbindungLand);
 }
 ?>
 </p>
@@ -99,7 +99,7 @@ echo LibString::protectXSS((string) $email); ?>
 
 <h3>b)  Bei Nutzung unseres Kontaktformulars</h3>
 
-<p>Bei Fragen jeglicher Art rund um <?php echo LibSystemConfig::get()->verbindungName; ?> bieten wir Ihnen die Möglichkeit, mit uns über ein auf der Website bereitgestelltes Formular Kontakt aufzunehmen. Dabei ist die Angabe einer gültigen E-Mail-Adresse, Name und freiwillig auch Ihre Telefonnummer,  erforderlich, damit wir wissen, von wem die Anfrage stammt und um diese beantworten zu können. Die Datenverarbeitung zum Zwecke der Kontaktaufnahme mit uns erfolgt nach Art. 6 Abs. 1 S. 1 lit. A DSGVO auf Grundlage Ihrer freiwillig erteilten Einwilligung.</p>
+<p>Bei Fragen jeglicher Art rund um <?php echo LibString::protectConfigXSS(LibSystemConfig::get()->verbindungName); ?> bieten wir Ihnen die Möglichkeit, mit uns über ein auf der Website bereitgestelltes Formular Kontakt aufzunehmen. Dabei ist die Angabe einer gültigen E-Mail-Adresse, Name und freiwillig auch Ihre Telefonnummer,  erforderlich, damit wir wissen, von wem die Anfrage stammt und um diese beantworten zu können. Die Datenverarbeitung zum Zwecke der Kontaktaufnahme mit uns erfolgt nach Art. 6 Abs. 1 S. 1 lit. A DSGVO auf Grundlage Ihrer freiwillig erteilten Einwilligung.</p>
 </section>
 
 <section class="flex flex-col gap-4">

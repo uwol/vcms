@@ -142,6 +142,10 @@ same files as CI. When adding a new top-level PHP file, add it to `bin/php-files
   e.g. `3.06` -> `3.07`. Bump every module that was touched.
 - Module `version` MUST be numeric, not a string, otherwise `LibModuleParser` reports an error.
 - Base modules in `/vendor/vcms/modules/` have no own version; they ship with the engine.
+- Modules grow with the engine: installations keep the engine and all modules up to date, so
+  module scripts use the current engine API directly. They never copy engine behaviour as a
+  fallback for older engines, neither as local copies of engine functions nor behind
+  `method_exists()` checks. The only exception are install and update scripts, see *Database*.
 
 
 ### PHP Language
@@ -284,9 +288,9 @@ same files as CI. When adding a new top-level PHP file, add it to `bin/php-files
   engine update: use `INSERT IGNORE`, inspect the column with `LibSchema::getColumn()` before
   `ALTER TABLE`, and guard helper function definitions with `function_exists()`, as all update
   scripts run in one request. Schema helpers that more than one script needs belong in `LibSchema`
-  (`makeDateColumnNullable`), not in copies per script. A module script that uses an engine class
-  newer than the oldest engine it may run with checks it with `class_exists()`; the engine update
-  runs the script again.
+  (`makeDateColumnNullable`), not in copies per script. An install or update script of a module may run
+  before the engine update, e.g. from the module manager; it skips what needs a newer engine
+  class with `class_exists()` instead of copying the class, and the engine update runs it again.
 - Rewrites of installation files that survive updates, such as the pages in a module's
   `custom/` directory, belong in `vendor/vcms/install/update.php` as well. They back up every
   file they change and only write results that parse, like `vcmsMigrateLegacyLibraryGlobals()`.

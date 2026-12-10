@@ -33,6 +33,15 @@ class LibString
         return htmlspecialchars(LibValue::string($value), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     }
 
+    /*
+    * Escapes a value of LibConfig. The values are plain text; older configuration files may still
+    * hold HTML entities, which are decoded first so that they are not escaped twice.
+    */
+    public static function protectConfigXSS(mixed $value): string
+    {
+        return self::protectXSS(html_entity_decode(LibValue::string($value), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+    }
+
     public static function randomAlphaNumericString(int|string|null $len, string $chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'): string
     {
         $string = '';

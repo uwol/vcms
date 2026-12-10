@@ -23,6 +23,7 @@ use vcms\LibGenericStorage;
 use vcms\LibIcon;
 use vcms\LibMessages;
 use vcms\LibPerson;
+use vcms\LibString;
 use vcms\LibSystemConfig;
 use vcms\LibValue;
 
@@ -36,7 +37,7 @@ if (!LibGenericStorage::attributeExistsInCurrentModule('show_group_y')) {
 
 require('lib/persons.php');
 
-echo '<h1>' . LibSystemConfig::get()->verbindungName . ' - Die Mitglieder</h1>';
+echo '<h1>' . LibString::protectConfigXSS(LibSystemConfig::get()->verbindungName) . ' - Die Mitglieder</h1>';
 
 echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();

@@ -125,18 +125,18 @@ echo '<div class="grid grid-cols-12 gap-6">';
 echo '<div class="col-span-12 sm:col-span-6">';
 echo '<section class="address-box flex flex-col gap-6">';
 
-echo '<p>' . LibSystemConfig::get()->verbindungName . '</p>';
+echo '<p>' . LibString::protectConfigXSS(LibSystemConfig::get()->verbindungName) . '</p>';
 echo '<address class="contact-address">';
 
 if (LibSystemConfig::get()->verbindungZusatz != '') {
-    echo '<span>' . LibSystemConfig::get()->verbindungZusatz . '</span><br />';
+    echo '<span>' . LibString::protectConfigXSS(LibSystemConfig::get()->verbindungZusatz) . '</span><br />';
 }
 
-echo '<span>' . LibSystemConfig::get()->verbindungStrasse . '</span><br />';
-echo '<span>' . LibSystemConfig::get()->verbindungPlz . '</span> <span>' . LibSystemConfig::get()->verbindungOrt . '</span><br />';
-echo '<span>' . LibSystemConfig::get()->verbindungLand . '</span><br />';
-echo LibIcon::get('phone') . ' <span>' . LibSystemConfig::get()->verbindungTelefon . '</span><br />';
-echo LibIcon::get('mail') . ' <span>' . LibSystemConfig::get()->emailInfo . '</span><br />';
+echo '<span>' . LibString::protectConfigXSS(LibSystemConfig::get()->verbindungStrasse) . '</span><br />';
+echo '<span>' . LibString::protectConfigXSS(LibSystemConfig::get()->verbindungPlz) . '</span> <span>' . LibString::protectConfigXSS(LibSystemConfig::get()->verbindungOrt) . '</span><br />';
+echo '<span>' . LibString::protectConfigXSS(LibSystemConfig::get()->verbindungLand) . '</span><br />';
+echo LibIcon::get('phone') . ' <span>' . LibString::protectConfigXSS(LibSystemConfig::get()->verbindungTelefon) . '</span><br />';
+echo LibIcon::get('mail') . ' <span>' . LibString::protectConfigXSS(LibSystemConfig::get()->emailInfo) . '</span><br />';
 echo '</address>';
 
 echo '<p class="contact-vorstand">';

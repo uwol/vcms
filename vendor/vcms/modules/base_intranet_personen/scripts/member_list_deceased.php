@@ -21,6 +21,7 @@ use vcms\LibAuth;
 use vcms\LibDb;
 use vcms\LibMessages;
 use vcms\LibPerson;
+use vcms\LibString;
 use vcms\LibSystemConfig;
 
 if (!defined('VCMS') || !LibAuth::isLoggedin()) {
@@ -29,7 +30,7 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
 
 require('lib/persons.php');
 
-echo '<h1>' . LibSystemConfig::get()->verbindungName . ' - Die Verstorbenen</h1>';
+echo '<h1>' . LibString::protectConfigXSS(LibSystemConfig::get()->verbindungName) . ' - Die Verstorbenen</h1>';
 
 echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();
