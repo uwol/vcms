@@ -91,9 +91,9 @@ class LibDay
     {
         $year = $this->month->getYear();
 
-        if ($this->number == @date('j')) {
-            if ($this->month->getNumber() == @date('n')) {
-                if ($year->getNumber() == @date('Y')) {
+        if ($this->number == date('j')) {
+            if ($this->month->getNumber() == date('n')) {
+                if ($year->getNumber() == date('Y')) {
                     return true;
                 }
             }

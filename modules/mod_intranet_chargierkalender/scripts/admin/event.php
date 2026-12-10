@@ -57,7 +57,7 @@ if ($action == 'blank') {
     }
 
     $array['id'] = '';
-    $array['datum'] = @date('Y-m-d H:i:s');
+    $array['datum'] = date('Y-m-d H:i:s');
 } elseif ($action == 'insert') {
     if (!isset($_POST['complete']) || !$_POST['complete']) {
         die('Die Eingabemaske war noch nicht komplett dargestellt. Bitte Seite neu laden.');

@@ -38,7 +38,7 @@ if (isset($_POST['registration']) && $_POST['registration'] != '' && isset($_POS
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
     // Registrations can only be changed for future events
-    if (is_array($row) && @date('Y-m-d H:i:s') <= $row['datum']) {
+    if (is_array($row) && date('Y-m-d H:i:s') <= $row['datum']) {
         if ($_POST['registration'] == 'register') {
             $stmt = LibDb::prepare('INSERT IGNORE INTO mod_chargierkalender_teilnahme (chargierveranstaltung, mitglied) VALUES (:chargierveranstaltung, :mitglied)');
             $stmt->bindValue(':chargierveranstaltung', $_POST['chargierveranstaltung'], PDO::PARAM_INT);

@@ -114,7 +114,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     $event->setRegisteredMembers($members);
 
     // Registration is only open for future events
-    if ($row['datum'] > @date('Y-m-d H:i:s')) {
+    if ($row['datum'] > date('Y-m-d H:i:s')) {
         $event->enableRegistrationButton();
 
         $stmt3 = LibDb::prepare('SELECT COUNT(*) AS number FROM mod_chargierkalender_teilnahme WHERE mitglied=:mitglied AND chargierveranstaltung=:chargierveranstaltung');

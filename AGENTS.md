@@ -220,6 +220,14 @@ same files as CI. When adding a new top-level PHP file, add it to `bin/php-files
 - Every module script MUST start with a guard clause so that it cannot be requested directly:
   `if (!defined('VCMS')) { exit(); }` for public pages, and
   `if (!defined('VCMS') || !LibAuth::isLoggedin()) { exit(); }` for everything internal.
+- Everything runs in PHP, never through a shell: no `exec`, `shell_exec`, `system`, `passthru`,
+  `proc_open`, `popen` or backticks. Hosters disable these functions often, and a shell command
+  depends on programs that the server may lack. Use PHP functions and extensions instead: the
+  curl extension for HTTP, GD for images, `LibTar` for packages. The one exception left is the
+  optional ImageMagick path of `LibImage`, which calls `convert`.
+- `@` is only for a call whose failure is expected and whose result is checked or does not
+  matter, such as `@mkdir()` of a directory that may exist. The timezone is set centrally in
+  `initialize.php`, so `date()` never needs it.
 - `LibDb` opens the database connection on first use; nothing has to connect explicitly.
 - Use `LibString`/`LibTime` helpers instead of reimplementing them: `protectXSS`, `isValidEmail`,
   `isValidURL`, `assureHttpScheme`, `randomAlphaNumericString`, `assureMysqlDate`,

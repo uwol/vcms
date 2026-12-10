@@ -32,7 +32,7 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
 
 $lastInsertId = '';
 
-if (isset($_POST['datum']) && $_POST['datum'] < @date('Y-m-d')) {
+if (isset($_POST['datum']) && $_POST['datum'] < date('Y-m-d')) {
     LibMessages::addError('Das Datum liegt in der Vergangenheit.');
 } elseif (isset($_POST['datum']) && isset($_POST['beschreibung'])) {
     $stmt = LibDb::prepare('INSERT INTO mod_reservierung_reservierung (datum, beschreibung, person) VALUES (:datum, :beschreibung, :person)');

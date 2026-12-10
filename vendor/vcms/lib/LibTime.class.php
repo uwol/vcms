@@ -479,7 +479,7 @@ class LibTime
 
     public static function getSemesterName(): string
     {
-        $semester = self::getSemesterAtDate(@date('Y-m-d'));
+        $semester = self::getSemesterAtDate(date('Y-m-d'));
 
         if (!is_array($semester)) {
             return '';
@@ -490,7 +490,7 @@ class LibTime
 
     public static function getPreviousSemesterName(): string
     {
-        $semester = self::getSemesterAtDate(@date('Y-m-d'));
+        $semester = self::getSemesterAtDate(date('Y-m-d'));
         $previous = self::getPreviousSemester($semester);
 
         if (!is_array($previous)) {
@@ -517,7 +517,7 @@ class LibTime
 
     public static function getFollowingSemesterName(): string
     {
-        $semester = self::getSemesterAtDate(@date('Y-m-d'));
+        $semester = self::getSemesterAtDate(date('Y-m-d'));
         $following = self::getFollowingSemester($semester);
 
         if (!is_array($following)) {
@@ -562,7 +562,7 @@ class LibTime
         }
 
         $weekdays = ['So.', 'Mo.', 'Di.', 'Mi.', 'Do.', 'Fr.', 'Sa.'];
-        $weekday = $weekdays[@date('w', $timestamp)];
+        $weekday = $weekdays[date('w', $timestamp)];
         return $weekday;
     }
 
