@@ -452,6 +452,8 @@ class LibTime
             return null;
         }
 
+        // A datetime on the last day of a semester belongs to it, so only the date is compared
+        $date = substr($date, 0, 10);
         $year = (int) substr($date, 0, 4);
         $semesters = self::getSemestersInYear($year);
 

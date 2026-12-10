@@ -59,6 +59,9 @@ final class LibTimeTest extends TestCase
             'summer, first day' => ['2026-04-01', 'SS2026'],
             'summer, last day' => ['2026-09-30', 'SS2026'],
             'winter, first day' => ['2026-10-01', 'WS20262027'],
+            'winter, last day with time' => ['2026-03-31 19:00:00', 'WS20252026'],
+            'summer, last day with time' => ['2026-09-30 23:59:59', 'SS2026'],
+            'summer, first day with time' => ['2026-04-01 00:00:00', 'SS2026'],
         ];
     }
 
