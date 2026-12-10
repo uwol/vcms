@@ -51,7 +51,8 @@ final class LibGlobal
         $result = '';
 
         if (self::isEventPage()) {
-            $result = self::getSiteUrl() . '/index.php?pid=' . LibRequest::getPid() . '&amp;id=' . LibValue::string($_REQUEST['id']);
+            // Raw URL, the header escapes it, so that the link does not end in &amp;amp;
+            $result = LibEvent::getEventUrl(LibValue::id($_REQUEST['id']));
         } else {
             $result = self::getSiteUrl() . '/';
         }
