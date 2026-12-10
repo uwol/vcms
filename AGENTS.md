@@ -34,7 +34,7 @@ and a download area.
       `bin/build-css` into the committed `vcms.css`. `icons.svg` is the icon sprite, built by
       `bin/build-icons`
     - `install/` -- Engine install and update scripts
-  - all other directories (`phpmailer`, `pear`, `httpful`, `webauthn`,
+  - all other directories (`phpmailer`, `httpful`, `webauthn`,
     `fonts`) -- third-party code.
     Keep the upstream formatting, do not edit, replace whole releases instead.
 - `index.php` -- Front controller for pages, selected by the request parameter `pid`
@@ -350,6 +350,10 @@ Rules:
 - Deleting a module directory removes the module. The intranet module manager
   (`base_intranet_modulemanager`) installs, updates and uninstalls modules via
   `LibRepositoryClient`.
+- `LibRepositoryClient` extracts the packages with `LibTar`, in plain PHP, so that updates need
+  no PHP extension and every hoster keeps an update path. It extracts only files and
+  directories and rejects links, absolute paths and `..`. Do not replace it with `PharData` or
+  a library that needs an extension.
 
 A typical module is structured as follows:
 
