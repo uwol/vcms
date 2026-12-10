@@ -106,7 +106,7 @@ echo '</thead>';
 
 $period = LibTime::getPeriod(LibRequest::getSemester());
 
-$stmt = LibDb::prepare('SELECT id, titel, datum FROM base_veranstaltung WHERE datum IS NULL OR datum = :datum_equal OR (DATEDIFF(datum, :semester_start) >= 0 AND DATEDIFF(datum, :semester_ende) < 0) ORDER BY datum DESC');
+$stmt = LibDb::prepare('SELECT id, titel, datum FROM base_veranstaltung WHERE datum IS NULL OR datum = :datum_equal OR (DATEDIFF(datum, :semester_start) >= 0 AND DATEDIFF(datum, :semester_ende) <= 0) ORDER BY datum DESC');
 $stmt->bindValue(':datum_equal', $period[0]);
 $stmt->bindValue(':semester_start', $period[0]);
 $stmt->bindValue(':semester_ende', $period[1]);
@@ -139,7 +139,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         echo '<td>' . LibString::protectXSS((string) $row['titel']) . '</td>';
         echo '<td>' . $row['datum'] . '</td>';
         echo '<td class="tool-column">';
-        echo '<a href="index.php?pid=event_admin_galerie&amp;id=' . $row['id'] . '">';
+        echo '<a href="index.php?pid=event_admin_galerie&amp;id=' . $row['id'] . '"" aria-label="Bearbeiten">';
         echo LibIcon::get('settings');
         echo '</a>';
         echo '</td>';

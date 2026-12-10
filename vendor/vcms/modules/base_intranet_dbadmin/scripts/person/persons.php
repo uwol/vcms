@@ -18,6 +18,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
 use vcms\LibAuth;
+use vcms\LibCronjobs;
 use vcms\LibDb;
 use vcms\LibForm;
 use vcms\LibIcon;
@@ -81,6 +82,35 @@ if (isset($_POST['action']) && $_POST['action'] == 'delete') {
             $stmt = LibDb::prepare('UPDATE base_person SET heirat_partner = NULL WHERE heirat_partner=:id');
             $stmt->bindValue(':id', $_POST['id'], PDO::PARAM_INT);
             $stmt->execute();
+
+            // Delete passkeys and open links, so that a later person with the same id cannot use them
+            foreach (['sys_auth_passkey', 'sys_auth_token'] as $table) {
+                $stmt = LibDb::prepare('DELETE FROM ' . $table . ' WHERE person=:id');
+                $stmt->bindValue(':id', $_POST['id'], PDO::PARAM_INT);
+                $stmt->execute();
+            }
+
+            // Delete the personal data of the modules, as far as they are installed; news keep their text
+            $moduleReferences = [
+                ['mod_chargierkalender_teilnahme', 'mitglied', 'delete'],
+                ['mod_reservierung_reservierung', 'person', 'delete'],
+                ['mod_rundbrief_empfaenger', 'id', 'delete'],
+                ['mod_zipfelranking_anzahl', 'id', 'delete'],
+                ['mod_news_news', 'autor', 'release'],
+                ['mod_news_news', 'betroffenesmitglied', 'release'],
+            ];
+
+            foreach ($moduleReferences as [$table, $column, $action]) {
+                if (LibCronjobs::tableExists($table)) {
+                    $sql = $action == 'delete'
+                        ? 'DELETE FROM ' . $table . ' WHERE ' . $column . '=:id'
+                        : 'UPDATE ' . $table . ' SET ' . $column . ' = NULL WHERE ' . $column . '=:id';
+
+                    $stmt = LibDb::prepare($sql);
+                    $stmt->bindValue(':id', $_POST['id'], PDO::PARAM_INT);
+                    $stmt->execute();
+                }
+            }
 
             $stmt = LibDb::prepare('DELETE FROM base_person WHERE id=:id');
             $stmt->bindValue(':id', $_POST['id'], PDO::PARAM_INT);
@@ -191,7 +221,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     echo '<td>' . LibString::protectXSS($row['status']) . '</td>';
     echo '<td>' . LibString::protectXSS((string) $row['semester_reception']) . '</td>';
     echo '<td class="tool-column">';
-    echo '<a href="index.php?pid=intranet_admin_person&amp;id=' . $row['id'] . '">';
+    echo '<a href="index.php?pid=intranet_admin_person&amp;id=' . $row['id'] . '"" aria-label="Bearbeiten">';
     echo LibIcon::get('settings');
     echo '</a>';
     echo '</td>';

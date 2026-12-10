@@ -84,7 +84,7 @@ echo '</thead>';
 
 $period = LibTime::getPeriod(LibRequest::getSemester());
 
-$stmt = LibDb::prepare('SELECT id, startdatum, text FROM mod_internethome_nachricht WHERE startdatum IS NULL OR startdatum = :startdatum_equal OR (DATEDIFF(startdatum, :startdatum) >= 0 AND DATEDIFF(startdatum , :enddatum) < 0) ORDER BY startdatum DESC');
+$stmt = LibDb::prepare('SELECT id, startdatum, text FROM mod_internethome_nachricht WHERE startdatum IS NULL OR startdatum = :startdatum_equal OR (DATEDIFF(startdatum, :startdatum) >= 0 AND DATEDIFF(startdatum, :enddatum) <= 0) ORDER BY startdatum DESC');
 $stmt->bindValue(':startdatum_equal', $period[0]);
 $stmt->bindValue(':startdatum', $period[0]);
 $stmt->bindValue(':enddatum', $period[1]);
@@ -106,7 +106,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     echo '<td>' . $row['startdatum'] . '</td>';
     echo '<td>' . LibString::protectXSS((string) $row['text']) . '</td>';
     echo '<td class="tool-column">';
-    echo '<a href="index.php?pid=intranet_admin_announcement&amp;id=' . $row['id'] . '">';
+    echo '<a href="index.php?pid=intranet_admin_announcement&amp;id=' . $row['id'] . '"" aria-label="Bearbeiten">';
     echo LibIcon::get('settings');
     echo '</a>';
     echo '</td>';

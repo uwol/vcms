@@ -91,7 +91,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         echo '<form method="post" action="index.php?pid=intranet_reservations" class="inline" data-confirm="Willst Du die Reservierung wirklich löschen?">';
         echo '<input type="hidden" name="action" value="delete" />';
         echo '<input type="hidden" name="id" value="' . $row['id'] . '" />';
-        echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer">' . LibIcon::get('trash-2') . '</button>';
+        echo '<button type="submit" class="p-0 border-0 bg-transparent align-baseline text-dark cursor-pointer" aria-label="Löschen">' . LibIcon::get('trash-2') . '</button>';
         echo '</form>';
     }
 

@@ -228,18 +228,19 @@ class LibForm
         echo '<div class="grid grid-cols-12 gap-x-6">';
         echo '<label for="' . $name . '" class="' . self::getLabelColumnClasses() . ' ui-col-form-label">' . $label . '</label>';
         echo '<div class="' . self::getInputColumnClasses() . '">';
-        echo '<label class="ui-btn ui-btn-outline-secondary';
+        // The input is visually hidden but stays focusable; the button shows its focus
+        echo '<label class="ui-btn ui-btn-outline-secondary has-focus-visible:ring-3 has-focus-visible:ring-zinc-400/50';
 
         self::printClassesString($classes);
 
         echo '">Datei wählen';
-        echo '<input type="file" name="' . $name . '"';
+        echo '<input type="file" id="' . $name . '" name="' . $name . '"';
 
         self::printDisabledString($disabled);
         self::printRequiredString($required);
         self::printAcceptString($accepts);
 
-        echo ' class="hidden">';
+        echo ' class="sr-only">';
         echo '</label>';
         echo '</div>';
         echo '</div>';

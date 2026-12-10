@@ -50,6 +50,15 @@ if (in_array('internetwart', LibAuth::getOffices())) {
     }
 
     /*
+    * Latest failed mail, which is also visible where the hoster does not show the PHP error log
+    */
+    $mailError = (string) LibGenericStorage::loadValue('base_core', 'mail_error');
+
+    if ($mailError != '') {
+        $errors[] = 'Der letzte E-Mail-Versand ist fehlgeschlagen: ' . $mailError . ' Prüfe die SMTP-Einstellungen unter Administration > Konfiguration und sende dort eine Test-E-Mail. Der Hinweis verschwindet mit der nächsten erfolgreich verschickten E-Mail.';
+    }
+
+    /*
     * Missing folders
     */
     $directoriesToCreate = LibCronjobs::getDirectoriesToCreate();

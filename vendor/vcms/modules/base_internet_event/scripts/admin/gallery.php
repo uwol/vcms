@@ -117,9 +117,9 @@ echo '<div id="files-success" role="alert" class="ui-alert ui-alert-success hidd
 echo '<div id="files-danger" role="alert" class="ui-alert ui-alert-danger hidden"></div>';
 
 echo '<div>';
-echo '<label class="ui-btn ui-btn-outline-secondary">';
+echo '<label class="ui-btn ui-btn-outline-secondary has-focus-visible:ring-3 has-focus-visible:ring-zinc-400/50">';
 echo LibIcon::get('upload') . ' Fotos hochladen';
-echo '<input id="fileupload" type="file" class="hidden" name="files[]" accept="image/jpeg,.jpg,.jpeg" multiple data-upload-url="api.php?iid=event_admin_galerie_upload&amp;id=' . $id . '">';
+echo '<input id="fileupload" type="file" class="sr-only" name="files[]" accept="image/jpeg,.jpg,.jpeg" multiple data-upload-url="api.php?iid=event_admin_galerie_upload&amp;id=' . $id . '">';
 echo '</label>';
 echo '</div>';
 

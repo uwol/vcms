@@ -84,4 +84,49 @@ final class LibImageTest extends TestCase
             self::assertFalse(LibImage::checkDirectoryEscape($expected));
         }
     }
+
+    /** @return array<string, array{int, int, int, string, string}> */
+    public static function rotationProvider(): array
+    {
+        // A picture 32 wide and 16 high, red on the left, blue on the right
+        return [
+            'clockwise' => [90, 16, 32, 'red', 'blue'],
+            'counterclockwise' => [270, 16, 32, 'blue', 'red'],
+            'upside down' => [180, 32, 16, 'blue', 'red'],
+            'other angle' => [45, 32, 16, 'red', 'blue'],
+        ];
+    }
+
+    /**
+     * The first colour is at the top or left of the result, the second at the bottom or right
+     */
+    #[DataProvider('rotationProvider')]
+    public function testRotateImage(int $degree, int $width, int $height, string $first, string $second): void
+    {
+        $path = tempnam(sys_get_temp_dir(), 'vcms') . '.jpg';
+        $image = imagecreatetruecolor(32, 16);
+        imagefilledrectangle($image, 0, 0, 15, 15, (int) imagecolorallocate($image, 255, 0, 0));
+        imagefilledrectangle($image, 16, 0, 31, 15, (int) imagecolorallocate($image, 0, 0, 255));
+        imagejpeg($image, $path, 100);
+
+        try {
+            LibImage::rotateImage($path, $degree);
+
+            $rotated = imagecreatefromjpeg($path);
+            self::assertNotFalse($rotated);
+            self::assertSame([$width, $height], [imagesx($rotated), imagesy($rotated)]);
+
+            [$firstX, $firstY, $secondX, $secondY] = $width > $height ? [4, 8, 27, 8] : [8, 4, 8, 27];
+            self::assertSame($first, self::getColorName($rotated, $firstX, $firstY));
+            self::assertSame($second, self::getColorName($rotated, $secondX, $secondY));
+        } finally {
+            @unlink($path);
+        }
+    }
+
+    private static function getColorName(\GdImage $image, int $x, int $y): string
+    {
+        $color = (int) imagecolorat($image, $x, $y);
+        return (($color >> 16) & 0xFF) > (($color) & 0xFF) ? 'red' : 'blue';
+    }
 }

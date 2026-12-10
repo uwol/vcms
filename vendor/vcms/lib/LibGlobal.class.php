@@ -26,7 +26,7 @@ use PDO;
 */
 final class LibGlobal
 {
-    public const VERSION = '15.49';
+    public const VERSION = '15.50';
 
     public const VCMS_HOSTNAME = 'ver' . 'bin' . 'dung' . 'scms' . '.' . 'de';
     public const MK_HOSTNAME = 'www' . '.' . 'mar' . 'kom' . 'ann' . 'ia' . '.' . 'org';
@@ -51,7 +51,8 @@ final class LibGlobal
         $result = '';
 
         if (self::isEventPage()) {
-            $result = self::getSiteUrl() . '/index.php?pid=' . LibRequest::getPid() . '&amp;id=' . LibValue::string($_REQUEST['id']);
+            // Raw URL, the header escapes it, so that the link does not end in &amp;amp;
+            $result = LibEvent::getEventUrl(LibValue::id($_REQUEST['id']));
         } else {
             $result = self::getSiteUrl() . '/';
         }

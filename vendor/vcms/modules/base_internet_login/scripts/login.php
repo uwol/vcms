@@ -103,10 +103,8 @@ if (isset($_POST['action']) && $_POST['action'] == 'link') {
                 $mail->Body = $text;
                 $mail->addReplyTo(LibSystemConfig::get()->emailWebmaster);
 
-                // The error goes to the log only, so that the page does not reveal whether the account exists
-                if (!$mail->send()) {
-                    error_log('VCMS: The login link mail could not be sent: ' . $mail->ErrorInfo);
-                }
+                // The error is not shown, so that the page does not reveal whether the account exists
+                LibMail::send($mail, 'Anmeldelink');
 
                 LibAuth::log($id, 11);
             }

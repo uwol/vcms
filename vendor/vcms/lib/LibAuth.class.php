@@ -267,8 +267,7 @@ class LibAuth
             $mail->Body = $text;
             $mail->addReplyTo(LibSystemConfig::get()->emailWebmaster);
 
-            if (!$mail->send()) {
-                error_log('VCMS: The confirmation mail of an e-mail change could not be sent: ' . $mail->ErrorInfo);
+            if (!LibMail::send($mail, 'Bestätigung einer E-Mail-Änderung')) {
                 self::deleteTokens($id, 'email');
                 LibMessages::addError('Der Bestätigungslink konnte nicht verschickt werden. Bitte versuche es später erneut.');
                 return;
@@ -287,9 +286,7 @@ class LibAuth
                 $mail->Body = $text;
                 $mail->addReplyTo(LibSystemConfig::get()->emailWebmaster);
 
-                if (!$mail->send()) {
-                    error_log('VCMS: The notice of an e-mail change could not be sent: ' . $mail->ErrorInfo);
-                }
+                LibMail::send($mail, 'Hinweis auf eine E-Mail-Änderung');
             }
 
             self::log($id, 14);

@@ -82,10 +82,18 @@ echo '    <meta property="business:contact_data:country_name" content="' . $esca
 echo '  </head>' . PHP_EOL;
 echo '  <body>' . PHP_EOL;
 
+$isContainerEnabled = LibRequest::getPage()?->isContainerEnabled() ?? true;
+
+// Keyboard users skip the navigation; the link shows up when it has the focus
+echo '    <a href="#' . ($isContainerEnabled ? 'content' : 'main') . '" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-2000 ui-btn ui-btn-secondary">Zum Inhalt springen</a>' . PHP_EOL;
+
 $menuRenderer = new \vcms\LibMenuRenderer();
 $menuRenderer->printNavbar(LibModuleHandler::getMenuInternet(), LibModuleHandler::getMenuIntranet(), LibModuleHandler::getMenuAdministration(), LibRequest::getPid(), LibAuth::getGroup(), LibAuth::getOffices());
 
-if (LibRequest::getPage()?->isContainerEnabled() ?? true) {
+if ($isContainerEnabled) {
     echo '    <main id="content">' . PHP_EOL;
     echo '      <div id="container" class="ui-container flex flex-col gap-8 pt-8">' . PHP_EOL;
+} else {
+    // Pages without the container lay out their sections themselves, the main landmark has no padding
+    echo '    <main id="main" class="p-0">' . PHP_EOL;
 }

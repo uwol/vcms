@@ -305,10 +305,6 @@ class LibCronjobs
             LibGenericStorage::saveValue('base_core', 'smtp_port', 587);
         }
 
-        if (!LibGenericStorage::attributeExists('base_core', 'smtp_debug')) {
-            LibGenericStorage::saveValue('base_core', 'smtp_debug', 0);
-        }
-
         if (!LibGenericStorage::attributeExists('base_core', 'facebook_appid')) {
             LibGenericStorage::saveValue('base_core', 'facebook_appid', '');
         }
