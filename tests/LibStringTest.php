@@ -32,6 +32,14 @@ final class LibStringTest extends TestCase
         self::assertSame('42', LibString::protectXSS(42));
     }
 
+    public function testProtectConfigXssDecodesLegacyEntitiesOnce(): void
+    {
+        // Older configuration files hold entities, which must not be escaped twice
+        self::assertSame('Universität &amp; Co.', LibString::protectConfigXSS('Universit&auml;t &amp; Co.'));
+        self::assertSame('&lt;b&gt;Haus&lt;/b&gt; &quot;Alt&quot;', LibString::protectConfigXSS('<b>Haus</b> "Alt"'));
+        self::assertSame('', LibString::protectConfigXSS(null));
+    }
+
     public function testProtectXssReplacesInvalidUtf8(): void
     {
         // A byte sequence cut in the middle of a character, as substr() produced in the event dropdown

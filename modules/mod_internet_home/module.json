@@ -1,6 +1,6 @@
 {
 	"moduleName": "Home",
-	"version": 4.21,
+	"version": 4.22,
 	"installScript": "install/install.php",
 	"updateScript": "install/update.php",
 	"pages": [

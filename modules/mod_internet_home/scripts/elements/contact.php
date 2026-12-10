@@ -18,6 +18,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 */
 
 use vcms\LibIcon;
+use vcms\LibString;
 use vcms\LibSystemConfig;
 
 if (!defined('VCMS')) {
@@ -35,11 +36,11 @@ echo '<p>Interesse geweckt? Großartig! Melde Dich bei uns und wir antworten Dir
 echo '</div>';
 echo '<div class="text-center col-span-12 lg:col-span-4 lg:col-start-3">';
 echo LibIcon::get('phone', 'size-12 sr-contact reveal');
-echo '<p>' . LibSystemConfig::get()->verbindungTelefon . '</p>';
+echo '<p>' . LibString::protectConfigXSS(LibSystemConfig::get()->verbindungTelefon) . '</p>';
 echo '</div>';
 echo '<div class="text-center col-span-12 lg:col-span-4">';
 echo LibIcon::get('mail', 'size-12 sr-contact reveal');
-echo '<p>' . LibSystemConfig::get()->emailInfo . '</p>';
+echo '<p>' . LibString::protectConfigXSS(LibSystemConfig::get()->emailInfo) . '</p>';
 
 echo '</div>';
 echo '</div>';

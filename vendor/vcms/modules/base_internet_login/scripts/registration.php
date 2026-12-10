@@ -105,7 +105,7 @@ if ($formSent && !$formError) {
         echo LibMessages::getErrorBoxText();
         echo LibMessages::getNotificationBoxText();
 
-        echo '<p>Die Nachricht konnte nicht verschickt werden. Bitte schreiben Sie direkt an die E-Mail-Adresse ' . LibSystemConfig::get()->emailWebmaster . '</p>';
+        echo '<p>Die Nachricht konnte nicht verschickt werden. Bitte schreiben Sie direkt an die E-Mail-Adresse ' . LibString::protectConfigXSS(LibSystemConfig::get()->emailWebmaster) . '</p>';
     }
 } else {
     echo '<h1>Registrierung</h1>';
