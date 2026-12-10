@@ -263,8 +263,16 @@ class LibRepositoryClient
 
         if (!self::extractPackage($tarAbsoluteFilePath, $tempEngineRelativeDirectoryPath) || !is_dir($tempEngineAbsoluteDirectoryPath)) {
             LibMessages::addError('Das Enginepaket konnte nicht entpackt werden.');
-        } elseif (!is_file($tempEngineAbsoluteDirectoryPath . '/index.php')) {
+        } elseif (!is_file($tempEngineAbsoluteDirectoryPath . '/index.php')
+            || !is_file($tempEngineAbsoluteDirectoryPath . '/api.php')
+            || !is_file($tempEngineAbsoluteDirectoryPath . '/vendor/vcms/initialize.php')) {
+            // The old engine is deleted below, so an incomplete package would leave no working site
             LibMessages::addError('Das Enginepaket ist fehlerhaft.');
+        } elseif (file_exists($tempEngineAbsoluteDirectoryPath . '/custom')
+            || file_exists($tempEngineAbsoluteDirectoryPath . '/modules')) {
+            // The package is copied over the installation and would overwrite the configuration,
+            // the photos and the modules
+            LibMessages::addError('Das Enginepaket enthält die Ordner custom oder modules und wird nicht installiert.');
         } else {
             LibCronjobs::deleteFiles();
 
