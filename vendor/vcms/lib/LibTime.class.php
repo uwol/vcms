@@ -930,21 +930,26 @@ class LibTime
     private static function parseMysqlDate(mixed $date): string
     {
         $date = trim(LibValue::string($date));
-        $datePattern = '/([0-9]{1,2}).([0-9]{1,2}).([0-9]{4})/';
-        $regexpMysqlDate = '/([0-9]{4})-([0-9]{2})-([0-9]{2})/';
-        $yearPattern = '/([0-9]{4})/';
-
         $matches = [];
 
-        if (preg_match($datePattern, $date, $matches)) {
-            return self::zeroFill($matches[3], 4) . '-' . self::zeroFill($matches[2]) . '-' . self::zeroFill($matches[1]);
-        } elseif (preg_match($regexpMysqlDate, $date)) {
-            return $date;
-        } elseif (preg_match($yearPattern, $date)) {
-            return $date . '-00-00';
+        if (preg_match('/^([0-9]{1,2})[.\/-]([0-9]{1,2})[.\/-]([0-9]{4})$/', $date, $matches)) {
+            [$year, $month, $day] = [(int) $matches[3], (int) $matches[2], (int) $matches[1]];
+        } elseif (preg_match('/^([0-9]{4})-([0-9]{2})-([0-9]{2})$/', $date, $matches)) {
+            [$year, $month, $day] = [(int) $matches[1], (int) $matches[2], (int) $matches[3]];
+        } elseif (preg_match('/^[0-9]{4}$/', $date)) {
+            [$year, $month, $day] = [(int) $date, 0, 0];
         } else {
             return '';
         }
+
+        // Partial dates keep a known year or a known year and month, as older records do
+        $isPartial = $day == 0 && $month <= 12;
+
+        if (!$isPartial && !checkdate($month, $day, $year)) {
+            return '';
+        }
+
+        return self::zeroFill($year, 4) . '-' . self::zeroFill($month) . '-' . self::zeroFill($day);
     }
 
     public static function zeroFill(int|string|null $number, int $digits = 2): string
