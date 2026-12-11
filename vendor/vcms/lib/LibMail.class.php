@@ -21,6 +21,9 @@ namespace vcms;
 
 class LibMail
 {
+    // Seconds a test mail waits for the SMTP server, well below the time limit of a request
+    public const TEST_TIMEOUT = 15;
+
     public static function createPHPMailer(?string $fromName = ''): \PHPMailer\PHPMailer\PHPMailer
     {
         $port = LibGenericStorage::loadValue('base_core', 'smtp_port');
@@ -76,12 +79,15 @@ class LibMail
     * fail. Only for the Internetwart and only to their own address: the dialogue contains the
     * whole mail, which in other mails may be a login link.
     */
-    /** @return array{sent: bool, error: string, dialogue: string} */
+    /** @return array{sent: bool, error: string, diagnosis: string, dialogue: string} */
     public static function sendTest(string $email): array
     {
         $dialogue = '';
 
         $mail = self::createPHPMailer();
+
+        // PHPMailer waits 300 seconds by default, longer than PHP runs a request, so that a blocked port would end the page without any message
+        $mail->Timeout = self::TEST_TIMEOUT;
         $mail->SMTPDebug = \PHPMailer\PHPMailer\SMTP::DEBUG_SERVER;
         $mail->Debugoutput = function (string $line) use (&$dialogue): void {
             $dialogue .= rtrim($line) . PHP_EOL;
@@ -89,10 +95,121 @@ class LibMail
 
         $mail->addAddress($email);
         $mail->Subject = '[' . LibSystemConfig::get()->verbindungName . '] Test-E-Mail';
-        $mail->Body = 'Diese Test-E-Mail wurde auf ' . LibGlobal::getSiteUrl() . ' in der Konfiguration verschickt. Der E-Mail-Versand funktioniert.';
+        $mail->Body = 'Diese Test-E-Mail wurde auf ' . LibGlobal::getSiteUrl() . ' verschickt. Der E-Mail-Versand funktioniert.';
 
         $sent = self::send($mail, 'Test-E-Mail');
 
-        return ['sent' => $sent, 'error' => $sent ? '' : $mail->ErrorInfo, 'dialogue' => $dialogue];
+        return [
+            'sent' => $sent,
+            'error' => $sent ? '' : $mail->ErrorInfo,
+            'diagnosis' => $sent ? '' : self::diagnose($mail->ErrorInfo, $dialogue, $mail->Host, $mail->Port, $mail->From),
+            'dialogue' => $dialogue,
+        ];
+    }
+
+    /*
+    * Explains in German why a mail failed, from the error of PHPMailer and the SMTP dialogue, so
+    * that the Internetwart learns which setting to change without reading the protocol
+    */
+    public static function diagnose(string $error, string $dialogue, string $host, int $port, string $from): string
+    {
+        $text = $error . PHP_EOL . $dialogue;
+        $server = 'Der SMTP-Server ' . $host . ' auf Port ' . $port;
+
+        if (trim($host) == '') {
+            return 'Es ist kein SMTP-Server eingetragen.';
+        }
+
+        if (stripos($text, 'Invalid address') !== false && stripos($text, '(From)') !== false) {
+            return 'Die Absenderadresse "' . $from . '" ist ungültig. Sie steht als emailInfo in custom/systemconfig.php.';
+        }
+
+        if (stripos($text, 'extension missing') !== false || stripos($text, 'Extension missing') !== false) {
+            return 'Dem PHP des Servers fehlt die Erweiterung openssl, die für eine verschlüsselte Verbindung nötig ist. Sie muss beim Hoster aktiviert werden.';
+        }
+
+        if (stripos($text, 'Invalid host') !== false) {
+            return 'Der Name des SMTP-Servers "' . $host . '" ist ungültig. Er wird ohne Protokoll und ohne Port angegeben, z. B. smtp.example.org.';
+        }
+
+        if (preg_match('/getaddrinfo|Name or service not known|nodename nor servname|No address associated|Temporary failure in name resolution|No such host/i', $text) === 1) {
+            return 'Der Name des SMTP-Servers "' . $host . '" lässt sich nicht auflösen. Ist er richtig geschrieben?';
+        }
+
+        if (preg_match('/Connection refused/i', $text) === 1) {
+            return $server . ' lehnt die Verbindung ab. Meist ist der Port falsch: üblich sind 587 (STARTTLS) und 465 (SSL).';
+        }
+
+        if (preg_match('/timed out|timeout/i', $text) === 1) {
+            return $server . ' antwortet nicht. Entweder sind Server oder Port falsch, oder der Hoster sperrt ausgehende Verbindungen auf diesem Port; das lässt sich nur beim Hoster klären. Üblich sind die Ports 587 (STARTTLS) und 465 (SSL).';
+        }
+
+        if (preg_match('/wrong version number|unknown protocol|SSL routines|SSL operation failed|Unable to set private key/i', $text) === 1
+                && preg_match('/certificate/i', $text) !== 1) {
+            return $server . ' spricht eine andere Verschlüsselung als erwartet. Port 465 verschlüsselt von Anfang an (SSL), Port 587 erst nach dem Befehl STARTTLS. Passt der Port zum Server?';
+        }
+
+        if (preg_match('/certificate|peer name|CN=/i', $text) === 1) {
+            return 'Das Zertifikat des SMTP-Servers ist ungültig oder passt nicht zum Namen "' . $host . '". Bitte den Servernamen eintragen, auf den das Zertifikat ausgestellt ist; das ist oft der Name des Hosters, nicht der eigenen Domain.';
+        }
+
+        if (preg_match('/Authentication is not allowed|not support authentication|AUTH.*not (available|supported)/i', $text) === 1) {
+            return $server . ' bietet keine Anmeldung an. Häufig ist das ein Port ohne Verschlüsselung wie 25; Port 587 oder 465 versuchen.';
+        }
+
+        if (stripos($text, 'Could not authenticate') !== false || preg_match('/\b535\b/', $text) === 1) {
+            return $server . ' hat Benutzername oder Passwort abgelehnt. Bitte beide prüfen; manche Anbieter wie Gmail oder Microsoft 365 verlangen ein eigenes App-Passwort.';
+        }
+
+        if (stripos($text, 'From address failed') !== false) {
+            return $server . ' akzeptiert die Absenderadresse "' . $from . '" nicht. Sie muss meist zum SMTP-Konto gehören und steht als emailInfo in custom/systemconfig.php.';
+        }
+
+        if (stripos($text, 'recipients failed') !== false) {
+            return $server . ' lehnt den Empfänger ab. Ist die Adresse richtig, und darf das Konto an fremde Domains senden?';
+        }
+
+        if (stripos($text, 'data not accepted') !== false) {
+            return $server . ' hat die E-Mail nach der Übertragung abgelehnt, etwa wegen einer Spam- oder Absenderprüfung. Die Antwort des Servers steht im Protokoll.';
+        }
+
+        if (preg_match('/connect\(\) failed|Could not connect|Failed to connect/i', $text) === 1) {
+            return 'Zum SMTP-Server ' . $host . ' auf Port ' . $port . ' ließ sich keine Verbindung aufbauen. Server und Port prüfen; üblich sind 587 (STARTTLS) und 465 (SSL).';
+        }
+
+        return 'Die Ursache ließ sich nicht automatisch erkennen. Das Protokoll unten zeigt die Antworten des Servers.';
+    }
+
+    /*
+    * Prints the result of a test mail: whether the SMTP server accepted it, why not and the SMTP
+    * dialogue. Also used by the installer, which runs without login.
+    */
+    /** @param array{sent: bool, error: string, diagnosis: string, dialogue: string} $test */
+    public static function printTestResult(array $test, string $email): void
+    {
+        if ($test['sent']) {
+            echo '<div class="ui-alert ui-alert-success flex flex-col gap-2">';
+            echo '<p><strong>Versand erfolgreich.</strong> Der SMTP-Server hat die Test-E-Mail an ' . LibString::protectXSS($email) . ' angenommen.</p>';
+            echo '<p>Kommt sie nicht an, liegt das nicht an den SMTP-Einstellungen: Spam-Ordner prüfen, und den Hoster nach SPF und DKIM für die Absenderadresse fragen.</p>';
+            echo '</div>';
+        } else {
+            echo '<div class="ui-alert ui-alert-danger flex flex-col gap-2">';
+            echo '<p><strong>Versand fehlgeschlagen.</strong> ' . LibString::protectXSS($test['diagnosis']) . '</p>';
+            echo '<p class="text-sm">Fehlermeldung: ' . LibString::protectXSS($test['error']) . '</p>';
+            echo '</div>';
+        }
+
+        if ($test['dialogue'] != '') {
+            $lines = array_map([LibString::class, 'protectXSS'], explode(PHP_EOL, trim($test['dialogue'])));
+
+            echo '<section class="flex flex-col gap-4">';
+            echo '<h3>Protokoll der Verbindung zum SMTP-Server</h3>';
+            echo '<div class="ui-card">';
+            echo '<div class="ui-card-body">';
+            echo '<p class="text-sm font-mono break-all">' . implode('<br />', $lines) . '</p>';
+            echo '</div>';
+            echo '</div>';
+            echo '</section>';
+        }
     }
 }

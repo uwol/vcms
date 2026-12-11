@@ -32,6 +32,7 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
 }
 
 $test = null;
+$email = '';
 
 // The delete buttons are part of the surrounding save form, so deletion has to be checked first
 if (isset($_POST['action']) && $_POST['action'] == 'test_mail') {
@@ -44,12 +45,6 @@ if (isset($_POST['action']) && $_POST['action'] == 'test_mail') {
         LibMessages::addError('In Deinem Personenprofil ist keine gültige E-Mail-Adresse hinterlegt.');
     } else {
         $test = LibMail::sendTest($email);
-
-        if ($test['sent']) {
-            LibMessages::addNotification('Die Test-E-Mail wurde an ' . $email . ' verschickt.');
-        } else {
-            LibMessages::addError('Die Test-E-Mail konnte nicht verschickt werden: ' . $test['error']);
-        }
     }
 } elseif (isset($_POST['delete']) && $_POST['delete'] != '') {
     $target = explode('#', LibValue::string($_POST['delete']));
@@ -99,14 +94,8 @@ LibForm::printSubmitButtonInline('Test-E-Mail senden');
 echo '</fieldset>';
 echo '</form>';
 
-if ($test !== null && $test['dialogue'] != '') {
-    $lines = array_map([LibString::class, 'protectXSS'], explode(PHP_EOL, trim($test['dialogue'])));
-
-    echo '<div class="ui-card">';
-    echo '<div class="ui-card-body">';
-    echo '<p class="text-sm">' . implode('<br />', $lines) . '</p>';
-    echo '</div>';
-    echo '</div>';
+if ($test !== null) {
+    LibMail::printTestResult($test, $email);
 }
 
 echo '</section>';
