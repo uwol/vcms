@@ -46,9 +46,9 @@ if (isset($_POST['action']) && $_POST['action'] == 'test_mail') {
         $test = LibMail::sendTest($email);
 
         if ($test['sent']) {
-            LibMessages::addNotification('Die Test-E-Mail wurde an ' . $email . ' verschickt.');
+            LibMessages::addNotification(LibMail::getTestMessage($test, $email));
         } else {
-            LibMessages::addError('Die Test-E-Mail konnte nicht verschickt werden: ' . $test['error']);
+            LibMessages::addError(LibMail::getTestMessage($test, $email));
         }
     }
 } elseif (isset($_POST['delete']) && $_POST['delete'] != '') {
@@ -99,14 +99,8 @@ LibForm::printSubmitButtonInline('Test-E-Mail senden');
 echo '</fieldset>';
 echo '</form>';
 
-if ($test !== null && $test['dialogue'] != '') {
-    $lines = array_map([LibString::class, 'protectXSS'], explode(PHP_EOL, trim($test['dialogue'])));
-
-    echo '<div class="ui-card">';
-    echo '<div class="ui-card-body">';
-    echo '<p class="text-sm">' . implode('<br />', $lines) . '</p>';
-    echo '</div>';
-    echo '</div>';
+if ($test !== null) {
+    LibMail::printProtocol($test['dialogue']);
 }
 
 echo '</section>';
