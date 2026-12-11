@@ -19,6 +19,7 @@ along with VCMS. If not, see <http://www.gnu.org/licenses/>.
 
 use vcms\LibCronjobs;
 use vcms\LibDb;
+use vcms\LibForm;
 use vcms\LibGenericStorage;
 use vcms\LibMail;
 use vcms\LibModuleHandler;
@@ -40,136 +41,149 @@ require_once('vendor/vcms/initialize.php');
 $lifetime = 3600;
 $changed = PHP_OS_FAMILY === 'Windows' ? filemtime(__FILE__) : filectime(__FILE__);
 $age = time() - (int) $changed;
-
-?><!DOCTYPE html>
-<html lang="de">
-	<head>
-		<meta charset="utf-8"/>
-		<title>VCMS-Installer</title>
-		<link rel="stylesheet" href="vendor/vcms/styles/vcms.css"/>
-		<meta name="robots" content="noindex, nofollow, noarchive"/>
-	</head>
-	<body>
-		<main id="content">
-			<div id="container" class="ui-container flex flex-col gap-8 pt-8">
-<?php
-
-if ($age < 0 || $age > $lifetime) {
-    echo '<h1>VCMS-Installer</h1>';
-    echo '<p class="ui-alert ui-alert-danger">Der Installer ist aus Sicherheitsgründen nur eine Stunde nach dem Hochladen oder Umbenennen der Datei nutzbar, und diese Stunde ist abgelaufen. Lade die Datei installer.txt erneut hoch, benenne sie in installer.php um und lade diese Seite neu. Danach die Datei installer.php wieder löschen.</p>';
-    echo '</div></main></body></html>';
-    exit();
-}
-
-echo '<h1>VCMS-Installer</h1>';
-echo '<p class="ui-alert ui-alert-info">Der Installer ist noch ' . max(1, (int) ceil(($lifetime - $age) / 60)) . ' Minuten nutzbar. Solange die Datei installer.php existiert, ist die Seite gesperrt; bitte lösche sie, wenn Du fertig bist.</p>';
+$isExpired = $age < 0 || $age > $lifetime;
 
 /*
-* Check the configuration
+* Prints a list of messages as one alert box
 */
-if (LibSystemConfig::get()->mysqlServer == '') {
-    echo '<p class="ui-alert ui-alert-danger">Warnung: In der Konfiguration ist kein MySQL-Server angegeben.</p>';
-} else {
-    echo '<p class="ui-alert ui-alert-success">OK: In der Konfiguration ist ein MySQL-Server angegeben: ' . LibString::protectXSS(LibSystemConfig::get()->mysqlServer) . '</p>';
-}
+function printAlert(string $type, string $title, array $texts): void
+{
+    echo '<div class="ui-alert ui-alert-' . $type . ' flex flex-col gap-2" role="alert">';
+    echo '<p><strong>' . LibString::protectXSS($title) . '</strong></p>';
 
-if (LibSystemConfig::get()->mysqlPort != '') {
-    echo '<p class="ui-alert ui-alert-success">OK: In der Konfiguration ist ein MySQL-Port angegeben: ' . LibString::protectXSS(LibSystemConfig::get()->mysqlPort) . '</p>';
-}
+    if (count($texts) > 0) {
+        echo '<ul class="list-disc pl-5">';
 
-if (LibSystemConfig::get()->mysqlDb == '') {
-    echo '<p class="ui-alert ui-alert-danger">Warnung: In der Konfiguration ist keine MySQL-Datenbank angegeben.</p>';
-} else {
-    echo '<p class="ui-alert ui-alert-success">OK: In der Konfiguration ist eine MySQL-Datenbank angegeben: ' . LibString::protectXSS(LibSystemConfig::get()->mysqlDb) . '</p>';
-}
+        foreach ($texts as $text) {
+            echo '<li>' . LibString::protectXSS($text) . '</li>';
+        }
 
-if (LibSystemConfig::get()->mysqlUser == '') {
-    echo '<p class="ui-alert ui-alert-danger">Warnung: In der Konfiguration ist kein MySQL-User angegeben.</p>';
-} else {
-    echo '<p class="ui-alert ui-alert-success">OK: In der Konfiguration ist ein MySQL-User angegeben: ' . LibString::protectXSS(LibSystemConfig::get()->mysqlUser) . '</p>';
-}
+        echo '</ul>';
+    }
 
-if (LibSystemConfig::get()->mysqlPass == '') {
-    echo '<p class="ui-alert ui-alert-danger">Warnung: In der Konfiguration ist kein MySQL-Passwort angegeben.</p>';
-} else {
-    echo '<p class="ui-alert ui-alert-success">OK: In der Konfiguration ist ein MySQL-Passwort angegeben.</p>';
+    echo '</div>';
 }
 
 /*
-* Runs an install script. A failed statement throws a PDOException, which ends the script but not
-* the installation, so that the remaining scripts still run. The scripts use CREATE TABLE IF NOT EXISTS
-* and INSERT IGNORE, so that a repeated installation completes missing tables without errors.
+* Runs an install script and returns its error. A failed statement throws a PDOException, which ends
+* the script but not the installation, so that the remaining scripts still run. The scripts use
+* CREATE TABLE IF NOT EXISTS and INSERT IGNORE, so that a repeated installation completes missing
+* tables without errors.
 */
-function runInstallScript(string $scriptPath): void
+function runInstallScript(string $scriptPath): string
 {
     try {
         include($scriptPath);
     } catch (PDOException $e) {
-        echo '<p class="ui-alert ui-alert-danger">Fehler in ' . LibString::protectXSS($scriptPath) . ': ' . LibString::protectXSS($e->getMessage()) . '</p>';
+        return $scriptPath . ': ' . $e->getMessage();
     }
+
+    return '';
 }
 
-if (isset($_POST['action'])) {
+/*
+* Prints the button that deletes the installer
+*/
+function printDeleteForm(): void
+{
+    echo '<form action="installer.php" method="post">';
+    echo '<fieldset class="flex-row">';
+    echo '<input type="hidden" name="action" value="delete" />';
+    LibForm::printSubmitButtonInline('Installer löschen');
+    echo '</fieldset>';
+    echo '</form>';
+}
+
+/*
+* Delete the installer, which locks the site while it exists, also after it expired. If the hoster
+* forbids it, the file has to be deleted via FTP.
+*/
+$isDeleted = false;
+$isDeleteFailed = false;
+
+if (($_POST['action'] ?? '') == 'delete') {
+    $isDeleted = @unlink(__FILE__);
+    $isDeleteFailed = !$isDeleted;
+}
+
+// The results of the steps, shown below the step that was run
+$installErrors = [];
+$installProtocol = '';
+$isInstallDone = false;
+$internetwartMessages = [];
+$internetwartError = '';
+$mailError = '';
+
+if (!$isExpired && isset($_POST['action'])) {
     /*
     * Install the engine and all modules
     */
     if ($_POST['action'] == 'install') {
         // The address of the site goes into login links and is the relying party of passkeys, so it
         // is confirmed here instead of being derived from the Host header of some later request
-        $siteUrl = rtrim(trim((string) ($_POST['site_url'] ?? '')), '/');
+        $siteUrl = rtrim(trim(LibValue::string($_POST['site_url'] ?? '')), '/');
         $siteUrlParts = parse_url($siteUrl);
 
         if (!is_array($siteUrlParts) || !in_array($siteUrlParts['scheme'] ?? '', ['http', 'https'], true)
                 || ($siteUrlParts['host'] ?? '') == '' || isset($siteUrlParts['query']) || isset($siteUrlParts['fragment'])
                 || isset($siteUrlParts['user']) || isset($siteUrlParts['pass'])) {
-            echo '<p class="ui-alert ui-alert-danger">Die Adresse der Seite ist ungültig. Sie beginnt mit https:// oder http:// und enthält weder Parameter noch Anker, z. B. https://www.example.org</p>';
+            $installErrors[] = 'Die Adresse der Seite ist ungültig. Sie beginnt mit https:// oder http:// und enthält weder Parameter noch Anker, z. B. https://www.example.org';
         } else {
-            echo '<p class="ui-alert ui-alert-info">Der Installer für die Engine wird gestartet.</p>';
-            runInstallScript('vendor/vcms/install/install.php');
+            // The install scripts print their progress, which goes into the protocol
+            ob_start();
+            $installErrors[] = runInstallScript('vendor/vcms/install/install.php');
 
             foreach (LibModuleHandler::getModules() as $module) {
                 if ($module->getInstallScript() != '') {
-                    echo '<p class="ui-alert ui-alert-info">Der Installer ' . $module->getPath() . '/' . $module->getInstallScript() . ' wird gestartet.</p>';
-                    runInstallScript($module->getPath() . '/' . $module->getInstallScript());
+                    echo '<br />' . $module->getPath() . '/' . $module->getInstallScript() . '<br />';
+                    $installErrors[] = runInstallScript($module->getPath() . '/' . $module->getInstallScript());
                 }
             }
 
-            LibGenericStorage::saveValue('base_core', 'site_url', $siteUrl);
-            echo '<p class="ui-alert ui-alert-info">Die Adresse der Seite ist ' . LibString::protectXSS($siteUrl) . '. Sie lässt sich später in der Konfiguration unter base_core/site_url ändern.</p>';
+            $installProtocol = (string) ob_get_clean();
+            $installErrors = array_values(array_filter($installErrors));
 
-            echo '<p class="ui-alert ui-alert-info">Falls keine Fehlermeldung erschienen ist, sollte die Installation durchgeführt worden sein.</p>';
+            try {
+                LibGenericStorage::saveValue('base_core', 'site_url', $siteUrl);
+            } catch (PDOException $e) {
+                $installErrors[] = $e->getMessage();
+            }
+
+            $isInstallDone = true;
         }
     }
     /*
     * Create an Internetwart
     */ elseif ($_POST['action'] == 'internetwart') {
-        // Without the former PDO warning mode a failed statement throws, e.g. before the installation
+        $email = strtolower(trim(LibValue::string($_POST['email'] ?? '')));
+
         try {
-            if (isset($_POST['email']) && LibString::isValidEmail(trim($_POST['email']))) {
+            if (!LibString::isValidEmail($email)) {
+                $internetwartError = 'Es wurde keine gültige E-Mail-Adresse angegeben.';
+            } else {
                 // An existing member with this e-mail address gets the office, so that the installer
                 // also restores the access of an Internetwart
                 $stmt = LibDb::prepare('SELECT id, gruppe FROM base_person WHERE email = :email');
-                $stmt->bindValue(':email', strtolower(trim($_POST['email'])));
+                $stmt->bindValue(':email', $email);
                 $stmt->execute();
                 $person = $stmt->fetch(PDO::FETCH_ASSOC);
 
                 // The groups that may not log in, as in LibAuth::loadPossibleGroups()
                 if (is_array($person) && in_array($person['gruppe'], ['T', 'X', 'V'])) {
-                    echo '<p class="ui-alert ui-alert-danger">Das Mitglied mit dieser E-Mail-Adresse ist in der Gruppe ' . LibString::protectXSS($person['gruppe']) . ' und kann sich nicht anmelden. Es wurde nichts geändert.</p>';
+                    $internetwartError = 'Das Mitglied mit dieser E-Mail-Adresse ist in der Gruppe ' . $person['gruppe'] . ' und kann sich nicht anmelden. Es wurde nichts geändert.';
                 } else {
                     if (is_array($person)) {
-                        echo '<p class="ui-alert ui-alert-info">Ein Mitglied mit dieser E-Mail-Adresse existiert bereits und wird Internetwart.</p>';
+                        $internetwartMessages[] = 'Das Mitglied mit dieser E-Mail-Adresse existiert bereits und wird Internetwart.';
                         $id = $person['id'];
                     } else {
-                        echo '<p class="ui-alert ui-alert-info">Datensatz für neuen Benutzer wird angelegt</p>';
-
                         $stmt = LibDb::prepare('INSERT INTO base_person (name, vorname, email, gruppe) VALUES (:name, :vorname, :email, :gruppe)');
-                        $stmt->bindValue(':name', trim($_POST['name'] ?? ''));
-                        $stmt->bindValue(':vorname', trim($_POST['vorname'] ?? ''));
-                        $stmt->bindValue(':email', strtolower(trim($_POST['email'])));
+                        $stmt->bindValue(':name', trim(LibValue::string($_POST['name'] ?? '')));
+                        $stmt->bindValue(':vorname', trim(LibValue::string($_POST['vorname'] ?? '')));
+                        $stmt->bindValue(':email', $email);
                         $stmt->bindValue(':gruppe', 'B');
                         $stmt->execute();
 
+                        $internetwartMessages[] = 'Das Mitglied wurde angelegt.';
                         $id = LibDb::lastInsertId();
                     }
 
@@ -179,33 +193,28 @@ if (isset($_POST['action'])) {
                     $number = LibDb::fetchValue($stmt, 'number');
 
                     if ($number == 0) {
-                        echo '<p class="ui-alert ui-alert-info">Datensatz für das aktuelle Semester wird angelegt. Das neue Mitglied wird als Internetwart angegeben.</p>';
                         $stmt = LibDb::prepare('INSERT INTO base_semester (semester, internetwart) VALUES (:semester, :internetwart)');
-                        $stmt->bindValue(':semester', LibTime::getSemesterName());
-                        $stmt->bindValue(':internetwart', $id);
-                        $stmt->execute();
                     } else {
-                        echo '<p class="ui-alert ui-alert-info">Neuer Benutzer wird als Internetwart in das aktuelle Semester eingefügt. Falls bisher ein Internetwart in diesem Semester eingetragen war, wird dieser damit aus dem Semester entfernt.</p>';
                         $stmt = LibDb::prepare('UPDATE base_semester SET internetwart=:internetwart WHERE semester=:semester');
-                        $stmt->bindValue(':semester', LibTime::getSemesterName());
-                        $stmt->bindValue(':internetwart', $id);
-                        $stmt->execute();
+                        $internetwartMessages[] = 'Ein bisher im Semester ' . LibTime::getSemesterName() . ' eingetragener Internetwart wurde damit ersetzt.';
                     }
 
-                    echo '<p class="ui-alert ui-alert-info">Fertig. Falls keine Fehlermeldung angezeigt wurde, meldet sich der neue Internetwart auf der Login-Seite mit einem Anmeldelink an, der an seine E-Mail-Adresse geht. Dafür muss der Mailversand des Servers funktionieren; das prüft Schritt 3.</p>';
+                    $stmt->bindValue(':semester', LibTime::getSemesterName());
+                    $stmt->bindValue(':internetwart', $id);
+                    $stmt->execute();
+
+                    $internetwartMessages[] = 'Der Internetwart meldet sich auf der Login-Seite mit einem Anmeldelink an, der an ' . $email . ' geht. Dafür muss der E-Mail-Versand funktionieren, den Schritt 3 prüft.';
                 }
-            } else {
-                echo '<p class="ui-alert ui-alert-danger">Es wurde keine gültige E-Mail-Adresse angegeben.</p>';
             }
         } catch (PDOException $e) {
-            echo '<p class="ui-alert ui-alert-danger">Fehler: ' . LibString::protectXSS($e->getMessage()) . ' Wurde die Gesamtinstallation in Schritt 1 ausgeführt?</p>';
+            $internetwartError = 'Fehler: ' . $e->getMessage();
         }
     }
     /*
     * Test the SMTP settings with a test mail, so that mail can be repaired without a login, which
     * itself needs mail
     */ elseif ($_POST['action'] == 'mail') {
-        $testEmail = trim(LibValue::string($_POST['email'] ?? ''));
+        $testEmail = trim(LibValue::string($_POST['test_email'] ?? ''));
         $settings = [
             'smtp_host' => trim(LibValue::string($_POST['smtp_host'] ?? '')),
             'smtp_port' => trim(LibValue::string($_POST['smtp_port'] ?? '')),
@@ -243,23 +252,54 @@ if (isset($_POST['action'])) {
                     }
                 }
             } catch (PDOException $e) {
-                $mailError = 'Fehler: ' . $e->getMessage() . ' Wurde die Gesamtinstallation in Schritt 1 ausgeführt?';
+                $mailError = 'Fehler: ' . $e->getMessage();
             }
         }
     }
 }
 
-// The stored SMTP settings, empty before the installation
-try {
+/*
+* Check the configuration and the database: the connection, and whether the tables exist
+*/
+$config = LibSystemConfig::get();
+$configErrors = [];
+
+foreach (['mysqlServer' => 'MySQL-Server', 'mysqlDb' => 'MySQL-Datenbank', 'mysqlUser' => 'MySQL-Benutzer'] as $property => $label) {
+    if ($config->$property == '') {
+        $configErrors[] = 'In custom/systemconfig.php ist kein ' . $label . ' angegeben.';
+    }
+}
+
+$isInstalled = false;
+
+if (count($configErrors) == 0) {
+    try {
+        $isInstalled = LibDb::query("SHOW TABLES LIKE 'sys_genericstorage'")->fetch() !== false;
+    } catch (PDOException $e) {
+        $configErrors[] = 'Die Verbindung zur Datenbank ist fehlgeschlagen: ' . $e->getMessage();
+    }
+}
+
+$hasDatabase = count($configErrors) == 0;
+
+// The stored values, before the installation empty or suggestions
+$siteUrl = '';
+$smtpHost = '';
+$smtpPort = '';
+$smtpUsername = '';
+$hasPassword = false;
+
+if ($isInstalled) {
+    $siteUrl = (string) LibGenericStorage::loadValue('base_core', 'site_url');
     $smtpHost = (string) LibGenericStorage::loadValue('base_core', 'smtp_host');
     $smtpPort = (string) LibGenericStorage::loadValue('base_core', 'smtp_port');
     $smtpUsername = (string) LibGenericStorage::loadValue('base_core', 'smtp_username');
     $hasPassword = LibGenericStorage::loadValue('base_core', 'smtp_password') != '';
-} catch (PDOException $e) {
-    $smtpHost = '';
-    $smtpPort = '';
-    $smtpUsername = '';
-    $hasPassword = false;
+}
+
+// Before the installation the address of this request as suggestion, as the Host header can be forged
+if ($siteUrl == '') {
+    $siteUrl = LibCronjobs::getCurrentSiteUrl();
 }
 
 // After a test the form shows the entered settings, also those that were not kept
@@ -269,106 +309,181 @@ if (isset($settings)) {
     $smtpUsername = $settings['smtp_username'];
 }
 
-// The stored address of the site, before the installation the address of this request as suggestion
-try {
-    $suggestedSiteUrl = LibGenericStorage::loadValue('base_core', 'site_url');
-} catch (PDOException $e) {
-    $suggestedSiteUrl = '';
-}
-
-if ($suggestedSiteUrl == '') {
-    $suggestedSiteUrl = LibCronjobs::getCurrentSiteUrl();
-}
-
-?>
-				<section class="flex flex-col gap-4">
-				<h2>Schritt 1: Installation des Gesamtsystems</h2>
-				<p>Die Gesamtinstallation installiert das Basissystem und alle Module. Sie ist einmalig bei der Erstinstallation des VCMS notwendig.</p>
-
-				<form action="installer.php" method="post" class="flex flex-col gap-4">
-					<input type="hidden" name="action" value="install"/>
-					<div>
-						<label for="site_url">Adresse der Seite, über die sie öffentlich erreichbar ist. Sie steht in den Anmeldelinks und bindet die Passkeys der Mitglieder, bitte prüfen.</label>
-						<input type="text" id="site_url" name="site_url" size="40" class="ui-form-control" value="<?php echo LibString::protectXSS((string) $suggestedSiteUrl); ?>"/>
-					</div>
-					<div>
-						<input type="submit" value="Gesamtinstallation starten" class="ui-btn ui-btn-secondary"/>
-					</div>
-				</form>
-				</section>
-
-				<section class="flex flex-col gap-4">
-				<h2>Schritt 2: Einfügen eines Internetwarts</h2>
-				<p>Nach der Gesamtinstallation muss ein Internetwart angelegt werden, um sich initial im Intranet anmelden zu können.</p>
-
-				<form action="installer.php" method="post" class="flex flex-col gap-4">
-					<input type="hidden" name="action" value="internetwart"/>
-					<div>
-						<input type="text" name="vorname" size="20" class="ui-form-control" placeholder="Vorname"/>
-					</div>
-					<div>
-						<input type="text" name="name" size="20" class="ui-form-control" placeholder="Nachname"/>
-					</div>
-					<div>
-						<input type="text" name="email" size="20" class="ui-form-control" placeholder="E-Mail-Adresse"/>
-					</div>
-					<div>
-						<input type="submit" value="Internetwart anlegen" class="ui-btn ui-btn-secondary"/>
-					</div>
-				</form>
-
-				<p>Der Internetwart meldet sich ohne Passwort mit einem Anmeldelink an, der an diese E-Mail-Adresse geht.</p>
-				</section>
-
-				<section class="flex flex-col gap-4">
-				<h2>Schritt 3: E-Mail-Versand prüfen</h2>
-				<p>Anmeldelinks und alle anderen E-Mails gehen über diesen SMTP-Server. Kommt kein Anmeldelink an, lassen sich die Einstellungen hier mit einer Test-E-Mail prüfen, so oft wie nötig. Gespeichert werden sie erst, wenn der SMTP-Server die Test-E-Mail angenommen hat. Die Zugangsdaten nennt der E-Mail-Anbieter oder Hoster.</p>
-
-				<form action="installer.php" method="post" class="flex flex-col gap-4">
-					<input type="hidden" name="action" value="mail"/>
-					<div>
-						<label for="smtp_host">SMTP-Server, z. B. smtp.example.org</label>
-						<input type="text" id="smtp_host" name="smtp_host" size="40" class="ui-form-control" value="<?php echo LibString::protectXSS($smtpHost); ?>"/>
-					</div>
-					<div>
-						<label for="smtp_port">Port, üblich sind 587 (STARTTLS) und 465 (SSL)</label>
-						<input type="text" id="smtp_port" name="smtp_port" size="6" class="ui-form-control" value="<?php echo LibString::protectXSS($smtpPort); ?>"/>
-					</div>
-					<div>
-						<label for="smtp_username">Benutzername, meist die E-Mail-Adresse des Postfachs</label>
-						<input type="text" id="smtp_username" name="smtp_username" size="40" class="ui-form-control" autocomplete="off" value="<?php echo LibString::protectXSS($smtpUsername); ?>"/>
-					</div>
-					<div>
-						<label for="smtp_password">Passwort<?php echo $hasPassword ? ', leer lassen, um das gespeicherte beizubehalten' : ''; ?></label>
-						<input type="password" id="smtp_password" name="smtp_password" size="40" class="ui-form-control" autocomplete="new-password"/>
-					</div>
-					<div>
-						<label for="test_email">Empfänger der Test-E-Mail</label>
-						<input type="text" id="test_email" name="email" size="40" class="ui-form-control" value="<?php echo LibString::protectXSS($testEmail ?? LibSystemConfig::get()->emailWebmaster); ?>"/>
-					</div>
-					<p>Absender ist <?php echo LibString::protectXSS(LibSystemConfig::get()->emailInfo); ?>, die Adresse emailInfo in custom/systemconfig.php. Viele SMTP-Server verschicken nur mit einer Absenderadresse ihres eigenen Postfachs.</p>
-					<div>
-						<input type="submit" value="Test-E-Mail senden und bei Erfolg speichern" class="ui-btn ui-btn-secondary"/>
-					</div>
-				</form>
+?><!DOCTYPE html>
+<html lang="de">
+	<head>
+		<meta charset="utf-8"/>
+		<title>VCMS-Installer</title>
+		<link rel="stylesheet" href="vendor/vcms/styles/vcms.css"/>
+		<meta name="viewport" content="width=device-width,initial-scale=1"/>
+		<meta name="robots" content="noindex, nofollow, noarchive"/>
+	</head>
+	<body>
+		<main id="content">
+			<div id="container" class="ui-container flex flex-col gap-8 py-8">
 <?php
 
-if (isset($mailError)) {
-    echo '<p class="ui-alert ui-alert-danger">' . LibString::protectXSS($mailError) . ' Es wurde nichts gespeichert.</p>';
+echo '<section class="flex flex-col gap-4">';
+echo '<h1>VCMS-Installer</h1>';
+
+if ($isDeleted) {
+    printAlert('success', 'Der Installer ist gelöscht, die Seite ist wieder erreichbar.', []);
+    echo '<p><a href="index.php?pid=login">Zur Anmeldung</a></p>';
+    echo '</section></div></main></body></html>';
+    exit();
 }
 
-if (isset($test)) {
-    if ($test['sent']) {
-        echo '<p class="ui-alert ui-alert-success">' . LibString::protectXSS(LibMail::getTestMessage($test, (string) $testEmail)) . ' Die Einstellungen sind gespeichert.</p>';
-    } else {
-        echo '<p class="ui-alert ui-alert-danger">' . LibString::protectXSS(LibMail::getTestMessage($test, (string) $testEmail)) . ' Die Einstellungen wurden nicht gespeichert, es gelten weiter die bisherigen.' . ($password != '' ? ' Das Passwort bitte beim nächsten Versuch erneut eingeben.' : '') . '</p>';
+if ($isDeleteFailed) {
+    printAlert('danger', 'Der Installer ließ sich nicht löschen.', ['Der Hoster erlaubt das nicht. Bitte lösche die Datei installer.php per FTP.']);
+}
+
+if ($isExpired) {
+    printAlert('danger', 'Der Installer ist abgelaufen.', [
+        'Aus Sicherheitsgründen ist der Installer nur eine Stunde nach dem Hochladen oder Umbenennen der Datei nutzbar.',
+        'Um ihn weiter zu nutzen, lade die Datei installer.txt erneut hoch, benenne sie in installer.php um und lade diese Seite neu.',
+    ]);
+
+    if (!$isDeleteFailed) {
+        printDeleteForm();
     }
 
+    echo '</section></div></main></body></html>';
+    exit();
+}
+
+echo '<p>Der Installer ist noch ' . max(1, (int) ceil(($lifetime - $age) / 60)) . ' Minuten nutzbar. Lösche ihn am Ende der Seite, wenn Du fertig bist; bis dahin ist die Seite gesperrt.</p>';
+
+if ($hasDatabase) {
+    printAlert('success', 'Die Verbindung zur Datenbank steht.', [
+        'Datenbank ' . $config->mysqlDb . ' auf ' . $config->mysqlServer . ($config->mysqlPort != '' ? ':' . $config->mysqlPort : '') . ', Benutzer ' . $config->mysqlUser . ($config->mysqlPass == '' ? ' ohne Passwort' : ''),
+        $isInstalled ? 'Das VCMS ist in dieser Datenbank installiert.' : 'Das VCMS ist in dieser Datenbank noch nicht installiert.',
+    ]);
+} else {
+    printAlert('danger', 'Keine Verbindung zur Datenbank. Die Zugangsdaten stehen in custom/systemconfig.php.', $configErrors);
+}
+
+echo '</section>';
+
+/*
+* Step 1
+*/
+echo '<section class="flex flex-col gap-4">';
+echo '<h2>Schritt 1: Installation</h2>';
+echo '<p>' . ($isInstalled ? 'Das VCMS ist installiert. Fehlen nach einem Fehler einzelne Tabellen, lassen sie sich hier ergänzen; vorhandene Daten bleiben unverändert.' : 'Legt die Tabellen in der Datenbank an.') . '</p>';
+
+if ($isInstallDone && count($installErrors) == 0) {
+    printAlert('success', 'Die Installation ist abgeschlossen. Weiter mit Schritt 2.', []);
+} elseif (count($installErrors) > 0) {
+    printAlert('danger', 'Bei der Installation sind Fehler aufgetreten.', $installErrors);
+}
+
+if ($installProtocol != '') {
+    echo '<details class="text-sm">';
+    echo '<summary class="cursor-pointer">Protokoll der Installation</summary>';
+    echo '<p class="pt-2">' . strip_tags($installProtocol, '<br>') . '</p>';
+    echo '</details>';
+}
+
+echo '<div class="ui-card"><div class="ui-card-body">';
+echo '<form action="installer.php" method="post">';
+echo '<fieldset' . ($hasDatabase ? '' : ' disabled') . '>';
+echo '<input type="hidden" name="action" value="install" />';
+LibForm::printTextInput('site_url', 'Adresse der Seite', $siteUrl, required: true, help: 'Die öffentliche Adresse, z. B. https://www.example.org');
+LibForm::printSubmitButton($isInstalled ? 'Fehlende Tabellen ergänzen' : 'Installation starten');
+echo '</fieldset>';
+echo '</form>';
+echo '</div></div>';
+echo '</section>';
+
+/*
+* Step 2
+*/
+echo '<section class="flex flex-col gap-4">';
+echo '<h2>Schritt 2: Internetwart</h2>';
+echo '<p>Trägt den Internetwart ein, der sich danach per Anmeldelink anmeldet. Gehört die Adresse schon einem Mitglied, wird es Internetwart; so lässt sich auch ein verlorener Zugang wiederherstellen.</p>';
+
+if (!$isInstalled) {
+    echo '<p class="text-sm text-muted">Erst nach Schritt 1 möglich.</p>';
+} elseif ($internetwartError != '') {
+    printAlert('danger', 'Der Internetwart wurde nicht eingetragen.', [$internetwartError]);
+} elseif (count($internetwartMessages) > 0) {
+    printAlert('success', 'Der Internetwart ist eingetragen.', $internetwartMessages);
+}
+
+echo '<div class="ui-card"><div class="ui-card-body">';
+echo '<form action="installer.php" method="post">';
+echo '<fieldset' . ($isInstalled ? '' : ' disabled') . '>';
+echo '<input type="hidden" name="action" value="internetwart" />';
+LibForm::printTextInput('vorname', 'Vorname', '');
+LibForm::printTextInput('name', 'Nachname', '');
+LibForm::printTextInput('email', 'E-Mail-Adresse', '', 'email', required: true);
+LibForm::printSubmitButton('Internetwart eintragen');
+echo '</fieldset>';
+echo '</form>';
+echo '</div></div>';
+echo '</section>';
+
+/*
+* Step 3
+*/
+echo '<section class="flex flex-col gap-4">';
+echo '<h2>Schritt 3: E-Mail-Versand</h2>';
+echo '<p>Prüft den E-Mail-Versand mit einer Test-E-Mail. Die Einstellungen werden nur gespeichert, wenn sie funktionieren. Die Zugangsdaten nennt der E-Mail-Anbieter oder Hoster.</p>';
+
+if (!$isInstalled) {
+    echo '<p class="text-sm text-muted">Erst nach Schritt 1 möglich.</p>';
+} elseif ($mailError != '') {
+    printAlert('danger', 'Es wurde nichts gespeichert.', [$mailError]);
+} elseif (isset($test)) {
+    if ($test['sent']) {
+        printAlert('success', 'Versand erfolgreich, die Einstellungen sind gespeichert.', [
+            'Der SMTP-Server hat die Test-E-Mail an ' . $testEmail . ' angenommen.',
+            'Kommt sie nicht an, liegt das nicht an diesen Einstellungen: Spam-Ordner prüfen, und den Hoster nach SPF und DKIM für die Absenderadresse fragen.',
+            'Lösche jetzt den Installer am Ende der Seite und melde Dich auf der Login-Seite an.',
+        ]);
+    } else {
+        printAlert('danger', 'Versand fehlgeschlagen, es gelten weiter die bisherigen Einstellungen.', array_filter([
+            $test['diagnosis'],
+            $password != '' ? 'Das Passwort bitte beim nächsten Versuch erneut eingeben.' : '',
+        ]));
+    }
+}
+
+echo '<div class="ui-card"><div class="ui-card-body">';
+echo '<form action="installer.php" method="post">';
+echo '<fieldset' . ($isInstalled ? '' : ' disabled') . '>';
+echo '<input type="hidden" name="action" value="mail" />';
+LibForm::printTextInput('smtp_host', 'SMTP-Server', $smtpHost, help: 'Z. B. smtp.example.org');
+LibForm::printTextInput('smtp_port', 'Port', $smtpPort, help: 'Meist 587 (STARTTLS) oder 465 (SSL)');
+LibForm::printTextInput('smtp_username', 'Benutzername', $smtpUsername, autocomplete: 'off');
+LibForm::printTextInput('smtp_password', 'Passwort', '', 'password', autocomplete: 'new-password', help: $hasPassword ? 'Leer lassen, um das gespeicherte Passwort zu behalten' : '');
+LibForm::printStaticText('Absender', $config->emailInfo . ' (emailInfo in custom/systemconfig.php)');
+LibForm::printTextInput('test_email', 'Empfänger', $testEmail ?? $config->emailWebmaster, 'email', required: true);
+LibForm::printSubmitButton('Test-E-Mail senden');
+echo '</fieldset>';
+echo '</form>';
+echo '</div></div>';
+
+if (isset($test)) {
     LibMail::printProtocol($test['dialogue']);
 }
 
+echo '</section>';
+
+/*
+* Delete the installer
+*/
+echo '<section class="flex flex-col gap-4">';
+echo '<h2>Fertig</h2>';
+echo '<p>Solange die Datei installer.php existiert, ist die Seite gesperrt. Lösche den Installer, wenn Du fertig bist.</p>';
+
+if (!$isDeleteFailed) {
+    printDeleteForm();
+}
+
+echo '</section>';
+
 ?>
-				</section>
 			</div>
 		</main>
 	</body>
