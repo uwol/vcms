@@ -21,8 +21,11 @@ namespace vcms;
 
 class LibMail
 {
-    // Seconds a test mail waits for the SMTP server, well below the time limit of a request
-    public const TEST_TIMEOUT = 15;
+    // Seconds a test mail waits for each answer of the SMTP server
+    public const TEST_TIMEOUT = 10;
+
+    // Seconds a request with a test mail may run, enough for a timeout of every SMTP command
+    public const TEST_TIME_LIMIT = 120;
 
     public static function createPHPMailer(?string $fromName = ''): \PHPMailer\PHPMailer\PHPMailer
     {
@@ -86,8 +89,11 @@ class LibMail
 
         $mail = self::createPHPMailer();
 
-        // PHPMailer waits 300 seconds by default, longer than PHP runs a request, so that a blocked port would end the page without any message
+        // PHPMailer waits 300 seconds for each answer by default, longer than PHP runs a request, so
+        // that a blocked port would end the page without any message. The limit applies to each
+        // answer, so the request gets time for several; hosters that forbid this keep their limit.
         $mail->Timeout = self::TEST_TIMEOUT;
+        @set_time_limit(self::TEST_TIME_LIMIT);
         $mail->SMTPDebug = \PHPMailer\PHPMailer\SMTP::DEBUG_SERVER;
         $mail->Debugoutput = function (string $line) use (&$dialogue): void {
             $dialogue .= rtrim($line) . PHP_EOL;
@@ -113,7 +119,10 @@ class LibMail
     */
     public static function diagnose(string $error, string $dialogue, string $host, int $port, string $from): string
     {
-        $text = $error . PHP_EOL . $dialogue;
+        // The dialogue also holds the mail and the positive answers of the server, whose free text
+        // (e.g. "idle timeout 300s" in a greeting) must not be taken for a cause
+        $lines = array_filter(explode(PHP_EOL, $dialogue), fn(string $line): bool => preg_match('/^(CLIENT -> SERVER|SERVER -> CLIENT: [23]\d\d|[23]\d\d[ -])/', $line) !== 1);
+        $text = $error . PHP_EOL . implode(PHP_EOL, $lines);
         $server = 'Der SMTP-Server ' . $host . ' auf Port ' . $port;
 
         if (trim($host) == '') {
@@ -124,7 +133,7 @@ class LibMail
             return 'Die Absenderadresse "' . $from . '" ist ungültig. Sie steht als emailInfo in custom/systemconfig.php.';
         }
 
-        if (stripos($text, 'extension missing') !== false || stripos($text, 'Extension missing') !== false) {
+        if (stripos($text, 'extension missing') !== false) {
             return 'Dem PHP des Servers fehlt die Erweiterung openssl, die für eine verschlüsselte Verbindung nötig ist. Sie muss beim Hoster aktiviert werden.';
         }
 
@@ -140,7 +149,8 @@ class LibMail
             return $server . ' lehnt die Verbindung ab. Meist ist der Port falsch: üblich sind 587 (STARTTLS) und 465 (SSL).';
         }
 
-        if (preg_match('/timed out|timeout/i', $text) === 1) {
+        // A server that stays silent shows as an empty answer, as PHPMailer logs read timeouts only at its lowest level
+        if (preg_match('/timed[ -]out|stream timeout|^SERVER -> CLIENT:\s*$/im', $text) === 1) {
             return $server . ' antwortet nicht. Entweder sind Server oder Port falsch, oder der Hoster sperrt ausgehende Verbindungen auf diesem Port; das lässt sich nur beim Hoster klären. Üblich sind die Ports 587 (STARTTLS) und 465 (SSL).';
         }
 
@@ -181,35 +191,36 @@ class LibMail
     }
 
     /*
-    * Prints the result of a test mail: whether the SMTP server accepted it, why not and the SMTP
-    * dialogue. Also used by the installer, which runs without login.
+    * Returns the result of a test mail as text: whether the SMTP server accepted it, and if not, why
     */
     /** @param array{sent: bool, error: string, diagnosis: string, dialogue: string} $test */
-    public static function printTestResult(array $test, string $email): void
+    public static function getTestMessage(array $test, string $email): string
     {
         if ($test['sent']) {
-            echo '<div class="ui-alert ui-alert-success flex flex-col gap-2">';
-            echo '<p><strong>Versand erfolgreich.</strong> Der SMTP-Server hat die Test-E-Mail an ' . LibString::protectXSS($email) . ' angenommen.</p>';
-            echo '<p>Kommt sie nicht an, liegt das nicht an den SMTP-Einstellungen: Spam-Ordner prüfen, und den Hoster nach SPF und DKIM für die Absenderadresse fragen.</p>';
-            echo '</div>';
-        } else {
-            echo '<div class="ui-alert ui-alert-danger flex flex-col gap-2">';
-            echo '<p><strong>Versand fehlgeschlagen.</strong> ' . LibString::protectXSS($test['diagnosis']) . '</p>';
-            echo '<p class="text-sm">Fehlermeldung: ' . LibString::protectXSS($test['error']) . '</p>';
-            echo '</div>';
+            return 'Versand erfolgreich: Der SMTP-Server hat die Test-E-Mail an ' . $email . ' angenommen. Kommt sie nicht an, liegt das nicht an den SMTP-Einstellungen: Spam-Ordner prüfen, und den Hoster nach SPF und DKIM für die Absenderadresse fragen.';
         }
 
-        if ($test['dialogue'] != '') {
-            $lines = array_map([LibString::class, 'protectXSS'], explode(PHP_EOL, trim($test['dialogue'])));
+        return 'Versand fehlgeschlagen: ' . $test['diagnosis'] . ' Fehlermeldung: ' . $test['error'];
+    }
 
-            echo '<section class="flex flex-col gap-4">';
-            echo '<h3>Protokoll der Verbindung zum SMTP-Server</h3>';
-            echo '<div class="ui-card">';
-            echo '<div class="ui-card-body">';
-            echo '<p class="text-sm font-mono break-all">' . implode('<br />', $lines) . '</p>';
-            echo '</div>';
-            echo '</div>';
-            echo '</section>';
+    /*
+    * Prints the SMTP dialogue of a test mail. Also used by the installer, which runs without login.
+    */
+    public static function printProtocol(string $dialogue): void
+    {
+        if (trim($dialogue) == '') {
+            return;
         }
+
+        $lines = array_map([LibString::class, 'protectXSS'], explode(PHP_EOL, trim($dialogue)));
+
+        echo '<section class="flex flex-col gap-4">';
+        echo '<h3>Protokoll der Verbindung zum SMTP-Server</h3>';
+        echo '<div class="ui-card">';
+        echo '<div class="ui-card-body">';
+        echo '<p class="text-sm font-mono break-all">' . implode('<br />', $lines) . '</p>';
+        echo '</div>';
+        echo '</div>';
+        echo '</section>';
     }
 }

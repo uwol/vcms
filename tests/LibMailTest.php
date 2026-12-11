@@ -43,6 +43,8 @@ final class LibMailTest extends TestCase
             'certificate' => ['mail.verein.de', 'SMTP Error: Could not connect to SMTP host. Connection failed. stream_socket_enable_crypto(): Peer certificate CN=`*.hoster.de\' did not match expected CN=`mail.verein.de\'', '', 'Zertifikat'],
             'no auth offered' => ['smtp.example.org', 'SMTP Error: Could not authenticate. Authentication is not allowed at this stage', '', 'bietet keine Anmeldung an'],
             'wrong password' => ['smtp.example.org', 'SMTP Error: Could not authenticate.', 'SERVER -> CLIENT: 535 5.7.8 Error: authentication failed', 'Benutzername oder Passwort abgelehnt'],
+            'wrong password after a greeting with timeout' => ['smtp.example.org', 'SMTP Error: Could not authenticate.', "SERVER -> CLIENT: 220 mx.example.org ESMTP ready, idle timeout 300s\nCLIENT -> SERVER: EHLO example.net\nSERVER -> CLIENT: 535 5.7.8 Error: authentication failed", 'Benutzername oder Passwort abgelehnt'],
+            'silent server' => ['smtp.example.org', 'SMTP Error: Could not connect to SMTP host.', "SERVER -> CLIENT: \nCLIENT -> SERVER: EHLO example.net\nSERVER -> CLIENT: ", 'antwortet nicht'],
             'sender rejected' => ['smtp.example.org', 'The following From address failed: kontakt@example.net : MAIL FROM command failed,Sender address rejected: not owned by user,553', '', 'akzeptiert die Absenderadresse'],
             'recipient rejected' => ['smtp.example.org', 'SMTP Error: The following recipients failed: a@example.com: Relay access denied', '', 'lehnt den Empfänger ab'],
             'data rejected' => ['smtp.example.org', 'SMTP Error: data not accepted.', 'SERVER -> CLIENT: 554 5.7.1 Message rejected as spam', 'nach der Übertragung abgelehnt'],

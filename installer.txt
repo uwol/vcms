@@ -32,11 +32,14 @@ require_once('vendor/vcms/initialize.php');
 
 /*
 * The installer works for an hour after its file was uploaded or renamed, as the TYPO3 Install
-* Tool does, so that a forgotten installer.php cannot be used to take over the site. Renaming
-* changes the inode change time of the file, uploading both times.
+* Tool does, so that a forgotten installer.php cannot be used to take over the site. Uploading
+* and renaming set the inode change time to the time of the server, which an FTP client cannot
+* preset as it can the modification time. Windows has no change time, there filectime() is the
+* creation time, which a rename keeps. A time in the future counts as expired.
 */
 $lifetime = 3600;
-$age = time() - max((int) filemtime(__FILE__), (int) filectime(__FILE__));
+$changed = PHP_OS_FAMILY === 'Windows' ? filemtime(__FILE__) : filectime(__FILE__);
+$age = time() - (int) $changed;
 
 ?><!DOCTYPE html>
 <html lang="de">
@@ -51,7 +54,7 @@ $age = time() - max((int) filemtime(__FILE__), (int) filectime(__FILE__));
 			<div id="container" class="ui-container flex flex-col gap-8 pt-8">
 <?php
 
-if ($age > $lifetime) {
+if ($age < 0 || $age > $lifetime) {
     echo '<h1>VCMS-Installer</h1>';
     echo '<p class="ui-alert ui-alert-danger">Der Installer ist aus Sicherheitsgründen nur eine Stunde nach dem Hochladen oder Umbenennen der Datei nutzbar, und diese Stunde ist abgelaufen. Lade die Datei installer.txt erneut hoch, benenne sie in installer.php um und lade diese Seite neu. Danach die Datei installer.php wieder löschen.</p>';
     echo '</div></main></body></html>';
@@ -199,32 +202,48 @@ if (isset($_POST['action'])) {
         }
     }
     /*
-    * Save the SMTP settings and send a test mail, so that mail can be repaired without a login,
-    * which itself needs mail
+    * Test the SMTP settings with a test mail, so that mail can be repaired without a login, which
+    * itself needs mail
     */ elseif ($_POST['action'] == 'mail') {
         $testEmail = trim(LibValue::string($_POST['email'] ?? ''));
-        $port = trim(LibValue::string($_POST['smtp_port'] ?? ''));
+        $settings = [
+            'smtp_host' => trim(LibValue::string($_POST['smtp_host'] ?? '')),
+            'smtp_port' => trim(LibValue::string($_POST['smtp_port'] ?? '')),
+            'smtp_username' => trim(LibValue::string($_POST['smtp_username'] ?? '')),
+        ];
 
-        if ($port != '' && (!LibString::isDigits($port) || $port > 65535)) {
-            echo '<p class="ui-alert ui-alert-danger">Der Port muss eine Zahl sein, üblich sind 587 (STARTTLS) und 465 (SSL). Es wurde nichts gespeichert.</p>';
+        // An empty field keeps the stored password, which the form does not show
+        $password = LibValue::string($_POST['smtp_password'] ?? '');
+
+        if ($password != '') {
+            $settings['smtp_password'] = $password;
+        }
+
+        $port = $settings['smtp_port'];
+
+        if ($port != '' && (!LibString::isDigits($port) || $port < 1 || $port > 65535)) {
+            $mailError = 'Der Port muss eine Zahl zwischen 1 und 65535 sein, üblich sind 587 (STARTTLS) und 465 (SSL).';
         } elseif (!LibString::isValidEmail($testEmail)) {
-            echo '<p class="ui-alert ui-alert-danger">Bitte eine gültige E-Mail-Adresse als Empfänger der Test-E-Mail angeben. Es wurde nichts gespeichert.</p>';
+            $mailError = 'Bitte eine gültige E-Mail-Adresse als Empfänger der Test-E-Mail angeben.';
         } else {
             try {
-                LibGenericStorage::saveValue('base_core', 'smtp_host', trim(LibValue::string($_POST['smtp_host'] ?? '')));
-                LibGenericStorage::saveValue('base_core', 'smtp_port', $port);
-                LibGenericStorage::saveValue('base_core', 'smtp_username', trim(LibValue::string($_POST['smtp_username'] ?? '')));
+                // The settings are kept only if the server accepted the mail, so that trying does not break settings that work
+                $previous = [];
 
-                // An empty field keeps the stored password, which the form does not show
-                $password = LibValue::string($_POST['smtp_password'] ?? '');
-
-                if ($password != '') {
-                    LibGenericStorage::saveValue('base_core', 'smtp_password', $password);
+                foreach ($settings as $name => $value) {
+                    $previous[$name] = LibGenericStorage::loadValue('base_core', $name) ?? '';
+                    LibGenericStorage::saveValue('base_core', $name, $value);
                 }
 
                 $test = LibMail::sendTest($testEmail);
+
+                if (!$test['sent']) {
+                    foreach ($previous as $name => $value) {
+                        LibGenericStorage::saveValue('base_core', $name, $value);
+                    }
+                }
             } catch (PDOException $e) {
-                echo '<p class="ui-alert ui-alert-danger">Fehler: ' . LibString::protectXSS($e->getMessage()) . ' Wurde die Gesamtinstallation in Schritt 1 ausgeführt?</p>';
+                $mailError = 'Fehler: ' . $e->getMessage() . ' Wurde die Gesamtinstallation in Schritt 1 ausgeführt?';
             }
         }
     }
@@ -241,6 +260,13 @@ try {
     $smtpPort = '';
     $smtpUsername = '';
     $hasPassword = false;
+}
+
+// After a test the form shows the entered settings, also those that were not kept
+if (isset($settings)) {
+    $smtpHost = $settings['smtp_host'];
+    $smtpPort = $settings['smtp_port'];
+    $smtpUsername = $settings['smtp_username'];
 }
 
 // The stored address of the site, before the installation the address of this request as suggestion
@@ -296,7 +322,7 @@ if ($suggestedSiteUrl == '') {
 
 				<section class="flex flex-col gap-4">
 				<h2>Schritt 3: E-Mail-Versand prüfen</h2>
-				<p>Anmeldelinks und alle anderen E-Mails gehen über diesen SMTP-Server. Kommt kein Anmeldelink an, lassen sich die Einstellungen hier korrigieren und mit einer Test-E-Mail prüfen, so oft wie nötig. Die Zugangsdaten nennt der E-Mail-Anbieter oder Hoster.</p>
+				<p>Anmeldelinks und alle anderen E-Mails gehen über diesen SMTP-Server. Kommt kein Anmeldelink an, lassen sich die Einstellungen hier mit einer Test-E-Mail prüfen, so oft wie nötig. Gespeichert werden sie erst, wenn der SMTP-Server die Test-E-Mail angenommen hat. Die Zugangsdaten nennt der E-Mail-Anbieter oder Hoster.</p>
 
 				<form action="installer.php" method="post" class="flex flex-col gap-4">
 					<input type="hidden" name="action" value="mail"/>
@@ -322,13 +348,23 @@ if ($suggestedSiteUrl == '') {
 					</div>
 					<p>Absender ist <?php echo LibString::protectXSS(LibSystemConfig::get()->emailInfo); ?>, die Adresse emailInfo in custom/systemconfig.php. Viele SMTP-Server verschicken nur mit einer Absenderadresse ihres eigenen Postfachs.</p>
 					<div>
-						<input type="submit" value="Speichern und Test-E-Mail senden" class="ui-btn ui-btn-secondary"/>
+						<input type="submit" value="Test-E-Mail senden und bei Erfolg speichern" class="ui-btn ui-btn-secondary"/>
 					</div>
 				</form>
 <?php
 
+if (isset($mailError)) {
+    echo '<p class="ui-alert ui-alert-danger">' . LibString::protectXSS($mailError) . ' Es wurde nichts gespeichert.</p>';
+}
+
 if (isset($test)) {
-    LibMail::printTestResult($test, (string) $testEmail);
+    if ($test['sent']) {
+        echo '<p class="ui-alert ui-alert-success">' . LibString::protectXSS(LibMail::getTestMessage($test, (string) $testEmail)) . ' Die Einstellungen sind gespeichert.</p>';
+    } else {
+        echo '<p class="ui-alert ui-alert-danger">' . LibString::protectXSS(LibMail::getTestMessage($test, (string) $testEmail)) . ' Die Einstellungen wurden nicht gespeichert, es gelten weiter die bisherigen.' . ($password != '' ? ' Das Passwort bitte beim nächsten Versuch erneut eingeben.' : '') . '</p>';
+    }
+
+    LibMail::printProtocol($test['dialogue']);
 }
 
 ?>
