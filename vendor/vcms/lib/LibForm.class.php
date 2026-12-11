@@ -96,14 +96,15 @@ class LibForm
     /**
      * @param array<string>|null $classes
      * @param string|null $autocomplete value of the attribute autocomplete, e.g. 'username webauthn'
+     * @param string|null $help plain text below the input, e.g. an example of a valid value
      */
-    public static function printTextInput(?string $name, ?string $label, mixed $value, ?string $type = 'text', ?bool $disabled = false, ?bool $required = false, ?array $classes = [], ?string $autocomplete = ''): void
+    public static function printTextInput(?string $name, ?string $label, mixed $value, ?string $type = 'text', ?bool $disabled = false, ?bool $required = false, ?array $classes = [], ?string $autocomplete = '', ?string $help = ''): void
     {
         $value = LibString::protectXSS(LibValue::string($value));
 
         echo '<div class="grid grid-cols-12 gap-x-6">';
         echo '<label for="' . $name . '" class="' . self::getLabelColumnClasses() . ' ui-col-form-label">' . $label . '</label>';
-        echo '<div class="' . self::getInputColumnClasses() . '">';
+        echo '<div class="' . self::getInputColumnClasses() . ' flex flex-col gap-1.5">';
         echo '<input type="' . $type . '" id="' . $name . '" name="' . $name . '" value="' . $value . '"';
 
         if ($autocomplete != '') {
@@ -118,6 +119,11 @@ class LibForm
         self::printClassesString($classes);
 
         echo '" />';
+
+        if ($help != '') {
+            echo '<p class="text-sm text-muted">' . LibString::protectXSS($help) . '</p>';
+        }
+
         echo '</div>';
         echo '</div>';
     }
