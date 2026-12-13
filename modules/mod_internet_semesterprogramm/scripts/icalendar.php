@@ -48,12 +48,4 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     $calendar->addEvent($e);
 }
 
-/*
-$e = new LibICalendarEvent();
-$e->summary = 'The user agent is: '.$_SERVER['HTTP_USER_AGENT'];
-$e->setStartDateTime(date('Y-m-d'));
-$e->description = 'The user agent is: '.$_SERVER['HTTP_USER_AGENT'];
-$calendar->addEvent($e);
-*/
-
 $calendar->printCalendar();

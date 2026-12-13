@@ -27,14 +27,23 @@ require_once('vendor/vcms/initialize.php');
 
 LibRepositoryClient::runUpdatesAfterEngineChange();
 
-if (isset($_REQUEST['iid'])) {
-    LibRequest::setIid($_REQUEST['iid']);
-    LibRequest::setInclude(LibModuleHandler::getInclude(LibRequest::getIid()));
-    LibRequest::setModule(LibModuleHandler::getModuleByIncludeid(LibRequest::getIid()));
-
-    if (is_object(LibRequest::getInclude()) && LibSecurityManager::hasAccess(LibRequest::getInclude())) {
-        if (is_file(LibRequest::getInclude()->getPath())) {
-            require_once(LibRequest::getInclude()->getPath());
-        }
-    }
+if (!isset($_REQUEST['iid'])) {
+    http_response_code(404);
+    die('HTTP-Fehler 404: Ressource nicht gefunden.');
 }
+
+LibRequest::setIid($_REQUEST['iid']);
+LibRequest::setInclude(LibModuleHandler::getInclude(LibRequest::getIid()));
+LibRequest::setModule(LibModuleHandler::getModuleByIncludeid(LibRequest::getIid()));
+
+$include = LibRequest::getInclude();
+
+if (!is_object($include) || !is_file($include->getPath())) {
+    http_response_code(404);
+    die('HTTP-Fehler 404: Ressource nicht gefunden.');
+} elseif (!LibSecurityManager::hasAccess($include)) {
+    http_response_code(403);
+    die('HTTP-Fehler 403: Zugriff verweigert.');
+}
+
+require_once($include->getPath());
