@@ -42,13 +42,16 @@ echo '<h1>' . LibString::protectConfigXSS(LibSystemConfig::get()->verbindungName
 echo LibMessages::getErrorBoxText();
 echo LibMessages::getNotificationBoxText();
 
+$search = trim(LibValue::string($_POST['search'] ?? ''));
+$words = preg_split('/[ ,\t\r\n]+/', $search, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
 echo '<div class="ui-card">';
 echo '<div class="ui-card-body">';
 echo '<form action="index.php?pid=intranet_mitglied_listelebende" method="post">';
 echo '<fieldset class="flex flex-row flex-wrap items-center gap-2">';
 echo '<div>';
 echo '<label for="search" class="sr-only">Suchbegriff</label>';
-echo '<input type="text" id="search" name="search" class="ui-form-control w-auto" placeholder="Suchbegriff" />';
+echo '<input type="text" id="search" name="search" class="ui-form-control w-auto" placeholder="Suchbegriff" value="' . LibString::protectXSS($search) . '" />';
 echo '</div> ';
 echo '<button type="submit" class="ui-btn ui-btn-outline-secondary">' . LibIcon::get('search') . ' Suchen</button>';
 echo '</fieldset>';
@@ -56,52 +59,37 @@ echo '</form>';
 echo '</div>';
 echo '</div>';
 
-if (isset($_POST['search']) && $_POST['search'] != '') {
+if ($search !== '') {
+    // Every word has to occur in one of the columns, so that "Max Müller" finds first and last name
+    $columns = 'titel, rang, vorname, praefix, name, suffix, geburtsname, spitzname,
+        zusatz1, strasse1, plz1, ort1, land1, telefon1, zusatz2, strasse2, plz2, ort2, land2, telefon2,
+        mobiltelefon, email, webseite, status, beruf, vita,
+        semester_reception, semester_promotion, semester_philistrierung, semester_aufnahme, semester_fusion';
+    // A search text of nothing but separators finds nobody
+    $conditions = $words === [] ? ['FALSE'] : [];
+
+    foreach (array_keys($words) as $index) {
+        $conditions[] = "CONCAT_WS(' ', " . $columns . ') LIKE :word' . $index;
+    }
+
+    $stmt = LibDb::prepare('SELECT ' . LibPerson::LIST_COLUMNS . ' FROM base_person WHERE ' . implode(' AND ', $conditions) . ' ORDER BY name, vorname');
+
+    foreach ($words as $index => $word) {
+        $stmt->bindValue(':word' . $index, '%' . addcslashes($word, '%_\\') . '%');
+    }
+
+    $stmt->execute();
+    $count = $stmt->rowCount();
+
     echo '<section class="flex flex-col gap-4">';
-    echo '<h2>Gefundene Personen</h2>';
+    echo '<h2>Gefundene Personen (' . $count . ')</h2>';
 
-    $pattern = '%' . LibValue::string($_POST['search']) . '%';
+    if ($count > 0) {
+        printPersons($stmt, true);
+    } else {
+        echo '<p>Keine Personen gefunden.</p>';
+    }
 
-    $stmt = LibDb::prepare('SELECT ' . LibPerson::LIST_COLUMNS . ' FROM base_person WHERE gruppe != "X" AND gruppe != "T" AND gruppe != "C" AND (
-		anrede LIKE :anrede OR titel LIKE :titel OR rang LIKE :rang OR name LIKE :name OR vorname LIKE :vorname OR
-		zusatz1 LIKE :zusatz1 OR strasse1 LIKE :strasse1 OR ort1 LIKE :ort1 OR plz1 LIKE :plz1 OR land1 LIKE :land1 OR
-		zusatz2 LIKE :zusatz2 OR strasse2 LIKE :strasse2 OR ort2 LIKE :ort2 OR plz2 LIKE :plz2 OR land2 LIKE :land2 OR
-		telefon1 LIKE :telefon1 OR telefon2 LIKE :telefon2 OR mobiltelefon LIKE :mobiltelefon OR email LIKE :email OR
-		webseite LIKE :webseite OR status LIKE :status OR beruf LIKE :beruf OR vita LIKE :vita OR
-		semester_reception LIKE :semester_reception OR semester_promotion LIKE :semester_promotion OR
-		semester_philistrierung LIKE :semester_philistrierung OR semester_aufnahme LIKE :semester_aufnahme OR
-		semester_fusion LIKE :semester_fusion OR spitzname LIKE :spitzname) ORDER BY name, vorname');
-    $stmt->bindValue(':anrede', $pattern);
-    $stmt->bindValue(':titel', $pattern);
-    $stmt->bindValue(':rang', $pattern);
-    $stmt->bindValue(':name', $pattern);
-    $stmt->bindValue(':vorname', $pattern);
-    $stmt->bindValue(':zusatz1', $pattern);
-    $stmt->bindValue(':strasse1', $pattern);
-    $stmt->bindValue(':ort1', $pattern);
-    $stmt->bindValue(':plz1', $pattern);
-    $stmt->bindValue(':land1', $pattern);
-    $stmt->bindValue(':zusatz2', $pattern);
-    $stmt->bindValue(':strasse2', $pattern);
-    $stmt->bindValue(':ort2', $pattern);
-    $stmt->bindValue(':plz2', $pattern);
-    $stmt->bindValue(':land2', $pattern);
-    $stmt->bindValue(':telefon1', $pattern);
-    $stmt->bindValue(':telefon2', $pattern);
-    $stmt->bindValue(':mobiltelefon', $pattern);
-    $stmt->bindValue(':email', $pattern);
-    $stmt->bindValue(':webseite', $pattern);
-    $stmt->bindValue(':status', $pattern);
-    $stmt->bindValue(':beruf', $pattern);
-    $stmt->bindValue(':vita', $pattern);
-    $stmt->bindValue(':semester_reception', $pattern);
-    $stmt->bindValue(':semester_promotion', $pattern);
-    $stmt->bindValue(':semester_philistrierung', $pattern);
-    $stmt->bindValue(':semester_aufnahme', $pattern);
-    $stmt->bindValue(':semester_fusion', $pattern);
-    $stmt->bindValue(':spitzname', $pattern);
-
-    printPersons($stmt);
     echo '</section>';
 } else {
     // Without group

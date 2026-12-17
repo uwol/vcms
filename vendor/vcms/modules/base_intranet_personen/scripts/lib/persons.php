@@ -26,7 +26,7 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-function printPersons(\PDOStatement $stmt): void
+function printPersons(\PDOStatement $stmt, bool $isGroupMarked = false): void
 {
     $stmt->execute();
 
@@ -55,6 +55,13 @@ function printPersons(\PDOStatement $stmt): void
             echo ' - ' . substr((string) $row['tod_datum'], 0, 4);
         } elseif ($row['ort1'] != '') {
             echo '<br />' . LibString::protectXSS($row['ort1']);
+        }
+
+        if ($isGroupMarked && $row['gruppe'] == 'X') {
+            echo '<br /><span class="ui-badge">ausgetreten</span>';
+        } elseif ($isGroupMarked && in_array($row['gruppe'], ['T', 'V']) && $row['tod_datum'] == '') {
+            // With a date of death, the years of life above already tell it
+            echo '<br /><span class="ui-badge">verstorben</span>';
         }
 
         echo '</div>';
