@@ -26,7 +26,7 @@ if (!defined('VCMS') || !LibAuth::isLoggedin()) {
     exit();
 }
 
-function printPersons(\PDOStatement $stmt): void
+function printPersons(\PDOStatement $stmt, bool $isResignedMarked = false): void
 {
     $stmt->execute();
 
@@ -55,6 +55,10 @@ function printPersons(\PDOStatement $stmt): void
             echo ' - ' . substr((string) $row['tod_datum'], 0, 4);
         } elseif ($row['ort1'] != '') {
             echo '<br />' . LibString::protectXSS($row['ort1']);
+        }
+
+        if ($isResignedMarked && $row['gruppe'] == 'X') {
+            echo '<br /><span class="ui-badge">ausgetreten</span>';
         }
 
         echo '</div>';
