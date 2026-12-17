@@ -59,13 +59,14 @@ echo '</form>';
 echo '</div>';
 echo '</div>';
 
-if ($words !== []) {
+if ($search !== '') {
     // Every word has to occur in one of the columns, so that "Max Müller" finds first and last name
     $columns = 'titel, rang, vorname, praefix, name, suffix, geburtsname, spitzname,
         zusatz1, strasse1, plz1, ort1, land1, telefon1, zusatz2, strasse2, plz2, ort2, land2, telefon2,
         mobiltelefon, email, webseite, status, beruf, vita,
         semester_reception, semester_promotion, semester_philistrierung, semester_aufnahme, semester_fusion';
-    $conditions = [];
+    // A search text of nothing but separators finds nobody
+    $conditions = $words === [] ? ['FALSE'] : [];
 
     foreach (array_keys($words) as $index) {
         $conditions[] = "CONCAT_WS(' ', " . $columns . ') LIKE :word' . $index;
@@ -74,7 +75,7 @@ if ($words !== []) {
     $stmt = LibDb::prepare('SELECT ' . LibPerson::LIST_COLUMNS . ' FROM base_person WHERE ' . implode(' AND ', $conditions) . ' ORDER BY name, vorname');
 
     foreach ($words as $index => $word) {
-        $stmt->bindValue(':word' . $index, '%' . $word . '%');
+        $stmt->bindValue(':word' . $index, '%' . addcslashes($word, '%_\\') . '%');
     }
 
     $stmt->execute();
