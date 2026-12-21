@@ -271,7 +271,7 @@ class LibCronjobs
                 $semester = LibTime::getPreviousSemesterNameOfSemester($semester);
             }
 
-            LibGallery::setPublicityLevelsUntilSemester($semester, 'I');
+            LibGallery::restrictToIntranetUntilSemester($semester);
         }
     }
 

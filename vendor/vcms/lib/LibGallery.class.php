@@ -250,7 +250,21 @@ class LibGallery
         }
     }
 
-    public static function setPublicityLevelsUntilSemester(?string $semester, ?string $access): void
+    /*
+    * Restricts the public pictures of an event to the intranet. Pictures in the pool stay there, as
+    * only the holder of a privileged office releases them, see hasFotowartPrivilege(). Works with
+    * the file names, as the picture numbers may shift when a file is renamed.
+    */
+    public static function restrictToIntranet(int|string|null $eventId): void
+    {
+        $path = 'custom/veranstaltungsfotos/' . $eventId . '/';
+
+        foreach (self::getPictures($eventId, 0) as $file) {
+            rename($path . $file, $path . self::getPublicityFilename($file, 'I'));
+        }
+    }
+
+    public static function restrictToIntranetUntilSemester(?string $semester): void
     {
         $period = LibTime::getPeriod($semester);
 
@@ -258,10 +272,10 @@ class LibGallery
         $stmt->bindValue(':semester_ende', $period[1]);
         $stmt->execute();
 
-        LibMessages::addNotification('Gebe Bilder aller Veranstaltungen bis ' . $semester . ' für das Intranet frei.');
+        LibMessages::addNotification('Beschränke die öffentlichen Bilder aller Veranstaltungen bis ' . $semester . ' auf das Intranet.');
 
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            self::setPublicityLevels(LibValue::id($row['id']), $access);
+            self::restrictToIntranet(LibValue::id($row['id']));
         }
     }
 
