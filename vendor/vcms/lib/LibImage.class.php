@@ -37,60 +37,9 @@ class LibImage
 
     // Checks--------------------------------------------------------------------
 
-    public static function imageRatioIsOk(int $oldWidth, int $oldHeight, int $newWidth, int $newHeight): bool
-    {
-        $ratioOld = $oldWidth / $oldHeight;
-        $ratioNew = $newWidth / $newHeight;
-
-        if ($ratioNew - $ratioOld < 0.05) {
-            return true;
-        }
-
-        return false;
-    }
-
     public static function checkDirectoryEscape(?string $path): bool
     {
         return preg_match('/\.\./', (string) $path) === 1;
-    }
-
-    // Resize--------------------------------------------------------------------
-
-    public static function resizeImage(string $path, int $newWidth, int $newHeight): ?int
-    {
-        if (self::checkDirectoryEscape($path)) {
-            return null;
-        }
-
-        $info = getimagesize($path);
-
-        if (!is_array($info)) {
-            return null;
-        }
-
-        $width = $info[0];
-        $height = $info[1];
-
-        if (!self::imageRatioIsOk($width, $height, $newWidth, $newHeight)) {
-            return -1;
-        }
-
-        if ($newWidth < 1 || $newHeight < 1) {
-            return null;
-        }
-
-        $image = imagecreatefromjpeg($path);
-
-        if ($image === false) {
-            return null;
-        }
-
-        $newImage = imagecreatetruecolor($newWidth, $newHeight);
-        imagecopyresampled($newImage, $image, 0, 0, 0, 0, $newWidth, $newHeight, $width, $height);
-
-        imagejpeg($newImage, $path, self::JPEG_QUALITY);
-
-        return null;
     }
 
     // Rotation------------------------------------------------------------------
@@ -122,7 +71,7 @@ class LibImage
 
     // Image Upload------------------------------------------------------------------
 
-    public static function saveImageByFilesArray(?string $field, ?string $targetDirectory, ?string $targetFilename, int $maxWidth, int $maxHeight, ?bool $copy = false): void
+    public static function saveImageByFilesArray(?string $field, ?string $targetDirectory, ?string $targetFilename, int $maxWidth, int $maxHeight): void
     {
         if ($field == '') {
             return;
@@ -134,11 +83,21 @@ class LibImage
             return;
         }
 
-        $tmpFilename = $file['tmp_name'];
-        self::saveImage(LibValue::text($tmpFilename), $targetDirectory, $targetFilename, $maxWidth, $maxHeight, $copy);
+        $tmpFilename = LibValue::string($file['tmp_name']);
+
+        if (!is_uploaded_file($tmpFilename)) {
+            LibMessages::addError('Das Bild konnte nicht gespeichert werden.');
+            return;
+        }
+
+        self::saveImage($tmpFilename, $targetDirectory, $targetFilename, $maxWidth, $maxHeight);
     }
 
-    public static function saveImage(?string $tmpFilename, ?string $targetDirectory, ?string $targetFilename, int $maxWidth, int $maxHeight, ?bool $copy = false): void
+    /*
+    * Stores the image scaled to the maximum size. Only the newly encoded image is written to the
+    * target, never the uploaded file itself, as that may contain anything behind a valid JPEG header.
+    */
+    public static function saveImage(?string $tmpFilename, ?string $targetDirectory, ?string $targetFilename, int $maxWidth, int $maxHeight): void
     {
         if ($tmpFilename == ''
                 || $targetDirectory == '' || self::checkDirectoryEscape($targetDirectory)
@@ -178,38 +137,44 @@ class LibImage
             return;
         }
 
+        // getimagesize() reads only the header, so the image itself may still be broken
+        $image = @imagecreatefromjpeg($tmpFilename);
+
+        if ($image === false) {
+            LibMessages::addError('Das Bild konnte nicht gelesen werden.');
+            return;
+        }
+
+        // Fit the image into the maximum size, keeping its aspect ratio
+        $ratio = $width / $height;
+
+        // The width limits the size
+        if ($width / $maxWidth > $height / $maxHeight) {
+            $newWidth = $maxWidth;
+            $newHeight = max(1, (int) round($newWidth / $ratio));
+        }
+        // The height limits the size
+        else {
+            $newHeight = $maxHeight;
+            $newWidth = max(1, (int) round($newHeight * $ratio));
+        }
+
+        $newImage = imagecreatetruecolor($newWidth, $newHeight);
+        imagecopyresampled($newImage, $image, 0, 0, 0, 0, $newWidth, $newHeight, $width, $height);
+
         if (!is_dir($targetDirectory) && !mkdir($targetDirectory, 0o755, true)) {
             LibMessages::addError('Der Ordner für das Bild konnte nicht angelegt werden.');
             return;
         }
 
-        $stored = $copy
-            ? copy($tmpFilename, $targetDirectory . '/' . $targetFilename)
-            : move_uploaded_file($tmpFilename, $targetDirectory . '/' . $targetFilename);
+        $path = $targetDirectory . '/' . $targetFilename;
 
-        if (!$stored) {
+        if (!@imagejpeg($newImage, $path, self::JPEG_QUALITY)) {
+            // An incomplete file would block the name for the next attempt
+            @unlink($path);
             LibMessages::addError('Das Bild konnte nicht gespeichert werden.');
             return;
         }
-
-        // Fit the image into the maximum size, keeping its aspect ratio
-        $widthRatio = $width / $maxWidth;
-        $heightRatio = $height / $maxHeight;
-
-        $ratio = $width / $height;
-
-        // The width limits the size
-        if ($widthRatio > $heightRatio) {
-            $newWidth = $maxWidth;
-            $newHeight = (int) round($newWidth / $ratio);
-        }
-        // The height limits the size
-        else {
-            $newHeight = $maxHeight;
-            $newWidth = (int) round($newHeight * $ratio);
-        }
-
-        self::resizeImage($targetDirectory . '/' . $targetFilename, $newWidth, $newHeight);
 
         LibMessages::addNotification('Das Bild wurde gespeichert.');
     }
@@ -299,25 +264,6 @@ class LibImage
         self::deleteImage('modules/mod_internet_home/custom/img', $filename);
     }
 
-    public static function saveEventPhotoByFilesArray(int|string|null $id, ?string $field): void
-    {
-        $file = LibValue::array($_FILES[(string) $field] ?? null);
-
-        if (!LibString::isDigits($id)
-                || $field == '' || !isset($file['name'])
-                || substr(LibValue::string($file['name']), 0, 1) == '.') {
-            return;
-        }
-
-        $filename = preg_replace('/[^A-Za-z0-9\._]/', '', LibValue::string($file['name']));
-
-        if (!self::hasEventPhotoExtension($filename)) {
-            return;
-        }
-
-        self::saveImageByFilesArray($field, 'custom/veranstaltungsfotos/' . $id, $filename, self::GALLERY_IMAGE_WIDTH, self::GALLERY_IMAGE_HEIGHT, true);
-    }
-
     public static function saveEventPhotoByAjax(int|string|null $id, ?string $targetFilename, ?string $tmpFilename): void
     {
         if (!LibString::isDigits($id) || $tmpFilename == '') {
@@ -332,7 +278,7 @@ class LibImage
             return;
         }
 
-        self::saveImage($tmpFilename, 'custom/veranstaltungsfotos/' . $id, $filename, self::GALLERY_IMAGE_WIDTH, self::GALLERY_IMAGE_HEIGHT, true);
+        self::saveImage($tmpFilename, 'custom/veranstaltungsfotos/' . $id, $filename, self::GALLERY_IMAGE_WIDTH, self::GALLERY_IMAGE_HEIGHT);
     }
 
     /*
@@ -361,7 +307,8 @@ class LibImage
         return $base . '.' . $extension;
     }
 
-    // Event photos are served from a web directory, so only JPEG extensions are accepted
+    // Event photos are stored below the web root, where only a .htaccess file blocks direct requests,
+    // so only JPEG extensions are accepted
     private static function hasEventPhotoExtension(?string $filename): bool
     {
         $extension = strtolower(pathinfo((string) $filename, PATHINFO_EXTENSION));
