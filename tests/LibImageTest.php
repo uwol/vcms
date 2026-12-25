@@ -204,6 +204,45 @@ final class LibImageTest extends TestCase
         }
     }
 
+    /** @return array<string, array{string, bool, bool}> */
+    public static function replaceImageProvider(): array
+    {
+        return [
+            'replaced' => [self::createJpeg(200, 150), true, true],
+            'broken image' => ['no image', true, false],
+            'not asked to replace' => [self::createJpeg(200, 150), false, false],
+        ];
+    }
+
+    /**
+     * An existing image is only lost if the new one takes its place
+     */
+    #[DataProvider('replaceImageProvider')]
+    public function testReplaceImage(string $content, bool $replace, bool $expected): void
+    {
+        $directory = sys_get_temp_dir() . '/vcms' . bin2hex(random_bytes(8));
+        $path = $directory . '/photo.jpg';
+        $upload = (string) tempnam(sys_get_temp_dir(), 'vcms');
+        mkdir($directory);
+        file_put_contents($path, 'old');
+        file_put_contents($upload, $content);
+
+        try {
+            $messages = LibMessages::capture(function () use ($upload, $directory, $replace): void {
+                LibImage::saveImage($upload, $directory, 'photo.jpg', 100, 100, $replace);
+            });
+
+            self::assertCount($expected ? 0 : 1, $messages['errors']);
+            self::assertSame($expected, file_get_contents($path) !== 'old');
+            // No temporary file is left behind
+            self::assertSame(['photo.jpg'], array_values(array_diff((array) scandir($directory), ['.', '..'])));
+        } finally {
+            @unlink($upload);
+            @unlink($path);
+            @rmdir($directory);
+        }
+    }
+
     /**
      * @param int<1, max> $width
      * @param int<1, max> $height

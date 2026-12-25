@@ -83,7 +83,7 @@ class LibImage
 
     // Image Upload------------------------------------------------------------------
 
-    public static function saveImageByFilesArray(?string $field, ?string $targetDirectory, ?string $targetFilename, int $maxWidth, int $maxHeight): void
+    public static function saveImageByFilesArray(?string $field, ?string $targetDirectory, ?string $targetFilename, int $maxWidth, int $maxHeight, bool $replace = false): void
     {
         if ($field == '') {
             return;
@@ -102,14 +102,15 @@ class LibImage
             return;
         }
 
-        self::saveImage($tmpFilename, $targetDirectory, $targetFilename, $maxWidth, $maxHeight);
+        self::saveImage($tmpFilename, $targetDirectory, $targetFilename, $maxWidth, $maxHeight, $replace);
     }
 
     /*
     * Stores the image scaled to the maximum size. Only the newly encoded image is written to the
     * target, never the uploaded file itself, as that may contain anything behind a valid JPEG header.
+    * With $replace an existing image is replaced, but only once the new one is written completely.
     */
-    public static function saveImage(?string $tmpFilename, ?string $targetDirectory, ?string $targetFilename, int $maxWidth, int $maxHeight): void
+    public static function saveImage(?string $tmpFilename, ?string $targetDirectory, ?string $targetFilename, int $maxWidth, int $maxHeight, bool $replace = false): void
     {
         if ($tmpFilename == ''
                 || $targetDirectory == '' || self::checkDirectoryEscape($targetDirectory)
@@ -144,7 +145,7 @@ class LibImage
             return;
         }
 
-        if (is_file($targetDirectory . '/' . $targetFilename)) {
+        if (!$replace && is_file($targetDirectory . '/' . $targetFilename)) {
             LibMessages::addError('Unter diesem Dateinamen existiert bereits ein Bild.');
             return;
         }
@@ -197,9 +198,11 @@ class LibImage
         imagejpeg($newImage, null, self::JPEG_QUALITY);
         $content = (string) ob_get_clean();
 
-        if ($content == '' || @file_put_contents($path, $content) !== strlen($content)) {
-            // An incomplete file would block the name for the next attempt
-            @unlink($path);
+        // Written under another name first, so that a failure leaves an existing image untouched
+        $partPath = $path . '.' . bin2hex(random_bytes(8)) . '.tmp';
+
+        if ($content == '' || @file_put_contents($partPath, $content) !== strlen($content) || !@rename($partPath, $path)) {
+            @unlink($partPath);
             LibMessages::addError('Das Bild konnte nicht gespeichert werden.');
             return;
         }
@@ -231,9 +234,7 @@ class LibImage
 
         $filename = strtolower($semester) . '.jpg';
 
-        self::deleteSemesterCover($semester);
-
-        self::saveImageByFilesArray($field, 'custom/semestercover', $filename, self::SEMESTER_COVER_WIDTH, self::SEMESTER_COVER_HEIGHT);
+        self::saveImageByFilesArray($field, 'custom/semestercover', $filename, self::SEMESTER_COVER_WIDTH, self::SEMESTER_COVER_HEIGHT, true);
     }
 
     public static function deleteSemesterCover(?string $semester): void
@@ -254,9 +255,7 @@ class LibImage
 
         $filename = $id . '.jpg';
 
-        self::deletePersonPhoto($id);
-
-        self::saveImageByFilesArray($field, 'custom/intranet/mitgliederfotos', $filename, self::PERSON_PHOTO_WIDTH, self::PERSON_PHOTO_HEIGHT);
+        self::saveImageByFilesArray($field, 'custom/intranet/mitgliederfotos', $filename, self::PERSON_PHOTO_WIDTH, self::PERSON_PHOTO_HEIGHT, true);
     }
 
     public static function deletePersonPhoto(int|string|null $id): void
@@ -277,9 +276,7 @@ class LibImage
 
         $filename = $id . '.jpg';
 
-        self::deleteHomeImage($id);
-
-        self::saveImageByFilesArray($field, 'modules/mod_internet_home/custom/img', $filename, self::HOME_IMAGE_WIDTH, self::HOME_IMAGE_HEIGHT);
+        self::saveImageByFilesArray($field, 'modules/mod_internet_home/custom/img', $filename, self::HOME_IMAGE_WIDTH, self::HOME_IMAGE_HEIGHT, true);
     }
 
     public static function deleteHomeImage(int|string|null $id): void
