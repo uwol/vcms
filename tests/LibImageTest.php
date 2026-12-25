@@ -125,6 +125,27 @@ final class LibImageTest extends TestCase
         }
     }
 
+    /** @return array<string, array{int, int, int, bool}> */
+    public static function memoryProvider(): array
+    {
+        $mebibyte = 1024 * 1024;
+
+        return [
+            'photo' => [12_000_000, 128 * $mebibyte, 4 * $mebibyte, true],
+            'large photo' => [50_000_000, 128 * $mebibyte, 4 * $mebibyte, false],
+            'large photo without a limit' => [50_000_000, -1, 4 * $mebibyte, true],
+            // 4 MiB for the pixels, 4 MiB used and 4 MiB in reserve
+            'exact fit' => [$mebibyte, 12 * $mebibyte, 4 * $mebibyte, true],
+            'one pixel too many' => [$mebibyte + 1, 12 * $mebibyte, 4 * $mebibyte, false],
+        ];
+    }
+
+    #[DataProvider('memoryProvider')]
+    public function testFitsMemory(int $pixels, int $limit, int $used, bool $expected): void
+    {
+        self::assertSame($expected, LibImage::fitsMemory($pixels, $limit, $used));
+    }
+
     /** @return array<string, array{string, ?array{int, int}}> */
     public static function saveImageProvider(): array
     {

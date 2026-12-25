@@ -35,11 +35,23 @@ class LibImage
 
     private const JPEG_QUALITY = 80;
 
+    // Left free for the encoded image and the rest of the request when an image is decoded
+    private const MEMORY_RESERVE = 4 * 1024 * 1024;
+
     // Checks--------------------------------------------------------------------
 
     public static function checkDirectoryEscape(?string $path): bool
     {
         return preg_match('/\.\./', (string) $path) === 1;
+    }
+
+    /*
+    * Whether images with this number of pixels in total fit into the memory limit in bytes, of which
+    * $used is taken. GD needs four bytes per pixel. A limit below 0 means no limit.
+    */
+    public static function fitsMemory(int $pixels, int $limit, int $used): bool
+    {
+        return $limit < 0 || $pixels * 4 + self::MEMORY_RESERVE <= $limit - $used;
     }
 
     // Rotation------------------------------------------------------------------
@@ -137,14 +149,6 @@ class LibImage
             return;
         }
 
-        // getimagesize() reads only the header, so the image itself may still be broken
-        $image = @imagecreatefromjpeg($tmpFilename);
-
-        if ($image === false) {
-            LibMessages::addError('Das Bild konnte nicht gelesen werden.');
-            return;
-        }
-
         // Fit the image into the maximum size, keeping its aspect ratio
         $ratio = $width / $height;
 
@@ -159,6 +163,25 @@ class LibImage
             $newWidth = max(1, (int) round($newHeight * $ratio));
         }
 
+        // Exceeding the memory limit would end the request without a message. Only the GD library bundled
+        // with PHP counts towards the limit, the one of the system does not.
+        if (GD_BUNDLED && !self::fitsMemory(
+            $width * $height + $newWidth * $newHeight,
+            ini_parse_quantity((string) ini_get('memory_limit')),
+            memory_get_usage(),
+        )) {
+            LibMessages::addError('Das Bild hat zu viele Bildpunkte. Bitte verkleinere es vor dem Hochladen.');
+            return;
+        }
+
+        // getimagesize() reads only the header, so the image itself may still be broken
+        $image = @imagecreatefromjpeg($tmpFilename);
+
+        if ($image === false) {
+            LibMessages::addError('Das Bild konnte nicht gelesen werden.');
+            return;
+        }
+
         $newImage = imagecreatetruecolor($newWidth, $newHeight);
         imagecopyresampled($newImage, $image, 0, 0, 0, 0, $newWidth, $newHeight, $width, $height);
 
@@ -169,7 +192,12 @@ class LibImage
 
         $path = $targetDirectory . '/' . $targetFilename;
 
-        if (!@imagejpeg($newImage, $path, self::JPEG_QUALITY)) {
+        // imagejpeg() reports success for a file even if the disk is full, so the bytes are counted here
+        ob_start();
+        imagejpeg($newImage, null, self::JPEG_QUALITY);
+        $content = (string) ob_get_clean();
+
+        if ($content == '' || @file_put_contents($path, $content) !== strlen($content)) {
             // An incomplete file would block the name for the next attempt
             @unlink($path);
             LibMessages::addError('Das Bild konnte nicht gespeichert werden.');
