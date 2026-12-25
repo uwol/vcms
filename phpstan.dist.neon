@@ -8,6 +8,10 @@
 # classes are known, but they are not reported on.
 #
 parameters:
+    # Depends on how PHP was built, not on the machine that runs the analysis
+    dynamicConstantNames:
+        - GD_BUNDLED
+
     level: 10
 
     # bin/analyse passes the files of bin/php-files instead, which leaves out files ignored by git;

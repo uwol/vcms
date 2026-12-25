@@ -22,6 +22,7 @@ namespace vcms\tests;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use vcms\LibImage;
+use vcms\LibMessages;
 
 /*
 * Paths of images are built from request data, e.g. the id of an event, and must not leave their
@@ -122,6 +123,135 @@ final class LibImageTest extends TestCase
         } finally {
             @unlink($path);
         }
+    }
+
+    /** @return array<string, array{int, int, int, bool}> */
+    public static function memoryProvider(): array
+    {
+        $mebibyte = 1024 * 1024;
+
+        return [
+            'photo' => [12_000_000, 128 * $mebibyte, 4 * $mebibyte, true],
+            'large photo' => [50_000_000, 128 * $mebibyte, 4 * $mebibyte, false],
+            'large photo without a limit' => [50_000_000, -1, 4 * $mebibyte, true],
+            // 4 MiB for the pixels, 4 MiB used and 4 MiB in reserve
+            'exact fit' => [$mebibyte, 12 * $mebibyte, 4 * $mebibyte, true],
+            'one pixel too many' => [$mebibyte + 1, 12 * $mebibyte, 4 * $mebibyte, false],
+        ];
+    }
+
+    #[DataProvider('memoryProvider')]
+    public function testFitsMemory(int $pixels, int $limit, int $used, bool $expected): void
+    {
+        self::assertSame($expected, LibImage::fitsMemory($pixels, $limit, $used));
+    }
+
+    /** @return array<string, array{string, ?array{int, int}}> */
+    public static function saveImageProvider(): array
+    {
+        $code = '<?php echo 1; ?>';
+        $jpeg = self::createJpeg(200, 150);
+        $comment = "\xFF\xFE" . pack('n', strlen($code) + 2) . $code;
+
+        return [
+            'jpeg' => [$jpeg, [100, 75]],
+            'portrait' => [self::createJpeg(150, 200), [75, 100]],
+            'code after the image' => [$jpeg . $code, [100, 75]],
+            'code in a comment' => [substr($jpeg, 0, 2) . $comment . substr($jpeg, 2), [100, 75]],
+            // The shorter side would be rounded to 0
+            'flat' => [self::createJpeg(5000, 1) . $code, [100, 1]],
+            'narrow' => [self::createJpeg(1, 5000) . $code, [1, 100]],
+            // getimagesize() reads only the header and accepts this file
+            'only a header' => ["\xFF\xD8\xFF\xC0\x00\x11\x08\x00\x96\x00\xC8\x03\x01\x22\x00\x02\x11\x01\x03\x11\x01" . $code, null],
+            'no image' => [$code, null],
+        ];
+    }
+
+    /**
+     * Only the newly encoded image is stored, never the bytes of the upload
+     *
+     * @param ?array{int, int} $size The size of the stored image, or null if the upload is rejected
+     */
+    #[DataProvider('saveImageProvider')]
+    public function testSaveImage(string $content, ?array $size): void
+    {
+        $directory = sys_get_temp_dir() . '/vcms' . bin2hex(random_bytes(8));
+        $path = $directory . '/photo.jpg';
+        $upload = (string) tempnam(sys_get_temp_dir(), 'vcms');
+        file_put_contents($upload, $content);
+
+        try {
+            $messages = LibMessages::capture(function () use ($upload, $directory): void {
+                LibImage::saveImage($upload, $directory, 'photo.jpg', 100, 100);
+            });
+
+            if ($size === null) {
+                self::assertFileDoesNotExist($path);
+                self::assertCount(1, $messages['errors']);
+                return;
+            }
+
+            self::assertSame([], $messages['errors']);
+            self::assertStringNotContainsString('<?php', (string) file_get_contents($path));
+
+            $image = imagecreatefromjpeg($path);
+            self::assertNotFalse($image);
+            self::assertSame($size, [imagesx($image), imagesy($image)]);
+        } finally {
+            @unlink($upload);
+            @unlink($path);
+            @rmdir($directory);
+        }
+    }
+
+    /** @return array<string, array{string, bool, bool}> */
+    public static function replaceImageProvider(): array
+    {
+        return [
+            'replaced' => [self::createJpeg(200, 150), true, true],
+            'broken image' => ['no image', true, false],
+            'not asked to replace' => [self::createJpeg(200, 150), false, false],
+        ];
+    }
+
+    /**
+     * An existing image is only lost if the new one takes its place
+     */
+    #[DataProvider('replaceImageProvider')]
+    public function testReplaceImage(string $content, bool $replace, bool $expected): void
+    {
+        $directory = sys_get_temp_dir() . '/vcms' . bin2hex(random_bytes(8));
+        $path = $directory . '/photo.jpg';
+        $upload = (string) tempnam(sys_get_temp_dir(), 'vcms');
+        mkdir($directory);
+        file_put_contents($path, 'old');
+        file_put_contents($upload, $content);
+
+        try {
+            $messages = LibMessages::capture(function () use ($upload, $directory, $replace): void {
+                LibImage::saveImage($upload, $directory, 'photo.jpg', 100, 100, $replace);
+            });
+
+            self::assertCount($expected ? 0 : 1, $messages['errors']);
+            self::assertSame($expected, file_get_contents($path) !== 'old');
+            // No temporary file is left behind
+            self::assertSame(['photo.jpg'], array_values(array_diff((array) scandir($directory), ['.', '..'])));
+        } finally {
+            @unlink($upload);
+            @unlink($path);
+            @rmdir($directory);
+        }
+    }
+
+    /**
+     * @param int<1, max> $width
+     * @param int<1, max> $height
+     */
+    private static function createJpeg(int $width, int $height): string
+    {
+        ob_start();
+        imagejpeg(imagecreatetruecolor($width, $height));
+        return (string) ob_get_clean();
     }
 
     private static function getColorName(\GdImage $image, int $x, int $y): string
