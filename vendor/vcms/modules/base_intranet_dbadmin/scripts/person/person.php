@@ -38,6 +38,13 @@ if (isset($_REQUEST['id'])) {
     $id = $_REQUEST['id'];
 }
 
+// The checks below and the database must read the same id: PHP truncates 4.5, MySQL may round it
+if ($id != '' && !LibString::isDigits($id)) {
+    echo '<h1>Person</h1>';
+    echo '<p>Die Person existiert nicht.</p>';
+    return;
+}
+
 $action = '';
 // A new record is opened with a link, every change arrives by POST
 if (isset($_POST['action'])) {
@@ -178,7 +185,7 @@ elseif ($action == 'update') {
         $values['leibmitglied'] = $person['leibmitglied'];
     }
 
-    $person = LibDb::updateRow($fields, $values, 'base_person', ['id' => $id]);
+    $person = LibDb::updateRow($fields, $values, 'base_person', ['id' => LibValue::id($person['id'])]);
 } else {
     $stmt = LibDb::prepare('SELECT ' . implode(', ', array_unique(array_merge(['id', 'datum_adresse1_stand', 'datum_adresse2_stand', 'email', 'datum_geburtstag', 'gruppe', 'datum_gruppe_stand'], $fields))) . ' FROM base_person WHERE id=:id');
     $stmt->bindValue(':id', $id, PDO::PARAM_INT);
