@@ -276,6 +276,7 @@ if ($ownprofile) {
 
         echo '<section class="flex flex-col gap-4">';
         echo '<h2>Passkeys</h2>';
+        echo '<div class="ui-alert ui-alert-info">Nutze für höchste Sicherheit einen FIDO2-Sicherheitsschlüssel, z. B. den <a href="https://www.yubico.com/de/product/security-key-series/security-key-c-nfc-by-yubico-black/">Security Key C NFC von Yubico</a>.</div>';
         echo '<p>Mit einem Passkey oder Sicherheitsschlüssel (FIDO2) meldest Du Dich per Fingerabdruck, Gesichtserkennung, Geräte-PIN oder durch Antippen des Schlüssels an. Der Passkey liegt auf Deinem Gerät, in Deinem Passwortmanager oder auf dem Schlüssel, die Seite speichert nur seinen öffentlichen Schlüssel.</p>';
         echo '<p>Sobald Du einen Passkey angelegt hast, meldest Du Dich nur noch damit an, der Anmeldelink per E-Mail entfällt. Lege am besten zwei an, z. B. auf Smartphone und Sicherheitsschlüssel. Ohne Zugriff auf Deine Passkeys kann der Internetwart sie zurücksetzen.</p>';
         echo '<div class="ui-card">';
